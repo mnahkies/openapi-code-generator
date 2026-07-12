@@ -652,9 +652,15 @@ importers:
 
   integration-tests/typescript-nextjs:
     dependencies:
+      '@nahkies/typescript-fetch-runtime':
+        specifier: workspace:*
+        version: link:../../packages/typescript-fetch-runtime
       '@nahkies/typescript-nextjs-runtime':
         specifier: workspace:*
         version: link:../../packages/typescript-nextjs-runtime
+      joi:
+        specifier: 'catalog:'
+        version: 18.3.2
       next:
         specifier: 'catalog:'
         version: 16.5.1(@babel/core@8.1.0)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
@@ -664,6 +670,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      zod:
+        specifier: ^4.4.3
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: ^26.0.0

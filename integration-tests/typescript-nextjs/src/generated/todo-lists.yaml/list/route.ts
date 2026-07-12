@@ -2,8 +2,6 @@
 /* tslint:disable */
 /* eslint-disable */
 
-import type {t_GetTodoListsQuerySchema, t_TodoList} from "../models"
-import {s_Statuses} from "../schemas"
 import {
   OpenAPIRuntimeError,
   RequestInputType,
@@ -14,9 +12,17 @@ import {
   type Params,
   type StatusCode,
 } from "@nahkies/typescript-nextjs-runtime/server"
-import {parseRequestInput} from "@nahkies/typescript-nextjs-runtime/zod"
+import {
+  parseRequestInput,
+  responseValidationFactory,
+} from "@nahkies/typescript-nextjs-runtime/zod-v4"
 import type {NextRequest} from "next/server"
-import {z} from "zod"
+import {z} from "zod/v4"
+import type {
+  t_GetTodoListsQuerySchema,
+  t_TodoList,
+} from "@/generated/todo-lists.yaml/models"
+import {s_Statuses, s_TodoList} from "@/generated/todo-lists.yaml/schemas"
 
 // /list
 export type GetTodoListsResponder = {
@@ -30,7 +36,7 @@ export type GetTodoLists = (
 ) => Promise<OpenAPIRuntimeResponse<unknown>>
 
 const getTodoListsQuerySchema = z.object({
-  created: z.string().datetime({offset: true}).optional(),
+  created: z.iso.datetime({offset: true}).optional(),
   statuses: z
     .preprocess(
       (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
@@ -54,7 +60,6 @@ export const _GET =
     try {
       const input = {
         params: undefined,
-        // TODO: this swallows repeated parameters
         query: parseRequestInput(
           getTodoListsQuerySchema,
           Object.fromEntries(request.nextUrl.searchParams.entries()),
@@ -63,7 +68,6 @@ export const _GET =
         body: undefined,
         headers: undefined,
       }
-
       const responder = {
         with200() {
           return new OpenAPIRuntimeResponse<t_TodoList[]>(200)
@@ -72,6 +76,10 @@ export const _GET =
           return new OpenAPIRuntimeResponse(status)
         },
       }
+      const responseValidator = responseValidationFactory(
+        [["200", z.array(s_TodoList)]],
+        undefined,
+      )
 
       const res = await implementation(input, responder, request)
         .then((it) => {
@@ -79,9 +87,10 @@ export const _GET =
             return it
           }
           const {status, body} = it.unpack()
+          const validatedBody = responseValidator(status, body)
 
-          return body !== undefined
-            ? Response.json(body, {status})
+          return validatedBody !== undefined
+            ? Response.json(validatedBody, {status})
             : new Response(undefined, {status})
         })
         .catch((err) => {

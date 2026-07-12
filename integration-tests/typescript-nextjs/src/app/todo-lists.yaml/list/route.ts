@@ -1,4 +1,4 @@
-import {_GET} from "../../../generated/todo-lists.yaml/list/route"
+import {_GET} from "@/generated/todo-lists.yaml/list/route"
 
 export const GET = _GET(
   async ({query}, respond, request) => {
