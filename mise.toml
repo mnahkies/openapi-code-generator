@@ -3,8 +3,8 @@ lockfile = true
 experimental = true
 
 [tools]
-node = "26.12.1"
-"npm:corepack" = "0.36.0"
+node = "26.15.0"
+"npm:corepack" = "0.37.0"
 
 [hooks]
 postinstall = 'npx corepack enable'
