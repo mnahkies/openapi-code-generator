@@ -20,6 +20,7 @@ export function coalesce<T>(...args: (T | undefined | null)[]): T {
 }
 
 export type HttpMethod =
+  | "QUERY"
   | "GET"
   | "POST"
   | "PUT"
@@ -30,6 +31,7 @@ export type HttpMethod =
 // | "TRACE"
 
 export const httpMethods = new Set<HttpMethod>([
+  "QUERY",
   "GET",
   "POST",
   "PUT",

@@ -97,6 +97,12 @@ export class ExpressRouterBuilder extends AbstractRouterBuilder {
   }
 
   protected buildOperation(builder: ServerOperationBuilder): string {
+    if (builder.method === "QUERY") {
+      throw new Error(
+        "QUERY is not supported by the typescript-express router template",
+      )
+    }
+
     const statements: string[] = []
 
     const symbols = this.operationSymbols(builder.operationId)

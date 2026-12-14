@@ -5,6 +5,7 @@ import type {
 } from "@hyperjump/json-schema"
 import {validate as validate3_0} from "@hyperjump/json-schema/openapi-3-0"
 import {validate as validate3_1} from "@hyperjump/json-schema/openapi-3-1"
+import {validate as validate3_2} from "@hyperjump/json-schema/openapi-3-2"
 import {jsonSchemaErrors} from "@hyperjump/json-schema-errors"
 import {logger} from "./logger.ts"
 import type {ValidateFunction} from "./schemas/IValidateFunction.ts"
@@ -15,6 +16,7 @@ export interface IOpenapiValidator {
 
 export class OpenapiValidator implements IOpenapiValidator {
   private constructor(
+    private readonly validate3_2: ValidateFunction,
     private readonly validate3_1: ValidateFunction,
     private readonly validate3_0: ValidateFunction,
     private readonly onValidationFailed: (filename: string) => Promise<void>,
@@ -30,7 +32,10 @@ export class OpenapiValidator implements IOpenapiValidator {
       return this.validate3_1
     }
 
-    // todo: openapi 3.2: add validator
+    if (version.startsWith("3.2.")) {
+      logger.info("Validating against 3.2")
+      return this.validate3_2
+    }
 
     throw new Error(`unsupported openapi version '${version}'`)
   }
@@ -89,6 +94,7 @@ export class OpenapiValidator implements IOpenapiValidator {
     onValidationFailed: (filename: string) => Promise<void> = async () => {},
   ): Promise<OpenapiValidator> {
     return new OpenapiValidator(
+      wrapHyperjump(validate3_2, "https://spec.openapis.org/oas/3.2/schema"),
       wrapHyperjump(validate3_1, "https://spec.openapis.org/oas/3.1/schema"),
       wrapHyperjump(validate3_0, "https://spec.openapis.org/oas/3.0/schema"),
       onValidationFailed,

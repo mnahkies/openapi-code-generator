@@ -43,6 +43,7 @@ describe("core/utils", () => {
     it.each([
       ["GET", true],
       ["post", true],
+      ["query", true],
       ["random", false],
     ])("%s -> %s", (input, expected) => {
       expect(isHttpMethod(input)).toBe(expected)
