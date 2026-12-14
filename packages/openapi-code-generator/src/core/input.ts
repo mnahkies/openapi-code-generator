@@ -111,6 +111,10 @@ export class Input implements ISchemaProvider {
     )) {
       paths = this.loader.paths(paths)
 
+      if (paths.additionalOperations) {
+        throw new Error("additionalOperations are not supported")
+      }
+
       const additionalAttributes = Object.fromEntries(
         Object.entries(paths).filter(
           ([key]) => key !== "parameters" && !isHttpMethod(key),

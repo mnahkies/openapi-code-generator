@@ -68,6 +68,7 @@ export interface Path {
   description?: string
   servers?: Server[]
   parameters?: (Parameter | Reference)[]
+  additionalOperations?: Record<string, Operation>
   query?: Operation
   get?: Operation
   put?: Operation
