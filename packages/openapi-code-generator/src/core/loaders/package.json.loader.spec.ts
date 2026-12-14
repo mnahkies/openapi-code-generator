@@ -1,6 +1,7 @@
 import path from "node:path"
 import {describe, expect, it} from "vitest"
 import {NodeFsAdaptor} from "../file-system/node-fs-adaptor.ts"
+import {testFsAdaptor} from "../file-system/test-fs-adaptor.ts"
 import {loadPackageJson} from "./package.json.loader.ts"
 
 describe("core/loaders/package.json.loader", () => {
@@ -35,5 +36,22 @@ describe("core/loaders/package.json.loader", () => {
     })
   })
 
-  // todo: use testFsAdaptor to cover both linux and windows.
+  it.each([
+    ["/workspace/project", "/", "/workspace/package.json"],
+    ["C:\\workspace\\project", "\\", "C:\\workspace\\package.json"],
+    [
+      "\\\\server\\share\\workspace\\project",
+      "\\",
+      "\\\\server\\share\\workspace\\package.json",
+    ],
+  ] as const)(
+    "finds a parent package and stops when it is absent: %s",
+    async (start, sep, file) => {
+      const fs = testFsAdaptor({[file]: '{"type":"module"}'}, sep)
+      expect((await loadPackageJson(start, fs)).type).toBe("module")
+      expect((await loadPackageJson(start, testFsAdaptor({}, sep))).type).toBe(
+        "commonjs",
+      )
+    },
+  )
 })
