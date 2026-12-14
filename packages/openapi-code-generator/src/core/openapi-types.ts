@@ -1,5 +1,5 @@
 export interface OpenapiDocument {
-  openapi: "3.0.3"
+  openapi: `3.${0 | 1 | 2}.${number}`
   info: Info
   servers?: Server[]
   externalDocs?: ExternalDocumentation
@@ -68,6 +68,7 @@ export interface Path {
   description?: string
   servers?: Server[]
   parameters?: (Parameter | Reference)[]
+  query?: Operation
   get?: Operation
   put?: Operation
   post?: Operation
