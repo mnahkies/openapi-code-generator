@@ -1,4 +1,3 @@
-import path from "node:path"
 import type {IFsAdaptor} from "../file-system/fs-adaptor.ts"
 
 export function isRemote(location: string): boolean {
@@ -10,15 +9,15 @@ export async function loadFileUp(
   directory: string,
   fsAdaptor: IFsAdaptor,
 ): Promise<string | undefined> {
-  while (directory !== "/") {
-    const filePath = path.join(directory, filename)
+  while (directory !== fsAdaptor.dirname(directory)) {
+    const filePath = fsAdaptor.pathJoin(directory, filename)
 
     if (await fsAdaptor.exists(filePath)) {
       return fsAdaptor.readFile(filePath)
     }
 
     // biome-ignore lint/style/noParameterAssign: walk
-    directory = path.dirname(directory)
+    directory = fsAdaptor.dirname(directory)
   }
 
   return undefined

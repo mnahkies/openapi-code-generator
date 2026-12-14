@@ -60,7 +60,7 @@ describe("core/loaders/typescript-formatter-config.loader", () => {
     },
   ])("#findConfigFile with root $root and path sep $sep", ({root, sep}) => {
     it("returns null when no config file is found and reaches root", async () => {
-      const fs = testFsAdaptor({})
+      const fs = testFsAdaptor({}, sep)
 
       const result = findConfigFile(["biome.json", "biome.jsonc"], root, fs)
       expect(result).toBeNull()
