@@ -8,8 +8,8 @@
   "type": "module",
   "scripts": {
     "clean": "node ./scripts/clean.mjs",
-    "generate": "bash ./scripts/generate.sh",
-    "build": "tsc -p ./tsconfig.json",
+    "generate": "node ./scripts/compose.mjs && bash ./scripts/generate.sh",
+    "build": "tsc -p ./dist/tsconfig.json",
     "test": "vitest run",
     "start": "node ./dist/index.js"
   },
@@ -29,6 +29,7 @@
     "@types/express": "^5.0.6",
     "@types/koa": "catalog:",
     "expect": "^30.4.1",
+    "js-yaml": "catalog:",
     "typescript": "catalog:typescript7",
     "vitest": "catalog:"
   }

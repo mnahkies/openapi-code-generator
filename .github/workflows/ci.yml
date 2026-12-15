@@ -214,11 +214,9 @@ jobs:
 
       - run: pnpm ci
 
-      - run: SCHEMA_BUILDER=zod-v3 pnpm run e2e:generate
-      - run: pnpm run e2e:validate
+      - run: SCHEMA_BUILDER=zod-v3 pnpm run e2e
 
-      - run: SCHEMA_BUILDER=zod-v4 pnpm run e2e:generate
-      - run: pnpm run e2e:validate
+      - run: SCHEMA_BUILDER=zod-v4 pnpm run e2e
 
       - name: Check for uncommitted changes
         run: ./scripts/assert-clean-working-directory.sh
@@ -252,9 +250,7 @@ jobs:
        shell: bash
      - run: pnpm run integration:validate
        shell: bash
-     - run: pnpm run e2e:generate
-       shell: bash
-     - run: pnpm run e2e:validate
+     - run: pnpm run e2e
        shell: bash
 
      - run: ./scripts/assert-clean-working-directory.sh

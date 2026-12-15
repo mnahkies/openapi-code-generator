@@ -381,10 +381,10 @@ describe.each(startServerFunctions)(
     })
 
     describe("POST /validation/objects/discriminated-union", () => {
-      it("can post a cat", async () => {
+      it.each(["Felix", null])("can post a cat with name %j", async (name) => {
         const cat = {
           type: "cat" as const,
-          name: "Felix",
+          name,
           lives: 9,
         }
 

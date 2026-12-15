@@ -14,7 +14,7 @@ export const PermissiveBoolean = z.preprocess((value) => {
 }, z.boolean())
 
 export const s_Cat = z.object({
-  name: z.string().optional(),
+  name: z.string().nullable().optional(),
   type: z.literal("cat"),
   lives: z.coerce.number().optional(),
 })
