@@ -54,6 +54,44 @@ describe("core/openapi-validator", () => {
     })
   })
 
+  describe("openapi 3.2", () => {
+    const document = {
+      openapi: "3.2.0",
+      info: {title: "Search", version: "1"},
+      paths: {
+        "/search": {
+          query: {
+            requestBody: {
+              content: {"application/json": {schema: {type: "object"}}},
+            },
+            responses: {"200": {description: "Search results"}},
+          },
+        },
+      },
+    }
+
+    it("accepts a QUERY operation with a JSON request body", async () => {
+      const validator = await OpenapiValidator.create()
+      await expect(
+        validator.validate("search.json", document, true),
+      ).resolves.toBeUndefined()
+    })
+
+    it("rejects an invalid QUERY operation", async () => {
+      const validator = await OpenapiValidator.create()
+      await expect(
+        validator.validate(
+          "search.json",
+          {
+            ...document,
+            paths: {"/search": {query: {responses: "invalid"}}},
+          },
+          true,
+        ),
+      ).rejects.toThrow("Validation failed")
+    })
+  })
+
   describe("openapi 3.1", () => {
     it("should accept a valid specification", async () => {
       const validator = await OpenapiValidator.create()
