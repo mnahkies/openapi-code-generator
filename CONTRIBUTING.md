@@ -67,10 +67,8 @@ pnpm run lint    # apply formatting and safe fixes
 pnpm run ci-lint # check without writing files
 ```
 
-[Biome](./biome.jsonc) checks TypeScript, JSON, Markdown and YAML, including
-GitHub Actions workflows and OpenAPI test fixtures. The workspace catalog uses
-single quotes to match pnpm. Biome skips the lockfile and the external specs
-in `integration-tests-definitions/`.
+We use `biome` for formatting, and linting, largely sticking to the recommended rules.
+The config can be seen here [./biome.jsonc](./biome.jsonc)
 
 ## Testing
 
