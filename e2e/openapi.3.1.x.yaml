@@ -1,0 +1,17 @@
+openapi: "3.1.2"
+info:
+  title: E2E Tests for @nahkies/openapi-code-generator
+  description: Tests exercising 3.1.x behavior
+  version: 3.1.2
+paths: {}
+components:
+  schemas:
+    Cat:
+      properties:
+        name:
+          type: [string, "null"]
+    Enumerations:
+      properties:
+        scale:
+          type: string
+          const: stars

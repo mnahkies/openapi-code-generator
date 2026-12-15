@@ -500,6 +500,9 @@ importers:
       expect:
         specifier: ^30.4.1
         version: 30.5.2
+      js-yaml:
+        specifier: 'catalog:'
+        version: 5.5.1
       typescript:
         specifier: catalog:typescript7
         version: 7.1.1-rc

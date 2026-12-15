@@ -1,6 +1,10 @@
 {
   "extends": "../tsconfig.integration.base.json",
+  "include": ["src/**/*"],
+  "exclude": ["src/versions/**/*"],
   "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
     "module": "NodeNext",
     "target": "ESNext",
     "verbatimModuleSyntax": true

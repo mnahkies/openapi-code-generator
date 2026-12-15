@@ -109,11 +109,32 @@ Use `pnpm run integration:generate && pnpm run integration:validate`
 
 ### E2E Tests
 
-E2E tests involve generating code for a specific specification and running
-actual functional tests against it to ensure the runtime behavior is correct.
+Run `pnpm run e2e` to generate, build, and test each OpenAPI version in turn.
+The suite runs 3.1.x first and 3.0.x last so the checked-in generated files
+match the default `pnpm run e2e:generate` output.
 
-Use `pnpm run e2e:generate` to generate the test code and `pnpm run e2e:validate` to run
-the tests.
+Run generation before validation to create the version-specific TypeScript config.
+To test a single version, run the following from the repository root.
+
+```sh
+OPENAPI_VERSION=3.1.x pnpm run e2e:generate
+pnpm run e2e:validate
+```
+
+Put shared endpoints and schemas in `e2e/openapi.base.yaml`. Each
+`e2e/openapi.<version>.yaml` file sets the exact OpenAPI version and can
+override shared definitions. The composer merges mappings recursively and
+replaces arrays and scalar values. The generator reads the resulting
+`e2e/dist/openapi.yaml`.
+
+Place version-specific suites under `e2e/src/versions/<version>/`, for example
+`e2e/src/versions/3.1.x/const.spec.ts`. TypeScript and Vitest both use the
+exclusions in `e2e/dist/tsconfig.json` so these suites can reference
+types and methods that only exist in that version. Keep shared tests outside
+`versions/` and avoid importing version-specific files from shared code.
+
+To add a version, create its YAML file, register it in `e2e/scripts/compose.mjs`,
+and add it to the loop in `scripts/e2e.sh` before 3.0.x.
 
 ## Publishing
 

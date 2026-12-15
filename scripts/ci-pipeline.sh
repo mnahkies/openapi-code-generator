@@ -23,11 +23,9 @@ for SCHEMA_BUILDER in "${SCHEMA_BUILDERS[@]}"; do
 done
 
 if [[ -z "$FAST" ]]; then
-  SCHEMA_BUILDER=zod-v3 pnpm run e2e:generate
-  pnpm run e2e:validate
+  SCHEMA_BUILDER=zod-v3 pnpm run e2e
 fi
 
-SCHEMA_BUILDER=zod-v4 pnpm run e2e:generate
-pnpm run e2e:validate
+SCHEMA_BUILDER=zod-v4 pnpm run e2e
 
 pnpm run lint
