@@ -243,10 +243,7 @@ jobs:
 
       - run: pnpm ci
       - run: pnpm run build
-      - name: Check configuration discovery on Windows
-        run: pnpm exec vitest run packages/openapi-code-generator/src/core/loaders/package.json.loader.spec.ts packages/openapi-code-generator/src/core/loaders/typescript-formatter-config.loader.spec.ts
-      # todo: make unit tests compatible with windows hosts
-      # - run: pnpm run test
+      - run: pnpm run test
       - run: pnpm run integration:generate --schema-builder=zod-v4
         shell: bash
       - run: pnpm run integration:validate
