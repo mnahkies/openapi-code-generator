@@ -60,7 +60,8 @@ export function categorizeImportSource(source: string): ImportCategory {
     return ImportCategory.URL
   }
 
-  if (path.posix.isAbsolute(source) || path.win32.isAbsolute(source)) {
+  // browser polyfill used in documentation site doesn't include path.win32
+  if (path.posix.isAbsolute(source) || path.win32?.isAbsolute(source)) {
     return ImportCategory.PATH
   }
 
