@@ -48,7 +48,7 @@ catalog:
   dotenv: ^18.0.10
   joi: ^18.3.2
   js-yaml: ^5.5.1
-  jsdom: ^30.0.1
+  jsdom: ^31.0.1
   koa: ^3.3.0
   lint-staged: ^17.0.7
   monaco-editor: ^0.58.0
