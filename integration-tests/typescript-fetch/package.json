@@ -12,7 +12,7 @@
   "type": "module",
   "dependencies": {
     "@nahkies/typescript-fetch-runtime": "workspace:*",
-    "dotenv": "^18.0.0",
+    "dotenv": "catalog:",
     "tslib": "^2.8.1"
   },
   "devDependencies": {

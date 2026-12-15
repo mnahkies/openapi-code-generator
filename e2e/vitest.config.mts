@@ -1,5 +1,5 @@
 import {defineConfig} from "vitest/config"
-import {baseTestConfig} from "../vitest.base"
+import {baseTestConfig} from "../vitest.base.mts"
 
 export default defineConfig({
   test: {
