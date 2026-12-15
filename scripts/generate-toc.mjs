@@ -5,6 +5,7 @@ import remarkToc from "remark-toc"
 async function generateToc(filename) {
   const result = await remark()
     .use(remarkToc)
+    .data("settings", {bullet: "-", listItemIndent: "one"})
     .process(await readFile(filename, "utf-8"))
 
   await writeFile(filename, String(result), "utf-8")

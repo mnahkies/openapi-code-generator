@@ -11,16 +11,17 @@ PR with a detailed description is fine too.
 
 [github-issues]: https://github.com/mnahkies/openapi-code-generator/issues
 
-<!-- toc -->
+## Contents
 
-* [Setup](#setup)
-* [Workflow](#workflow)
-* [Typescript Conventions](#typescript-conventions)
-* [Linting / Formatting](#linting--formatting)
-* [Testing](#testing)
-* [Publishing](#publishing)
-
-<!-- tocstop -->
+- [Setup](#setup)
+- [Workflow](#workflow)
+- [Typescript Conventions](#typescript-conventions)
+- [Linting / Formatting](#linting--formatting)
+- [Testing](#testing)
+  - [Unit Testing](#unit-testing)
+  - [Integration Tests](#integration-tests)
+  - [E2E Tests](#e2e-tests)
+- [Publishing](#publishing)
 
 ## Setup
 
@@ -62,11 +63,14 @@ in the fetch runtime [here][ts-ignore-example]
 ## Linting / Formatting
 
 ```shell
-pnpm lint
+pnpm run lint    # apply formatting and safe fixes
+pnpm run ci-lint # check without writing files
 ```
 
-We use `biome` for formatting, and linting, largely sticking to the recommended rules.
-The config can be seen here [./biome.json](./biome.json)
+[Biome](./biome.jsonc) checks TypeScript, JSON, Markdown and YAML, including
+GitHub Actions workflows and OpenAPI test fixtures. The workspace catalog uses
+single quotes to match pnpm. Biome skips the lockfile and the external specs
+in `integration-tests-definitions/`.
 
 ## Testing
 
@@ -78,9 +82,9 @@ pnpm run e2e:generate && pnpm run e2e:validate # e2e tests
 
 We have three types of testing in play:
 
-* Unit tests
-* Integration tests
-* E2E tests
+- Unit tests
+- Integration tests
+- E2E tests
 
 ### Unit Testing
 
@@ -93,12 +97,12 @@ Use `pnpm run test`
 
 We use publically available, large API surfaces to run our integration tests. Currently, this includes:
 
-* Github API
-* Stripe API
-* Okta API (Identity and OAuth)
-* Petstore API
-* Azure Core Service and Resource Manager (TypeSpec)
-* A Todo List API (written for this repo, showcases definitions split across
+- Github API
+- Stripe API
+- Okta API (Identity and OAuth)
+- Petstore API
+- Azure Core Service and Resource Manager (TypeSpec)
+- A Todo List API (written for this repo, showcases definitions split across
   multiple files)
 
 At this stage we don't actually execute the code generated for these API's, but
@@ -143,11 +147,11 @@ The package is published using Github Actions as a [trusted publisher](https://d
 The release process is as follows:
 
 1. Repository admin runs `pnpm publish:alpha` / `pnpm publish:release` against `main`
-   * bumps the package versions
-   * generates changelogs
-   * commits and tags
+   - bumps the package versions
+   - generates changelogs
+   - commits and tags
 2. When happy with the release commit / tags, push to `main`
 3. The [publish-npm](./.github/workflows/publish-npm.yml) action will be triggered by the version tag, build and stage the packages to npm.
-   * A repository admin will need to manually approve the workflow run.
+   - A repository admin will need to manually approve the workflow run.
 4. Once the package is staged, a repository admin will need to review and approve on npm with 2FA
 5. After publishing a release, manually create a release in Github.

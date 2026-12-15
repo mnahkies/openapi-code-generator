@@ -16,14 +16,12 @@ The [fetch](https://openapi-code-generator.nahkies.co.nz/guides/client-templates
 > \[!TIP]
 > Try out our [interactive playground here](https://openapi-code-generator.nahkies.co.nz/playground)
 
-<!-- toc -->
+## Contents
 
-* [Documentation](#documentation)
-* [Project Structure](#project-structure)
-* [Contributing](#contributing)
-* [License](#license)
-
-<!-- tocstop -->
+- [Documentation](#documentation)
+- [Project Structure](#project-structure)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Documentation
 
@@ -37,12 +35,12 @@ You can contribute to it in [./packages/documentation](./packages/documentation)
 
 The repository is structured as a mono repo of several npm packages that work together under [./packages](./packages):
 
-* [openapi-code-generator](./packages/openapi-code-generator)
-* [typescript-axios-runtime](./packages/typescript-axios-runtime)
-* [typescript-common-runtime](./packages/typescript-common-runtime)
-* [typescript-express-runtime](./packages/typescript-express-runtime)
-* [typescript-fetch-runtime](./packages/typescript-fetch-runtime)
-* [typescript-koa-runtime](./packages/typescript-koa-runtime)
+- [openapi-code-generator](./packages/openapi-code-generator)
+- [typescript-axios-runtime](./packages/typescript-axios-runtime)
+- [typescript-common-runtime](./packages/typescript-common-runtime)
+- [typescript-express-runtime](./packages/typescript-express-runtime)
+- [typescript-fetch-runtime](./packages/typescript-fetch-runtime)
+- [typescript-koa-runtime](./packages/typescript-koa-runtime)
 
 The `openapi-code-generator` package is the main package, whilst the others are supporting packages used at runtime by
 the code output by some of the templates.
