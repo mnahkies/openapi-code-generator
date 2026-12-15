@@ -121,7 +121,7 @@ minimumReleaseAgeExclude:
 
 nodeOptions: ${NODE_OPTIONS:- } --experimental-vm-modules
 
-#strictPeerDependencies: true
+strictPeerDependencies: true
 
 overrides:
   # The Oxc WASM binding pins alpha.6, which wasm-runtime 1.2.7 no longer accepts.
