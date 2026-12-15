@@ -9,14 +9,12 @@ and API server scaffolding (routing, validation, serialization) from OpenAPI 3 s
 Currently, [OpenAPI 3.0.x](https://spec.openapis.org/oas/v3.0.4.html), [OpenAPI 3.1.x](https://spec.openapis.org/oas/v3.1.1.html),
 and [TypeSpec](https://typespec.io/) are supported as input specifications.
 
-<!-- toc -->
+## Contents
 
-* [Documentation](#documentation)
-* [Changelog](#changelog)
-* [Stability](#stability)
-* [More information / contributing](#more-information--contributing)
-
-<!-- tocstop -->
+- [Documentation](#documentation)
+- [Changelog](#changelog)
+- [Stability](#stability)
+- [More information / contributing](#more-information--contributing)
 
 ## Documentation
 

@@ -4,12 +4,10 @@ The documentation website is built using [NextJS](https://nextjs.org/) / [Nextra
 
 It's hosted at https://openapi-code-generator.nahkies.co.nz/ using GitHub pages.
 
-<!-- toc -->
+## Contents
 
-* [Local development](#local-development)
-  * [Testing production builds](#testing-production-builds)
-
-<!-- tocstop -->
+- [Local development](#local-development)
+  - [Testing production builds](#testing-production-builds)
 
 ## Local development
 
@@ -25,7 +23,7 @@ Open <http://localhost:3000> with your browser to see the result.
 
 Additional Requirements:
 
-* Docker
+- Docker
 
 You can test a production build locally by using the included script. It'll run
 a production build, and then serve it on port `8080` using the official `nginx` docker image
