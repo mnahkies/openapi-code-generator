@@ -21,13 +21,13 @@
     "@nahkies/typescript-koa-runtime": "workspace:*",
     "axios": "catalog:",
     "express": "^5.2.1",
-    "koa": "^3.2.1",
+    "koa": "catalog:",
     "zod": "^4.4.3"
   },
   "devDependencies": {
     "@nahkies/openapi-code-generator": "workspace:*",
     "@types/express": "^5.0.6",
-    "@types/koa": "^3.0.3",
+    "@types/koa": "catalog:",
     "expect": "^30.4.1",
     "typescript": "catalog:typescript7",
     "vitest": "catalog:"

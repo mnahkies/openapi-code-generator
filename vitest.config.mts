@@ -1,5 +1,5 @@
 import {defineConfig, defineProject} from "vitest/config"
-import {baseTestConfig} from "./vitest.base"
+import {baseTestConfig} from "./vitest.base.mts"
 
 const packageFactory = (name: string) =>
   defineProject({

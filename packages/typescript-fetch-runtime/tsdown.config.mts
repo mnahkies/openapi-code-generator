@@ -31,5 +31,5 @@ export default defineConfig({
     },
   },
 
-  suppressWarnings: ["is experimental"],
+  suppressWarnings: ["TypeScript Go is experimental"],
 })
