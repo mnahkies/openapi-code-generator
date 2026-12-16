@@ -76,7 +76,7 @@ export function categorizeImportSource(source: string): ImportCategory {
     source.startsWith("$") ||
     source.startsWith("%")
 
-  const isPath = source.startsWith("./") || source.startsWith("../")
+  const isPath = /^\.{1,2}[\\/]/.test(source)
 
   if (!isAlias && !isPath) {
     return ImportCategory.PACKAGE

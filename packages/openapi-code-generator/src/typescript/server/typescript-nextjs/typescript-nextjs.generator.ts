@@ -14,7 +14,7 @@ import {TypescriptNextjsAppRouterBuilder} from "./typescript-nextjs-app-router-b
 import {TypescriptNextjsRouterBuilder} from "./typescript-nextjs-router-builder.ts"
 
 function findImportAlias(dest: string, compilerOptions: CompilerOptions) {
-  const relative = `./${path.relative(process.cwd(), dest)}/*`
+  const relative = `./${path.relative(process.cwd(), dest).replaceAll("\\", "/")}/*`
 
   const alias = Object.entries(compilerOptions.paths || {}).find(([, paths]) =>
     paths.some((p) => p === relative || relative.endsWith(p.substring(1))),
@@ -186,14 +186,9 @@ async function loadExistingRouteImplementation({
   destinationDirectory: string
   nextJsAppRouterPath: string
 }): Promise<SourceFile> {
-  const exists = await fsAdaptor.exists(
-    path.join(destinationDirectory, nextJsAppRouterPath),
-  )
-
-  const source = exists
-    ? await fsAdaptor.readFile(
-        path.join(destinationDirectory, nextJsAppRouterPath),
-      )
+  const filepath = fsAdaptor.pathJoin(destinationDirectory, nextJsAppRouterPath)
+  const source = (await fsAdaptor.exists(filepath))
+    ? await fsAdaptor.readFile(filepath)
     : ""
 
   return project.createSourceFile(nextJsAppRouterPath, source)

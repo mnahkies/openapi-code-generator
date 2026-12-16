@@ -37,6 +37,18 @@ describe("typescript/common/import-builder", () => {
   })
 
   describe("relative path handling", () => {
+    it("normalizes Windows relative paths before applying aliases", () => {
+      const builder = new ImportBuilder({
+        unit: {filename: String.raw`.\generated\tasks\route.ts`},
+        importAlias: "@/",
+        includeFileExtensions: false,
+      })
+      expect(
+        builder.normalizeFrom(
+          String.raw`.\generated\todo-lists.yaml\models.ts`,
+        ),
+      ).toBe("@/generated/todo-lists.yaml/models")
+    })
     it("same directory", () => {
       const builder = new ImportBuilder({
         unit: {
