@@ -1,9 +1,14 @@
 import {spawnSync} from "node:child_process"
 import {integrationConcurrency} from "./integration-concurrency.mjs"
 
+// Use the running pnpm executable directly so Windows can bypass the .cmd shim.
+const pnpm = process.env.npm_execpath ?? "pnpm"
+const isScript = /\.[cm]?js$/i.test(pnpm)
+
 const result = spawnSync(
-  "pnpm",
+  isScript ? process.execPath : pnpm,
   [
+    ...(isScript ? [pnpm] : []),
     "run",
     "-r",
     "--filter",
