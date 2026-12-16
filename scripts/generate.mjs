@@ -59,15 +59,8 @@ async function worker() {
   }
 }
 
-Promise.all(Array.from({length: integrationConcurrency}, worker))
-  .then(() => {
-    console.log("success!")
-    process.exit(0)
-  })
-  .catch((err) => {
-    console.error(err)
-    process.exit(1)
-  })
+await Promise.all(Array.from({length: integrationConcurrency}, worker))
+console.log("success!")
 
 async function runSingle(templatePath, input) {
   const inputType = input.endsWith(".tsp") ? "typespec" : "openapi3"
