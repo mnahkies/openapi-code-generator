@@ -105,7 +105,7 @@ export type t_actions_get_default_workflow_permissions = {
 
 export type t_actions_hosted_runner = {
   id: number
-  image_details: t_nullable_actions_hosted_runner_pool_image
+  image_details: t_actions_hosted_runner_pool_image | null
   image_gen?: boolean | undefined
   last_active_on?: (string | null) | undefined
   machine_size_details: t_actions_hosted_runner_machine_spec
@@ -165,6 +165,14 @@ export type t_actions_hosted_runner_machine_spec = {
   storage_gb: number
 }
 
+export type t_actions_hosted_runner_pool_image = {
+  display_name: string
+  id: string
+  size_gb: number
+  source: "github" | "partner" | "custom" | UnknownEnumStringValue
+  version?: string | undefined
+}
+
 export type t_actions_organization_permissions = {
   allowed_actions?: t_allowed_actions | undefined
   enabled_repositories: t_enabled_repositories
@@ -193,7 +201,6 @@ export type t_actions_policy = {
         | t_actions_policy_repo_conditions
         | t_actions_policy_org_conditions
         | t_actions_policy_enterprise_conditions
-        | null
       )
     | undefined
   created_at?: string | undefined
@@ -383,7 +390,7 @@ export type t_activity = {
     | "pr_merge"
     | "merge_queue_merge"
     | UnknownEnumStringValue
-  actor: t_nullable_simple_user
+  actor: t_simple_user | null
   after: string
   before: string
   id: number
@@ -409,7 +416,7 @@ export type t_added_to_project_issue_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   project_card?:
     | {
         column_name: string
@@ -691,7 +698,7 @@ export type t_assigned_issue_event = {
   created_at: string
   event: string
   id: number
-  intent?: t_nullable_issue_event_intent | undefined
+  intent?: (t_issue_event_intent | null) | undefined
   node_id: string
   performed_via_github_app: t_integration
   url: string
@@ -730,7 +737,7 @@ export type t_authorization = {
   fingerprint: string | null
   hashed_token: string | null
   id: number
-  installation?: t_nullable_scoped_installation | undefined
+  installation?: (t_scoped_installation | null) | undefined
   note: string | null
   note_url: string | null
   scopes: string[] | null
@@ -738,7 +745,7 @@ export type t_authorization = {
   token_last_eight: string | null
   updated_at: string
   url: string
-  user?: t_nullable_simple_user | undefined
+  user?: (t_simple_user | null) | undefined
 }
 
 export type t_auto_merge = {
@@ -787,7 +794,7 @@ export type t_base_gist = {
   truncated?: boolean | undefined
   updated_at: string
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_basic_error = {
@@ -1002,53 +1009,53 @@ export type t_blob = {
 
 export type t_blocked_by_added_issue_event = {
   actor: t_simple_user
-  blocked_by: t_nullable_issue_reference
+  blocked_by: t_issue_reference | null
   commit_id: string | null
   commit_url: string | null
   created_at: string
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
 export type t_blocked_by_removed_issue_event = {
   actor: t_simple_user
-  blocked_by: t_nullable_issue_reference
+  blocked_by: t_issue_reference | null
   commit_id: string | null
   commit_url: string | null
   created_at: string
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
 export type t_blocking_added_issue_event = {
   actor: t_simple_user
-  blocking: t_nullable_issue_reference
+  blocking: t_issue_reference | null
   commit_id: string | null
   commit_url: string | null
   created_at: string
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
 export type t_blocking_removed_issue_event = {
   actor: t_simple_user
-  blocking: t_nullable_issue_reference
+  blocking: t_issue_reference | null
   commit_id: string | null
   commit_url: string | null
   created_at: string
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -1288,7 +1295,7 @@ export type t_check_immutable_releases = {
 }
 
 export type t_check_run = {
-  app: t_nullable_integration
+  app: t_integration | null
   check_suite: {
     id: number
   } | null
@@ -1334,7 +1341,7 @@ export type t_check_run = {
 
 export type t_check_suite = {
   after: string | null
-  app: t_nullable_integration
+  app: t_integration | null
   before: string | null
   check_runs_url: string
   conclusion:
@@ -1551,9 +1558,9 @@ export type t_code_scanning_ai_scan_org_settings = {
 export type t_code_scanning_alert = {
   assignees?: t_simple_user[] | undefined
   created_at: t_alert_created_at
-  dismissal_approved_by?: t_nullable_simple_user | undefined
+  dismissal_approved_by?: (t_simple_user | null) | undefined
   dismissed_at: t_alert_dismissed_at
-  dismissed_by: t_nullable_simple_user
+  dismissed_by: t_simple_user | null
   dismissed_comment?: t_code_scanning_alert_dismissed_comment | undefined
   dismissed_reason: t_code_scanning_alert_dismissed_reason
   fixed_at?: t_alert_fixed_at | undefined
@@ -1638,9 +1645,9 @@ export type t_code_scanning_alert_instance_state =
 export type t_code_scanning_alert_items = {
   assignees?: t_simple_user[] | undefined
   created_at: t_alert_created_at
-  dismissal_approved_by?: t_nullable_simple_user | undefined
+  dismissal_approved_by?: (t_simple_user | null) | undefined
   dismissed_at: t_alert_dismissed_at
-  dismissed_by: t_nullable_simple_user
+  dismissed_by: t_simple_user | null
   dismissed_comment?: t_code_scanning_alert_dismissed_comment | undefined
   dismissed_reason: t_code_scanning_alert_dismissed_reason
   fixed_at?: t_alert_fixed_at | undefined
@@ -1900,9 +1907,9 @@ export type t_code_scanning_options = {
 export type t_code_scanning_organization_alert_items = {
   assignees?: t_simple_user[] | undefined
   created_at: t_alert_created_at
-  dismissal_approved_by?: t_nullable_simple_user | undefined
+  dismissal_approved_by?: (t_simple_user | null) | undefined
   dismissed_at: t_alert_dismissed_at
-  dismissed_by: t_nullable_simple_user
+  dismissed_by: t_simple_user | null
   dismissed_comment?: t_code_scanning_alert_dismissed_comment | undefined
   dismissed_reason: t_code_scanning_alert_dismissed_reason
   fixed_at?: t_alert_fixed_at | undefined
@@ -2237,7 +2244,7 @@ export type t_codespace = {
     | "WestEurope"
     | "WestUs2"
     | UnknownEnumStringValue
-  machine: t_nullable_codespace_machine
+  machine: t_codespace_machine | null
   machines_url: string
   name: string
   owner: t_simple_user
@@ -2329,7 +2336,7 @@ export type t_codespace_with_full_repository = {
     | "WestEurope"
     | "WestUs2"
     | UnknownEnumStringValue
-  machine: t_nullable_codespace_machine
+  machine: t_codespace_machine | null
   machines_url: string
   name: string
   owner: t_simple_user
@@ -2452,12 +2459,12 @@ export type t_combined_commit_status = {
 }
 
 export type t_commit = {
-  author: t_simple_user | t_empty_object | null
+  author: t_simple_user | t_empty_object
   comments_url: string
   commit: {
-    author: t_nullable_git_user
+    author: t_git_user | null
     comment_count: number
-    committer: t_nullable_git_user
+    committer: t_git_user | null
     message: string
     tree: {
       sha: string
@@ -2466,7 +2473,7 @@ export type t_commit = {
     url: string
     verification?: t_verification | undefined
   }
-  committer: t_simple_user | t_empty_object | null
+  committer: t_simple_user | t_empty_object
   files?: t_diff_entry[] | undefined
   html_url: string
   node_id: string
@@ -2506,7 +2513,7 @@ export type t_commit_comment = {
   reactions?: t_reaction_rollup | undefined
   updated_at: string
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_commit_comment_event = {
@@ -2524,12 +2531,12 @@ export type t_commit_comment_event = {
     reactions?: t_reaction_rollup | undefined
     updated_at?: string | undefined
     url?: string | undefined
-    user?: t_nullable_simple_user | undefined
+    user?: (t_simple_user | null) | undefined
   }
 }
 
 export type t_commit_search_result_item = {
-  author: t_nullable_simple_user
+  author: t_simple_user | null
   comments_url: string
   commit: {
     author: {
@@ -2538,7 +2545,7 @@ export type t_commit_search_result_item = {
       name: string
     }
     comment_count: number
-    committer: t_nullable_git_user
+    committer: t_git_user | null
     message: string
     tree: {
       sha: string
@@ -2547,7 +2554,7 @@ export type t_commit_search_result_item = {
     url: string
     verification?: t_verification | undefined
   }
-  committer: t_nullable_git_user
+  committer: t_git_user | null
   html_url: string
   node_id: string
   parents: {
@@ -2562,18 +2569,23 @@ export type t_commit_search_result_item = {
   url: string
 }
 
+export type t_community_health_file = {
+  html_url: string
+  url: string
+}
+
 export type t_community_profile = {
   content_reports_enabled?: boolean | undefined
   description: string | null
   documentation: string | null
   files: {
-    code_of_conduct: t_nullable_code_of_conduct_simple
-    code_of_conduct_file: t_nullable_community_health_file
-    contributing: t_nullable_community_health_file
-    issue_template: t_nullable_community_health_file
-    license: t_nullable_license_simple
-    pull_request_template: t_nullable_community_health_file
-    readme: t_nullable_community_health_file
+    code_of_conduct: t_code_of_conduct_simple | null
+    code_of_conduct_file: t_community_health_file | null
+    contributing: t_community_health_file | null
+    issue_template: t_community_health_file | null
+    license: t_license_simple | null
+    pull_request_template: t_community_health_file | null
+    readme: t_community_health_file | null
   }
   health_percentage: number
   updated_at: string | null
@@ -2734,7 +2746,7 @@ export type t_contributor = {
 }
 
 export type t_contributor_activity = {
-  author: t_nullable_simple_user
+  author: t_simple_user | null
   total: number
   weeks: {
     a?: number | undefined
@@ -2834,13 +2846,13 @@ export type t_copilot_organization_seat_breakdown = {
 }
 
 export type t_copilot_seat_details = {
-  assignee?: t_nullable_simple_user | undefined
-  assigning_team?: (t_team | t_enterprise_team | null) | undefined
+  assignee?: (t_simple_user | null) | undefined
+  assigning_team?: (t_team | t_enterprise_team) | undefined
   created_at: string
   last_activity_at?: (string | null) | undefined
   last_activity_editor?: (string | null) | undefined
   last_authenticated_at?: (string | null) | undefined
-  organization?: t_nullable_organization_simple | undefined
+  organization?: (t_organization_simple | null) | undefined
   pending_cancellation_date?: (string | null) | undefined
   plan_type?:
     | (
@@ -2923,7 +2935,7 @@ export type t_copilot_space_collaborator =
       node_id: string
       notification_setting?: string | undefined
       organization_id?: number | undefined
-      parent?: unknown | undefined
+      parent?: null | undefined
       privacy?: string | undefined
       repositories_url?: string | undefined
       role: "reader" | "writer" | "admin" | UnknownEnumStringValue
@@ -3011,7 +3023,7 @@ export type t_custom_deployment_rule_app = {
 
 export type t_custom_property = {
   allowed_values?: (string[] | null) | undefined
-  default_value?: (string | string[] | null) | undefined
+  default_value?: (string | null | t_UnknownObject[]) | undefined
   description?: (string | null) | undefined
   property_name: string
   regex?: (string | null) | undefined
@@ -3035,7 +3047,7 @@ export type t_custom_property = {
 
 export type t_custom_property_batch_item_payload = {
   allowed_values?: (string[] | null) | undefined
-  default_value?: (string | null | string[]) | undefined
+  default_value?: (string | null | t_UnknownObject[]) | undefined
   description?: (string | null) | undefined
   property_name: string
   regex?: (string | null) | undefined
@@ -3055,7 +3067,7 @@ export type t_custom_property_batch_item_payload = {
 
 export type t_custom_property_set_payload = {
   allowed_values?: (string[] | null) | undefined
-  default_value?: (string | null | string[]) | undefined
+  default_value?: (string | null | t_UnknownObject[]) | undefined
   description?: (string | null) | undefined
   regex?: (string | null) | undefined
   require_explicit_values?: boolean | undefined
@@ -3074,7 +3086,7 @@ export type t_custom_property_set_payload = {
 
 export type t_custom_property_value = {
   property_name: string
-  value: string | null | string[]
+  value: string | null | t_UnknownObject[]
 }
 
 export type t_cvss_severities = {
@@ -3115,7 +3127,7 @@ export type t_demilestoned_issue_event = {
     title: string
   }
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -3143,7 +3155,7 @@ export type t_dependabot_alert = {
   }
   dismissal_request?: t_dependabot_alert_dismissal_request_simple | undefined
   dismissed_at: t_alert_dismissed_at
-  dismissed_by: t_nullable_simple_user
+  dismissed_by: t_simple_user | null
   dismissed_comment: string | null
   dismissed_reason:
     | "fix_started"
@@ -3288,7 +3300,7 @@ export type t_dependabot_alert_with_repository = {
   }
   dismissal_request?: t_dependabot_alert_dismissal_request_simple | undefined
   dismissed_at: t_alert_dismissed_at
-  dismissed_by: t_nullable_simple_user
+  dismissed_by: t_simple_user | null
   dismissed_comment: string | null
   dismissed_reason:
     | "fix_started"
@@ -3356,7 +3368,7 @@ export type t_dependabot_public_key = {
 }
 
 export type t_dependabot_repository_access_details = {
-  accessible_repositories?: t_nullable_simple_repository[] | undefined
+  accessible_repositories?: (t_simple_repository | null)[] | undefined
   default_level?:
     | ("public" | "internal" | UnknownEnumStringValue | null)
     | undefined
@@ -3492,14 +3504,14 @@ export type t_deploy_key = {
 
 export type t_deployment = {
   created_at: string
-  creator: t_nullable_simple_user
+  creator: t_simple_user | null
   description: string | null
   environment: string
   id: number
   node_id: string
   original_environment?: string | undefined
   payload: Record<string, unknown> | string
-  performed_via_github_app?: t_nullable_integration | undefined
+  performed_via_github_app?: (t_integration | null) | undefined
   production_environment?: boolean | undefined
   ref: string
   repository_url: string
@@ -3551,7 +3563,7 @@ export type t_deployment_simple = {
   id: number
   node_id: string
   original_environment?: string | undefined
-  performed_via_github_app?: t_nullable_integration | undefined
+  performed_via_github_app?: (t_integration | null) | undefined
   production_environment?: boolean | undefined
   repository_url: string
   statuses_url: string
@@ -3563,7 +3575,7 @@ export type t_deployment_simple = {
 
 export type t_deployment_status = {
   created_at: string
-  creator: t_nullable_simple_user
+  creator: t_simple_user | null
   deployment_url: string
   description: string
   environment?: string | undefined
@@ -3571,7 +3583,7 @@ export type t_deployment_status = {
   id: number
   log_url?: string | undefined
   node_id: string
-  performed_via_github_app?: t_nullable_integration | undefined
+  performed_via_github_app?: (t_integration | null) | undefined
   repository_url: string
   state:
     | "error"
@@ -4055,7 +4067,7 @@ export type t_fork_event = {
     labels_url?: string | undefined
     language?: (string | null) | undefined
     languages_url?: string | undefined
-    license?: t_nullable_license_simple | undefined
+    license?: (t_license_simple | null) | undefined
     merges_url?: string | undefined
     milestones_url?: string | undefined
     mirror_url?: (string | null) | undefined
@@ -4152,7 +4164,7 @@ export type t_full_repository = {
   labels_url: string
   language: string | null
   languages_url: string
-  license: t_nullable_license_simple
+  license: t_license_simple | null
   master_branch?: string | undefined
   merge_commit_message?:
     | ("PR_BODY" | "PR_TITLE" | "BLANK" | UnknownEnumStringValue)
@@ -4169,7 +4181,7 @@ export type t_full_repository = {
   notifications_url: string
   open_issues: number
   open_issues_count: number
-  organization?: t_nullable_simple_user | undefined
+  organization?: (t_simple_user | null) | undefined
   owner: t_simple_user
   parent?: t_repository | undefined
   permissions?:
@@ -4208,7 +4220,7 @@ export type t_full_repository = {
   tags_url: string
   teams_url: string
   temp_clone_token?: (string | null) | undefined
-  template_repository?: t_nullable_repository | undefined
+  template_repository?: (t_repository | null) | undefined
   topics?: string[] | undefined
   trees_url: string
   updated_at: string
@@ -4268,7 +4280,7 @@ export type t_gist_comment = {
   node_id: string
   updated_at: string
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_gist_commit = {
@@ -4279,7 +4291,7 @@ export type t_gist_commit = {
   }
   committed_at: string
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
   version: string
 }
 
@@ -4293,7 +4305,7 @@ export type t_gist_history = {
     | undefined
   committed_at?: string | undefined
   url?: string | undefined
-  user?: t_nullable_simple_user | undefined
+  user?: (t_simple_user | null) | undefined
   version?: string | undefined
 }
 
@@ -4345,12 +4357,12 @@ export type t_gist_simple = {
         html_url: string
         id: string
         node_id: string
-        owner?: t_nullable_simple_user | undefined
+        owner?: (t_simple_user | null) | undefined
         public: boolean
         truncated?: boolean | undefined
         updated_at: string
         url: string
-        user: t_nullable_simple_user
+        user: t_simple_user | null
       } | null)
     | undefined
   forks?:
@@ -4456,6 +4468,12 @@ export type t_git_tree = {
   }[]
   truncated: boolean
   url?: string | undefined
+}
+
+export type t_git_user = {
+  date?: string | undefined
+  email?: string | undefined
+  name?: string | undefined
 }
 
 export type t_gitignore_template = {
@@ -4689,7 +4707,7 @@ export type t_import = {
 
 export type t_installation = {
   access_tokens_url: string
-  account: t_simple_user | t_enterprise | null
+  account: t_simple_user | t_enterprise
   app_id: number
   app_slug: string
   client_id?: string | undefined
@@ -4705,7 +4723,7 @@ export type t_installation = {
   single_file_name: string | null
   single_file_paths?: string[] | undefined
   suspended_at: string | null
-  suspended_by: t_nullable_simple_user
+  suspended_by: t_simple_user | null
   target_id: number
   target_type: string
   updated_at: string
@@ -4787,14 +4805,14 @@ export type t_interaction_limit_response = {
 
 export type t_issue = {
   active_lock_reason?: (string | null) | undefined
-  assignee: t_nullable_simple_user
+  assignee: t_simple_user | null
   assignees?: t_simple_user[] | undefined
   author_association?: t_author_association | undefined
   body?: (string | null) | undefined
   body_html?: string | undefined
   body_text?: string | undefined
   closed_at: string | null
-  closed_by?: t_nullable_simple_user | undefined
+  closed_by?: (t_simple_user | null) | undefined
   comments: number
   comments_url: string
   created_at: string
@@ -4807,7 +4825,7 @@ export type t_issue = {
   labels: (
     | string
     | {
-        archived_by?: (t_simple_user | null) | undefined
+        archived_by?: null | undefined
         color?: (string | null) | undefined
         default?: boolean | undefined
         description?: (string | null) | undefined
@@ -4819,12 +4837,12 @@ export type t_issue = {
   )[]
   labels_url: string
   locked: boolean
-  milestone: t_nullable_milestone
+  milestone: t_milestone | null
   node_id: string
   number: number
   parent_issue_url?: (string | null) | undefined
-  performed_via_github_app?: t_nullable_integration | undefined
-  pinned_comment?: t_nullable_issue_comment | undefined
+  performed_via_github_app?: (t_integration | null) | undefined
+  pinned_comment?: (t_issue_comment | null) | undefined
   pull_request?:
     | {
         diff_url: string | null
@@ -4861,7 +4879,7 @@ export type t_issue = {
   type?: t_issue_type | undefined
   updated_at: string
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_issue_artifact = {
@@ -4894,20 +4912,24 @@ export type t_issue_comment = {
   html_url: string
   id: number
   issue_url: string
-  minimized?: t_nullable_issue_comment_minimized | undefined
+  minimized?: (t_issue_comment_minimized | null) | undefined
   node_id: string
-  performed_via_github_app?: t_nullable_integration | undefined
-  pin?: t_nullable_pinned_issue_comment | undefined
+  performed_via_github_app?: (t_integration | null) | undefined
+  pin?: (t_pinned_issue_comment | null) | undefined
   reactions?: t_reaction_rollup | undefined
   updated_at: string
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_issue_comment_event = {
   action: string
   comment: t_issue_comment
   issue: t_issue
+}
+
+export type t_issue_comment_minimized = {
+  reason: string | null
 }
 
 export type t_issue_dependencies_summary = {
@@ -4918,34 +4940,34 @@ export type t_issue_dependencies_summary = {
 }
 
 export type t_issue_event = {
-  actor: t_nullable_simple_user
-  assignee?: t_nullable_simple_user | undefined
-  assigner?: t_nullable_simple_user | undefined
+  actor: t_simple_user | null
+  assignee?: (t_simple_user | null) | undefined
+  assigner?: (t_simple_user | null) | undefined
   author_association?: t_author_association | undefined
-  blocked_by?: t_nullable_issue_reference | undefined
-  blocking?: t_nullable_issue_reference | undefined
+  blocked_by?: (t_issue_reference | null) | undefined
+  blocking?: (t_issue_reference | null) | undefined
   commit_id: string | null
   commit_url: string | null
   created_at: string
   dismissed_review?: t_issue_event_dismissed_review | undefined
   event: string
   id: number
-  intent?: t_nullable_issue_event_intent | undefined
-  issue?: t_nullable_issue | undefined
+  intent?: (t_issue_event_intent | null) | undefined
+  issue?: (t_issue | null) | undefined
   issue_type?: t_issue_type_webhook | undefined
   label?: t_issue_event_label | undefined
   lock_reason?: (string | null) | undefined
   milestone?: t_issue_event_milestone | undefined
   node_id: string
-  parent_issue?: t_nullable_issue_reference | undefined
-  performed_via_github_app?: t_nullable_integration | undefined
+  parent_issue?: (t_issue_reference | null) | undefined
+  performed_via_github_app?: (t_integration | null) | undefined
   prev_issue_type?: t_issue_type_webhook | undefined
   project_card?: t_issue_event_project_card | undefined
   rename?: t_issue_event_rename | undefined
-  requested_reviewer?: t_nullable_simple_user | undefined
+  requested_reviewer?: (t_simple_user | null) | undefined
   requested_team?: t_team | undefined
-  review_requester?: t_nullable_simple_user | undefined
-  sub_issue?: t_nullable_issue_reference | undefined
+  review_requester?: (t_simple_user | null) | undefined
+  sub_issue?: (t_issue_reference | null) | undefined
   url: string
 }
 
@@ -4983,6 +5005,13 @@ export type t_issue_event_for_issue =
   | t_blocked_by_removed_issue_event
   | t_blocking_added_issue_event
   | t_blocking_removed_issue_event
+
+export type t_issue_event_intent = {
+  confidence?:
+    | ("LOW" | "MEDIUM" | "HIGH" | UnknownEnumStringValue | null)
+    | undefined
+  rationale?: (string | null) | undefined
+} | null
 
 export type t_issue_event_label = {
   color: string | null
@@ -5086,12 +5115,26 @@ export type t_issue_field_value = {
         name: string
       } | null)
     | undefined
-  value: string | number | null
+  value: string | null | number
 }
+
+export type t_issue_reference = {
+  issue_type: {
+    color?: (string | null) | undefined
+    id: number
+    name: string
+    node_id: string
+  } | null
+  number: number
+  repository: t_simple_repository
+  state: string
+  state_reason?: (string | null) | undefined
+  title: string
+} | null
 
 export type t_issue_search_result_item = {
   active_lock_reason?: (string | null) | undefined
-  assignee: t_nullable_simple_user
+  assignee: t_simple_user | null
   assignees?: (t_simple_user[] | null) | undefined
   author_association: t_author_association
   body?: string | undefined
@@ -5109,7 +5152,7 @@ export type t_issue_search_result_item = {
   issue_field_values?: t_issue_field_value[] | undefined
   labels: {
     archived_at?: (string | null) | undefined
-    archived_by?: (t_simple_user | null) | undefined
+    archived_by?: null | undefined
     color?: string | undefined
     default?: boolean | undefined
     description?: (string | null) | undefined
@@ -5120,12 +5163,12 @@ export type t_issue_search_result_item = {
   }[]
   labels_url: string
   locked: boolean
-  milestone: t_nullable_milestone
+  milestone: t_milestone | null
   node_id: string
   number: number
   parent_issue_url?: (string | null) | undefined
-  performed_via_github_app?: t_nullable_integration | undefined
-  pinned_comment?: t_nullable_issue_comment | undefined
+  performed_via_github_app?: (t_integration | null) | undefined
+  pinned_comment?: (t_issue_comment | null) | undefined
   pull_request?:
     | {
         diff_url: string | null
@@ -5155,7 +5198,7 @@ export type t_issue_search_result_item = {
   type?: t_issue_type | undefined
   updated_at: string
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_issue_suggestion = {
@@ -5183,7 +5226,7 @@ export type t_issue_suggestion = {
     | "invalidated"
     | UnknownEnumStringValue
   target_id: number | null
-  target_value: string | number | boolean | string[] | null
+  target_value: string | null | number | boolean | t_UnknownObject[]
   updated_at: string
 }
 
@@ -5218,10 +5261,10 @@ export type t_issue_type_added_issue_event = {
   created_at: string
   event: string
   id: number
-  intent?: t_nullable_issue_event_intent | undefined
+  intent?: (t_issue_event_intent | null) | undefined
   issue_type: t_issue_type_webhook
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -5232,10 +5275,10 @@ export type t_issue_type_changed_issue_event = {
   created_at: string
   event: string
   id: number
-  intent?: t_nullable_issue_event_intent | undefined
+  intent?: (t_issue_event_intent | null) | undefined
   issue_type: t_issue_type_webhook
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   prev_issue_type: t_issue_type_webhook
   url: string
 }
@@ -5247,9 +5290,9 @@ export type t_issue_type_removed_issue_event = {
   created_at: string
   event: string
   id: number
-  intent?: t_nullable_issue_event_intent | undefined
+  intent?: (t_issue_event_intent | null) | undefined
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   prev_issue_type: t_issue_type_webhook
   url: string
 }
@@ -5373,7 +5416,7 @@ export type t_key_simple = {
 
 export type t_label = {
   archived_at: string | null
-  archived_by: t_simple_user | null
+  archived_by: null
   color: string
   default: boolean
   description: string | null
@@ -5385,7 +5428,7 @@ export type t_label = {
 
 export type t_label_search_result_item = {
   archived_at: string | null
-  archived_by: t_simple_user | null
+  archived_by: null
   color: string
   default: boolean
   description: string | null
@@ -5404,13 +5447,13 @@ export type t_labeled_issue_event = {
   created_at: string
   event: string
   id: number
-  intent?: t_nullable_issue_event_intent | undefined
+  intent?: (t_issue_event_intent | null) | undefined
   label: {
     color: string
     name: string
   }
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -5445,7 +5488,7 @@ export type t_license_content = {
   encoding: string
   git_url: string | null
   html_url: string | null
-  license: t_nullable_license_simple
+  license: t_license_simple | null
   name: string
   path: string
   sha: string
@@ -5481,7 +5524,7 @@ export type t_locked_issue_event = {
   id: number
   lock_reason: string | null
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -5563,7 +5606,7 @@ export type t_merged_upstream = {
   message?: string | undefined
 }
 
-export type t_metadata = Record<string, string | number | boolean | null>
+export type t_metadata = Record<string, string | null | number | boolean>
 
 export type t_migration = {
   archive_url?: string | undefined
@@ -5579,7 +5622,7 @@ export type t_migration = {
   lock_repositories: boolean
   node_id: string
   org_metadata_only: boolean
-  owner: t_nullable_simple_user
+  owner: t_simple_user | null
   repositories: t_repository[]
   state: string
   updated_at: string
@@ -5590,7 +5633,7 @@ export type t_milestone = {
   closed_at: string | null
   closed_issues: number
   created_at: string
-  creator: t_nullable_simple_user
+  creator: t_simple_user | null
   description: string | null
   due_on: string | null
   html_url: string
@@ -5616,7 +5659,7 @@ export type t_milestoned_issue_event = {
     title: string
   }
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -5739,7 +5782,7 @@ export type t_moved_column_in_project_issue_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   project_card?:
     | {
         column_name: string
@@ -5772,671 +5815,6 @@ export type t_network_settings = {
   region: string
   subnet_id: string
 }
-
-export type t_nullable_actions_hosted_runner_pool_image = {
-  display_name: string
-  id: string
-  size_gb: number
-  source: "github" | "partner" | "custom" | UnknownEnumStringValue
-  version?: string | undefined
-} | null
-
-export type t_nullable_alert_updated_at = string | null
-
-export type t_nullable_code_of_conduct_simple = {
-  html_url: string | null
-  key: string
-  name: string
-  url: string
-} | null
-
-export type t_nullable_codespace_machine = {
-  cpus: number
-  display_name: string
-  memory_in_bytes: number
-  name: string
-  operating_system: string
-  prebuild_availability:
-    | "none"
-    | "ready"
-    | "in_progress"
-    | UnknownEnumStringValue
-    | null
-  storage_in_bytes: number
-} | null
-
-export type t_nullable_collaborator = {
-  avatar_url: string
-  email?: (string | null) | undefined
-  events_url: string
-  followers_url: string
-  following_url: string
-  gists_url: string
-  gravatar_id: string | null
-  html_url: string
-  id: number
-  login: string
-  name?: (string | null) | undefined
-  node_id: string
-  organizations_url: string
-  permissions?:
-    | {
-        admin: boolean
-        maintain?: boolean | undefined
-        pull: boolean
-        push: boolean
-        triage?: boolean | undefined
-      }
-    | undefined
-  received_events_url: string
-  repos_url: string
-  role_name: string
-  site_admin: boolean
-  starred_url: string
-  subscriptions_url: string
-  type: string
-  url: string
-  user_view_type?: string | undefined
-} | null
-
-export type t_nullable_community_health_file = {
-  html_url: string
-  url: string
-} | null
-
-export type t_nullable_git_user = {
-  date?: string | undefined
-  email?: string | undefined
-  name?: string | undefined
-} | null
-
-export type t_nullable_integration = {
-  client_id?: string | undefined
-  created_at: string
-  description: string | null
-  events: string[]
-  external_url: string
-  html_url: string
-  id: number
-  installations_count?: number | undefined
-  name: string
-  node_id: string
-  owner: t_simple_user | t_enterprise
-  permissions: {
-    checks?: string | undefined
-    contents?: string | undefined
-    deployments?: string | undefined
-    issues?: string | undefined
-    metadata?: string | undefined
-    [key: string]: string | undefined
-  }
-  slug?: string | undefined
-  updated_at: string
-} | null
-
-export type t_nullable_issue = {
-  active_lock_reason?: (string | null) | undefined
-  assignee: t_nullable_simple_user
-  assignees?: t_simple_user[] | undefined
-  author_association?: t_author_association | undefined
-  body?: (string | null) | undefined
-  body_html?: string | undefined
-  body_text?: string | undefined
-  closed_at: string | null
-  closed_by?: t_nullable_simple_user | undefined
-  comments: number
-  comments_url: string
-  created_at: string
-  draft?: boolean | undefined
-  events_url: string
-  html_url: string
-  id: number
-  issue_dependencies_summary?: t_issue_dependencies_summary | undefined
-  issue_field_values?: t_issue_field_value[] | undefined
-  labels: (
-    | string
-    | {
-        archived_by?: (t_simple_user | null) | undefined
-        color?: (string | null) | undefined
-        default?: boolean | undefined
-        description?: (string | null) | undefined
-        id?: number | undefined
-        name?: string | undefined
-        node_id?: string | undefined
-        url?: string | undefined
-      }
-  )[]
-  labels_url: string
-  locked: boolean
-  milestone: t_nullable_milestone
-  node_id: string
-  number: number
-  parent_issue_url?: (string | null) | undefined
-  performed_via_github_app?: t_nullable_integration | undefined
-  pinned_comment?: t_nullable_issue_comment | undefined
-  pull_request?:
-    | {
-        diff_url: string | null
-        html_url: string | null
-        merged_at?: (string | null) | undefined
-        patch_url: string | null
-        url: string | null
-      }
-    | undefined
-  reactions?: t_reaction_rollup | undefined
-  repository?: t_repository | undefined
-  repository_url: string
-  state: string
-  state_reason?:
-    | (
-        | "completed"
-        | "reopened"
-        | "not_planned"
-        | "duplicate"
-        | UnknownEnumStringValue
-        | null
-      )
-    | undefined
-  status?:
-    | ({
-        category: string
-        id: number
-        name: string
-      } | null)
-    | undefined
-  sub_issues_summary?: t_sub_issues_summary | undefined
-  timeline_url?: string | undefined
-  title: string
-  type?: t_issue_type | undefined
-  updated_at: string
-  url: string
-  user: t_nullable_simple_user
-} | null
-
-export type t_nullable_issue_comment = {
-  author_association?: t_author_association | undefined
-  body?: string | undefined
-  body_html?: string | undefined
-  body_text?: string | undefined
-  created_at: string
-  html_url: string
-  id: number
-  issue_url: string
-  minimized?: t_nullable_issue_comment_minimized | undefined
-  node_id: string
-  performed_via_github_app?: t_nullable_integration | undefined
-  pin?: t_nullable_pinned_issue_comment | undefined
-  reactions?: t_reaction_rollup | undefined
-  updated_at: string
-  url: string
-  user: t_nullable_simple_user
-} | null
-
-export type t_nullable_issue_comment_minimized = {
-  reason: string | null
-} | null
-
-export type t_nullable_issue_event_intent = {
-  confidence?:
-    | ("LOW" | "MEDIUM" | "HIGH" | UnknownEnumStringValue | null)
-    | undefined
-  rationale?: (string | null) | undefined
-} | null
-
-export type t_nullable_issue_reference = {
-  issue_type: {
-    color?: (string | null) | undefined
-    id: number
-    name: string
-    node_id: string
-  } | null
-  number: number
-  repository: t_simple_repository
-  state: string
-  state_reason?: (string | null) | undefined
-  title: string
-} | null
-
-export type t_nullable_license_simple = {
-  html_url?: string | undefined
-  key: string
-  name: string
-  node_id: string
-  spdx_id: string | null
-  url: string | null
-} | null
-
-export type t_nullable_milestone = {
-  closed_at: string | null
-  closed_issues: number
-  created_at: string
-  creator: t_nullable_simple_user
-  description: string | null
-  due_on: string | null
-  html_url: string
-  id: number
-  labels_url: string
-  node_id: string
-  number: number
-  open_issues: number
-  state: "open" | "closed" | UnknownEnumStringValue
-  title: string
-  updated_at: string
-  url: string
-} | null
-
-export type t_nullable_minimal_repository = {
-  allow_forking?: boolean | undefined
-  archive_url: string
-  archived?: boolean | undefined
-  assignees_url: string
-  blobs_url: string
-  branches_url: string
-  clone_url?: string | undefined
-  code_of_conduct?: t_code_of_conduct | undefined
-  collaborators_url: string
-  comments_url: string
-  commits_url: string
-  compare_url: string
-  contents_url: string
-  contributors_url: string
-  created_at?: (string | null) | undefined
-  custom_properties?: Record<string, unknown> | undefined
-  default_branch?: string | undefined
-  delete_branch_on_merge?: boolean | undefined
-  deployments_url: string
-  description: string | null
-  disabled?: boolean | undefined
-  downloads_url: string
-  events_url: string
-  fork: boolean
-  forks?: number | undefined
-  forks_count?: number | undefined
-  forks_url: string
-  full_name: string
-  git_commits_url: string
-  git_refs_url: string
-  git_tags_url: string
-  git_url?: string | undefined
-  has_discussions?: boolean | undefined
-  has_downloads?: boolean | undefined
-  has_issues?: boolean | undefined
-  has_pages?: boolean | undefined
-  has_projects?: boolean | undefined
-  has_pull_requests?: boolean | undefined
-  has_wiki?: boolean | undefined
-  homepage?: (string | null) | undefined
-  hooks_url: string
-  html_url: string
-  id: number
-  is_template?: boolean | undefined
-  issue_comment_url: string
-  issue_events_url: string
-  issues_url: string
-  keys_url: string
-  labels_url: string
-  language?: (string | null) | undefined
-  languages_url: string
-  license?:
-    | ({
-        key?: string | undefined
-        name?: string | undefined
-        node_id?: string | undefined
-        spdx_id?: string | undefined
-        url?: (string | null) | undefined
-      } | null)
-    | undefined
-  merges_url: string
-  milestones_url: string
-  mirror_url?: (string | null) | undefined
-  name: string
-  network_count?: number | undefined
-  node_id: string
-  notifications_url: string
-  open_issues?: number | undefined
-  open_issues_count?: number | undefined
-  owner: t_simple_user
-  permissions?:
-    | {
-        admin?: boolean | undefined
-        maintain?: boolean | undefined
-        pull?: boolean | undefined
-        push?: boolean | undefined
-        triage?: boolean | undefined
-      }
-    | undefined
-  private: boolean
-  pull_request_creation_policy?:
-    | ("all" | "collaborators_only" | UnknownEnumStringValue)
-    | undefined
-  pulls_url: string
-  pushed_at?: (string | null) | undefined
-  releases_url: string
-  role_name?: string | undefined
-  security_and_analysis?: t_security_and_analysis | undefined
-  size?: number | undefined
-  ssh_url?: string | undefined
-  stargazers_count?: number | undefined
-  stargazers_url: string
-  statuses_url: string
-  subscribers_count?: number | undefined
-  subscribers_url: string
-  subscription_url: string
-  svn_url?: string | undefined
-  tags_url: string
-  teams_url: string
-  temp_clone_token?: string | undefined
-  topics?: string[] | undefined
-  trees_url: string
-  updated_at?: (string | null) | undefined
-  url: string
-  visibility?: string | undefined
-  watchers?: number | undefined
-  watchers_count?: number | undefined
-  web_commit_signoff_required?: boolean | undefined
-} | null
-
-export type t_nullable_organization_simple = {
-  avatar_url: string
-  description: string | null
-  events_url: string
-  hooks_url: string
-  id: number
-  issues_url: string
-  login: string
-  members_url: string
-  node_id: string
-  public_members_url: string
-  repos_url: string
-  url: string
-} | null
-
-export type t_nullable_pinned_issue_comment = {
-  pinned_at: string
-  pinned_by: t_nullable_simple_user
-} | null
-
-export type t_nullable_projects_v2_status_update = {
-  body?: (string | null) | undefined
-  created_at: string
-  creator?: t_simple_user | undefined
-  id: number
-  node_id: string
-  project_node_id?: string | undefined
-  start_date?: string | undefined
-  status?:
-    | (
-        | "INACTIVE"
-        | "ON_TRACK"
-        | "AT_RISK"
-        | "OFF_TRACK"
-        | "COMPLETE"
-        | UnknownEnumStringValue
-        | null
-      )
-    | undefined
-  target_date?: string | undefined
-  updated_at: string
-} | null
-
-export type t_nullable_repository = {
-  allow_auto_merge?: boolean | undefined
-  allow_forking?: boolean | undefined
-  allow_merge_commit?: boolean | undefined
-  allow_rebase_merge?: boolean | undefined
-  allow_squash_merge?: boolean | undefined
-  allow_update_branch?: boolean | undefined
-  anonymous_access_enabled?: boolean | undefined
-  archive_url: string
-  archived: boolean
-  assignees_url: string
-  blobs_url: string
-  branches_url: string
-  clone_url: string
-  code_search_index_status?:
-    | {
-        lexical_commit_sha?: string | undefined
-        lexical_search_ok?: boolean | undefined
-      }
-    | undefined
-  collaborators_url: string
-  comments_url: string
-  commits_url: string
-  compare_url: string
-  contents_url: string
-  contributors_url: string
-  created_at: string | null
-  default_branch: string
-  delete_branch_on_merge?: boolean | undefined
-  deployments_url: string
-  description: string | null
-  disabled: boolean
-  downloads_url: string
-  events_url: string
-  fork: boolean
-  forks: number
-  forks_count: number
-  forks_url: string
-  full_name: string
-  git_commits_url: string
-  git_refs_url: string
-  git_tags_url: string
-  git_url: string
-  has_discussions?: boolean | undefined
-  has_downloads: boolean
-  has_issues: boolean
-  has_pages: boolean
-  has_projects: boolean
-  has_pull_requests?: boolean | undefined
-  has_wiki: boolean
-  homepage: string | null
-  hooks_url: string
-  html_url: string
-  id: number
-  is_template?: boolean | undefined
-  issue_comment_url: string
-  issue_events_url: string
-  issues_url: string
-  keys_url: string
-  labels_url: string
-  language: string | null
-  languages_url: string
-  license: t_nullable_license_simple
-  master_branch?: string | undefined
-  merge_commit_message?:
-    | ("PR_BODY" | "PR_TITLE" | "BLANK" | UnknownEnumStringValue)
-    | undefined
-  merge_commit_title?:
-    | ("PR_TITLE" | "MERGE_MESSAGE" | UnknownEnumStringValue)
-    | undefined
-  merges_url: string
-  milestones_url: string
-  mirror_url: string | null
-  name: string
-  node_id: string
-  notifications_url: string
-  open_issues: number
-  open_issues_count: number
-  owner: t_simple_user
-  permissions?:
-    | {
-        admin: boolean
-        maintain?: boolean | undefined
-        pull: boolean
-        push: boolean
-        triage?: boolean | undefined
-      }
-    | undefined
-  private: boolean
-  pull_request_creation_policy?:
-    | ("all" | "collaborators_only" | UnknownEnumStringValue)
-    | undefined
-  pulls_url: string
-  pushed_at: string | null
-  releases_url: string
-  size: number
-  squash_merge_commit_message?:
-    | ("PR_BODY" | "COMMIT_MESSAGES" | "BLANK" | UnknownEnumStringValue)
-    | undefined
-  squash_merge_commit_title?:
-    | ("PR_TITLE" | "COMMIT_OR_PR_TITLE" | UnknownEnumStringValue)
-    | undefined
-  ssh_url: string
-  stargazers_count: number
-  stargazers_url: string
-  starred_at?: string | undefined
-  statuses_url: string
-  subscribers_url: string
-  subscription_url: string
-  svn_url: string
-  tags_url: string
-  teams_url: string
-  temp_clone_token?: string | undefined
-  topics?: string[] | undefined
-  trees_url: string
-  updated_at: string | null
-  url: string
-  use_squash_pr_title_as_default?: boolean | undefined
-  visibility?: string | undefined
-  watchers: number
-  watchers_count: number
-  web_commit_signoff_required?: boolean | undefined
-} | null
-
-export type t_nullable_scoped_installation = {
-  account: t_simple_user
-  has_multiple_single_files?: boolean | undefined
-  permissions: t_app_permissions
-  repositories_url: string
-  repository_selection: "all" | "selected" | UnknownEnumStringValue
-  single_file_name: string | null
-  single_file_paths?: string[] | undefined
-} | null
-
-export type t_nullable_secret_scanning_first_detected_location =
-  | t_secret_scanning_location_commit
-  | t_secret_scanning_location_wiki_commit
-  | t_secret_scanning_location_issue_title
-  | t_secret_scanning_location_issue_body
-  | t_secret_scanning_location_issue_comment
-  | t_secret_scanning_location_discussion_title
-  | t_secret_scanning_location_discussion_body
-  | t_secret_scanning_location_discussion_comment
-  | t_secret_scanning_location_pull_request_title
-  | t_secret_scanning_location_pull_request_body
-  | t_secret_scanning_location_pull_request_comment
-  | t_secret_scanning_location_pull_request_review
-  | t_secret_scanning_location_pull_request_review_comment
-  | t_secret_scanning_location_actions_log
-  | null
-
-export type t_nullable_simple_commit = {
-  author: {
-    email: string
-    name: string
-  } | null
-  committer: {
-    email: string
-    name: string
-  } | null
-  id: string
-  message: string
-  timestamp: string
-  tree_id: string
-} | null
-
-export type t_nullable_simple_repository = {
-  archive_url: string
-  assignees_url: string
-  blobs_url: string
-  branches_url: string
-  collaborators_url: string
-  comments_url: string
-  commits_url: string
-  compare_url: string
-  contents_url: string
-  contributors_url: string
-  deployments_url: string
-  description: string | null
-  downloads_url: string
-  events_url: string
-  fork: boolean
-  forks_url: string
-  full_name: string
-  git_commits_url: string
-  git_refs_url: string
-  git_tags_url: string
-  hooks_url: string
-  html_url: string
-  id: number
-  issue_comment_url: string
-  issue_events_url: string
-  issues_url: string
-  keys_url: string
-  labels_url: string
-  languages_url: string
-  merges_url: string
-  milestones_url: string
-  name: string
-  node_id: string
-  notifications_url: string
-  owner: t_simple_user
-  private: boolean
-  pulls_url: string
-  releases_url: string
-  stargazers_url: string
-  statuses_url: string
-  subscribers_url: string
-  subscription_url: string
-  tags_url: string
-  teams_url: string
-  trees_url: string
-  url: string
-} | null
-
-export type t_nullable_simple_user = {
-  avatar_url: string
-  email?: (string | null) | undefined
-  events_url: string
-  followers_url: string
-  following_url: string
-  gists_url: string
-  gravatar_id: string | null
-  html_url: string
-  id: number
-  login: string
-  name?: (string | null) | undefined
-  node_id: string
-  organizations_url: string
-  received_events_url: string
-  repos_url: string
-  site_admin: boolean
-  starred_at?: string | undefined
-  starred_url: string
-  subscriptions_url: string
-  type: string
-  url: string
-  user_view_type?: string | undefined
-} | null
-
-export type t_nullable_team_simple = {
-  description: string | null
-  enterprise_id?: number | undefined
-  html_url: string
-  id: number
-  ldap_dn?: string | undefined
-  members_url: string
-  name: string
-  node_id: string
-  notification_setting?: string | undefined
-  organization_id?: number | undefined
-  permission: string
-  privacy?: string | undefined
-  repositories_url: string
-  slug: string
-  type: "enterprise" | "organization" | UnknownEnumStringValue
-  url: string
-} | null
 
 export type t_oidc_custom_property_inclusion = {
   custom_property_name: string
@@ -6491,7 +5869,7 @@ export type t_org_membership = {
   role: "admin" | "member" | "billing_manager" | UnknownEnumStringValue
   state: "active" | "pending" | UnknownEnumStringValue
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_org_private_registry_configuration = {
@@ -6890,7 +6268,7 @@ export type t_organization_role = {
   description?: (string | null) | undefined
   id: number
   name: string
-  organization: t_nullable_simple_user
+  organization: t_simple_user | null
   permissions: string[]
   source?:
     | (
@@ -6905,13 +6283,13 @@ export type t_organization_role = {
 }
 
 export type t_organization_secret_scanning_alert = {
-  assigned_to?: t_nullable_simple_user | undefined
+  assigned_to?: (t_simple_user | null) | undefined
   closure_request_comment?: (string | null) | undefined
-  closure_request_reviewer?: t_nullable_simple_user | undefined
+  closure_request_reviewer?: (t_simple_user | null) | undefined
   closure_request_reviewer_comment?: (string | null) | undefined
   created_at?: t_alert_created_at | undefined
   first_location_detected?:
-    | t_nullable_secret_scanning_first_detected_location
+    | (t_secret_scanning_first_detected_location | null)
     | undefined
   has_more_locations?: boolean | undefined
   html_url?: t_alert_html_url | undefined
@@ -6924,21 +6302,21 @@ export type t_organization_secret_scanning_alert = {
   publicly_leaked?: (boolean | null) | undefined
   push_protection_bypass_request_comment?: (string | null) | undefined
   push_protection_bypass_request_html_url?: (string | null) | undefined
-  push_protection_bypass_request_reviewer?: t_nullable_simple_user | undefined
+  push_protection_bypass_request_reviewer?: (t_simple_user | null) | undefined
   push_protection_bypass_request_reviewer_comment?: (string | null) | undefined
   push_protection_bypassed?: (boolean | null) | undefined
   push_protection_bypassed_at?: (string | null) | undefined
-  push_protection_bypassed_by?: t_nullable_simple_user | undefined
+  push_protection_bypassed_by?: (t_simple_user | null) | undefined
   repository?: t_simple_repository | undefined
   resolution?: t_secret_scanning_alert_resolution_response | undefined
   resolution_comment?: (string | null) | undefined
   resolved_at?: (string | null) | undefined
-  resolved_by?: t_nullable_simple_user | undefined
+  resolved_by?: (t_simple_user | null) | undefined
   secret?: string | undefined
   secret_type?: string | undefined
   secret_type_display_name?: string | undefined
   state?: t_secret_scanning_alert_state | undefined
-  updated_at?: t_nullable_alert_updated_at | undefined
+  updated_at?: (t_alert_updated_at | null) | undefined
   url?: t_alert_url | undefined
   validity?:
     | ("active" | "inactive" | "unknown" | UnknownEnumStringValue)
@@ -6996,7 +6374,7 @@ export type t_package = {
   html_url: string
   id: number
   name: string
-  owner?: t_nullable_simple_user | undefined
+  owner?: (t_simple_user | null) | undefined
   package_type:
     | "npm"
     | "maven"
@@ -7005,7 +6383,7 @@ export type t_package = {
     | "nuget"
     | "container"
     | UnknownEnumStringValue
-  repository?: t_nullable_minimal_repository | undefined
+  repository?: (t_minimal_repository | null) | undefined
   updated_at: string
   url: string
   version_count: number
@@ -7073,7 +6451,7 @@ export type t_page_build = {
   error: {
     message: string | null
   }
-  pusher: t_nullable_simple_user
+  pusher: t_simple_user | null
   status: string
   updated_at: string
   url: string
@@ -7210,8 +6588,8 @@ export type t_parent_issue_added_issue_event = {
   event: string
   id: number
   node_id: string
-  parent_issue: t_nullable_issue_reference
-  performed_via_github_app: t_nullable_integration
+  parent_issue: t_issue_reference | null
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -7223,8 +6601,8 @@ export type t_parent_issue_removed_issue_event = {
   event: string
   id: number
   node_id: string
-  parent_issue: t_nullable_issue_reference
-  performed_via_github_app: t_nullable_integration
+  parent_issue: t_issue_reference | null
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -7248,6 +6626,11 @@ export type t_pending_deployment = {
   }[]
   wait_timer: number
   wait_timer_started_at: string | null
+}
+
+export type t_pinned_issue_comment = {
+  pinned_at: string
+  pinned_by: t_simple_user | null
 }
 
 export type t_planning_status = {
@@ -7358,11 +6741,11 @@ export type t_projects_v2 = {
   created_at: string
   creator: t_simple_user
   deleted_at: string | null
-  deleted_by: t_nullable_simple_user
+  deleted_by: t_simple_user | null
   description: string | null
   id: number
   is_template?: boolean | undefined
-  latest_status_update?: t_nullable_projects_v2_status_update | undefined
+  latest_status_update?: (t_projects_v2_status_update | null) | undefined
   node_id: string
   number: number
   owner: t_simple_user
@@ -7380,7 +6763,7 @@ export type t_projects_v2_draft_issue = {
   node_id: string
   title: string
   updated_at: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_projects_v2_field = {
@@ -7505,6 +6888,29 @@ export type t_projects_v2_single_select_options = {
     html: string
     raw: string
   }
+}
+
+export type t_projects_v2_status_update = {
+  body?: (string | null) | undefined
+  created_at: string
+  creator?: t_simple_user | undefined
+  id: number
+  node_id: string
+  project_node_id?: string | undefined
+  start_date?: string | undefined
+  status?:
+    | (
+        | "INACTIVE"
+        | "ON_TRACK"
+        | "AT_RISK"
+        | "OFF_TRACK"
+        | "COMPLETE"
+        | UnknownEnumStringValue
+        | null
+      )
+    | undefined
+  target_date?: string | undefined
+  updated_at: string
 }
 
 export type t_projects_v2_view = {
@@ -7717,7 +7123,7 @@ export type t_pull_request = {
   }
   active_lock_reason?: (string | null) | undefined
   additions: number
-  assignee: t_nullable_simple_user
+  assignee: t_simple_user | null
   assignees?: t_simple_user[] | undefined
   author_association: t_author_association
   auto_merge: t_auto_merge
@@ -7750,7 +7156,7 @@ export type t_pull_request = {
   id: number
   issue_url: string
   labels: {
-    archived_by: t_simple_user | null
+    archived_by: null
     color: string
     default: boolean
     description: string | null
@@ -7766,8 +7172,8 @@ export type t_pull_request = {
   mergeable_state: string
   merged: boolean
   merged_at: string | null
-  merged_by: t_nullable_simple_user
-  milestone: t_nullable_milestone
+  merged_by: t_simple_user | null
+  milestone: t_milestone | null
   node_id: string
   number: number
   patch_url: string
@@ -7908,7 +7314,7 @@ export type t_pull_request_review = {
   pull_request_url: string
   state: string
   submitted_at?: string | undefined
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_pull_request_review_comment = {
@@ -7977,7 +7383,7 @@ export type t_pull_request_review_comment = {
   subject_type?: ("line" | "file" | UnknownEnumStringValue) | undefined
   updated_at: string
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_pull_request_review_comment_event = {
@@ -8076,7 +7482,7 @@ export type t_pull_request_review_event = {
     state?: string | undefined
     submitted_at?: (string | null) | undefined
     updated_at?: string | undefined
-    user?: t_nullable_simple_user | undefined
+    user?: (t_simple_user | null) | undefined
   }
 }
 
@@ -8097,7 +7503,7 @@ export type t_pull_request_simple = {
     statuses: t_link
   }
   active_lock_reason?: (string | null) | undefined
-  assignee: t_nullable_simple_user
+  assignee: t_simple_user | null
   assignees?: t_simple_user[] | undefined
   author_association: t_author_association
   auto_merge: t_auto_merge
@@ -8106,7 +7512,7 @@ export type t_pull_request_simple = {
     ref: string
     repo: t_repository
     sha: string
-    user: t_nullable_simple_user
+    user: t_simple_user | null
   }
   body: string | null
   closed_at: string | null
@@ -8120,13 +7526,13 @@ export type t_pull_request_simple = {
     ref: string
     repo: t_repository
     sha: string
-    user: t_nullable_simple_user
+    user: t_simple_user | null
   }
   html_url: string
   id: number
   issue_url: string
   labels: {
-    archived_by: t_simple_user | null
+    archived_by: null
     color: string
     default: boolean
     description: string
@@ -8138,7 +7544,7 @@ export type t_pull_request_simple = {
   locked: boolean
   merge_commit_sha: string | null
   merged_at: string | null
-  milestone: t_nullable_milestone
+  milestone: t_milestone | null
   node_id: string
   number: number
   patch_url: string
@@ -8152,7 +7558,7 @@ export type t_pull_request_simple = {
   title: string
   updated_at: string
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_pull_request_stack = {
@@ -8195,7 +7601,7 @@ export type t_pull_request_stack_pull_request = t_pull_request_minimal & {
   node_id: string
   state: "open" | "closed" | UnknownEnumStringValue
   title: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_pull_requests_on_alerts = {
@@ -8257,7 +7663,7 @@ export type t_reaction = {
   created_at: string
   id: number
   node_id: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_reaction_rollup = {
@@ -8326,7 +7732,7 @@ export type t_release_asset = {
   size: number
   state: "uploaded" | "open" | UnknownEnumStringValue
   updated_at: string
-  uploader: t_nullable_simple_user
+  uploader: t_simple_user | null
   url: string
 }
 
@@ -8351,7 +7757,7 @@ export type t_removed_from_project_issue_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   project_card?:
     | {
         column_name: string
@@ -8373,7 +7779,7 @@ export type t_renamed_issue_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   rename: {
     from: string
     to: string
@@ -8441,7 +7847,7 @@ export type t_repo_search_result_item = {
   labels_url: string
   language: string | null
   languages_url: string
-  license: t_nullable_license_simple
+  license: t_license_simple | null
   master_branch?: string | undefined
   merges_url: string
   milestones_url: string
@@ -8451,7 +7857,7 @@ export type t_repo_search_result_item = {
   notifications_url: string
   open_issues: number
   open_issues_count: number
-  owner: t_nullable_simple_user
+  owner: t_simple_user | null
   permissions?:
     | {
         admin: boolean
@@ -8553,7 +7959,7 @@ export type t_repository = {
   labels_url: string
   language: string | null
   languages_url: string
-  license: t_nullable_license_simple
+  license: t_license_simple | null
   master_branch?: string | undefined
   merge_commit_message?:
     | ("PR_BODY" | "PR_TITLE" | "BLANK" | UnknownEnumStringValue)
@@ -8616,7 +8022,7 @@ export type t_repository = {
 }
 
 export type t_repository_advisory = {
-  author: t_simple_user | null
+  author: null
   closed_at: string | null
   collaborating_teams: t_team[] | null
   collaborating_users: t_simple_user[] | null
@@ -8648,9 +8054,9 @@ export type t_repository_advisory = {
     type: "CVE" | "GHSA" | UnknownEnumStringValue
     value: string
   }[]
-  private_fork: t_simple_repository | null
+  private_fork: null
   published_at: string | null
-  publisher: t_simple_user | null
+  publisher: null
   severity:
     | "critical"
     | "high"
@@ -8685,7 +8091,7 @@ export type t_repository_advisory_comment = {
   node_id: string
   updated_at: string
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_repository_advisory_create = {
@@ -8790,7 +8196,7 @@ export type t_repository_advisory_vulnerability = {
 export type t_repository_collaborator_permission = {
   permission: string
   role_name: string
-  user: t_nullable_collaborator
+  user: t_collaborator | null
 }
 
 export type t_repository_copilot_code_review_settings = {
@@ -8823,8 +8229,8 @@ export type t_repository_invitation = {
   expired?: boolean | undefined
   html_url: string
   id: number
-  invitee: t_nullable_simple_user
-  inviter: t_nullable_simple_user
+  invitee: t_simple_user | null
+  inviter: t_simple_user | null
   node_id: string
   permissions:
     | "read"
@@ -9270,7 +8676,7 @@ export type t_repository_ruleset = {
     | undefined
   bypass_actors?: t_repository_ruleset_bypass_actor[] | undefined
   conditions?:
-    | (t_repository_ruleset_conditions | t_org_ruleset_conditions | null)
+    | (t_repository_ruleset_conditions | t_org_ruleset_conditions)
     | undefined
   created_at?: string | undefined
   current_user_can_bypass?:
@@ -9421,7 +8827,7 @@ export type t_review_comment = {
   subject_type?: ("line" | "file" | UnknownEnumStringValue) | undefined
   updated_at: string
   url: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_review_custom_gates_comment_required = {
@@ -9449,7 +8855,7 @@ export type t_review_dismissed_issue_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -9461,7 +8867,7 @@ export type t_review_request_removed_issue_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   requested_reviewer?: t_simple_user | undefined
   requested_team?: t_team | undefined
   review_requester: t_simple_user
@@ -9476,7 +8882,7 @@ export type t_review_requested_issue_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   requested_reviewer?: t_simple_user | undefined
   requested_team?: t_team | undefined
   review_requester: t_simple_user
@@ -9540,11 +8946,7 @@ export type t_rule_suite = {
           | ("active" | "evaluate" | "deleted ruleset" | UnknownEnumStringValue)
           | undefined
         metadata?:
-          | (
-              | t_rule_suite_pull_request
-              | t_rule_suite_required_status_checks
-              | null
-            )
+          | (t_rule_suite_pull_request | t_rule_suite_required_status_checks)
           | undefined
         result?: ("pass" | "fail" | UnknownEnumStringValue) | undefined
         rule_source?:
@@ -9706,6 +9108,16 @@ export type t_scim_error = {
   status?: number | undefined
 }
 
+export type t_scoped_installation = {
+  account: t_simple_user
+  has_multiple_single_files?: boolean | undefined
+  permissions: t_app_permissions
+  repositories_url: string
+  repository_selection: "all" | "selected" | UnknownEnumStringValue
+  single_file_name: string | null
+  single_file_paths?: string[] | undefined
+}
+
 export type t_search_result_text_matches = {
   fragment?: string | undefined
   matches?:
@@ -9720,13 +9132,13 @@ export type t_search_result_text_matches = {
 }[]
 
 export type t_secret_scanning_alert = {
-  assigned_to?: t_nullable_simple_user | undefined
+  assigned_to?: (t_simple_user | null) | undefined
   closure_request_comment?: (string | null) | undefined
-  closure_request_reviewer?: t_nullable_simple_user | undefined
+  closure_request_reviewer?: (t_simple_user | null) | undefined
   closure_request_reviewer_comment?: (string | null) | undefined
   created_at?: t_alert_created_at | undefined
   first_location_detected?:
-    | t_nullable_secret_scanning_first_detected_location
+    | (t_secret_scanning_first_detected_location | null)
     | undefined
   has_more_locations?: boolean | undefined
   html_url?: t_alert_html_url | undefined
@@ -9739,20 +9151,20 @@ export type t_secret_scanning_alert = {
   publicly_leaked?: (boolean | null) | undefined
   push_protection_bypass_request_comment?: (string | null) | undefined
   push_protection_bypass_request_html_url?: (string | null) | undefined
-  push_protection_bypass_request_reviewer?: t_nullable_simple_user | undefined
+  push_protection_bypass_request_reviewer?: (t_simple_user | null) | undefined
   push_protection_bypass_request_reviewer_comment?: (string | null) | undefined
   push_protection_bypassed?: (boolean | null) | undefined
   push_protection_bypassed_at?: (string | null) | undefined
-  push_protection_bypassed_by?: t_nullable_simple_user | undefined
+  push_protection_bypassed_by?: (t_simple_user | null) | undefined
   resolution?: t_secret_scanning_alert_resolution_response | undefined
   resolution_comment?: (string | null) | undefined
   resolved_at?: (string | null) | undefined
-  resolved_by?: t_nullable_simple_user | undefined
+  resolved_by?: (t_simple_user | null) | undefined
   secret?: string | undefined
   secret_type?: string | undefined
   secret_type_display_name?: string | undefined
   state?: t_secret_scanning_alert_state | undefined
-  updated_at?: t_nullable_alert_updated_at | undefined
+  updated_at?: (t_alert_updated_at | null) | undefined
   url?: t_alert_url | undefined
   validity?:
     | ("active" | "inactive" | "unknown" | UnknownEnumStringValue)
@@ -9793,13 +9205,13 @@ export type t_secret_scanning_alert_state =
   | UnknownEnumStringValue
 
 export type t_secret_scanning_alert_with_metadata = {
-  assigned_to?: t_nullable_simple_user | undefined
+  assigned_to?: (t_simple_user | null) | undefined
   closure_request_comment?: (string | null) | undefined
-  closure_request_reviewer?: t_nullable_simple_user | undefined
+  closure_request_reviewer?: (t_simple_user | null) | undefined
   closure_request_reviewer_comment?: (string | null) | undefined
   created_at?: t_alert_created_at | undefined
   first_location_detected?:
-    | t_nullable_secret_scanning_first_detected_location
+    | (t_secret_scanning_first_detected_location | null)
     | undefined
   has_more_locations?: boolean | undefined
   html_url?: t_alert_html_url | undefined
@@ -9813,20 +9225,20 @@ export type t_secret_scanning_alert_with_metadata = {
   publicly_leaked?: (boolean | null) | undefined
   push_protection_bypass_request_comment?: (string | null) | undefined
   push_protection_bypass_request_html_url?: (string | null) | undefined
-  push_protection_bypass_request_reviewer?: t_nullable_simple_user | undefined
+  push_protection_bypass_request_reviewer?: (t_simple_user | null) | undefined
   push_protection_bypass_request_reviewer_comment?: (string | null) | undefined
   push_protection_bypassed?: (boolean | null) | undefined
   push_protection_bypassed_at?: (string | null) | undefined
-  push_protection_bypassed_by?: t_nullable_simple_user | undefined
+  push_protection_bypassed_by?: (t_simple_user | null) | undefined
   resolution?: t_secret_scanning_alert_resolution_response | undefined
   resolution_comment?: (string | null) | undefined
   resolved_at?: (string | null) | undefined
-  resolved_by?: t_nullable_simple_user | undefined
+  resolved_by?: (t_simple_user | null) | undefined
   secret?: string | undefined
   secret_type?: string | undefined
   secret_type_display_name?: string | undefined
   state?: t_secret_scanning_alert_state | undefined
-  updated_at?: t_nullable_alert_updated_at | undefined
+  updated_at?: (t_alert_updated_at | null) | undefined
   url?: t_alert_url | undefined
   validity?:
     | ("active" | "inactive" | "unknown" | UnknownEnumStringValue)
@@ -9972,6 +9384,22 @@ export type t_secret_scanning_custom_pattern_with_dry_run = {
   state: "published" | "unpublished" | UnknownEnumStringValue
   updated_at?: string | undefined
 }
+
+export type t_secret_scanning_first_detected_location =
+  | t_secret_scanning_location_commit
+  | t_secret_scanning_location_wiki_commit
+  | t_secret_scanning_location_issue_title
+  | t_secret_scanning_location_issue_body
+  | t_secret_scanning_location_issue_comment
+  | t_secret_scanning_location_discussion_title
+  | t_secret_scanning_location_discussion_body
+  | t_secret_scanning_location_discussion_comment
+  | t_secret_scanning_location_pull_request_title
+  | t_secret_scanning_location_pull_request_body
+  | t_secret_scanning_location_pull_request_comment
+  | t_secret_scanning_location_pull_request_review
+  | t_secret_scanning_location_pull_request_review_comment
+  | t_secret_scanning_location_actions_log
 
 export type t_secret_scanning_location = {
   details?:
@@ -10425,7 +9853,7 @@ export type t_ssh_signing_key = {
 
 export type t_stargazer = {
   starred_at: string
-  user: t_nullable_simple_user
+  user: t_simple_user | null
 }
 
 export type t_stargazer_history = {
@@ -10446,9 +9874,9 @@ export type t_state_change_issue_event = {
   created_at: string
   event: string
   id: number
-  intent?: t_nullable_issue_event_intent | undefined
+  intent?: (t_issue_event_intent | null) | undefined
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   state_reason?: (string | null) | undefined
   url: string
 }
@@ -10457,7 +9885,7 @@ export type t_status = {
   avatar_url: string | null
   context: string
   created_at: string
-  creator: t_nullable_simple_user
+  creator: t_simple_user | null
   description: string | null
   id: number
   node_id: string
@@ -10486,8 +9914,8 @@ export type t_sub_issue_added_issue_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
-  sub_issue: t_nullable_issue_reference
+  performed_via_github_app: t_integration | null
+  sub_issue: t_issue_reference | null
   url: string
 }
 
@@ -10499,8 +9927,8 @@ export type t_sub_issue_removed_issue_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
-  sub_issue: t_nullable_issue_reference
+  performed_via_github_app: t_integration | null
+  sub_issue: t_issue_reference | null
   url: string
 }
 
@@ -10534,7 +9962,7 @@ export type t_team = {
   node_id: string
   notification_setting?: string | undefined
   organization_id?: number | undefined
-  parent: t_nullable_team_simple
+  parent: t_team_simple | null
   permission: string
   permissions?:
     | {
@@ -10572,7 +10000,7 @@ export type t_team_full = {
     | undefined
   organization: t_team_organization
   organization_id?: number | undefined
-  parent?: t_nullable_team_simple | undefined
+  parent?: (t_team_simple | null) | undefined
   permission: string
   privacy?: ("closed" | "secret" | UnknownEnumStringValue) | undefined
   repos_count: number
@@ -10728,7 +10156,7 @@ export type t_team_repository = {
   labels_url: string
   language: string | null
   languages_url: string
-  license: t_nullable_license_simple
+  license: t_license_simple | null
   master_branch?: string | undefined
   merges_url: string
   milestones_url: string
@@ -10739,7 +10167,7 @@ export type t_team_repository = {
   notifications_url: string
   open_issues: number
   open_issues_count: number
-  owner: t_nullable_simple_user
+  owner: t_simple_user | null
   permissions?:
     | {
         admin: boolean
@@ -10789,7 +10217,7 @@ export type t_team_role_assignment = {
   node_id: string
   notification_setting?: string | undefined
   organization_id?: number | undefined
-  parent: t_nullable_team_simple
+  parent: t_team_simple | null
   permission: string
   permissions?:
     | {
@@ -10861,9 +10289,9 @@ export type t_timeline_assigned_issue_event = {
   created_at: string
   event: string
   id: number
-  intent?: t_nullable_issue_event_intent | undefined
+  intent?: (t_issue_event_intent | null) | undefined
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -10878,10 +10306,10 @@ export type t_timeline_comment_event = {
   html_url: string
   id: number
   issue_url: string
-  minimized?: t_nullable_issue_comment_minimized | undefined
+  minimized?: (t_issue_comment_minimized | null) | undefined
   node_id: string
-  performed_via_github_app?: t_nullable_integration | undefined
-  pin?: t_nullable_pinned_issue_comment | undefined
+  performed_via_github_app?: (t_integration | null) | undefined
+  pin?: (t_pinned_issue_comment | null) | undefined
   reactions?: t_reaction_rollup | undefined
   updated_at: string
   url: string
@@ -10938,7 +10366,7 @@ export type t_timeline_connected_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -10961,7 +10389,7 @@ export type t_timeline_disconnected_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -11042,7 +10470,7 @@ export type t_timeline_unassigned_issue_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -11113,7 +10541,7 @@ export type t_unassigned_issue_event = {
   event: string
   id: number
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -11124,13 +10552,13 @@ export type t_unlabeled_issue_event = {
   created_at: string
   event: string
   id: number
-  intent?: t_nullable_issue_event_intent | undefined
+  intent?: (t_issue_event_intent | null) | undefined
   label: {
     color: string
     name: string
   }
   node_id: string
-  performed_via_github_app: t_nullable_integration
+  performed_via_github_app: t_integration | null
   url: string
 }
 
@@ -11450,7 +10878,7 @@ export type t_workflow_run = {
   display_title: string
   event: string
   head_branch: string | null
-  head_commit: t_nullable_simple_commit
+  head_commit: t_simple_commit | null
   head_repository: t_minimal_repository
   head_repository_id?: number | undefined
   head_sha: string
@@ -13912,6 +13340,8 @@ export type t_DependabotUpdateRepositoryAccessForOrgRequestBody = {
   repository_ids_to_remove?: number[] | undefined
 }
 
+export type t_UnknownObject = Record<string, unknown>
+
 export type t_GistsCreateRequestBody = {
   description?: string | undefined
   files: Record<
@@ -14127,7 +13557,7 @@ export type t_IssuesCreateRequestBody = {
           }
       )[]
     | undefined
-  milestone?: (string | number | null) | undefined
+  milestone?: (string | null | number) | undefined
   parent_issue_id?: number | undefined
   status?: string | undefined
   title: string | number
@@ -14255,7 +13685,7 @@ export type t_IssuesUpdateRequestBody = {
           }
       )[]
     | undefined
-  milestone?: (string | number | null) | undefined
+  milestone?: (string | null | number) | undefined
   state?: ("open" | "closed" | UnknownEnumStringValue) | undefined
   state_reason?:
     | (
@@ -14268,10 +13698,11 @@ export type t_IssuesUpdateRequestBody = {
       )
     | undefined
   status?: string | undefined
-  title?: (string | number | null) | undefined
+  title?: (string | null | number) | undefined
   type?:
     | (
         | string
+        | null
         | {
             confidence?:
               | ("low" | "medium" | "high" | UnknownEnumStringValue)
@@ -14280,7 +13711,6 @@ export type t_IssuesUpdateRequestBody = {
             suggest?: boolean | undefined
             value?: (string | null) | undefined
           }
-        | null
       )
     | undefined
 }
@@ -14858,14 +14288,14 @@ export type t_ProjectsCreateViewForUserRequestBody = {
 export type t_ProjectsUpdateItemForOrgRequestBody = {
   fields: {
     id: number
-    value: string | number | null
+    value: string | null | number
   }[]
 }
 
 export type t_ProjectsUpdateItemForUserRequestBody = {
   fields: {
     id: number
-    value: string | number | null
+    value: string | null | number
   }[]
 }
 
@@ -15479,7 +14909,9 @@ export type t_ReposSetUserAccessRestrictionsRequestBody = {
 }
 
 export type t_ReposTransferRequestBody = {
-  custom_properties?: Record<string, string | null | string[]> | undefined
+  custom_properties?:
+    | Record<string, string | null | t_UnknownObject[]>
+    | undefined
   new_name?: string | undefined
   new_owner: string
   team_ids?: number[] | undefined
