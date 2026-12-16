@@ -606,9 +606,11 @@ describe("typescript/common/type-builder - unit tests", () => {
     })
   })
 
-  it("emits the null literal type", async () => {
-    const {code} = await getActual(ir.null())
-    expect(code).toBe("declare const x: null")
+  describe("null", () => {
+    it("emits the null literal type", async () => {
+      const {code} = await getActual(ir.null())
+      expect(code).toBe("declare const x: null")
+    })
   })
 
   it("throws if passed a garbage type", async () => {

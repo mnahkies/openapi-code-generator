@@ -40,7 +40,6 @@ describe("typescript/common/schema-builders/zod-v4-schema-builder - unit tests",
   })
 
   // todo: figure out how to deal with imports in the vm
-  // todo: figure out how to deal with imports in the vm
   describe.skip("$ref", () => {
     it("will convert a $ref to a name and emit the referenced type", async () => {
       const ref = ir.ref("/components/schemas/User")
@@ -69,35 +68,6 @@ describe("typescript/common/schema-builders/zod-v4-schema-builder - unit tests",
       )
       await expect(execute({user: {name: "admin"}})).rejects.toThrow("foo")
     })
-  })
-
-  it("accepts only null", async () => {
-    const {execute} = await getActual(ir.null())
-    await expect(execute(null)).resolves.toBeNull()
-    await expect(execute({foo: 1})).rejects.toThrow()
-    await expect(execute("null")).rejects.toThrow()
-  })
-
-  it("preserves an error object when the first union branch requires null", async () => {
-    const {execute} = await getActual(
-      ir.union({
-        schemas: [
-          ir.object({properties: {error: ir.null()}, required: ["error"]}),
-          ir.object({
-            properties: {
-              error: ir.object({
-                properties: {message: ir.string()},
-                required: ["message"],
-              }),
-            },
-            required: ["error"],
-          }),
-        ],
-      }),
-    )
-
-    const failure = {error: {message: "boom"}}
-    await expect(execute(failure)).resolves.toEqual(failure)
   })
 
   describe("numbers", () => {
@@ -1663,6 +1633,57 @@ describe("typescript/common/schema-builders/zod-v4-schema-builder - unit tests",
       await expect(execute("some string")).rejects.toThrow(
         "Invalid input: expected never, received string",
       )
+    })
+  })
+
+  describe("null", () => {
+    it("supports plain null", async () => {
+      const {code, execute} = await getActual(ir.null())
+
+      expect(code).toMatchInlineSnapshot(`"const x = z.null()"`)
+
+      await expect(execute(null)).resolves.toBeNull()
+      await expect(execute({foo: 1})).rejects.toThrow(
+        "Invalid input: expected null, received Object",
+      )
+      await expect(execute("null")).rejects.toThrow(
+        "Invalid input: expected null, received string",
+      )
+    })
+
+    it("handles unions with null", async () => {
+      const {code, execute} = await getActual(
+        ir.union({
+          schemas: [
+            ir.object({
+              properties: {
+                error: ir.null(),
+              },
+              required: ["error"],
+            }),
+            ir.object({
+              properties: {
+                error: ir.object({
+                  properties: {message: ir.string()},
+                  required: ["message"],
+                }),
+              },
+              required: ["error"],
+            }),
+          ],
+        }),
+      )
+
+      expect(code).toMatchInlineSnapshot(`
+        "const x = z.union([
+          z.object({ error: z.null() }),
+          z.object({ error: z.object({ message: z.string() }) }),
+        ])"
+      `)
+
+      await expect(execute({error: {message: "boom"}})).resolves.toEqual({
+        error: {message: "boom"},
+      })
     })
   })
 

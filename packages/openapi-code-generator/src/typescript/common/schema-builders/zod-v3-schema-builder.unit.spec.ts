@@ -39,13 +39,6 @@ describe("typescript/common/schema-builders/zod-v3-schema-builder - unit tests",
     schemaProvider = new FakeSchemaProvider()
   })
 
-  it("accepts only null", async () => {
-    const {execute} = await getActual(ir.null())
-    await expect(execute(null)).resolves.toBeNull()
-    await expect(execute({foo: 1})).rejects.toThrow()
-    await expect(execute("null")).rejects.toThrow()
-  })
-
   describe("numbers", () => {
     it("supports plain number", async () => {
       const {code, execute} = await getActual(ir.number())
@@ -1460,6 +1453,57 @@ describe("typescript/common/schema-builders/zod-v3-schema-builder - unit tests",
       await expect(execute("some string")).rejects.toThrow(
         "Expected never, received string",
       )
+    })
+  })
+
+  describe("null", () => {
+    it("supports plain null", async () => {
+      const {code, execute} = await getActual(ir.null())
+
+      expect(code).toMatchInlineSnapshot(`"const x = z.null()"`)
+
+      await expect(execute(null)).resolves.toBeNull()
+      await expect(execute({foo: 1})).rejects.toThrow(
+        "Expected null, received object",
+      )
+      await expect(execute("null")).rejects.toThrow(
+        "Expected null, received string",
+      )
+    })
+
+    it("handles unions with null", async () => {
+      const {code, execute} = await getActual(
+        ir.union({
+          schemas: [
+            ir.object({
+              properties: {
+                error: ir.null(),
+              },
+              required: ["error"],
+            }),
+            ir.object({
+              properties: {
+                error: ir.object({
+                  properties: {message: ir.string()},
+                  required: ["message"],
+                }),
+              },
+              required: ["error"],
+            }),
+          ],
+        }),
+      )
+
+      expect(code).toMatchInlineSnapshot(`
+        "const x = z.union([
+          z.object({ error: z.null() }),
+          z.object({ error: z.object({ message: z.string() }) }),
+        ])"
+      `)
+
+      await expect(execute({error: {message: "boom"}})).resolves.toEqual({
+        error: {message: "boom"},
+      })
     })
   })
 
