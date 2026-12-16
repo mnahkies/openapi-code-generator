@@ -65,7 +65,22 @@ export class Input implements ISchemaProvider {
     return this.normalizeServers(coalesce(this.loader.entryPoint.servers, []))
   }
 
+  plainSchemaRefs() {
+    return {
+      refs: this.loader.plainSchemaRefs(),
+      isJsonSchema: this.loader.isJsonSchema,
+    }
+  }
+
   allSchemas(): Record<string, IRModel> {
+    if (this.loader.isJsonSchema) {
+      return Object.fromEntries(
+        this.loader
+          .plainSchemaRefs()
+          .map(($ref) => [$ref, this.schema({$ref})]),
+      )
+    }
+
     const allDocuments = this.loader.allDocuments()
 
     const schemas = allDocuments.reduce(

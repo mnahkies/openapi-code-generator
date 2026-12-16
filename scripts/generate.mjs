@@ -26,7 +26,9 @@ const templates = execSync(
   .map((it) => it.trim())
   .filter(Boolean)
 
-const definitions = execSync("find ./integration-tests-definitions -type f")
+const definitions = execSync(
+  "find ./integration-tests-definitions -maxdepth 1 -type f",
+)
   .toString("utf-8")
   .split("\n")
   .map((it) => it.trim())
@@ -44,7 +46,10 @@ Promise.all(
   templates
     .filter((it) => !filteredTemplate || it.includes(filteredTemplate))
     .flatMap((templatePath) =>
-      definitions
+      (path.basename(templatePath) === "typescript-plain"
+        ? ["./integration-tests-definitions/json-schemas"]
+        : definitions
+      )
         .filter(
           (it) => !filteredSpec || path.normalize(it).includes(filteredSpec),
         )
@@ -61,14 +66,18 @@ Promise.all(
   })
 
 async function runSingle(templatePath, input) {
-  const inputType = input.endsWith(".tsp") ? "typespec" : "openapi3"
+  let inputType = input.endsWith(".tsp") ? "typespec" : "openapi3"
+  if (input.includes("json-schemas")) {
+    inputType = "json-schema"
+  }
   const filename = path.basename(input)
   const template = path.basename(templatePath)
 
+  const output = template === "typescript-plain" ? "dist/src" : "src/generated"
   const args = [
     `--input="${input}"`,
     `--input-type=${inputType}`,
-    `--output="integration-tests/${template}/src/generated/${filename}"`,
+    `--output="integration-tests/${template}/${output}/${filename}"`,
     `--template="${template}"`,
     `--schema-builder=${schemaBuilder}`,
   ]

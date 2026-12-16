@@ -32,6 +32,7 @@ type StaticType = keyof typeof staticTypes
 
 export type TypeBuilderConfig = {
   allowAny: boolean
+  refToFilename?: ($ref: string) => string
 }
 
 type IRTypeIntersection = {type: "type-intersection"; types: IRType[]}
@@ -139,13 +140,14 @@ export class TypeBuilder implements ICompilable {
     return getNameFromRef(reference, "t_")
   }
 
-  protected add({$ref}: Reference): string {
-    this.parent?.add({$ref})
-    this.referenced.add($ref)
-
-    const name = this.getTypeNameFromRef({$ref})
-
-    this.imports?.addSingle(name, this.filename, true)
+  private add(reference: Reference): string {
+    const name = this.getTypeNameFromRef(reference)
+    const from = this.config.refToFilename?.(reference.$ref) ?? this.filename
+    this.imports?.addSingle(name, from, true)
+    if (from === this.filename) {
+      this.parent?.add(reference)
+      this.referenced.add(reference.$ref)
+    }
 
     return name
   }

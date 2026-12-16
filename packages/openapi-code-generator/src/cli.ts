@@ -33,14 +33,17 @@ import type {ServerImplementationMethod} from "./templates.types.ts"
 
 const program = new Command()
   .addOption(
-    new Option("-i --input <value>", "input specification to generate from")
+    new Option(
+      "-i --input <value>",
+      "input specification or JSON Schema directory",
+    )
       .env("OPENAPI_INPUT")
       .makeOptionMandatory(),
   )
   .addOption(
     new Option("--input-type <value>", "type of input specification")
       .env("OPENAPI_INPUT_TYPE")
-      .choices(["openapi3", "typespec"] as const)
+      .choices(["openapi3", "typespec", "json-schema"] as const)
       .default("openapi3" as const)
       .makeOptionMandatory(),
   )
@@ -141,7 +144,7 @@ const program = new Command()
   .addOption(
     new Option(
       "--enum-extensibility <value>",
-      "Whether enums should be open to unknown values, or closed. Defaults to open for client templates, and closed for server templates.",
+      "Whether enums should be open to unknown values, or closed. Defaults to open for client templates, and closed for server and plain templates.",
     )
       .env("OPENAPI_ENUM_EXTENSIBILITY")
       .choices(["open", "closed"] as const)

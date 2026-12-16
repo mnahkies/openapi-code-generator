@@ -203,6 +203,9 @@ export class ImportBuilder {
     isAll: boolean,
     isType: boolean,
   ): void {
+    if (this.config.unit?.filename === normalizeToUnix(from)) {
+      return
+    }
     // biome-ignore lint/style/noParameterAssign: normalization
     from = this.normalizeFrom(from)
 

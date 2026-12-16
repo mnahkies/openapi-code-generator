@@ -1,0 +1,177 @@
+import path from "node:path"
+import {describe, expect, it} from "vitest"
+import {testFsAdaptor} from "../../../core/file-system/test-fs-adaptor.ts"
+import {Input} from "../../../core/input.ts"
+import {GenericLoader} from "../../../core/loaders/generic.loader.ts"
+import {OpenapiLoader} from "../../../core/loaders/openapi-loader.ts"
+import {TypespecLoader} from "../../../core/loaders/typespec.loader.ts"
+import {OpenapiValidator} from "../../../core/openapi-validator.ts"
+import {TypescriptEmitter} from "../../common/typescript-emitter.ts"
+import {TypescriptFormatterBiome} from "../../common/typescript-formatter.biome.ts"
+import {generateTypescriptPlainSchema} from "./typescript-plain.generator.ts"
+
+async function generate(
+  files: Record<string, string>,
+  entryPoint = "schemas",
+  fileType: "json-schema" | "openapi3" = "json-schema",
+) {
+  const fs = testFsAdaptor(
+    Object.fromEntries(
+      Object.entries(files).map(([file, data]) => [path.resolve(file), data]),
+    ),
+    path.sep,
+  )
+  const loader = await OpenapiLoader.create(
+    {entryPoint, fileType, titleOverride: undefined},
+    await OpenapiValidator.create(),
+    new GenericLoader(fs),
+    await TypespecLoader.create(),
+  )
+  const input = new Input(loader, {
+    extractInlineSchemas: false,
+    enumExtensibility: "closed",
+  })
+  const formatter = await TypescriptFormatterBiome.createNodeFormatter()
+  const emitter = new TypescriptEmitter(fs, formatter, {
+    allowUnusedImports: false,
+    destinationDirectory: "/dist/",
+  })
+
+  await generateTypescriptPlainSchema({
+    enableRuntimeResponseValidation: false,
+    enableTypedBasePaths: false,
+    filenameConvention: "snake-case",
+    groupingStrategy: "none",
+    serverImplementationMethod: "type",
+    input,
+    emitter,
+    schemaBuilder: "zod-v4",
+    compilerOptions: {},
+    allowAny: false,
+    isEsmProject: true,
+  })
+
+  return new Map(
+    [...fs.files].map(([file, content]) => [
+      file.replaceAll("\\", "/"),
+      content,
+    ]),
+  )
+}
+
+describe("generateTypescriptPlainSchema", () => {
+  it("exports component schemas even when no operation uses them", async () => {
+    const files = await generate(
+      {
+        "api.json": JSON.stringify({
+          openapi: "3.1.0",
+          info: {title: "Test", version: "1"},
+          paths: {},
+          components: {
+            schemas: {
+              A: {type: "array", items: {$ref: "#/components/schemas/Item"}},
+              Item: {type: "string"},
+              Unused: {type: "integer"},
+            },
+          },
+        }),
+      },
+      "api.json",
+      "openapi3",
+    )
+    const code = files.get("/dist/schemas.ts")
+    expect(code).toContain("export type t_Unused = number")
+    expect(code).toContain("export const s_A = z.array(s_Item)")
+    expect(code).not.toContain('from "./schemas')
+  })
+
+  it("walks directories and resolves local and external JSON pointers", async () => {
+    const files = await generate({
+      "schemas/nested/shared.yaml":
+        "type: object\n$defs:\n  Id:\n    type: string\n",
+      "schemas/order.json": JSON.stringify({
+        type: "object",
+        properties: {
+          id: {$ref: "nested/shared.yaml#/$defs/Id"},
+          count: {$ref: "#/$defs/Count"},
+        },
+        $defs: {Count: {type: "integer"}},
+      }),
+      "schemas/unrelated.yml": "type: boolean",
+      "schemas/readme.txt": "ignored",
+    })
+    expect(files.get("/dist/shared.ts")).toContain("export type t_Id = string")
+    expect(files.get("/dist/order.ts")).toContain('from "./shared.ts"')
+    expect(files.get("/dist/order.ts")).toContain(
+      "export type t_Count = number",
+    )
+    expect(files.get("/dist/unrelated.ts")).toContain(
+      "export type t_unrelated = boolean",
+    )
+  })
+
+  it("keeps the fallback for arrays without items in the same module", async () => {
+    const files = await generate({"schemas/list.json": '{"type":"array"}'})
+    expect(files.get("/dist/list.ts")).toContain("export type t_UnknownObject")
+    expect(files.get("/dist/list.ts")).not.toContain('from "./generation')
+  })
+
+  it("rejects colliding output names", async () => {
+    await expect(
+      generate({"schemas/a/item.json": "{}", "schemas/b/item.json": "{}"}),
+    ).rejects.toThrow("Conflicting schema name")
+  })
+
+  it("rejects circular aliases", async () => {
+    await expect(generate({"schemas/a.json": '{"$ref":"#"}'})).rejects.toThrow(
+      "Circular $ref alias",
+    )
+  })
+
+  it("loads referenced files and avoids self imports", async () => {
+    const files = await generate(
+      {
+        "schemas/address.json":
+          '{"type":"object","properties":{"street":{"type":"string"}}}',
+        "schemas/user.json":
+          '{"type":"object","properties":{"name":{"type":"string"},"address":{"$ref":"./address.json"},"self":{"$ref":"#"}}}',
+      },
+      "schemas/user.json",
+    )
+    expect(files.get("/dist/user.ts")).toMatchInlineSnapshot(`
+      "/** AUTOGENERATED - DO NOT EDIT **/
+      /* tslint:disable */
+      /* eslint-disable */
+
+      import { z } from "zod/v4"
+      import { s_address, type t_address } from "./address.ts"
+
+      export type t_user = {
+        address?: t_address
+        name?: string
+        self?: t_user
+      }
+
+      export const s_user: z.ZodType<t_user> = z.object({
+        name: z.string().optional(),
+        address: s_address.optional(),
+        self: z.lazy(() => s_user.optional()),
+      })
+      "
+    `)
+    expect(files.get("/dist/address.ts")).toMatchInlineSnapshot(`
+      "/** AUTOGENERATED - DO NOT EDIT **/
+      /* tslint:disable */
+      /* eslint-disable */
+
+      import { z } from "zod/v4"
+
+      export type t_address = {
+        street?: string
+      }
+
+      export const s_address = z.object({ street: z.string().optional() })
+      "
+    `)
+  })
+})

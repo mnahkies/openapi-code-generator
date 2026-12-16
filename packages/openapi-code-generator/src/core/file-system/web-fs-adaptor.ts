@@ -33,6 +33,18 @@ export class WebFsAdaptor implements IFsAdaptor {
     return this.files.has(path)
   }
 
+  async isDir(path: string) {
+    const prefix = this.pathJoin(path, "/")
+    return Array.from(this.files.keys()).some((it) => it.startsWith(prefix))
+  }
+
+  async readDir(path: string) {
+    const prefix = this.pathJoin(path, "/")
+    return Array.from(this.files.keys()).filter((file) =>
+      file.startsWith(prefix),
+    )
+  }
+
   async mkDir() {
     /*noop*/
   }

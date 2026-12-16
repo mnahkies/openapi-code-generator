@@ -195,7 +195,8 @@ export class JoiBuilder extends AbstractSchemaBuilder<
   }
 
   protected optional(schema: string): string {
-    return schema
+    // Named schemas are required at the root. Override that for optional properties.
+    return schema.startsWith("s_") ? `${schema}.optional()` : schema
   }
 
   protected required(schema: string, hasDefaultValue: boolean): string {
