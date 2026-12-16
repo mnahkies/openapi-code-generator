@@ -30,7 +30,7 @@ export abstract class AbstractFetchClient {
     opts: RequestInit,
     timeout: number | undefined = this.defaultTimeout,
   ): Promise<R> {
-    // main abort controller that will be returned to the caller
+    // main abort controller - combines request timeout, and `opts.signal` if provided
     const cancelRequest = new AbortController()
 
     // if a timeout is provided, set a timeout signal and connect to main abort controller

@@ -5,10 +5,13 @@ description: Explanation of how to use the code generator in projects using ESM
 
 # ESM Support
 
-The generated code should work with projects using ESM and modern versions of nodejs.
+ESM projects are supported by the generated code. There are minor changes to the code output
+compared to CommonJS projects to make it compatible with ESM.
 
-It will try to detect this from the `package.json` file, based on whether the `type` field is set to `module`.
-You can override this by passing the `--ts-is-esm-project <bool>` flag to the code generator,
+Whether to output ESM compatible code is auto-detected from your `package.json` file, based on
+whether the `type` field is set to `module`.
+
+You can override this detection by passing the `--ts-is-esm-project <bool>` flag to the code generator,
 or using the `OPENAPI_TS_IS_ESM_PROJECT` environment variable.
 
 ## Project Configuration
@@ -41,21 +44,20 @@ and have rewriteRelativeImportExtensions set to true.
 
 ## How does it work?
 
-The code generator CLI itself, and the runtime packages still ship as CommonJS modules.
-However, NodeJS supports loading CommonJS from either ESM or CommonJS contexts (ref: [interoperability-with-commonjs](https://nodejs.org/api/esm.html#interoperability-with-commonjs))
+Both the runtime packages, and the CLI itself are published as dual ESM/CommonJS builds using [tsdown](https://tsdown.dev/)
 
-This means you can run the generator, and import the runtime code from both ESM and CommonJS projects.
+When generating code for an ESM project, the main change in behavior is that file extensions will be included in relative imports.
 
-We do have to change one thing in the generated code, for it to work with ESM, and that's including file extensions in imports.
+With the compiler options above, TypeScript rewrites the extensions when emitting JavaScript.
 
-Eg:
+Eg: the CommonJS output:
 ```typescript
 import {
   // schema names
 } from "./schemas"
 ```
 
-Becomes
+Becomes ESM output:
 ```typescript
 import {
   // schema names

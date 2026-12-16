@@ -17,8 +17,6 @@ Runtime request parameter validation is not currently supported.
 
 See [integration-tests/typescript-fetch](https://github.com/mnahkies/openapi-code-generator/tree/main/integration-tests/typescript-fetch) for more samples.
 
-Dependencies:
-
 ### Install dependencies
 First install the CLI and the required runtime packages to your project:
 ```sh npm2yarn
@@ -34,12 +32,7 @@ See also [quick start](../../getting-started/quick-start) guide
 </Callout>
 
 ### Run generation
-<Tabs items={["OpenAPI3", "Typespec"]}>
-
-  <Callout emoji="💡">
-    Experimental support for runtime response validation is available behind the `--enable-runtime-response-validation`
-    flag.
-  </Callout>
+<Tabs items={["OpenAPI 3", "TypeSpec"]}>
 
   <Tabs.Tab>
     ```sh npm2yarn
@@ -68,7 +61,9 @@ See also [quick start](../../getting-started/quick-start) guide
 Running the above will output these files into `./src/clients/some-service`:
 
 - `./client.ts`: exports a class `ApiClient` that implements methods for calling each endpoint
-- `./models.ts`: exports typescript types
+- `./models.ts`: exports TypeScript types
+
+When runtime response validation is enabled, there will also be:
 - `./schemas.ts`: exports runtime parsers using the chosen `schema-builder` (by default, using `zod`)
 
 Once generated usage should look something like this:
@@ -100,9 +95,16 @@ const body = await res.json()
 console.log(`id is: ${body.id}`)
 ```
 
+### Enabling runtime response validation
+
+To enable runtime validation on responses pass the `--enable-runtime-response-validation` flag. By
+default, this uses `zod@4`. The schemas are output to `schemas.ts`
+
+The correct schema is matched based on the status code, and parsed against when `response.json()` is called.
+
 ### Escape Hatches - raw `RequestInit` handling
-For most JSON based API's you shouldn't need to reach for this, but there are sometime situations where the
-code generation tooling doesn't support something you need (see also [roadmap](/overview/roadmap) / [compatibility](/overview/compatibility)).
+For most JSON based API's you shouldn't need to reach for this, but there are sometimes situations where the
+code generation doesn't support something you need (see also [roadmap](/overview/roadmap) / [compatibility](/overview/compatibility)).
 
 To account for these situations, we accept a raw `RequestInit` on client methods, that can be used
 to override any of the request configuration.

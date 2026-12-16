@@ -56,7 +56,7 @@ and maintainable.
 It also has the advantage of giving a name to things, that can be used in the generated code,
 and avoid generating duplicate code.
 
-If you can't use `$ref` easily, there is also the option to [extract-inline-schemas](./concepts/extract-inline-schemas)
+If you can't use `$ref` easily, there is also the option to [extract-inline-schemas](/guides/concepts/extract-inline-schemas)
 which will generate names to avoid inline types, but it won't save you from duplicate code.
 
 Example:
@@ -77,57 +77,70 @@ paths:
 components:
   schemas:
     TodoList:
+      type: object
       properties:
-         ...
+        name:
+          type: string
 ```
 
-## Compose `$ref`s using `allOf` / `anyOf`
-You can create union and intersection types using `allOf` and `anyOf`
+## Compose schemas with `oneOf`, `anyOf` and `allOf`
 
-**Union Types**
-Using `anyOf` we can combine types / schemas into unions.
+Both `oneOf` and `anyOf` produce TypeScript unions. Use a required field with a different
+literal value on each branch so callers can narrow the type. For example, in OpenAPI 3.1:
+
 ```yaml
 components:
   schemas:
     Apple:
       type: object
+      required: [kind]
+      properties:
+        kind: {type: string, const: apple}
     Pear:
       type: object
+      required: [kind]
+      properties:
+        kind: {type: string, const: pear}
     Fruit:
-      anyOf:
+      oneOf:
         - $ref: "#/components/schemas/Apple"
         - $ref: "#/components/schemas/Pear"
-```
-Produces something like:
-```typescript
-export type Apple = {}
-export type Pear = {}
-export type Fruit = Apple | Pear
+      discriminator:
+        propertyName: kind
+        mapping:
+          apple: "#/components/schemas/Apple"
+          pear: "#/components/schemas/Pear"
 ```
 
-**Intersection Types**
-Using `allOf` of we can combine types / schemas into intersection types. This is often
-handy for "extending" a type with additional properties
+The generated `t_Fruit` is a discriminated union of `t_Apple` and `t_Pear`. In OpenAPI 3.0, use a
+single-value enum such as `enum: [apple]` in place of `const: apple`.
+
+The use of `discriminator` is optional, but can improve runtime performance, and better communicate the intent.
+
+Use `allOf` to combine schemas as intersection types. This is often
+handy for "extending" a type with additional properties:
+
 ```yaml
 components:
   schemas:
     Profile:
       type: object
+      required: [name]
       properties:
-        ...
-
+        name: {type: string}
     FullProfile:
-      type: object
       allOf:
         - $ref: "#/components/schemas/Profile"
         - type: object
+          required: [id]
           properties:
-            ...
+            id: {type: integer}
 ```
+
 Produces something like:
 ```typescript
-export type Profile = {}
-export type FullProfile = Profile & {}
+export type Profile = {name: string}
+export type FullProfile = Profile & {id: number}
 ```
 
 ## Use validation constraints where sensible
@@ -157,7 +170,7 @@ See [compatibility table](../overview/compatibility#schema-object) for an idea o
 
 ## Use a clear `info.title`
 
-The root `info.title` property is used to name the generated client. Using a name like:
+The root `info.title` property is used to name generated client classes. Using a name like:
 ```yaml
 info:
   title: Awesome Service
@@ -166,4 +179,4 @@ info:
 Will output a class `AwesomeServiceClient`
 
 If you can't modify the title, you can use `--override-specification-title "Some Other Title"`
-to workaround.
+to override the generated name.
