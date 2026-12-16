@@ -8,10 +8,10 @@ import {Callout, Tabs} from 'nextra/components'
 # Using the `typescript-angular` template
 
 <Callout type="warning" emoji="⚠️">
-  this is the least battle tested of the templates and most likely to have critical bugs
+  This template has less test coverage than Fetch and Axios. Test the generated service against your API.
 </Callout>
 
-The `typescript-angular` template outputs a client SDK based on the [Angular HttpClient](https://angular.io/api/common/http/HttpClient) that gives the following:
+The `typescript-angular` template outputs a client SDK based on the [Angular HttpClient](https://angular.dev/api/common/http/HttpClient) that gives the following:
 - Typed methods to call each endpoint returning an [RxJS Observable](https://rxjs.dev/guide/observable)
 
 It does not yet support runtime validation/parsing - compile time type safety only at this stage.
@@ -28,7 +28,7 @@ See also [quick start](../../getting-started/quick-start) guide
 
 ### Run generation
 
-<Tabs items={["OpenAPI3", "Typespec"]}>
+<Tabs items={["OpenAPI 3", "TypeSpec"]}>
 
   <Tabs.Tab>
     ```sh npm2yarn
@@ -36,8 +36,7 @@ See also [quick start](../../getting-started/quick-start) guide
       --input ./openapi.yaml \
       --input-type openapi3 \
       --output ./src/app/clients/some-service \
-      --template typescript-angular \
-      --schema-builder zod-v4
+      --template typescript-angular
     ```
   </Tabs.Tab>
   <Tabs.Tab>
@@ -46,8 +45,7 @@ See also [quick start](../../getting-started/quick-start) guide
       --input ./typespec.tsp \
       --input-type typespec \
       --output ./src/app/clients/some-service \
-      --template typescript-angular \
-      --schema-builder zod-v4
+      --template typescript-angular
     ```
   </Tabs.Tab>
 </Tabs>
@@ -57,35 +55,45 @@ Running the above will output these files into `./src/app/clients/some-service`:
 
 - `./api.module.ts`: exports a class `ApiModule` as an `NgModule`
 - `./client.service.ts`: exports a class `ApiClient` as injectable Angular service
-- `./models.ts`: exports typescript types
-- `./schemas.ts`: exports runtime parsers using the chosen `schema-builder` (by default, using `zod`)
+- `./models.ts`: exports TypeScript types
 
-Once generated usage should look something like this:
+### Configure dependency injection
+
+Import `ApiModule` and provide both Angular's HTTP client and the client configuration.
+For example, in an application using NgModules:
 
 ```typescript
-// Root Angular module
+import {provideHttpClient} from "@angular/common/http"
+import {NgModule} from "@angular/core"
+import {ApiModule} from "./clients/some-service/api.module"
+import {ApiClientConfig} from "./clients/some-service/client.service"
+
 @NgModule({
-  declarations: [AppComponent],
-  imports: [BrowserModule, AppRoutingModule, ApiModule],
-  providers: [],
-  bootstrap: [AppComponent],
+  imports: [ApiModule],
+  providers: [
+    provideHttpClient(),
+    {provide: ApiClientConfig, useValue: {basePath: "http://localhost:8080", defaultHeaders: {}}},
+  ],
 })
 export class AppModule {}
+```
 
+And then consume in a component/service, etc:
+```typescript
 @Component({
-  selector: "app-root",
-  templateUrl: "./app.component.html",
-  styleUrls: ["./app.component.css"],
+    selector: "app-root",
+    templateUrl: "./app.component.html",
+    styleUrls: ["./app.component.css"],
 })
 export class AppComponent {
-  // inject into your component
-  constructor(client: ApiClient) {
-    client.updateTodoListById({listId: "1", requestBody: {name: "Foo"}}).subscribe((next) => {
-      if (next.status === 200) {
-        // TODO: body is currently incorrectly `unknown` here
-        console.log(next.body.id)
-      }
-    })
-  }
+    // inject into your component
+    constructor(client: ApiClient) {
+        client.updateTodoListById({listId: "1", requestBody: {name: "Foo"}}).subscribe((next) => {
+            if (next.status === 200) {
+                // TODO: body is currently incorrectly `unknown` here
+                console.log(next.body.id)
+            }
+        })
+    }
 }
 ```

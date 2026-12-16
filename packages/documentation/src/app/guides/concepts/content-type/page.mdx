@@ -23,7 +23,7 @@ across both requests and responses.
 
 Additionally, specialized JSON `Content-Type` are supported such as `application/merge-patch+json`
 and `application/scim+json`, and the clients will send the exact `Content-Type` as defined in your
-openapi specification.
+OpenAPI specification.
 
 Eg: if `application/json;okta-version=1.0.0` is defined as the request body media type, this exact
 string will be sent to the server in the `Content-Type` header.
@@ -49,9 +49,9 @@ However, to quote [whatwg](https://url.spec.whatwg.org/#application/x-www-form-u
 
 It's a format rife with issues, and undefined behavior. It's strongly recommended that you use `application/json`
 instead where possible, and limit the usage of `application/x-www-form-urlencoded` to endpoints that are handling
-plain html forum submissions, with a flat schema structure. This should largely avoid the undefined behavior.
+plain HTML form submissions, with a flat schema structure. This should largely avoid the undefined behavior.
 
-See the test suite at [url-search-param.spec.ts](https://github.com/mnahkies/openapi-code-generator/blob/main/packages/typescript-common-runtime/src/request-bodies/url-search-params.spec.ts)
+See the test suite at [url-search-params.spec.ts](https://github.com/mnahkies/openapi-code-generator/blob/main/packages/typescript-common-runtime/src/request-bodies/url-search-params.spec.ts)
 for details of how the `style` and `explode` properties of encoding impact serialization of request bodies in the client templates.
 
 Briefly:
@@ -76,14 +76,14 @@ by the server templates. Full support is expected to land soon.
 
 ## `multipart/form-data`
 
-🚫 Not yet supported. Coming soon.
+🚫 Not yet supported. For a single file, consider `application/octet-stream`.
 
 ## `application/octet-stream`
 
 | Template           | Supported |                                                                           Notes |
 |:-------------------|:---------:|--------------------------------------------------------------------------------:|
 | typescript-angular |     ✅     |                                Uses `Blob` for request bodies and response data |
-| typescript-axios   |     ✅     |                         Uses `Blob` for request bodies, and response `res.data` |
+| typescript-axios   |     ✅     |                         Enable runtime response validation for automatic binary response conversion |
 | typescript-express |     ✅     |                              Parses request bodies to `Blob`, serializes `Blob` |
 | typescript-fetch   |     ✅     | Pass a `Blob` for request bodies, access using `res.blob()` for response bodies |
 | typescript-koa     |     ✅     |                              Parses request bodies to `Blob`, serializes `Blob` |
@@ -112,7 +112,7 @@ It's possible for endpoints to define multiple acceptable `Content-Type` for the
 Currently, the code generation does not support selecting between these at runtime, but rather picks the best supported
 one and generates code for that.
 
-Its planned to improve this in future, by using the `Accept` header for true content negotiation across all supported
+It’s planned to improve this in the future, by using the `Accept` header for true content negotiation across all supported
 media types, and some way to qualify the content type of the request body when making client calls.
 
 ## Other formats

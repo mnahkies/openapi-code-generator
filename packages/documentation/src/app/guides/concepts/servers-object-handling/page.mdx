@@ -25,13 +25,15 @@ This is fully supported, including placeholder/variable substitution, and overri
 
 Consider an example servers block:
 ```yaml
+info:
+  title: My Api
 servers:
   - url: '{protocol}://{host}:{port}'
     variables:
       host:
         default: localhost
       protocol:
-        enum: [http, https]
+        enum: [ http, https ]
         default: http
       port:
         default: '8080'
@@ -39,37 +41,38 @@ servers:
 
 It defines a single server, with three variables.
 
-This will generate a `ApiClientServers` object that you can use to create a `basePath` like so:
+The name is derived from `info.title`, as `TitleCase`. Eg: a title of `My Api` would become `MyApiServers`
+
 ```typescript
-const client = new ApiClient({
+const client = new MyApi({
 // basePath will be https://localhost:80
-basePath: ApiClientServers
-  .server("{protocol}://{host}:{port}") // the url template determines the build function
-  .build(
-    "https", // string literal union to form the enum
-    undefined, // pass undefined to take the default
-    "80", // override defaults
-  )
+  basePath: MyApiServers
+    .server("{protocol}://{host}:{port}") // the url template determines the build function
+    .build(
+      "https", // string literal union to form the enum
+      undefined, // pass undefined to take the default
+      "80", // override defaults
+    )
 })
 ```
 
 If you pass no args to build, the defaults from the specification are used:
 ```typescript
-const client = new ApiClient({
+const client = new MyApi({
 // basePath will be http://localhost:8080
-basePath: ApiClientServers
-  .server("{protocol}://{host}:{port}")
-  .build()
+  basePath: MyApiServers
+    .server("{protocol}://{host}:{port}")
+    .build()
 })
 ```
 
 You can also take the default (first) server like so:
 ```typescript
-const client = new ApiClient({
+const client = new MyApi({
 // basePath will be http://localhost:8080
-basePath: ApiClientServers
-  .server()
-  .build()
+  basePath: MyApiServers
+    .server()
+    .build()
 })
 ```
 
@@ -90,29 +93,29 @@ When overrides are specified, an additional `basePath` positional argument will 
 to the first overridden `server` with default placeholder values.
 
 ```typescript
-export class ApiClient {
-    async uploadAttachment(
+export class MyApi {
+  async uploadAttachment(
     p: { ... },
     // Overridden server param
     basePath:
-      | Server<"uploadAttachment_ApiClient">
-      | string = ApiClientServers.operations
+      | Server<"uploadAttachment_MyApi">
+      | string = MyApiServers.operations
       .uploadAttachment()
       .build(),
     timeout?: number,
     opts: RequestInit = {},
   ): Promise<Res<202, void>> {
-    ...
+  ...
   }
 }
 ```
 
-As you can see the overrides for each operation are exposed as `ApiClientServers.operations.<operationId>()` following
+As you can see the overrides for each operation are exposed as `MyApiServers.operations.<operationId>()` following
 the same pattern as the root servers.
 
 ## Mandatory Variables
-Sometimes there are variables in urls that you can't provide a reasonable default for. A prime example would be
-an organization slug, eg: `https://api.myOrg.someSaas.com`
+Sometimes there are variables in URLs that you can't provide a reasonable default for. A prime example would be
+an organization slug, eg: `https://api.my-org.some-saas.com`
 
 Whilst the specification doesn't specifically discuss a concept of mandatory variables, we allow these using one
 of two methods:
@@ -122,10 +125,10 @@ of two methods:
 A warning will be emitted if you omit the variable entirely, so its suggested you use a default of `""` for
 this scenario.
 
-Regardless, any unconsumed/unused variables will trigger an error with the intention of picking up on typos.
+Any unconsumed/unused variables will trigger an error with the intention of picking up on typos.
 
 ## Configuration
-This behavior is optional, and be turned off by passing:
+This behavior can be disabled with the following option.
 ```
 --enable-typed-base-paths=false
 ```

@@ -3,11 +3,11 @@ title: typescript-axios
 description: Generate a strongly-typed axios client SDK with typed methods for each endpoint and optional runtime response validation for your OpenAPI or TypeSpec definitions.
 ---
 
-import {Callout, Tabs} from 'nextra/components'
+import {Tabs} from 'nextra/components'
 
 # Using the `typescript-axios` template
 
-The `typescript-axios` template outputs a client SDK based on the [axios](https://www.npmjs.com/package/axios) that gives the following:
+The `typescript-axios` template outputs a client SDK based on [axios](https://www.npmjs.com/package/axios) that gives the following:
 
 - Typed methods to call each endpoint
 - Optionally, runtime response validation
@@ -29,12 +29,7 @@ npm i --save axios @nahkies/typescript-axios-runtime
 See also [quick start](../../getting-started/quick-start) guide
 
 ### Run generation
-<Tabs items={["OpenAPI3", "Typespec"]}>
-
-  <Callout emoji="💡">
-    Experimental support for runtime response validation is available behind the `--enable-runtime-response-validation`
-    flag.
-  </Callout>
+<Tabs items={["OpenAPI 3", "TypeSpec"]}>
 
   <Tabs.Tab>
     ```sh npm2yarn
@@ -42,8 +37,7 @@ See also [quick start](../../getting-started/quick-start) guide
       --input ./openapi.yaml \
       --input-type openapi3 \
       --output ./src/clients/some-service \
-      --template typescript-axios \
-      --schema-builder zod-v4
+      --template typescript-axios
     ```
   </Tabs.Tab>
   <Tabs.Tab>
@@ -52,8 +46,7 @@ See also [quick start](../../getting-started/quick-start) guide
       --input ./typespec.tsp \
       --input-type typespec \
       --output ./src/clients/some-service \
-      --template typescript-axios \
-      --schema-builder zod-v4
+      --template typescript-axios
     ```
   </Tabs.Tab>
 </Tabs>
@@ -63,7 +56,9 @@ See also [quick start](../../getting-started/quick-start) guide
 Running the above will output these files into `./src/clients/some-service`:
 
 - `./client.ts`: exports a class `ApiClient` that implements methods for calling each endpoint
-- `./models.ts`: exports typescript types
+- `./models.ts`: exports TypeScript types
+
+When runtime response validation is enabled, there will also be:
 - `./schemas.ts`: exports runtime parsers using the chosen `schema-builder` (by default, using `zod`)
 
 Once generated usage should look something like this:
@@ -92,9 +87,20 @@ const res = await client.createTodoListItem({
 console.log(`id is: ${res.data.id}`)
 ```
 
+### Enabling runtime response validation
+
+To enable runtime validation on responses pass the `--enable-runtime-response-validation` flag. By
+default, this uses `zod@4`. The schemas are output to `schemas.ts`
+
+The first 2xx response schema will be used for successful responses, falling back to the default schema
+if none are defined.
+
+Error responses are not validated at runtime, or typesafe, for the `axios` template, as they are thrown
+as exceptions.
+
 ### Escape Hatches - raw `AxiosRequestConfig` handling
-For most JSON based API's you shouldn't need to reach for this, but there are sometime situations where the
-code generation tooling doesn't support something you need (see also [roadmap](/overview/roadmap) / [compatibility](/overview/compatibility)).
+For most JSON based API's you shouldn't need to reach for this, but there are sometimes situations where the
+code generation doesn't support something you need (see also [roadmap](/overview/roadmap) / [compatibility](/overview/compatibility)).
 
 To account for these situations, we accept a raw `AxiosRequestConfig` on client methods, that can be used
 to override any of the request configuration.
@@ -102,7 +108,7 @@ to override any of the request configuration.
 Additionally, the result is a normal `AxiosResponse` exposing all available properties.
 
 ```typescript
-const res = await client.createTodoListItem({/**/}, undefined, {
+const res = await client.createTodoListItem({}, undefined, {
   maxRedirects: 1
   // all axios request configuration can be overridden here
 })

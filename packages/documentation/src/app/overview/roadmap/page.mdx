@@ -20,13 +20,8 @@ These are broadly speaking the known blockers to doing the first v1 release.
 <Steps>
   ### Support multipart/form-data (file uploads)
 
-  Currently only `application/json`, `text/plain`, and `application/x-www-form-urlencoded`
-  request bodies are supported properly.
-
-  This is particularly problematic when wanting to upload files, such as images
-  or videos.
-
-  Adding `multipart/form-data` support will aim to solve this.
+  You can already upload a binary body using [`application/octet-stream`](/guides/concepts/content-type#applicationoctet-stream).
+  Multipart support would allow files and other fields to travel together in one request.
 
   ref: https://spec.openapis.org/oas/v3.1.1.html#considerations-for-file-uploads
 
@@ -53,8 +48,8 @@ These are broadly speaking the known blockers to doing the first v1 release.
 
   ### Fix interpretation of `readOnly` / `writeOnly`
 
-  The meaning of these attributes was incorrectly interpreted and implemented. Changing this will
-  be a breaking change, so this should be revisited prior to v1.
+  The generator currently ignores these attributes. Supporting separate request and response
+  types could change generated interfaces, so this should be revisited before v1.
 
   ### Clean up / rethink CLI options
 
@@ -98,9 +93,9 @@ release. There's a decent chance that many of these will beat a v1 release still
 
   Could we leverage examples to create fixture factories?
 
-  ### Support Security Schemas
+  ### Support Security Schemes
 
-  At the moment we ignore security schemas, and expect the user to handle this themselves
+  At the moment we ignore security schemes, and expect the user to handle this themselves
   out of band of the code generation.
 
   For example by mounting a custom authentication middleware for Koa servers, or passing
