@@ -1,18 +1,19 @@
 ---
-title: OpenAPI 3.2.x Compatibility
+title: OpenAPI v3.2.x Compatibility
 description: Detailed compatibility tables showing which changes from OpenAPI 3.2.x specification are supported by the code generator, with notes on implementation status and limitations.
 ---
 
-# OpenAPI v3.2.x. Compatibility
+# OpenAPI v3.2.x Compatibility
 
-The OpenAPI v3.2.1 is the most recent version of the OpenAPI specification at the time of writing.
+OpenAPI v3.2.1 is the most recent version of the OpenAPI specification at the time of writing.
 This page aims to document the state of support for OpenAPI v3.2.1 in the code generator.
 
-## ✅ HTTP `Query` Method
+## ✅ HTTP `QUERY` Method
 
-- Supported, requires a recent patch release of nodejs v20 or higher
+Generated clients can send `QUERY` requests. Generated Express and Koa servers require
+Node.js 22.2.0 or later to handle them.
 
-## 🚫 `additionalOperations` (custom http methods)
+## 🚫 `additionalOperations` (custom HTTP methods)
 
 - Not supported. Needs investigation.
 
@@ -34,9 +35,10 @@ Reference: [Sequential Media Types](https://learn.openapis.org/specification/med
 
 ## 🚫 Security Enhancements
 
-As documented on [../](compatibility tables), we don't currently support the `security` object. For most
-use-cases you can either do this out of band, or emulate using `header` parameters. We'll aim to better
-support this soon.
+As documented in the [compatibility tables](/overview/compatibility), the generator doesn't yet
+support the `security` object.
+
+In most cases, you can handle authentication outside the generated code or use `header` parameters.
 
 ## Out of scope / Not applicable
 
@@ -45,14 +47,14 @@ support this soon.
 Reference: [Enhanced Tags](https://learn.openapis.org/specification/tags)
 
 - Not yet supported, neither are `x-displayName` / `x-tagGroups` extension properties it supersedes
-- Likely be supported in future for better organization of output code, but largely irrelevant to code-gen
+- Future support will likely focus on using tags to organize generated code.
 
 ### Better Examples and Documentation
 
 Reference: [Providing Documentation and Examples](https://learn.openapis.org/specification/docs)
 
 - Largely out of scope for code-generation
-- Likely start supporting the server `name` field in the future, when typed server configuration is enabled.
+- We'll likely later support the server `name` field, when typed server configuration is enabled.
 
 ## References
 
