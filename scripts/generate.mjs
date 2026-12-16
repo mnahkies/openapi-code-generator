@@ -42,7 +42,7 @@ const filteredTemplate = config.template
 const filteredSpec = config.spec ? path.normalize(config.spec) : undefined
 
 console.info("filters", {filteredTemplate, filteredSpec})
-const jobs = templates
+const jobsIterator = templates
   .filter((it) => !filteredTemplate || it.includes(filteredTemplate))
   .flatMap((templatePath) =>
     definitions
@@ -54,7 +54,7 @@ const jobs = templates
   .values()
 
 async function worker() {
-  for (const {templatePath, input} of jobs) {
+  for (const {templatePath, input} of jobsIterator) {
     await runSingle(templatePath, input)
   }
 }
