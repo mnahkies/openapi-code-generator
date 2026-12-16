@@ -7,7 +7,9 @@ import {
 describe("core/loaders/generic.loader", () => {
   describe("headersForRemoteUri", () => {
     const possibleHeaders = {
-      "127.0.0.1": [{name: "Authorization", value: "Bearer bare-ip-address"}],
+      "http://127.0.0.1": [
+        {name: "Authorization", value: "Bearer bare-ip-address"},
+      ],
       "https://example.com/specific-path.yaml": [
         {name: "Authorization", value: "Bearer specific-path"},
       ],
@@ -48,6 +50,17 @@ describe("core/loaders/generic.loader", () => {
     it("doesn't match other paths from a strictly specified uri", () => {
       const actual = headersForRemoteUri(
         "https://example.com/other-path.yaml",
+        possibleHeaders,
+      )
+
+      const expected: [string, string][] = []
+
+      expect(Array.from(actual.entries())).toEqual(expected)
+    })
+
+    it("doesn't match arbitrary substrings", () => {
+      const actual = headersForRemoteUri(
+        "https://example.com/other-path.yaml?query=https://example.com/specific-path.yaml",
         possibleHeaders,
       )
 
