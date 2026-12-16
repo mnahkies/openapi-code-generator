@@ -1,11 +1,19 @@
+import path from "node:path"
 import {describe, expect, it} from "vitest"
 import {
   boolParser,
   optionalBoolParser,
   remoteSpecRequestHeadersParser,
+  resolveOutputPath,
 } from "./cli-utils.ts"
 
 describe("core/cli-utils", () => {
+  it("uses the same project directory for absolute and relative output paths", () => {
+    const absolute = path.join(process.cwd(), "project", "src")
+    expect(resolveOutputPath("project/src")).toBe(absolute)
+    expect(resolveOutputPath(absolute)).toBe(absolute)
+  })
+
   describe("optionalBoolParser", () => {
     it.each([
       ["true", true],

@@ -1,7 +1,12 @@
+import path from "node:path"
 import readline from "node:readline"
 import {InvalidArgumentError} from "@commander-js/extra-typings"
 import {z} from "zod/v4"
 import {logger} from "./logger.ts"
+
+export function resolveOutputPath(output: string): string {
+  return path.resolve(output)
+}
 
 export const optionalBoolParser = (arg: string): boolean | undefined => {
   const TRUTHY_VALUES = ["true", "1", "on"]

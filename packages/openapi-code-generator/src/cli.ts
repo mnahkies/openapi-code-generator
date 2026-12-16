@@ -7,13 +7,13 @@ if (Reflect.has(nodeModule, "setSourceMapsSupport")) {
   nodeModule.setSourceMapsSupport(true)
 }
 
-import path from "node:path"
 import {Command, Option} from "@commander-js/extra-typings"
 import {
   boolParser,
   optionalBoolParser,
   promptContinue,
   remoteSpecRequestHeadersParser,
+  resolveOutputPath,
 } from "./core/cli-utils.ts"
 import {NodeFsAdaptor} from "./core/file-system/node-fs-adaptor.ts"
 import type {OperationGroupStrategy} from "./core/input.ts"
@@ -249,7 +249,7 @@ async function main() {
     },
   )
 
-  const outputPath = path.join(process.cwd(), config.output)
+  const outputPath = resolveOutputPath(config.output)
 
   const formatterOptions = await loadTypescriptFormatterConfig(
     outputPath,
