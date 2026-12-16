@@ -9,7 +9,7 @@ export function isRef(it: unknown | Reference): it is Reference {
 }
 
 export function getRawNameFromRef({$ref}: Reference): string {
-  if (!$ref.includes("#")) {
+  if (!$ref.includes("#") && ($ref.includes("/") || $ref.includes("\\"))) {
     return path.basename($ref, path.extname($ref))
   }
 

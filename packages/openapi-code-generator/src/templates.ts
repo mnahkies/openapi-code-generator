@@ -40,7 +40,7 @@ export const templates = {
   },
   "typescript-plain": {
     language: "typescript",
-    type: "client", // Doesn't matter much for this template
+    type: "plain",
     run: generateTypescriptPlainSchema,
     syntheticNameGenerator: defaultSyntheticNameGenerator,
   },

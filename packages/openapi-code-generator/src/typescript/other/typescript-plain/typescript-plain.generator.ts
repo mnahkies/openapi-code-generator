@@ -1,4 +1,7 @@
 import path from "node:path"
+import {buildDependencyGraph} from "../../../core/dependency-graph.ts"
+import {pathFromRef} from "../../../core/loaders/openapi-loader.ts"
+import {getNameFromRef} from "../../../core/openapi-utils.ts"
 import type {OpenapiTypescriptGeneratorConfig} from "../../../templates.types.ts"
 import {CompilationUnit} from "../../common/compilation-units.ts"
 import {ImportBuilder} from "../../common/import-builder.ts"
@@ -12,15 +15,28 @@ export async function generateTypescriptPlainSchema(
   const importBuilderConfig = {includeFileExtensions: config.isEsmProject}
 
   const units: CompilationUnit[] = []
-  const documents = input.allJsonSchemaDocuments()
+  const {refs, isJsonSchema} = input.plainSchemaRefs()
+  const outputFilename = (ref: string) =>
+    isJsonSchema ? `./${path.parse(pathFromRef(ref)).name}.ts` : "./schemas.ts"
 
-  const fileNameForSchema = (filename: string) => {
-    return `./${path.basename(filename, path.extname(filename))}.ts`
+  const groups = Map.groupBy(refs, outputFilename)
+  const emittedRefs = new Set(refs)
+  const names = new Map<string, string>()
+  for (const $ref of refs) {
+    const name = getNameFromRef({$ref}, "")
+    if (names.has(name)) {
+      throw new Error(
+        `Conflicting schema name '${name}' in '${names.get(name)}' and '${$ref}'`,
+      )
+    }
+    names.set(name, $ref)
   }
 
-  for (const document of documents) {
-    const filename = fileNameForSchema(document.filename)
-
+  const graph = buildDependencyGraph(input, (ref) => getNameFromRef(ref, "s_"))
+  for (const [filename, references] of groups) {
+    // Synthetic references supplied by the normalizer belong in the current module.
+    const refToFilename = (ref: string) =>
+      emittedRefs.has(ref) ? outputFilename(ref) : filename
     const imports = new ImportBuilder({
       ...importBuilderConfig,
       unit: {filename},
@@ -31,7 +47,7 @@ export async function generateTypescriptPlainSchema(
         filename,
         input,
         config.compilerOptions,
-        {allowAny, refToFilename: fileNameForSchema},
+        {allowAny, refToFilename},
       )
     ).withImports(imports)
 
@@ -40,20 +56,16 @@ export async function generateTypescriptPlainSchema(
         filename,
         input,
         config.schemaBuilder,
-        {allowAny, refToFilename: fileNameForSchema},
+        {allowAny, refToFilename, graph},
         imports,
         typeBuilder,
       )
     ).withImports(imports)
 
-    const ref = {
-      $ref: `${path.basename(document.filename)}`,
+    for (const $ref of references) {
+      typeBuilder.schemaObjectToType({$ref})
+      schemaBuilder.fromModel({$ref}, true)
     }
-
-    // reference the schema so it's included in the type builder compilation unit
-    void typeBuilder.schemaObjectToType(ref)
-    // reference the schema so it's included in the schema builder compilation unit
-    void schemaBuilder.fromModel(ref, true)
 
     const unit = CompilationUnit.merge(
       filename,

@@ -7,7 +7,7 @@ import type {TypescriptEmitter} from "./typescript/common/typescript-emitter.ts"
 
 export type OpenapiGenerator = {
   language: "typescript"
-  type: "client" | "server"
+  type: "client" | "server" | "plain"
   run: (config: OpenapiTypescriptGeneratorConfig) => Promise<void>
   syntheticNameGenerator: SyntheticNameGenerator
 }

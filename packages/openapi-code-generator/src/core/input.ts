@@ -40,7 +40,6 @@ export type InputConfig = {
 export interface ISchemaProvider {
   schema(maybeRef: MaybeIRModel | Reference): IRModel
   allSchemas(): Record<string, MaybeIRModel>
-  allJsonSchemaDocuments(): {filename: string; schema: IRModel}[]
   preprocess(maybePreprocess: Reference | xInternalPreproccess): IRPreprocess
 }
 
@@ -66,23 +65,25 @@ export class Input implements ISchemaProvider {
     return this.normalizeServers(coalesce(this.loader.entryPoint.servers, []))
   }
 
-  entryPoint() {
-    return this.loader.entryPoint
+  plainSchemaRefs() {
+    return {
+      refs: this.loader.plainSchemaRefs(),
+      isJsonSchema: this.loader.isJsonSchema,
+    }
   }
 
-  allDocuments() {
-    return this.loader.allDocuments()
-  }
+  allSchemas(): Record<string, IRModel> {
+    if (this.loader.isJsonSchema) {
+      return Object.fromEntries(
+        this.loader
+          .plainSchemaRefs()
+          .map(($ref) => [$ref, this.schema({$ref})]),
+      )
+    }
 
-  allJsonSchemaDocuments(): {filename: string; schema: IRModel}[] {
-    return this.loader.allJsonSchemas().map((it) => ({
-      filename: it.filename,
-      schema: this.schemaNormalizer.normalize(it.schema),
-    }))
-  }
+    const allDocuments = this.loader.allDocuments()
 
-  allSchemas(documents = this.allDocuments()): Record<string, IRModel> {
-    const schemas = documents.reduce(
+    const schemas = allDocuments.reduce(
       (acc, it) => {
         return Object.assign(acc, it.components?.schemas ?? {})
       },

@@ -24,14 +24,14 @@ export async function generateTypescriptKoa(
     "./models.ts",
     input,
     config.compilerOptions,
-    {allowAny, refToFilename: () => "./models.ts"},
+    {allowAny},
   )
 
   const rootSchemaBuilder = await schemaBuilderFactory(
     "./schemas.ts",
     input,
     config.schemaBuilder,
-    {allowAny, refToFilename: () => "./schemas.ts"},
+    {allowAny},
     schemaBuilderImports,
     rootTypeBuilder,
   )

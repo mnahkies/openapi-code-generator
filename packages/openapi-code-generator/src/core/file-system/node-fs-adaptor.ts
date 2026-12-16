@@ -50,8 +50,10 @@ export class NodeFsAdaptor implements IFsAdaptor {
   }
 
   async readDir(path: string) {
-    const files = await fs.readdir(path, {recursive: true})
-    return files.map((file) => pathModule.join(path, file))
+    const files = await fs.readdir(path, {recursive: true, withFileTypes: true})
+    return files
+      .filter((file) => file.isFile())
+      .map((file) => pathModule.join(file.parentPath, file.name))
   }
 
   async mkDir(path: string, recursive = true) {

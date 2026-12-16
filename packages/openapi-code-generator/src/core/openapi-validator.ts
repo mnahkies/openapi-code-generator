@@ -58,12 +58,13 @@ export class OpenapiValidator implements IOpenapiValidator {
     type: "openapi" | "json-schema" = "openapi",
   ): Promise<void> {
     const version =
-      type === "openapi"
-        ? schema && typeof schema === "object" && Reflect.get(schema, "openapi")
-        : type === "json-schema"
-          ? "json-schema"
-          : "unknown"
-    const validate = this.validationFunction(version)
+      type === "json-schema"
+        ? type
+        : (schema &&
+            typeof schema === "object" &&
+            Reflect.get(schema, "openapi")) ||
+          "unknown"
+    const validate = this.validationFunction(String(version))
 
     const {isValid, errors} = await validate(schema)
 

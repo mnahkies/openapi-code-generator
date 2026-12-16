@@ -24,6 +24,7 @@ import type {SchemaBuilderType} from "./schema-builder.ts"
 
 export type SchemaBuilderConfig = {
   allowAny: boolean
+  graph?: DependencyGraph
   refToFilename?: ($ref: string) => string
 }
 
@@ -52,6 +53,7 @@ export abstract class AbstractSchemaBuilder<
   ) {
     this.graph =
       parent?.graph ??
+      config.graph ??
       buildDependencyGraph(this.schemaProvider, (it) =>
         this.getSchemaNameFromRef(it),
       )
@@ -62,28 +64,13 @@ export abstract class AbstractSchemaBuilder<
   abstract withImports(imports: ImportBuilder): SubClass
 
   private add(reference: Reference): string {
-    const {$ref} = reference
-
     const name = this.getSchemaNameFromRef(reference)
-
-    if (this.imports) {
-      const ref = $ref.split("#")[0]
-      const from = ref && this.config.refToFilename?.(ref)
-
-      if (from && from !== this.filename) {
-        this.parent?.add(reference)
-        this.referenced[name] = reference
-        this.imports.addSingle(name, from, false)
-        return name
-      } else if (
-        this.imports.config.unit?.filename !== (from || this.filename)
-      ) {
-        this.imports?.addSingle(name, from || this.filename, false)
-      }
+    const from = this.config.refToFilename?.(reference.$ref) ?? this.filename
+    this.imports?.addSingle(name, from, false)
+    if (from === this.filename) {
+      this.parent?.add(reference)
+      this.referenced[name] = reference
     }
-
-    this.parent?.add(reference)
-    this.referenced[name] = reference
 
     return name
   }
@@ -202,7 +189,9 @@ export abstract class AbstractSchemaBuilder<
 
     if (isRef(maybeModel)) {
       const name = this.add(maybeModel)
-      result = name
+      const circular = this.graph.circular.has(name) && !isAnonymous
+      // Joi links identify a schema by id, so modifiers belong on the link.
+      result = circular && this.type === "joi" ? this.lazy(name) : name
 
       if (nullable) {
         result = this.nullable(result)
@@ -219,7 +208,7 @@ export abstract class AbstractSchemaBuilder<
 
       result = required ? this.required(result, false) : this.optional(result)
 
-      if (this.graph.circular.has(name) && !isAnonymous) {
+      if (circular && this.type !== "joi") {
         return this.lazy(result)
       }
       return result

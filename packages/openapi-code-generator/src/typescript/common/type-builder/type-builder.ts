@@ -141,22 +141,12 @@ export class TypeBuilder implements ICompilable {
   }
 
   private add(reference: Reference): string {
-    const {$ref} = reference
-
     const name = this.getTypeNameFromRef(reference)
-
-    const ref = $ref.split("#")[0]
-    const from = ref && this.config.refToFilename?.(ref)
-
-    if (from && from !== this.filename) {
-      this.imports?.addSingle(name, from, true)
-    } else {
-      if (this.imports?.config.unit?.filename !== (from || this.filename)) {
-        this.imports?.addSingle(name, from || this.filename, true)
-      }
-
+    const from = this.config.refToFilename?.(reference.$ref) ?? this.filename
+    this.imports?.addSingle(name, from, true)
+    if (from === this.filename) {
       this.parent?.add(reference)
-      this.referenced.add($ref)
+      this.referenced.add(reference.$ref)
     }
 
     return name

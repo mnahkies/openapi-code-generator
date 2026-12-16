@@ -57,11 +57,19 @@ export class OpenapiLoader {
     return Array.from(this.library.values())
   }
 
-  allJsonSchemas(): {filename: string; schema: Schema}[] {
-    return Array.from(this.jsonSchemas.entries()).map(([key, value]) => ({
-      filename: key,
-      schema: value,
-    }))
+  private readonly jsonSchemaRefs = new Set<string>()
+
+  plainSchemaRefs(): string[] {
+    if (this.jsonSchemas.size) {
+      return [...this.jsonSchemaRefs]
+    }
+    return Object.keys(this.entryPoint.components?.schemas ?? {}).map(
+      (name) => `${this.entryPointKey}#/components/schemas/${name}`,
+    )
+  }
+
+  get isJsonSchema() {
+    return this.jsonSchemas.size > 0
   }
 
   paths(maybeRef: Reference | Path): Path {
@@ -92,18 +100,24 @@ export class OpenapiLoader {
     return isRef(maybeRef) ? this.$ref(maybeRef) : maybeRef
   }
 
-  private $ref<T>({$ref}: Reference): T {
+  private $ref<T>({$ref}: Reference, visited = new Set<string>()): T {
+    if (visited.has($ref)) {
+      throw new Error(`Circular $ref alias: '${$ref}'`)
+    }
+    visited.add($ref)
     const [key, objPath] = $ref.split("#")
 
     // biome-ignore lint/suspicious/noExplicitAny: dynamic
     const obj: any = key && (this.library.get(key) ?? this.jsonSchemas.get(key))
 
-    if (!obj) {
+    if (!key || !obj) {
       throw new Error(`could not load $ref, key not loaded. $ref: '${$ref}'`)
     }
 
     if (!objPath) {
-      return obj
+      return this.jsonSchemas.has(key) && isRef(obj)
+        ? this.$ref(obj, visited)
+        : obj
     }
 
     const segments = objPath
@@ -114,15 +128,14 @@ export class OpenapiLoader {
     let result = obj
 
     for (const segment of segments) {
-      result = result[segment]
-
-      if (!result) {
+      if (!Object.hasOwn(result, segment) || !result[segment]) {
         throw new Error(`could not load $ref, path not found. $ref: '${$ref}'`)
       }
+      result = result[segment]
     }
 
     if (isRef(result)) {
-      return this.$ref(result)
+      return this.$ref(result, visited)
     }
 
     return result
@@ -130,6 +143,7 @@ export class OpenapiLoader {
     function decodeSegment(segment: string) {
       return segment
         .replace(/~1/g, "/")
+        .replace(/~0/g, "~")
         .replace(/%7B/g, "{")
         .replace(/%7D/g, "}")
     }
@@ -168,9 +182,15 @@ export class OpenapiLoader {
       "json-schema",
     )
 
-    // biome-ignore lint/suspicious/noExplicitAny: dynamic
-    this.jsonSchemas.set(loadedFrom, definition as any)
-
+    if (
+      !definition ||
+      typeof definition !== "object" ||
+      Array.isArray(definition)
+    ) {
+      throw new Error(`Expected a JSON Schema object in '${loadedFrom}'`)
+    }
+    this.jsonSchemas.set(loadedFrom, definition as Schema)
+    this.jsonSchemaRefs.add(loadedFrom)
     await this.normalizeRefs(loadedFrom, definition)
   }
 
@@ -188,12 +208,24 @@ export class OpenapiLoader {
       if (
         key === "$ref" &&
         typeof obj[key] === "string" &&
-        obj[key].indexOf("#") !== -1
+        (this.isJsonSchema || obj[key].includes("#"))
       ) {
-        const $ref = normalizeRef(obj[key], loadedFrom)
+        const raw = obj[key]
+        const normalized = normalizeRef(
+          raw.includes("#") ? raw : `${raw}#`,
+          loadedFrom,
+        )
+        const $ref = this.isJsonSchema
+          ? normalized.replace(/#$/, "")
+          : normalized
         obj[key] = $ref
 
-        await this.loadFile(pathFromRef($ref))
+        if (this.isJsonSchema) {
+          this.jsonSchemaRefs.add($ref)
+          await this.loadJsonSchema(pathFromRef($ref))
+        } else {
+          await this.loadFile(pathFromRef($ref))
+        }
       } else if (typeof obj[key] === "object" && obj[key]) {
         await this.normalizeRefs(loadedFrom, obj[key])
       }
@@ -264,28 +296,12 @@ export class OpenapiLoader {
             )
           : [entryPoint]
 
-        for (const file of files) {
+        if (!files.length) {
+          throw new Error(`No JSON Schema files found in '${entryPoint}'`)
+        }
+        for (const file of files.sort()) {
           await loader.loadJsonSchema(file)
         }
-        //
-        // const openapi: OpenapiDocument = {
-        //   openapi: "3.0.3",
-        //   info: {
-        //     title: config.titleOverride ?? path.basename(entryPoint),
-        //     version: "1.0.0",
-        //   },
-        //   paths: {},
-        //   components: {
-        //     schemas: Object.fromEntries(
-        //       files.map((file) => {
-        //         const name = path.parse(file).name
-        //         return [name, {$ref: `${path.join(entryPoint, file)}#`}]
-        //       }),
-        //     ),
-        //   },
-        // }
-        // await loader.loadFileContent(entryPoint, openapi)
-
         break
       }
       default: {

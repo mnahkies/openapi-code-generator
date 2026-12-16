@@ -16,6 +16,25 @@ The [fetch](https://openapi-code-generator.nahkies.co.nz/guides/client-templates
 > \[!TIP]
 > Try out our [interactive playground here](https://openapi-code-generator.nahkies.co.nz/playground)
 
+## Standalone types and validators
+
+Use `typescript-plain` to generate TypeScript types and runtime validators without an HTTP client or server.
+For OpenAPI or TypeSpec, the template exports the component schemas in `schemas.ts`, including those unused by operations.
+
+```sh
+pnpm exec openapi-code-generator --template typescript-plain --input ./openapi.yaml --output ./models
+pnpm exec openapi-code-generator --template typescript-plain --input-type json-schema --input ./schemas --output ./models
+```
+
+With `--input-type json-schema`, pass a single file or a directory of JSON and YAML files.
+The generator scans subdirectories and follows file references and JSON Pointers such as `#/$defs/Id`.
+Each file produces one module in the output directory. For example, `user.json` produces `user.ts` with
+`t_user` and `s_user`. Use unique names across files and referenced definitions.
+
+The generator checks object schemas against JSON Schema draft 2020-12 and translates the keywords supported
+by its OpenAPI schema builders. It defaults to Zod 4 and closed enums. Use `--schema-builder zod-v3` or
+`--schema-builder joi` to change the validator library.
+
 ## Contents
 
 - [Documentation](#documentation)

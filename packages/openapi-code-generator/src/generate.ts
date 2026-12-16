@@ -23,7 +23,7 @@ function enumExtensibility(
     return "open"
   }
 
-  if (generator.type === "server") {
+  if (generator.type === "server" || generator.type === "plain") {
     return "closed"
   }
 
@@ -37,6 +37,12 @@ export async function generate(
   validator: IOpenapiValidator,
   typespecLoader: TypespecLoader,
 ) {
+  if (
+    config.inputType === "json-schema" &&
+    config.template !== "typescript-plain"
+  ) {
+    throw new Error("JSON Schema input requires --template typescript-plain")
+  }
   logger.time("program starting")
   logger.info(`running on input file '${config.input}'`)
   logger.time("load files")

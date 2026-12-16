@@ -1,6 +1,9 @@
 {
   "extends": "../../tsconfig.integration.base.json",
+  "include": ["dist/src/**/*.ts"],
   "compilerOptions": {
+    "rootDir": "dist/src",
+    "outDir": "dist/lib",
     "exactOptionalPropertyTypes": true,
     "noUnusedLocals": true
   }
