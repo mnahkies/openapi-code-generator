@@ -13,10 +13,12 @@ import type {
   t_ActionsAddCustomLabelsToSelfHostedRunnerForRepoRequestBody,
   t_ActionsCreateEnvironmentVariableRequestBody,
   t_ActionsCreateHostedRunnerForOrgRequestBody,
+  t_ActionsCreateOrgActionsPolicyRequestBody,
   t_ActionsCreateOrgVariableRequestBody,
   t_ActionsCreateOrUpdateEnvironmentSecretRequestBody,
   t_ActionsCreateOrUpdateOrgSecretRequestBody,
   t_ActionsCreateOrUpdateRepoSecretRequestBody,
+  t_ActionsCreateRepoActionsPolicyRequestBody,
   t_ActionsCreateRepoVariableRequestBody,
   t_ActionsCreateSelfHostedRunnerGroupForOrgRequestBody,
   t_ActionsCreateWorkflowDispatchRequestBody,
@@ -40,13 +42,22 @@ import type {
   t_ActionsSetSelfHostedRunnersPermissionsOrganizationRequestBody,
   t_ActionsUpdateEnvironmentVariableRequestBody,
   t_ActionsUpdateHostedRunnerForOrgRequestBody,
+  t_ActionsUpdateOrgActionsPolicyRequestBody,
   t_ActionsUpdateOrgVariableRequestBody,
+  t_ActionsUpdateRepoActionsPolicyRequestBody,
   t_ActionsUpdateRepoVariableRequestBody,
   t_ActionsUpdateSelfHostedRunnerGroupForOrgRequestBody,
   t_ActivityMarkNotificationsAsReadRequestBody,
   t_ActivityMarkRepoNotificationsAsReadRequestBody,
   t_ActivitySetRepoSubscriptionRequestBody,
   t_ActivitySetThreadSubscriptionRequestBody,
+  t_AgentAutomationsAttachAutomationTagRequestBody,
+  t_AgentAutomationsCreateRepoAutomationRequestBody,
+  t_AgentAutomationsCreateRepoAutomationTagRequestBody,
+  t_AgentAutomationsCreateRepoAutomationTaskRequestBody,
+  t_AgentAutomationsEditRepoAutomationRequestBody,
+  t_AgentAutomationsUpdateRepoAutomationTagRequestBody,
+  t_AgentMergePutAgentMergeEnrollmentRequestBody,
   t_AgentsCreateOrgVariableRequestBody,
   t_AgentsCreateOrUpdateOrgSecretRequestBody,
   t_AgentsCreateOrUpdateRepoSecretRequestBody,
@@ -85,6 +96,7 @@ import type {
   t_actions_hosted_runner_limits,
   t_actions_hosted_runner_machine_spec,
   t_actions_organization_permissions,
+  t_actions_policy,
   t_actions_public_key,
   t_actions_repository_permissions,
   t_actions_secret,
@@ -127,6 +139,7 @@ import type {
   t_ChecksCreateSuiteRequestBody,
   t_ChecksSetSuitesPreferencesRequestBody,
   t_ChecksUpdateRequestBody,
+  t_CodeScanningCreateAgenticAutofixRequestBody,
   t_CodeScanningCreateVariantAnalysisRequestBody,
   t_CodeScanningUpdateAlertRequestBody,
   t_CodeScanningUploadSarifRequestBody,
@@ -161,7 +174,11 @@ import type {
   t_CopilotSetCopilotCodingAgentPermissionsOrganizationRequestBody,
   t_CopilotSetCopilotCodingAgentSelectedRepositoriesForOrganizationRequestBody,
   t_CopilotSetCopilotContentExclusionForOrganizationRequestBody,
+  t_CopilotSetCopilotTeamCustomizationsRequestBody,
+  t_CopilotSetEnterpriseCodeReviewPolicyRequestBody,
   t_CopilotSetEnterpriseCodingAgentPolicyRequestBody,
+  t_CopilotSetOrganizationCodeReviewPolicyRequestBody,
+  t_CopilotSetOrganizationCodeReviewRunnerRequestBody,
   t_CopilotSpacesAddCollaboratorForOrgRequestBody,
   t_CopilotSpacesAddCollaboratorForUserRequestBody,
   t_CopilotSpacesCreateForOrgRequestBody,
@@ -174,6 +191,8 @@ import type {
   t_CopilotSpacesUpdateForUserRequestBody,
   t_CopilotSpacesUpdateResourceForOrgRequestBody,
   t_CopilotSpacesUpdateResourceForUserRequestBody,
+  t_CopilotUpdateOrganizationCodeReviewSettingsRequestBody,
+  t_CopilotUpdateRepositoryCodeReviewSettingsRequestBody,
   t_CredentialsRevokeRequestBody,
   t_campaign_state,
   t_campaign_summary,
@@ -183,10 +202,6 @@ import type {
   t_check_run,
   t_check_suite,
   t_check_suite_preference,
-  t_classroom,
-  t_classroom_accepted_assignment,
-  t_classroom_assignment,
-  t_classroom_assignment_grade,
   t_clone_traffic,
   t_code_frequency_stat,
   t_code_of_conduct,
@@ -194,6 +209,10 @@ import type {
   t_code_quality_setup,
   t_code_quality_setup_update,
   t_code_quality_setup_update_response,
+  t_code_scanning_ai_scan_enablement,
+  t_code_scanning_ai_scan_enablement_update,
+  t_code_scanning_ai_scan_org_enablement_update,
+  t_code_scanning_ai_scan_org_settings,
   t_code_scanning_alert,
   t_code_scanning_alert_instance_list,
   t_code_scanning_alert_items,
@@ -249,6 +268,8 @@ import type {
   t_content_traffic,
   t_contributor,
   t_contributor_activity,
+  t_copilot_code_review_request,
+  t_copilot_code_review_request_denied,
   t_copilot_organization_content_exclusion_details,
   t_copilot_organization_details,
   t_copilot_seat_details,
@@ -267,15 +288,20 @@ import type {
   t_DependabotSetRepositoryAccessDefaultLevelForEnterpriseRequestBody,
   t_DependabotSetRepositoryAccessDefaultLevelRequestBody,
   t_DependabotSetSelectedReposForOrgSecretRequestBody,
+  t_DependabotTriggerVersionUpdateRequestBody,
   t_DependabotUpdateAlertRequestBody,
   t_DependabotUpdateRepositoryAccessForEnterpriseRequestBody,
   t_DependabotUpdateRepositoryAccessForOrgRequestBody,
   t_delete_budget,
   t_dependabot_alert,
   t_dependabot_alert_with_repository,
+  t_dependabot_multi_ecosystem_group_update,
   t_dependabot_public_key,
   t_dependabot_repository_access_details,
+  t_dependabot_runner_settings,
+  t_dependabot_runner_settings_update,
   t_dependabot_secret,
+  t_dependabot_update_job,
   t_dependency_graph_diff,
   t_dependency_graph_spdx_sbom,
   t_deploy_key,
@@ -286,18 +312,13 @@ import type {
   t_deployment_protection_rule,
   t_deployment_status,
   t_diff_entry,
-  t_EnterpriseTeamMembershipsBulkAddRequestBody,
-  t_EnterpriseTeamMembershipsBulkRemoveRequestBody,
-  t_EnterpriseTeamOrganizationsBulkAddRequestBody,
-  t_EnterpriseTeamOrganizationsBulkRemoveRequestBody,
-  t_EnterpriseTeamsCreateRequestBody,
-  t_EnterpriseTeamsUpdateRequestBody,
   t_email,
   t_empty_object,
-  t_enterprise_team,
+  t_enterprise_copilot_code_review_policy,
   t_environment,
   t_environment_approvals,
   t_event,
+  t_external_property,
   t_feed,
   t_file_commit,
   t_full_repository,
@@ -329,13 +350,16 @@ import type {
   t_hook_delivery,
   t_hook_delivery_item,
   t_hovercard,
+  t_InteractionsUpdatePullRequestCreationCapForOrgRequestBody,
   t_InteractionsUpdatePullRequestCreationCapForRepoRequestBody,
   t_IssuesAddAssigneesRequestBody,
   t_IssuesAddBlockedByDependencyRequestBody,
   t_IssuesAddIssueFieldValuesRequestBody,
   t_IssuesAddLabelsRequestBody,
+  t_IssuesAddRelatesToRequestBody,
   t_IssuesAddSubIssueRequestBody,
   t_IssuesCreateCommentRequestBody,
+  t_IssuesCreateIssueArtifactRequestBody,
   t_IssuesCreateLabelRequestBody,
   t_IssuesCreateMilestoneRequestBody,
   t_IssuesCreateRequestBody,
@@ -346,6 +370,7 @@ import type {
   t_IssuesSetIssueFieldValuesRequestBody,
   t_IssuesSetLabelsRequestBody,
   t_IssuesUpdateCommentRequestBody,
+  t_IssuesUpdateIssueArtifactRequestBody,
   t_IssuesUpdateLabelRequestBody,
   t_IssuesUpdateMilestoneRequestBody,
   t_IssuesUpdateRequestBody,
@@ -359,6 +384,7 @@ import type {
   t_interaction_limit_pull_request_bypass_list,
   t_interaction_limit_response,
   t_issue,
+  t_issue_artifact,
   t_issue_comment,
   t_issue_event,
   t_issue_event_for_issue,
@@ -367,6 +393,7 @@ import type {
   t_issue_search_result_item,
   t_issue_suggestion,
   t_issue_type,
+  t_issue_type_request,
   t_job,
   t_key,
   t_key_simple,
@@ -395,12 +422,16 @@ import type {
   t_OrgsConvertMemberToOutsideCollaboratorRequestBody,
   t_OrgsCreateArtifactDeploymentRecordRequestBody,
   t_OrgsCreateArtifactStorageRecordRequestBody,
+  t_OrgsCreateClusterDeploymentRecordsJobRequestBody,
   t_OrgsCreateInvitationRequestBody,
   t_OrgsCreateWebhookRequestBody,
   t_OrgsCustomPropertiesForReposCreateOrUpdateOrganizationDefinitionsRequestBody,
   t_OrgsCustomPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody,
   t_OrgsDeleteAttestationsBulkRequestBody,
   t_OrgsEnableOrDisableSecurityProductOnAllOrgReposRequestBody,
+  t_OrgsExternalPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody,
+  t_OrgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationPropertyRequestBody,
+  t_OrgsExternalPropertiesForReposRegisterOrganizationAppInstallationRequestBody,
   t_OrgsListAttestationsBulkRequestBody,
   t_OrgsReviewPatGrantRequestRequestBody,
   t_OrgsReviewPatGrantRequestsInBulkRequestBody,
@@ -425,9 +456,12 @@ import type {
   t_org_repo_custom_property_values,
   t_organization_actions_secret,
   t_organization_actions_variable,
+  t_organization_copilot_code_review_policy,
+  t_organization_copilot_code_review_runner,
+  t_organization_copilot_code_review_settings,
   t_organization_create_issue_field,
-  t_organization_create_issue_type,
   t_organization_dependabot_secret,
+  t_organization_external_property_installation,
   t_organization_full,
   t_organization_invitation,
   t_organization_programmatic_access_grant,
@@ -436,7 +470,6 @@ import type {
   t_organization_secret_scanning_alert,
   t_organization_simple,
   t_organization_update_issue_field,
-  t_organization_update_issue_type,
   t_PrivateRegistriesCreateOrgPrivateRegistryRequestBody,
   t_PrivateRegistriesUpdateOrgPrivateRegistryRequestBody,
   t_ProjectsAddFieldForOrgRequestBody,
@@ -449,16 +482,23 @@ import type {
   t_ProjectsCreateViewForUserRequestBody,
   t_ProjectsUpdateItemForOrgRequestBody,
   t_ProjectsUpdateItemForUserRequestBody,
+  t_PullRequestStacksAddRequestBody,
+  t_PullRequestStacksCreateRequestBody,
+  t_PullsCreateOrUpdatePullRequestArtifactRequestBody,
   t_PullsCreateReplyForReviewCommentRequestBody,
   t_PullsCreateRequestBody,
   t_PullsCreateReviewCommentRequestBody,
   t_PullsCreateReviewRequestBody,
   t_PullsDismissReviewRequestBody,
+  t_PullsMergeAsyncRequestBody,
   t_PullsMergeRequestBody,
   t_PullsRemoveRequestedReviewersRequestBody,
+  t_PullsRequestCopilotCodeReviewRequestBody,
   t_PullsRequestReviewersRequestBody,
+  t_PullsRerequestReviewersRequestBody,
   t_PullsSubmitReviewRequestBody,
   t_PullsUpdateBranchRequestBody,
+  t_PullsUpdatePullRequestArtifactRequestBody,
   t_PullsUpdateRequestBody,
   t_PullsUpdateReviewCommentRequestBody,
   t_PullsUpdateReviewRequestBody,
@@ -472,6 +512,7 @@ import type {
   t_pages_health_check,
   t_participation_stats,
   t_pending_deployment,
+  t_planning_status,
   t_porter_author,
   t_porter_large_file,
   t_private_user,
@@ -486,11 +527,16 @@ import type {
   t_protected_branch_pull_request_review,
   t_public_user,
   t_pull_request,
+  t_pull_request_artifact,
+  t_pull_request_artifact_version,
+  t_pull_request_merge_async_result,
   t_pull_request_merge_result,
   t_pull_request_review,
   t_pull_request_review_comment,
   t_pull_request_review_request,
   t_pull_request_simple,
+  t_pull_request_stack_minimal,
+  t_pull_request_stack_pull_request,
   t_ReactionsCreateForCommitCommentRequestBody,
   t_ReactionsCreateForIssueCommentRequestBody,
   t_ReactionsCreateForIssueRequestBody,
@@ -561,9 +607,12 @@ import type {
   t_repo_search_result_item,
   t_repository,
   t_repository_advisory,
+  t_repository_advisory_comment,
   t_repository_advisory_create,
+  t_repository_advisory_description_validation_error,
   t_repository_advisory_update,
   t_repository_collaborator_permission,
+  t_repository_copilot_code_review_settings,
   t_repository_hash_algorithm,
   t_repository_invitation,
   t_repository_rule_detailed,
@@ -586,15 +635,21 @@ import type {
   t_SecretScanningBulkCreateRepoCustomPatternsRequestBody,
   t_SecretScanningBulkDeleteOrgCustomPatternsRequestBody,
   t_SecretScanningBulkDeleteRepoCustomPatternsRequestBody,
+  t_SecretScanningBulkDryRunOrgCustomPatternsRequestBody,
+  t_SecretScanningBulkDryRunRepoCustomPatternsRequestBody,
   t_SecretScanningCreatePushProtectionBypassRequestBody,
   t_SecretScanningUpdateAlertRequestBody,
   t_SecretScanningUpdateOrgPatternConfigsRequestBody,
+  t_SecurityAdvisoriesCreateRepositoryAdvisoryCommentRequestBody,
+  t_SecurityAdvisoriesUpdateRepositoryAdvisoryCommentRequestBody,
   t_scim_error,
   t_secret_scanning_alert,
   t_secret_scanning_alert_with_metadata,
   t_secret_scanning_custom_pattern,
+  t_secret_scanning_custom_pattern_bulk_dry_run_status,
   t_secret_scanning_custom_pattern_to_update,
   t_secret_scanning_custom_pattern_validation_error,
+  t_secret_scanning_custom_pattern_with_dry_run,
   t_secret_scanning_location,
   t_secret_scanning_pattern_configuration,
   t_secret_scanning_push_protection_bypass,
@@ -604,13 +659,12 @@ import type {
   t_self_hosted_runners_settings,
   t_short_blob,
   t_short_branch,
-  t_simple_classroom,
-  t_simple_classroom_assignment,
   t_simple_user,
   t_snapshot,
   t_social_account,
   t_ssh_signing_key,
   t_stargazer,
+  t_stargazer_history,
   t_starred_repository,
   t_status,
   t_status_check_policy,
@@ -646,9 +700,12 @@ import type {
   t_UsersSetPrimaryEmailVisibilityForAuthenticatedUserRequestBody,
   t_UsersUpdateAuthenticatedRequestBody,
   t_update_budget,
+  t_user_create_issue_field,
+  t_user_issue_field,
   t_user_marketplace_purchase,
   t_user_role_assignment,
   t_user_search_result_item,
+  t_user_update_issue_field,
   t_validation_error,
   t_validation_error_simple,
   t_view_traffic,
@@ -658,6 +715,7 @@ import type {
   t_workflow_run,
   t_workflow_run_usage,
   t_workflow_usage,
+  UnknownEnumNumberValue,
   UnknownEnumStringValue,
 } from "./models.ts"
 
@@ -810,6 +868,5272 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
     return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsListAutomations(
+    p: {
+      page?: number
+      perPage?: number
+      type?: "personal" | "shared" | UnknownEnumStringValue
+    } = {},
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          created_at: string
+          created_by: {
+            id?: number
+          }
+          enabled?: boolean
+          id: string
+          model?: string
+          name: string
+          reasoning_effort?: string
+          repository: {
+            id: number
+            name: string
+            owner: string
+          }
+          require_actor_write_permission?: boolean
+          tools?: string[]
+          triggers?: {
+            automation_completed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            automation_failed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              reasons?: (
+                | "reported"
+                | "crashed"
+                | "timed_out"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            code_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            dependabot_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_opened?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_updated?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            interval?: {
+              allow_copilot_triggers?: boolean
+              cadence: (
+                | "hourly"
+                | "daily"
+                | "weekly"
+                | UnknownEnumStringValue
+              )[]
+              day_of_week?: number
+              hour_utc?: number
+              minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_closed?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_opened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_reopened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_closed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              comment_types: (
+                | "timeline_comment"
+                | "review_comment"
+                | UnknownEnumStringValue
+              )[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_converted_to_draft?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merge_conflict?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merged?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_opened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_ready_for_review?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_reopened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_dismissed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_requested?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_submitted?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              states: (
+                | "approved"
+                | "changes_requested"
+                | "commented"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_resolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_unresolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_synchronize?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            secret_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            sub_issue_added?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            workflow_run?: {
+              allow_copilot_triggers?: boolean
+              conclusions: "failure"[]
+              query?: string
+              workflows: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+          }
+          type?: "personal" | "shared" | UnknownEnumStringValue
+          updated_at: string
+        }[]
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url = this.basePath + `/agents/automations`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      page: p["page"],
+      per_page: p["perPage"],
+      type: p["type"],
+    })
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsListRepoAutomationTags(
+    p: {
+      owner: string
+      repo: string
+      page?: number
+      perPage?: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          tags: {
+            created_at: string
+            description: string
+            id: string
+            name: string
+            updated_at: string
+            version: string
+          }[]
+          total_count: number
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        408,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath + `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({page: p["page"], per_page: p["perPage"]})
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsCreateRepoAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_AgentAutomationsCreateRepoAutomationTagRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        201,
+        {
+          created_at: string
+          description: string
+          id: string
+          name: string
+          updated_at: string
+          version: string
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        408,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        409,
+        {
+          code: string
+          documentation_url: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        500,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath + `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsGetRepoAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      tagId: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          created_at: string
+          description: string
+          id: string
+          name: string
+          updated_at: string
+          version: string
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        408,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags/${p["tagId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsUpdateRepoAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      tagId: string
+      requestBody: t_AgentAutomationsUpdateRepoAutomationTagRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          created_at: string
+          description: string
+          id: string
+          name: string
+          updated_at: string
+          version: string
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        408,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        409,
+        {
+          code: string
+          documentation_url: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        500,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags/${p["tagId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsDeleteRepoAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      tagId: string
+      expectedTagVersion: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        408,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        409,
+        {
+          code: string
+          documentation_url: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        500,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags/${p["tagId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({expected_tag_version: p["expectedTagVersion"]})
+
+    return this._fetch(
+      url + query,
+      {method: "DELETE", ...opts, headers},
+      timeout,
+    )
+  }
+
+  async agentAutomationsListRepoAutomations(
+    p: {
+      owner: string
+      repo: string
+      page?: number
+      perPage?: number
+      type?: "personal" | "shared" | UnknownEnumStringValue
+      tagId?: string
+      isTagMembershipIncluded?: boolean
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          automations: {
+            created_at: string
+            created_by: {
+              id?: number
+            }
+            enabled?: boolean
+            id: string
+            model?: string
+            name: string
+            reasoning_effort?: string
+            require_actor_write_permission?: boolean
+            tag_ids?: string[]
+            tag_membership_version?: string
+            tools?: string[]
+            triggers?: {
+              automation_completed?: {
+                allow_copilot_triggers?: boolean
+                automation_ids: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              automation_failed?: {
+                allow_copilot_triggers?: boolean
+                automation_ids: string[]
+                reasons?: (
+                  | "reported"
+                  | "crashed"
+                  | "timed_out"
+                  | UnknownEnumStringValue
+                )[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              code_scanning_alert?: {
+                allow_copilot_triggers?: boolean
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              dependabot_alert?: {
+                allow_copilot_triggers?: boolean
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              discussion_comment?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                categories?: string[]
+                comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              discussion_opened?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                categories?: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              discussion_updated?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                categories?: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              interval?: {
+                allow_copilot_triggers?: boolean
+                cadence: (
+                  | "hourly"
+                  | "daily"
+                  | "weekly"
+                  | UnknownEnumStringValue
+                )[]
+                day_of_week?: number
+                hour_utc?: number
+                minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_assigned?: {
+                allow_copilot_triggers?: boolean
+                assignees?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_closed?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_comment?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_labeled?: {
+                allow_copilot_triggers?: boolean
+                labels?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_opened?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_reopened?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_assigned?: {
+                allow_copilot_triggers?: boolean
+                assignees?: string[]
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_closed?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_comment?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                comment_types: (
+                  | "timeline_comment"
+                  | "review_comment"
+                  | UnknownEnumStringValue
+                )[]
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_converted_to_draft?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_labeled?: {
+                allow_copilot_triggers?: boolean
+                labels?: string[]
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_merge_conflict?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_merged?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_opened?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_ready_for_review?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_reopened?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_dismissed?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_requested?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_submitted?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                states: (
+                  | "approved"
+                  | "changes_requested"
+                  | "commented"
+                  | UnknownEnumStringValue
+                )[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_thread_resolved?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_thread_unresolved?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_synchronize?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              secret_scanning_alert?: {
+                allow_copilot_triggers?: boolean
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              sub_issue_added?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              workflow_run?: {
+                allow_copilot_triggers?: boolean
+                conclusions: "failure"[]
+                query?: string
+                workflows: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+            }
+            type?: "personal" | "shared" | UnknownEnumStringValue
+            unavailable_tag_ids?: string[]
+            updated_at: string
+          }[]
+          total_count: number
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        408,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath + `/agents/repos/${p["owner"]}/${p["repo"]}/automations`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      page: p["page"],
+      per_page: p["perPage"],
+      type: p["type"],
+      tag_id: p["tagId"],
+      is_tag_membership_included: p["isTagMembershipIncluded"],
+    })
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsCreateRepoAutomation(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_AgentAutomationsCreateRepoAutomationRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        201,
+        {
+          continuous_history?: boolean
+          created_at: string
+          created_by: {
+            id?: number
+          }
+          enabled?: boolean
+          id: string
+          model?: string
+          name: string
+          prompt: string
+          reasoning_effort?: string
+          require_actor_write_permission?: boolean
+          tag_ids?: string[]
+          tag_membership_version?: string
+          tools?: string[]
+          triggers?: {
+            automation_completed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            automation_failed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              reasons?: (
+                | "reported"
+                | "crashed"
+                | "timed_out"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            code_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            dependabot_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_opened?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_updated?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            interval?: {
+              allow_copilot_triggers?: boolean
+              cadence: (
+                | "hourly"
+                | "daily"
+                | "weekly"
+                | UnknownEnumStringValue
+              )[]
+              day_of_week?: number
+              hour_utc?: number
+              minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_closed?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_opened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_reopened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_closed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              comment_types: (
+                | "timeline_comment"
+                | "review_comment"
+                | UnknownEnumStringValue
+              )[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_converted_to_draft?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merge_conflict?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merged?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_opened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_ready_for_review?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_reopened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_dismissed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_requested?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_submitted?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              states: (
+                | "approved"
+                | "changes_requested"
+                | "commented"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_resolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_unresolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_synchronize?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            secret_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            sub_issue_added?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            workflow_run?: {
+              allow_copilot_triggers?: boolean
+              conclusions: "failure"[]
+              query?: string
+              workflows: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+          }
+          type?: "personal" | "shared" | UnknownEnumStringValue
+          unavailable_tag_ids?: string[]
+          updated_at: string
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath + `/agents/repos/${p["owner"]}/${p["repo"]}/automations`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsListAvailableRepoAutomationTools(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          mcp_servers: {
+            name: string
+            supports_wildcard: boolean
+            tools: {
+              id: string
+            }[]
+          }[]
+          tool_groups: {
+            id: string
+            title: string
+            tools: {
+              description: string
+              id: string
+              scope?: "read" | "write" | UnknownEnumStringValue
+              title: string
+            }[]
+          }[]
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/available-tools`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsListAvailableRepoAutomationTriggers(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          description: string
+          fields: {
+            description?: string
+            id: string
+            label: string
+            required: boolean
+            schema:
+              | {
+                  enum?: string[]
+                  minLength?: number
+                  type: "string"
+                }
+              | {
+                  items: {
+                    enum?: string[]
+                    minLength?: number
+                    type: "string"
+                  }
+                  maxItems?: number
+                  minItems?: number
+                  type: "array"
+                  uniqueItems?: boolean
+                }
+              | {
+                  enum?: number[]
+                  maximum?: number
+                  minimum?: number
+                  type: "integer"
+                }
+          }[]
+          id: string
+          title: string
+        }[]
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/available-triggers`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsGetRepoAutomationConfiguration(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          allow_read_access_triggers: boolean
+          automations_enabled: boolean
+          can_manage_automations: boolean
+          require_trigger_scoped_writes: boolean
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/configuration`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsGetRepoAutomation(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      isTagMembershipIncluded?: boolean
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          continuous_history?: boolean
+          created_at: string
+          created_by: {
+            id?: number
+          }
+          enabled?: boolean
+          id: string
+          model?: string
+          name: string
+          prompt: string
+          reasoning_effort?: string
+          require_actor_write_permission?: boolean
+          tag_ids?: string[]
+          tag_membership_version?: string
+          tools?: string[]
+          triggers?: {
+            automation_completed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            automation_failed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              reasons?: (
+                | "reported"
+                | "crashed"
+                | "timed_out"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            code_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            dependabot_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_opened?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_updated?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            interval?: {
+              allow_copilot_triggers?: boolean
+              cadence: (
+                | "hourly"
+                | "daily"
+                | "weekly"
+                | UnknownEnumStringValue
+              )[]
+              day_of_week?: number
+              hour_utc?: number
+              minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_closed?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_opened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_reopened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_closed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              comment_types: (
+                | "timeline_comment"
+                | "review_comment"
+                | UnknownEnumStringValue
+              )[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_converted_to_draft?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merge_conflict?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merged?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_opened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_ready_for_review?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_reopened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_dismissed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_requested?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_submitted?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              states: (
+                | "approved"
+                | "changes_requested"
+                | "commented"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_resolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_unresolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_synchronize?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            secret_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            sub_issue_added?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            workflow_run?: {
+              allow_copilot_triggers?: boolean
+              conclusions: "failure"[]
+              query?: string
+              workflows: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+          }
+          type?: "personal" | "shared" | UnknownEnumStringValue
+          unavailable_tag_ids?: string[]
+          updated_at: string
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        408,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      is_tag_membership_included: p["isTagMembershipIncluded"],
+    })
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsEditRepoAutomation(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      requestBody: t_AgentAutomationsEditRepoAutomationRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          continuous_history?: boolean
+          created_at: string
+          created_by: {
+            id?: number
+          }
+          enabled?: boolean
+          id: string
+          model?: string
+          name: string
+          prompt: string
+          reasoning_effort?: string
+          require_actor_write_permission?: boolean
+          tag_ids?: string[]
+          tag_membership_version?: string
+          tools?: string[]
+          triggers?: {
+            automation_completed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            automation_failed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              reasons?: (
+                | "reported"
+                | "crashed"
+                | "timed_out"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            code_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            dependabot_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_opened?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_updated?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            interval?: {
+              allow_copilot_triggers?: boolean
+              cadence: (
+                | "hourly"
+                | "daily"
+                | "weekly"
+                | UnknownEnumStringValue
+              )[]
+              day_of_week?: number
+              hour_utc?: number
+              minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_closed?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_opened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_reopened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_closed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              comment_types: (
+                | "timeline_comment"
+                | "review_comment"
+                | UnknownEnumStringValue
+              )[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_converted_to_draft?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merge_conflict?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merged?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_opened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_ready_for_review?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_reopened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_dismissed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_requested?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_submitted?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              states: (
+                | "approved"
+                | "changes_requested"
+                | "commented"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_resolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_unresolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_synchronize?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            secret_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            sub_issue_added?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            workflow_run?: {
+              allow_copilot_triggers?: boolean
+              conclusions: "failure"[]
+              query?: string
+              workflows: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+          }
+          type?: "personal" | "shared" | UnknownEnumStringValue
+          unavailable_tag_ids?: string[]
+          updated_at: string
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsDeleteRepoAutomation(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsListAutomationRevisions(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      cursor?: string
+      perPage?: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          revisions: {
+            automation_id: string
+            change_type:
+              | "created"
+              | "edited"
+              | "enabled"
+              | "disabled"
+              | "deleted"
+              | "rolled_back"
+              | "unknown"
+              | UnknownEnumStringValue
+            changed_at: string
+            creator?: {
+              id?: number
+            }
+            editor?: {
+              id?: number
+            }
+            editor_type?: "user" | "system" | "unknown" | UnknownEnumStringValue
+            id: string
+            restored_from_revision_id?: string
+            revision_number: number
+            snapshot?: {
+              created_at: string
+              created_by: {
+                id?: number
+              }
+              enabled?: boolean
+              id: string
+              model?: string
+              name: string
+              prompt: string
+              reasoning_effort?: string
+              require_actor_write_permission?: boolean
+              tools?: string[]
+              triggers?: {
+                automation_completed?: {
+                  allow_copilot_triggers?: boolean
+                  automation_ids: string[]
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                automation_failed?: {
+                  allow_copilot_triggers?: boolean
+                  automation_ids: string[]
+                  reasons?: (
+                    | "reported"
+                    | "crashed"
+                    | "timed_out"
+                    | UnknownEnumStringValue
+                  )[]
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                code_scanning_alert?: {
+                  allow_copilot_triggers?: boolean
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                dependabot_alert?: {
+                  allow_copilot_triggers?: boolean
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                discussion_comment?: {
+                  allow_copilot_triggers?: boolean
+                  body_substring?: string
+                  categories?: string[]
+                  comment_types?: (
+                    | "comment"
+                    | "reply"
+                    | UnknownEnumStringValue
+                  )[]
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                discussion_opened?: {
+                  allow_copilot_triggers?: boolean
+                  body_substring?: string
+                  categories?: string[]
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                discussion_updated?: {
+                  allow_copilot_triggers?: boolean
+                  body_substring?: string
+                  categories?: string[]
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                interval?: {
+                  allow_copilot_triggers?: boolean
+                  cadence: (
+                    | "hourly"
+                    | "daily"
+                    | "weekly"
+                    | UnknownEnumStringValue
+                  )[]
+                  day_of_week?: number
+                  hour_utc?: number
+                  minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                issue_assigned?: {
+                  allow_copilot_triggers?: boolean
+                  assignees?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                issue_closed?: {
+                  allow_copilot_triggers?: boolean
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                issue_comment?: {
+                  allow_copilot_triggers?: boolean
+                  body_substring?: string
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                issue_labeled?: {
+                  allow_copilot_triggers?: boolean
+                  labels?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                issue_opened?: {
+                  allow_copilot_triggers?: boolean
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                issue_reopened?: {
+                  allow_copilot_triggers?: boolean
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_assigned?: {
+                  allow_copilot_triggers?: boolean
+                  assignees?: string[]
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_closed?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_comment?: {
+                  allow_copilot_triggers?: boolean
+                  body_substring?: string
+                  comment_types: (
+                    | "timeline_comment"
+                    | "review_comment"
+                    | UnknownEnumStringValue
+                  )[]
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_converted_to_draft?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_labeled?: {
+                  allow_copilot_triggers?: boolean
+                  labels?: string[]
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_merge_conflict?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_merged?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_opened?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_ready_for_review?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_reopened?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_review_dismissed?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_review_requested?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_review_submitted?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  states: (
+                    | "approved"
+                    | "changes_requested"
+                    | "commented"
+                    | UnknownEnumStringValue
+                  )[]
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_review_thread_resolved?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_review_thread_unresolved?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                pull_request_synchronize?: {
+                  allow_copilot_triggers?: boolean
+                  paths?: string[]
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                secret_scanning_alert?: {
+                  allow_copilot_triggers?: boolean
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                sub_issue_added?: {
+                  allow_copilot_triggers?: boolean
+                  query?: string
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+                workflow_run?: {
+                  allow_copilot_triggers?: boolean
+                  conclusions: "failure"[]
+                  query?: string
+                  workflows: string[]
+                  write_scope?:
+                    | "trigger"
+                    | "repository"
+                    | UnknownEnumStringValue
+                }
+              }
+              type?: "personal" | "shared" | UnknownEnumStringValue
+              updated_at: string
+            }
+          }[]
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/revisions`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({cursor: p["cursor"], per_page: p["perPage"]})
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsGetAutomationRevision(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      revisionId: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          automation_id: string
+          change_type:
+            | "created"
+            | "edited"
+            | "enabled"
+            | "disabled"
+            | "deleted"
+            | "rolled_back"
+            | "unknown"
+            | UnknownEnumStringValue
+          changed_at: string
+          creator?: {
+            id?: number
+          }
+          editor?: {
+            id?: number
+          }
+          editor_type?: "user" | "system" | "unknown" | UnknownEnumStringValue
+          id: string
+          restored_from_revision_id?: string
+          revision_number: number
+          snapshot?: {
+            created_at: string
+            created_by: {
+              id?: number
+            }
+            enabled?: boolean
+            id: string
+            model?: string
+            name: string
+            prompt: string
+            reasoning_effort?: string
+            require_actor_write_permission?: boolean
+            tools?: string[]
+            triggers?: {
+              automation_completed?: {
+                allow_copilot_triggers?: boolean
+                automation_ids: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              automation_failed?: {
+                allow_copilot_triggers?: boolean
+                automation_ids: string[]
+                reasons?: (
+                  | "reported"
+                  | "crashed"
+                  | "timed_out"
+                  | UnknownEnumStringValue
+                )[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              code_scanning_alert?: {
+                allow_copilot_triggers?: boolean
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              dependabot_alert?: {
+                allow_copilot_triggers?: boolean
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              discussion_comment?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                categories?: string[]
+                comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              discussion_opened?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                categories?: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              discussion_updated?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                categories?: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              interval?: {
+                allow_copilot_triggers?: boolean
+                cadence: (
+                  | "hourly"
+                  | "daily"
+                  | "weekly"
+                  | UnknownEnumStringValue
+                )[]
+                day_of_week?: number
+                hour_utc?: number
+                minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_assigned?: {
+                allow_copilot_triggers?: boolean
+                assignees?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_closed?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_comment?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_labeled?: {
+                allow_copilot_triggers?: boolean
+                labels?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_opened?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_reopened?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_assigned?: {
+                allow_copilot_triggers?: boolean
+                assignees?: string[]
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_closed?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_comment?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                comment_types: (
+                  | "timeline_comment"
+                  | "review_comment"
+                  | UnknownEnumStringValue
+                )[]
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_converted_to_draft?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_labeled?: {
+                allow_copilot_triggers?: boolean
+                labels?: string[]
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_merge_conflict?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_merged?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_opened?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_ready_for_review?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_reopened?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_dismissed?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_requested?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_submitted?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                states: (
+                  | "approved"
+                  | "changes_requested"
+                  | "commented"
+                  | UnknownEnumStringValue
+                )[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_thread_resolved?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_thread_unresolved?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_synchronize?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              secret_scanning_alert?: {
+                allow_copilot_triggers?: boolean
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              sub_issue_added?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              workflow_run?: {
+                allow_copilot_triggers?: boolean
+                conclusions: "failure"[]
+                query?: string
+                workflows: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+            }
+            type?: "personal" | "shared" | UnknownEnumStringValue
+            updated_at: string
+          }
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/revisions/${p["revisionId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsAttachAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      tagId: string
+      requestBody: t_AgentAutomationsAttachAutomationTagRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          automation_id: string
+          tag_ids: string[]
+          unavailable_tag_ids: string[]
+          version: string
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        408,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        409,
+        {
+          code: string
+          documentation_url: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        500,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tags/${p["tagId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsDetachAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      tagId: string
+      expectedTagMembershipVersion: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          automation_id: string
+          tag_ids: string[]
+          unavailable_tag_ids: string[]
+          version: string
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        408,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        409,
+        {
+          code: string
+          documentation_url: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        500,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tags/${p["tagId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      expected_tag_membership_version: p["expectedTagMembershipVersion"],
+    })
+
+    return this._fetch(
+      url + query,
+      {method: "DELETE", ...opts, headers},
+      timeout,
+    )
+  }
+
+  async agentAutomationsListRepoAutomationTasks(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      perPage?: number
+      page?: number
+      sort?: "updated_at" | "created_at" | UnknownEnumStringValue
+      direction?: "asc" | "desc" | UnknownEnumStringValue
+      state?: string
+      isArchived?: boolean
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          tasks: {
+            archived_at?: string | null
+            artifacts?: {
+              data:
+                | {
+                    global_id?: string
+                    id: number
+                  }
+                | {
+                    base_ref: string
+                    head_ref: string
+                  }
+              provider: "github"
+              type: "pull" | "branch" | UnknownEnumStringValue
+            }[]
+            clients?: {
+              creator: boolean
+              integration_id: string
+              slug: string
+            }[]
+            created_at: string
+            creator?: {
+              id?: number
+            }
+            creator_type?: "user" | "organization" | UnknownEnumStringValue
+            custom_agent?: {
+              id?: string
+            }
+            html_url?: string
+            id: string
+            name?: string
+            owner?: {
+              id?: number
+            }
+            repository?: {
+              id?: number
+            }
+            session_count?: number
+            state:
+              | "queued"
+              | "in_progress"
+              | "completed"
+              | "failed"
+              | "idle"
+              | "waiting_for_user"
+              | "timed_out"
+              | "cancelled"
+              | UnknownEnumStringValue
+            updated_at?: string
+            url?: string
+            user_collaborators?: {
+              id?: number
+            }[]
+          }[]
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tasks`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      per_page: p["perPage"],
+      page: p["page"],
+      sort: p["sort"],
+      direction: p["direction"],
+      state: p["state"],
+      is_archived: p["isArchived"],
+    })
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentAutomationsCreateRepoAutomationTask(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      requestBody: t_AgentAutomationsCreateRepoAutomationTaskRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        202,
+        {
+          automation_id: string
+          event: "manual"
+          task_id: string
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        409,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tasks`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async agentMergeGetAgentMergeEnrollment(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          allowed_actions: (
+            | "fix_ci"
+            | "resolve_merge_conflicts"
+            | UnknownEnumStringValue
+          )[]
+          created_at: string
+          updated_at: string
+          user: {
+            id: number
+          }
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/agent-merge`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async agentMergePutAgentMergeEnrollment(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      requestBody: t_AgentMergePutAgentMergeEnrollmentRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          allowed_actions: (
+            | "fix_ci"
+            | "resolve_merge_conflicts"
+            | UnknownEnumStringValue
+          )[]
+          created_at: string
+          updated_at: string
+          user: {
+            id: number
+          }
+        }
+      >
+    | Res<
+        201,
+        {
+          allowed_actions: (
+            | "fix_ci"
+            | "resolve_merge_conflicts"
+            | UnknownEnumStringValue
+          )[]
+          created_at: string
+          updated_at: string
+          user: {
+            id: number
+          }
+        }
+      >
+    | Res<
+        400,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        409,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/agent-merge`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
+  }
+
+  async agentMergeDeleteAgentMergeEnrollment(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<
+        401,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        403,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        404,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        409,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        422,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        429,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+    | Res<
+        503,
+        {
+          documentation_url: string
+          error_code?: string
+          errors?: {
+            code:
+              | "missing"
+              | "missing_field"
+              | "invalid"
+              | "already_exists"
+              | "unprocessable"
+              | "custom"
+              | UnknownEnumStringValue
+            message?: string
+          }[]
+          limited_resource?: string
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/agents/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/agent-merge`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
   }
 
   async agentTasksListTasksForRepo(
@@ -2060,11 +7384,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<
-    | Res<200, t_classroom_assignment>
-    | Res<404, t_basic_error>
-    | Res<410, t_basic_error>
-  > {
+  ): Promise<Res<410, t_basic_error>> {
     const url = this.basePath + `/assignments/${p["assignmentId"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
@@ -2074,20 +7394,15 @@ export class GitHubV3RestApi extends AbstractFetchClient {
   async classroomListAcceptedAssignmentsForAnAssignment(
     p: {
       assignmentId: number
-      page?: number
-      perPage?: number
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<
-    Res<200, t_classroom_accepted_assignment[]> | Res<410, t_basic_error>
-  > {
+  ): Promise<Res<410, t_basic_error>> {
     const url =
       this.basePath + `/assignments/${p["assignmentId"]}/accepted_assignments`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({page: p["page"], per_page: p["perPage"]})
 
-    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
   }
 
   async classroomGetAssignmentGrades(
@@ -2096,11 +7411,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<
-    | Res<200, t_classroom_assignment_grade[]>
-    | Res<404, t_basic_error>
-    | Res<410, t_basic_error>
-  > {
+  ): Promise<Res<410, t_basic_error>> {
     const url = this.basePath + `/assignments/${p["assignmentId"]}/grades`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
@@ -2108,18 +7419,13 @@ export class GitHubV3RestApi extends AbstractFetchClient {
   }
 
   async classroomListClassrooms(
-    p: {
-      page?: number
-      perPage?: number
-    } = {},
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<Res<200, t_simple_classroom[]> | Res<410, t_basic_error>> {
+  ): Promise<Res<410, t_basic_error>> {
     const url = this.basePath + `/classrooms`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({page: p["page"], per_page: p["perPage"]})
 
-    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
   }
 
   async classroomGetAClassroom(
@@ -2128,9 +7434,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<
-    Res<200, t_classroom> | Res<404, t_basic_error> | Res<410, t_basic_error>
-  > {
+  ): Promise<Res<410, t_basic_error>> {
     const url = this.basePath + `/classrooms/${p["classroomId"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
@@ -2140,19 +7444,14 @@ export class GitHubV3RestApi extends AbstractFetchClient {
   async classroomListAssignmentsForAClassroom(
     p: {
       classroomId: number
-      page?: number
-      perPage?: number
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<
-    Res<200, t_simple_classroom_assignment[]> | Res<410, t_basic_error>
-  > {
+  ): Promise<Res<410, t_basic_error>> {
     const url = this.basePath + `/classrooms/${p["classroomId"]}/assignments`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({page: p["page"], per_page: p["perPage"]})
 
-    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
   }
 
   async codesOfConductGetAllCodesOfConduct(
@@ -2400,6 +7699,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     | Res<400, t_scim_error>
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
   > {
     const url =
       this.basePath +
@@ -2460,9 +7760,11 @@ export class GitHubV3RestApi extends AbstractFetchClient {
   ): Promise<
     | Res<200, t_code_security_configuration>
     | Res<304, void>
+    | Res<400, t_basic_error>
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
     | Res<409, t_basic_error>
+    | Res<422, t_validation_error_simple>
   > {
     const url =
       this.basePath +
@@ -2511,6 +7813,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
     | Res<409, t_basic_error>
+    | Res<422, t_validation_error_simple>
   > {
     const url =
       this.basePath +
@@ -2547,6 +7850,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       >
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
   > {
     const url =
       this.basePath +
@@ -2573,6 +7877,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     opts: RequestInit = {},
   ): Promise<
     | Res<200, t_code_security_configuration_repositories[]>
+    | Res<400, t_basic_error>
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
   > {
@@ -2719,6 +8024,53 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
   }
 
+  async copilotGetEnterpriseCodeReviewPolicy(
+    p: {
+      enterprise: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_enterprise_copilot_code_review_policy>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/enterprises/${p["enterprise"]}/copilot/policies/code-review`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async copilotSetEnterpriseCodeReviewPolicy(
+    p: {
+      enterprise: string
+      requestBody: t_CopilotSetEnterpriseCodeReviewPolicyRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<400, t_scim_error>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+  > {
+    const url =
+      this.basePath +
+      `/enterprises/${p["enterprise"]}/copilot/policies/code-review`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
+  }
+
   async copilotSetEnterpriseCodingAgentPolicy(
     p: {
       enterprise: string
@@ -2791,6 +8143,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       has?: string | "patch"[]
       assignee?: string
       scope?: "development" | "runtime" | UnknownEnumStringValue
+      relationship?: string
       sort?: "created" | "updated" | "epss_percentage" | UnknownEnumStringValue
       direction?: "asc" | "desc" | UnknownEnumStringValue
       before?: string
@@ -2820,6 +8173,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
         has: p["has"],
         assignee: p["assignee"],
         scope: p["scope"],
+        relationship: p["relationship"],
         sort: p["sort"],
         direction: p["direction"],
         before: p["before"],
@@ -2901,314 +8255,6 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     const body = JSON.stringify(p.requestBody)
 
     return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamsList(
-    p: {
-      enterprise: string
-      perPage?: number
-      page?: number
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<200, t_enterprise_team[]> | Res<403, t_basic_error>> {
-    const url = this.basePath + `/enterprises/${p["enterprise"]}/teams`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({per_page: p["perPage"], page: p["page"]})
-
-    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamsCreate(
-    p: {
-      enterprise: string
-      requestBody: t_EnterpriseTeamsCreateRequestBody
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<201, t_enterprise_team>> {
-    const url = this.basePath + `/enterprises/${p["enterprise"]}/teams`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamMembershipsList(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      perPage?: number
-      page?: number
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<200, t_simple_user[]>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({per_page: p["perPage"], page: p["page"]})
-
-    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamMembershipsBulkAdd(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      requestBody: t_EnterpriseTeamMembershipsBulkAddRequestBody
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<200, t_simple_user[]>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/add`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamMembershipsBulkRemove(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      requestBody: t_EnterpriseTeamMembershipsBulkRemoveRequestBody
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<200, t_simple_user[]>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/remove`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamMembershipsGet(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      username: string
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<200, t_simple_user>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/${p["username"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamMembershipsAdd(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      username: string
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<201, t_simple_user>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/${p["username"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._fetch(url, {method: "PUT", ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamMembershipsRemove(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      username: string
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<204, void> | Res<403, t_basic_error>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/${p["username"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamOrganizationsGetAssignments(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      perPage?: number
-      page?: number
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<200, t_organization_simple[]>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({per_page: p["perPage"], page: p["page"]})
-
-    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamOrganizationsBulkAdd(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      requestBody: t_EnterpriseTeamOrganizationsBulkAddRequestBody
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<200, t_organization_simple[]>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/add`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamOrganizationsBulkRemove(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      requestBody: t_EnterpriseTeamOrganizationsBulkRemoveRequestBody
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<204, void>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/remove`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamOrganizationsGetAssignment(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      org: string
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<200, t_organization_simple> | Res<404, void>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/${p["org"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamOrganizationsAdd(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      org: string
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<201, t_organization_simple>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/${p["org"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._fetch(url, {method: "PUT", ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamOrganizationsDelete(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      org: string
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<204, void>> {
-    const url =
-      this.basePath +
-      `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/${p["org"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamsGet(
-    p: {
-      enterprise: string
-      teamSlug: string
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<200, t_enterprise_team> | Res<403, t_basic_error>> {
-    const url =
-      this.basePath + `/enterprises/${p["enterprise"]}/teams/${p["teamSlug"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamsUpdate(
-    p: {
-      enterprise: string
-      teamSlug: string
-      requestBody: t_EnterpriseTeamsUpdateRequestBody
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<200, t_enterprise_team> | Res<403, t_basic_error>> {
-    const url =
-      this.basePath + `/enterprises/${p["enterprise"]}/teams/${p["teamSlug"]}`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
-  }
-
-  async enterpriseTeamsDelete(
-    p: {
-      enterprise: string
-      teamSlug: string
-    },
-    timeout?: number,
-    opts: RequestInit = {},
-  ): Promise<Res<204, void> | Res<403, t_basic_error>> {
-    const url =
-      this.basePath + `/enterprises/${p["enterprise"]}/teams/${p["teamSlug"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
   }
 
   async activityListPublicEvents(
@@ -3705,6 +8751,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     | Res<304, void>
     | Res<401, t_basic_error>
     | Res<403, t_basic_error>
+    | Res<422, t_validation_error_simple>
   > {
     const url = this.basePath + `/installation/repositories`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
@@ -4006,6 +9053,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
   async activityListNotificationsForAuthenticatedUser(
     p: {
       all?: boolean
+      isDone?: boolean
       participating?: boolean
       since?: string
       before?: string
@@ -4025,6 +9073,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     const headers = this._headers({Accept: "application/json"}, opts.headers)
     const query = this._query({
       all: p["all"],
+      is_done: p["isDone"],
       participating: p["participating"],
       since: p["since"],
       before: p["before"],
@@ -5565,6 +10614,121 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
   }
 
+  async actionsGetOrgActionsPolicies(
+    p: {
+      org: string
+      perPage?: number
+      page?: number
+      hasParents?: boolean
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          policies: t_actions_policy[]
+          total_count: number
+        }
+      >
+    | Res<404, t_basic_error>
+    | Res<500, t_basic_error>
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/actions/policies`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      per_page: p["perPage"],
+      page: p["page"],
+      has_parents: p["hasParents"],
+    })
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async actionsCreateOrgActionsPolicy(
+    p: {
+      org: string
+      requestBody: t_ActionsCreateOrgActionsPolicyRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<201, t_actions_policy>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+    | Res<500, t_basic_error>
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/actions/policies`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async actionsGetOrgActionsPolicy(
+    p: {
+      org: string
+      policyId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_actions_policy>
+    | Res<404, t_basic_error>
+    | Res<500, t_basic_error>
+  > {
+    const url =
+      this.basePath + `/orgs/${p["org"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async actionsUpdateOrgActionsPolicy(
+    p: {
+      org: string
+      policyId: number
+      requestBody: t_ActionsUpdateOrgActionsPolicyRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_actions_policy>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+    | Res<500, t_basic_error>
+  > {
+    const url =
+      this.basePath + `/orgs/${p["org"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
+  }
+
+  async actionsDeleteOrgActionsPolicy(
+    p: {
+      org: string
+      policyId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<204, void> | Res<404, t_basic_error> | Res<500, t_basic_error>
+  > {
+    const url =
+      this.basePath + `/orgs/${p["org"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
+  }
+
   async actionsListSelfHostedRunnerGroupsForOrg(
     p: {
       org: string
@@ -5883,6 +11047,31 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     })
 
     return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async actionsGetRunnerVersionDeprecationForOrg(
+    p: {
+      org: string
+      version: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<
+      200,
+      {
+        registration_deprecates_at?: string | null
+        runner_version: string
+        runtime_deprecates_at?: string | null
+      }
+    >
+  > {
+    const url =
+      this.basePath +
+      `/orgs/${p["org"]}/actions/runners/deprecations/${p["version"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
   }
 
   async actionsListRunnerApplicationsForOrg(
@@ -6892,6 +12081,73 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
 
+  async orgsCreateClusterDeploymentRecordsJob(
+    p: {
+      org: string
+      cluster: string
+      requestBody: t_OrgsCreateClusterDeploymentRecordsJobRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        202,
+        {
+          errors?: Record<string, unknown>[]
+          job_id: number
+        }
+      >
+    | Res<400, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/orgs/${p["org"]}/artifacts/metadata/deployment-record/cluster/${p["cluster"]}/jobs`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async orgsGetClusterDeploymentRecordsJob(
+    p: {
+      org: string
+      cluster: string
+      jobId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          errors?: Record<string, unknown>[]
+          job_id: number
+          started_at?: string
+          status:
+            | "pending"
+            | "processing"
+            | "completed"
+            | "failed"
+            | UnknownEnumStringValue
+          total_count?: number
+        }
+      >
+    | Res<404, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/orgs/${p["org"]}/artifacts/metadata/deployment-record/cluster/${p["cluster"]}/jobs/${p["jobId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
   async orgsCreateArtifactStorageRecord(
     p: {
       org: string
@@ -7387,6 +12643,46 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
   }
 
+  async codeScanningGetAiScanEnablementForOrg(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_code_scanning_ai_scan_org_settings>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/code-scanning/ai-scan`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async codeScanningUpdateAiScanEnablementForOrg(
+    p: {
+      org: string
+      requestBody: t_code_scanning_ai_scan_org_enablement_update
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_code_scanning_ai_scan_org_settings>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/code-scanning/ai-scan`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
   async codeScanningListAlertsForOrg(
     p: {
       org: string
@@ -7469,7 +12765,13 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<Res<201, t_code_security_configuration>> {
+  ): Promise<
+    | Res<201, t_code_security_configuration>
+    | Res<400, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+  > {
     const url = this.basePath + `/orgs/${p["org"]}/code-security/configurations`
     const headers = this._headers(
       {Accept: "application/json", "Content-Type": "application/json"},
@@ -7553,7 +12855,15 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<Res<200, t_code_security_configuration> | Res<204, void>> {
+  ): Promise<
+    | Res<200, t_code_security_configuration>
+    | Res<204, void>
+    | Res<400, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<422, t_validation_error_simple>
+  > {
     const url =
       this.basePath +
       `/orgs/${p["org"]}/code-security/configurations/${p["configurationId"]}`
@@ -7596,7 +12906,14 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<Res<202, Record<string, unknown>>> {
+  ): Promise<
+    | Res<202, Record<string, unknown>>
+    | Res<400, t_scim_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<422, t_validation_error_simple>
+  > {
     const url =
       this.basePath +
       `/orgs/${p["org"]}/code-security/configurations/${p["configurationId"]}/attach`
@@ -7632,6 +12949,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       >
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
   > {
     const url =
       this.basePath +
@@ -7658,8 +12976,10 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     opts: RequestInit = {},
   ): Promise<
     | Res<200, t_code_security_configuration_repositories[]>
+    | Res<400, t_basic_error>
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
   > {
     const url =
       this.basePath +
@@ -8472,6 +13792,134 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "DELETE", body, ...opts, headers}, timeout)
   }
 
+  async copilotGetOrganizationCodeReviewRunner(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_organization_copilot_code_review_runner>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/copilot/code-review/runner`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async copilotSetOrganizationCodeReviewRunner(
+    p: {
+      org: string
+      requestBody: t_CopilotSetOrganizationCodeReviewRunnerRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_organization_copilot_code_review_runner>
+    | Res<400, t_scim_error>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/copilot/code-review/runner`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
+  }
+
+  async copilotGetOrganizationCodeReviewSettings(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_organization_copilot_code_review_settings>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/copilot/code-review/settings`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async copilotUpdateOrganizationCodeReviewSettings(
+    p: {
+      org: string
+      requestBody: t_CopilotUpdateOrganizationCodeReviewSettingsRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_organization_copilot_code_review_settings>
+    | Res<400, t_scim_error>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<
+        409,
+        {
+          code: "SETTING_NOT_EDITABLE"
+          documentation_url?: string
+          message: string
+          settings: t_organization_copilot_code_review_settings
+          status?: string
+        }
+      >
+    | Res<422, t_validation_error_simple>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/copilot/code-review/settings`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
   async copilotGetCopilotCodingAgentPermissionsOrganization(
     p: {
       org: string
@@ -8814,6 +14262,59 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
   }
 
+  async copilotGetOrganizationCodeReviewPolicy(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_organization_copilot_code_review_policy>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/copilot/policies/code-review`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async copilotSetOrganizationCodeReviewPolicy(
+    p: {
+      org: string
+      requestBody: t_CopilotSetOrganizationCodeReviewPolicyRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<400, t_scim_error>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<
+        409,
+        {
+          code: "POLICY_MANAGED_BY_ENTERPRISE"
+          documentation_url?: string
+          message: string
+          policy: t_organization_copilot_code_review_policy
+          status?: string
+        }
+      >
+    | Res<422, t_validation_error_simple>
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/copilot/policies/code-review`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
+  }
+
   async dependabotListAlertsForOrg(
     p: {
       org: string
@@ -8829,6 +14330,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       assignee?: string
       runtimeRisk?: string
       scope?: "development" | "runtime" | UnknownEnumStringValue
+      relationship?: string
       sort?: "created" | "updated" | "epss_percentage" | UnknownEnumStringValue
       direction?: "asc" | "desc" | UnknownEnumStringValue
       before?: string
@@ -8861,6 +14363,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
         assignee: p["assignee"],
         runtime_risk: p["runtimeRisk"],
         scope: p["scope"],
+        relationship: p["relationship"],
         sort: p["sort"],
         direction: p["direction"],
         before: p["before"],
@@ -9746,6 +15249,64 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
   }
 
+  async interactionsGetPullRequestCreationCapForOrg(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          enabled: boolean
+          include_drafts: boolean
+          max_open_pull_requests: number
+        }
+      >
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<405, t_basic_error>
+  > {
+    const url =
+      this.basePath + `/orgs/${p["org"]}/interaction-limits/pulls/creation-cap`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async interactionsUpdatePullRequestCreationCapForOrg(
+    p: {
+      org: string
+      requestBody: t_InteractionsUpdatePullRequestCreationCapForOrgRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          enabled: boolean
+          include_drafts: boolean
+          max_open_pull_requests: number
+        }
+      >
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<405, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath + `/orgs/${p["org"]}/interaction-limits/pulls/creation-cap`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
   async orgsListPendingInvitations(
     p: {
       org: string
@@ -9931,7 +15492,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
   async orgsCreateIssueType(
     p: {
       org: string
-      requestBody: t_organization_create_issue_type
+      requestBody: t_issue_type_request
     },
     timeout?: number,
     opts: RequestInit = {},
@@ -9954,7 +15515,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     p: {
       org: string
       issueTypeId: number
-      requestBody: t_organization_update_issue_type
+      requestBody: t_issue_type_request
     },
     timeout?: number,
     opts: RequestInit = {},
@@ -11642,6 +17203,137 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
   }
 
+  async orgsExternalPropertiesForReposGetOrganizationAppInstallations(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_organization_external_property_installation[]>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/properties/installations`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async orgsExternalPropertiesForReposRegisterOrganizationAppInstallation(
+    p: {
+      org: string
+      requestBody: t_OrgsExternalPropertiesForReposRegisterOrganizationAppInstallationRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<201, t_organization_external_property_installation>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url = this.basePath + `/orgs/${p["org"]}/properties/installations`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async orgsExternalPropertiesForReposGetOrganizationDefinitions(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_external_property[]>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath + `/orgs/${p["org"]}/properties/installations/schema`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async orgsExternalPropertiesForReposCreateOrUpdateOrganizationValues(
+    p: {
+      org: string
+      requestBody: t_OrgsExternalPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath + `/orgs/${p["org"]}/properties/installations/values`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
+  async orgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationProperty(
+    p: {
+      org: string
+      propertyName: string
+      requestBody: t_OrgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationPropertyRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/orgs/${p["org"]}/properties/installations/values/${p["propertyName"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
+  async orgsExternalPropertiesForReposDeleteOrganizationValues(
+    p: {
+      org: string
+      propertyName: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/orgs/${p["org"]}/properties/installations/values/${p["propertyName"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
+  }
+
   async orgsCustomPropertiesForReposGetOrganizationDefinitions(
     p: {
       org: string
@@ -12002,6 +17694,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     p: {
       org: string
       ruleSuiteId: number
+      includeMetadata?: boolean
     },
     timeout?: number,
     opts: RequestInit = {},
@@ -12012,8 +17705,9 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       this.basePath +
       `/orgs/${p["org"]}/rulesets/rule-suites/${p["ruleSuiteId"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({include_metadata: p["includeMetadata"]})
 
-    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
   }
 
   async reposGetOrgRuleset(
@@ -12193,15 +17887,22 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       org: string
       state?: "published" | "unpublished" | UnknownEnumStringValue
       pushProtection?: "enabled" | "disabled" | UnknownEnumStringValue
+      dryRunStatus?:
+        | "pending"
+        | "in_progress"
+        | "completed"
+        | "failed"
+        | "cancelled"
+        | UnknownEnumStringValue
       sort?: "created" | "updated" | "name" | UnknownEnumStringValue
       direction?: "asc" | "desc" | UnknownEnumStringValue
-      page?: number
-      perPage?: number
+      before?: string
+      after?: string
     },
     timeout?: number,
     opts: RequestInit = {},
   ): Promise<
-    | Res<200, t_secret_scanning_custom_pattern[]>
+    | Res<200, t_secret_scanning_custom_pattern_with_dry_run[]>
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
   > {
@@ -12211,10 +17912,11 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     const query = this._query({
       state: p["state"],
       push_protection: p["pushProtection"],
+      dry_run_status: p["dryRunStatus"],
       sort: p["sort"],
       direction: p["direction"],
-      page: p["page"],
-      per_page: p["perPage"],
+      before: p["before"],
+      after: p["after"],
     })
 
     return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
@@ -12284,6 +17986,98 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     const body = JSON.stringify(p.requestBody)
 
     return this._fetch(url, {method: "DELETE", body, ...opts, headers}, timeout)
+  }
+
+  async secretScanningBulkDryRunOrgCustomPatterns(
+    p: {
+      org: string
+      requestBody: t_SecretScanningBulkDryRunOrgCustomPatternsRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        202,
+        {
+          dry_run_id: number
+        }
+      >
+    | Res<400, t_scim_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<412, t_basic_error>
+    | Res<
+        422,
+        {
+          message?: string
+          validation_errors?: Record<
+            string,
+            {
+              errors?: t_secret_scanning_custom_pattern_validation_error[]
+            }
+          >
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/orgs/${p["org"]}/secret-scanning/custom-patterns/dry-runs`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async secretScanningGetBulkDryRunOrgCustomPatterns(
+    p: {
+      org: string
+      dryRunId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_secret_scanning_custom_pattern_bulk_dry_run_status>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/orgs/${p["org"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async secretScanningCancelBulkDryRunOrgCustomPatterns(
+    p: {
+      org: string
+      dryRunId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        202,
+        {
+          dry_run_id: number
+          status: "cancelling"
+        }
+      >
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/orgs/${p["org"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
   }
 
   async secretScanningUpdateOrgCustomPattern(
@@ -12762,6 +18556,131 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     opts: RequestInit = {},
   ): Promise<Res<204, void> | Res<422, void>> {
     const url = this.basePath + `/orgs/${p["org"]}/teams/${p["teamSlug"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
+  }
+
+  async copilotGetCopilotTeamCustomizations(
+    p: {
+      org: string
+      teamSlug: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          extraKnownMarketplaces?: Record<string, Record<string, unknown>>
+          pluginAssignments?: Record<
+            string,
+            {
+              state?: "defaultEnabled"
+            }
+          >
+          [key: string]: unknown | undefined
+        }
+      >
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<422, t_validation_error_simple>
+    | Res<500, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/orgs/${p["org"]}/teams/${p["teamSlug"]}/copilot/customizations`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async copilotSetCopilotTeamCustomizations(
+    p: {
+      org: string
+      teamSlug: string
+      requestBody: t_CopilotSetCopilotTeamCustomizationsRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          extraKnownMarketplaces?: Record<string, Record<string, unknown>>
+          pluginAssignments?: Record<
+            string,
+            {
+              state?: "defaultEnabled"
+            }
+          >
+          [key: string]: unknown | undefined
+        }
+      >
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<422, t_validation_error_simple>
+    | Res<500, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/orgs/${p["org"]}/teams/${p["teamSlug"]}/copilot/customizations`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
+  }
+
+  async copilotDeleteCopilotTeamCustomizations(
+    p: {
+      org: string
+      teamSlug: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<422, t_validation_error_simple>
+    | Res<500, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/orgs/${p["org"]}/teams/${p["teamSlug"]}/copilot/customizations`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
     return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
@@ -13460,6 +19379,24 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
 
+  async actionsDownloadStepLogsForWorkflowRunJob(
+    p: {
+      owner: string
+      repo: string
+      jobId: number
+      stepNumber: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<Res<302, void>> {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/actions/jobs/${p["jobId"]}/steps/${p["stepNumber"]}/logs`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
   async actionsGetCustomOidcSubClaimForRepo(
     p: {
       owner: string
@@ -13837,6 +19774,131 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
   }
 
+  async actionsGetRepoActionsPolicies(
+    p: {
+      owner: string
+      repo: string
+      perPage?: number
+      page?: number
+      hasParents?: boolean
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          policies: t_actions_policy[]
+          total_count: number
+        }
+      >
+    | Res<404, t_basic_error>
+    | Res<500, t_basic_error>
+  > {
+    const url =
+      this.basePath + `/repos/${p["owner"]}/${p["repo"]}/actions/policies`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      per_page: p["perPage"],
+      page: p["page"],
+      has_parents: p["hasParents"],
+    })
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async actionsCreateRepoActionsPolicy(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_ActionsCreateRepoActionsPolicyRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<201, t_actions_policy>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+    | Res<500, t_basic_error>
+  > {
+    const url =
+      this.basePath + `/repos/${p["owner"]}/${p["repo"]}/actions/policies`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async actionsGetRepoActionsPolicy(
+    p: {
+      owner: string
+      repo: string
+      policyId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_actions_policy>
+    | Res<404, t_basic_error>
+    | Res<500, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async actionsUpdateRepoActionsPolicy(
+    p: {
+      owner: string
+      repo: string
+      policyId: number
+      requestBody: t_ActionsUpdateRepoActionsPolicyRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_actions_policy>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+    | Res<500, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
+  }
+
+  async actionsDeleteRepoActionsPolicy(
+    p: {
+      owner: string
+      repo: string
+      policyId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<204, void> | Res<404, t_basic_error> | Res<500, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
+  }
+
   async actionsListSelfHostedRunnersForRepo(
     p: {
       name?: string
@@ -13866,6 +19928,32 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     })
 
     return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async actionsGetRunnerVersionDeprecationForRepo(
+    p: {
+      owner: string
+      repo: string
+      version: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<
+      200,
+      {
+        registration_deprecates_at?: string | null
+        runner_version: string
+        runtime_deprecates_at?: string | null
+      }
+    >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/actions/runners/deprecations/${p["version"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
   }
 
   async actionsListRunnerApplicationsForRepo(
@@ -14159,13 +20247,14 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     timeout?: number,
     opts: RequestInit = {},
   ): Promise<
-    Res<
-      200,
-      {
-        total_count: number
-        workflow_runs: t_workflow_run[]
-      }
-    >
+    | Res<
+        200,
+        {
+          total_count: number
+          workflow_runs: t_workflow_run[]
+        }
+      >
+    | Res<304, void>
   > {
     const url = this.basePath + `/repos/${p["owner"]}/${p["repo"]}/actions/runs`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
@@ -16625,6 +22714,85 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
   }
 
+  async codeScanningCreateAgenticAutofix(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_CodeScanningCreateAgenticAutofixRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<202, void>
+    | Res<400, t_scim_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/code-scanning/agentic-autofixes`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async codeScanningGetAiScanEnablement(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_code_scanning_ai_scan_enablement>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+  > {
+    const url =
+      this.basePath + `/repos/${p["owner"]}/${p["repo"]}/code-scanning/ai-scan`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async codeScanningUpdateAiScanEnablement(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_code_scanning_ai_scan_enablement_update
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_code_scanning_ai_scan_enablement>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath + `/repos/${p["owner"]}/${p["repo"]}/code-scanning/ai-scan`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
   async codeScanningListAlertsForRepo(
     p: {
       owner: string
@@ -17648,6 +23816,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       permission?:
         | "pull"
         | "triage"
+        | "moderate"
         | "push"
         | "maintain"
         | "admin"
@@ -17927,6 +24096,8 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     | Res<400, t_scim_error>
     | Res<404, t_basic_error>
     | Res<409, t_basic_error>
+    | Res<422, t_validation_error>
+    | Res<429, t_basic_error>
     | Res<500, t_basic_error>
   > {
     const url = this.basePath + `/repos/${p["owner"]}/${p["repo"]}/commits`
@@ -18047,6 +24218,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     | Res<404, t_basic_error>
     | Res<409, t_basic_error>
     | Res<422, t_validation_error>
+    | Res<429, t_basic_error>
     | Res<500, t_basic_error>
     | Res<
         503,
@@ -18207,6 +24379,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
   ): Promise<
     | Res<200, string>
     | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
     | Res<500, t_basic_error>
     | Res<
         503,
@@ -18383,6 +24556,55 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
   }
 
+  async copilotGetRepositoryCodeReviewSettings(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_repository_copilot_code_review_settings>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/copilot/code-review/settings`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async copilotUpdateRepositoryCodeReviewSettings(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_CopilotUpdateRepositoryCodeReviewSettingsRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_repository_copilot_code_review_settings>
+    | Res<400, t_scim_error>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/copilot/code-review/settings`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
   async dependabotListAlertsForRepo(
     p: {
       owner: string
@@ -18397,6 +24619,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       has?: string | "patch"[]
       assignee?: string
       scope?: "development" | "runtime" | UnknownEnumStringValue
+      relationship?: string
       sort?: "created" | "updated" | "epss_percentage" | UnknownEnumStringValue
       direction?: "asc" | "desc" | UnknownEnumStringValue
       before?: string
@@ -18428,6 +24651,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
         has: p["has"],
         assignee: p["assignee"],
         scope: p["scope"],
+        relationship: p["relationship"],
         sort: p["sort"],
         direction: p["direction"],
         before: p["before"],
@@ -18458,6 +24682,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     | Res<304, void>
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
+    | Res<410, t_basic_error>
   > {
     const url =
       this.basePath +
@@ -18482,7 +24707,16 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
     | Res<409, t_basic_error>
+    | Res<410, t_basic_error>
     | Res<422, t_validation_error_simple>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
   > {
     const url =
       this.basePath +
@@ -18494,6 +24728,55 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     const body = JSON.stringify(p.requestBody)
 
     return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
+  async dependabotGetRepositoryRunnerSettings(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_dependabot_runner_settings>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/dependabot/runner-settings`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async dependabotSetRepositoryRunnerSettings(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_dependabot_runner_settings_update
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_dependabot_runner_settings>
+    | Res<400, t_scim_error>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/dependabot/runner-settings`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
   }
 
   async dependabotListRepoSecrets(
@@ -18592,6 +24875,107 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
     return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
+  }
+
+  async dependabotTriggerVersionUpdate(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_DependabotTriggerVersionUpdateRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_dependabot_update_job>
+    | Res<201, t_dependabot_update_job>
+    | Res<202, t_dependabot_update_job>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+    | Res<429, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath + `/repos/${p["owner"]}/${p["repo"]}/dependabot/updates`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async dependabotTriggerMultiEcosystemGroupUpdate(
+    p: {
+      owner: string
+      repo: string
+      groupName: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_dependabot_multi_ecosystem_group_update>
+    | Res<201, t_dependabot_multi_ecosystem_group_update>
+    | Res<202, t_dependabot_multi_ecosystem_group_update>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+    | Res<429, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/dependabot/updates/multi-ecosystem-groups/${p["groupName"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "POST", ...opts, headers}, timeout)
+  }
+
+  async dependabotGetUpdateJob(
+    p: {
+      owner: string
+      repo: string
+      updateJobId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_dependabot_update_job>
+    | Res<401, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/dependabot/updates/${p["updateJobId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
   }
 
   async dependencyGraphDiffRange(
@@ -20403,6 +26787,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
         200,
         {
           enabled: boolean
+          include_drafts: boolean
           max_open_pull_requests: number
         }
       >
@@ -20431,6 +26816,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
         200,
         {
           enabled: boolean
+          include_drafts: boolean
           max_open_pull_requests: number
         }
       >
@@ -20903,39 +27289,59 @@ export class GitHubV3RestApi extends AbstractFetchClient {
         t_issue & {
           suggestions?: {
             assignees?: {
-              already_applied?: boolean
               confidence?: "low" | "medium" | "high" | UnknownEnumStringValue
+              ignored?: boolean
+              ignored_reason?:
+                | "already_applied"
+                | "issue_already_closed"
+                | UnknownEnumStringValue
               login?: string
               rationale?: string
               suggest?: boolean
             }[]
             issue_field_values?: {
-              already_applied?: boolean
               confidence?: "low" | "medium" | "high" | UnknownEnumStringValue
               field_id?: number
+              ignored?: boolean
+              ignored_reason?:
+                | "already_applied"
+                | "issue_already_closed"
+                | UnknownEnumStringValue
               rationale?: string
               suggest?: boolean
               value?: string | number | string[]
             }[]
             labels?: {
-              already_applied?: boolean
               confidence?: "low" | "medium" | "high" | UnknownEnumStringValue
+              ignored?: boolean
+              ignored_reason?:
+                | "already_applied"
+                | "issue_already_closed"
+                | UnknownEnumStringValue
               name?: string
               rationale?: string
               suggest?: boolean
             }[]
             state?: {
-              already_applied?: boolean
               confidence?: "low" | "medium" | "high" | UnknownEnumStringValue
               duplicate_issue_id?: number
+              ignored?: boolean
+              ignored_reason?:
+                | "already_applied"
+                | "issue_already_closed"
+                | UnknownEnumStringValue
               rationale?: string
               state_reason?: string
               suggest?: boolean
               value?: string
             }[]
             type?: {
-              already_applied?: boolean
               confidence?: "low" | "medium" | "high" | UnknownEnumStringValue
+              ignored?: boolean
+              ignored_reason?:
+                | "already_applied"
+                | "issue_already_closed"
+                | UnknownEnumStringValue
               rationale?: string
               suggest?: boolean
               value?: string
@@ -20972,6 +27378,209 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       p.requestBody !== undefined ? JSON.stringify(p.requestBody) : null
 
     return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
+  async issuesListIssueArtifacts(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      type?:
+        | "generic"
+        | "link"
+        | "plan"
+        | "embedded_html"
+        | UnknownEnumStringValue
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_issue_artifact[]>
+    | Res<404, t_basic_error>
+    | Res<410, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      type: p["type"],
+      per_page: p["perPage"],
+      page: p["page"],
+    })
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async issuesCreateIssueArtifact(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      requestBody: t_IssuesCreateIssueArtifactRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<201, t_issue_artifact>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<410, t_basic_error>
+    | Res<422, t_validation_error>
+    | Res<429, t_basic_error>
+    | Res<500, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async issuesGetIssueArtifact(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      artifactNumber: number
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        | t_issue_artifact
+        | {
+            artifact: t_issue_artifact
+            has_next_page: boolean
+            total_count: number
+            versions: {
+              actor: {
+                id: number
+                login: string
+              } | null
+              body: string
+              body_html: string | null
+              created_at: string | null
+              name: string
+              version: number
+            }[]
+          }
+      >
+    | Res<301, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<410, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts/${p["artifactNumber"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({per_page: p["perPage"], page: p["page"]})
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async issuesUpdateIssueArtifact(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      artifactNumber: number
+      requestBody: t_IssuesUpdateIssueArtifactRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_issue_artifact>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<410, t_basic_error>
+    | Res<422, t_validation_error>
+    | Res<429, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts/${p["artifactNumber"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
+  async issuesDeleteIssueArtifact(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      artifactNumber: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<410, t_basic_error>
+    | Res<429, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts/${p["artifactNumber"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
   }
 
   async issuesAddAssignees(
@@ -21639,6 +28248,85 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
   }
 
+  async issuesListRelatesTo(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_issue[]>
+    | Res<301, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<410, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/relates_to`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({per_page: p["perPage"], page: p["page"]})
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async issuesAddRelatesTo(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      requestBody: t_IssuesAddRelatesToRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<201, t_issue>
+    | Res<301, t_basic_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<410, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/relates_to`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async issuesRemoveRelatesTo(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      issueId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_issue>
+    | Res<301, t_basic_error>
+    | Res<400, t_scim_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<410, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/relates_to/${p["issueId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
+  }
+
   async issuesRemoveSubIssue(
     p: {
       owner: string
@@ -21649,7 +28337,10 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     timeout?: number,
     opts: RequestInit = {},
   ): Promise<
-    Res<200, t_issue> | Res<400, t_scim_error> | Res<404, t_basic_error>
+    | Res<200, t_issue>
+    | Res<400, t_scim_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
   > {
     const url =
       this.basePath +
@@ -21759,6 +28450,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
         | "approved"
         | "dismissed"
         | "replaced"
+        | "invalidated"
         | "all"
         | UnknownEnumStringValue
       action?:
@@ -22243,6 +28935,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       owner: string
       repo: string
       all?: boolean
+      isDone?: boolean
       participating?: boolean
       since?: string
       before?: string
@@ -22257,6 +28950,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     const headers = this._headers({Accept: "application/json"}, opts.headers)
     const query = this._query({
       all: p["all"],
+      is_done: p["isDone"],
       participating: p["participating"],
       since: p["since"],
       before: p["before"],
@@ -22403,7 +29097,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<Res<201, t_page_build_status>> {
+  ): Promise<Res<201, t_page_build_status> | Res<422, t_validation_error>> {
     const url = this.basePath + `/repos/${p["owner"]}/${p["repo"]}/pages/builds`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
@@ -22516,6 +29210,21 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     | Res<422, void>
   > {
     const url = this.basePath + `/repos/${p["owner"]}/${p["repo"]}/pages/health`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async reposListPlanningStatuses(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<Res<200, t_planning_status[]> | Res<404, t_basic_error>> {
+    const url =
+      this.basePath + `/repos/${p["owner"]}/${p["repo"]}/planning-statuses`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
     return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
@@ -22719,7 +29428,9 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     timeout?: number,
     opts: RequestInit = {},
   ): Promise<
-    Res<200, t_pull_request_review_comment> | Res<404, t_basic_error>
+    | Res<200, t_pull_request_review_comment>
+    | Res<304, void>
+    | Res<404, t_basic_error>
   > {
     const url =
       this.basePath +
@@ -22857,6 +29568,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     | Res<304, void>
     | Res<404, t_basic_error>
     | Res<406, t_basic_error>
+    | Res<422, t_validation_error>
     | Res<500, t_basic_error>
     | Res<
         503,
@@ -22904,6 +29616,193 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       p.requestBody !== undefined ? JSON.stringify(p.requestBody) : null
 
     return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
+  async pullsListPullRequestArtifacts(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      commitOid?: string
+      page?: number
+      perPage?: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_pull_request_artifact[]>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      commit_oid: p["commitOid"],
+      page: p["page"],
+      per_page: p["perPage"],
+    })
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async pullsGetPullRequestArtifact(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      identifier: string
+      page?: number
+      perPage?: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          artifact: t_pull_request_artifact
+          has_next_page: boolean
+          versions: t_pull_request_artifact_version[]
+        }
+      >
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({page: p["page"], per_page: p["perPage"]})
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async pullsCreateOrUpdatePullRequestArtifact(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      identifier: string
+      requestBody: t_PullsCreateOrUpdatePullRequestArtifactRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_pull_request_artifact>
+    | Res<201, t_pull_request_artifact>
+    | Res<400, t_scim_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<422, t_validation_error_simple>
+    | Res<429, t_basic_error>
+    | Res<500, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
+  }
+
+  async pullsUpdatePullRequestArtifact(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      identifier: string
+      requestBody: t_PullsUpdatePullRequestArtifactRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_pull_request_artifact>
+    | Res<400, t_scim_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<422, t_validation_error_simple>
+    | Res<429, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
+  async pullsDeletePullRequestArtifact(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      identifier: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<422, t_validation_error_simple>
+    | Res<429, t_basic_error>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
   }
 
   async codespacesCreateWithPrForAuthenticatedUser(
@@ -23042,6 +29941,42 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
   }
 
+  async pullsRequestCopilotCodeReview(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      requestBody?: t_PullsRequestCopilotCodeReviewRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<201, t_copilot_code_review_request>
+    | Res<401, t_basic_error>
+    | Res<403, t_copilot_code_review_request_denied>
+    | Res<404, t_basic_error>
+    | Res<409, t_copilot_code_review_request_denied>
+    | Res<422, t_copilot_code_review_request_denied>
+    | Res<429, t_copilot_code_review_request_denied>
+    | Res<503, t_copilot_code_review_request_denied>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/copilot-code-review`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined ? "application/json" : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined ? JSON.stringify(p.requestBody) : null
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
   async pullsListFiles(
     p: {
       owner: string
@@ -23137,6 +30072,63 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
   }
 
+  async pullsMergeAsync(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      requestBody?: t_PullsMergeAsyncRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_pull_request_merge_async_result>
+    | Res<202, t_pull_request_merge_async_result>
+    | Res<400, t_pull_request_merge_async_result>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_pull_request_merge_async_result>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/merge-async`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined ? "application/json" : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined ? JSON.stringify(p.requestBody) : null
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
+  }
+
+  async pullsGetMergeAsyncResult(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      uuid: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_pull_request_merge_async_result>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/merge-async/${p["uuid"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
   async pullsListRequestedReviewers(
     p: {
       owner: string
@@ -23164,7 +30156,17 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     timeout?: number,
     opts: RequestInit = {},
   ): Promise<
-    Res<201, t_pull_request_simple> | Res<403, t_basic_error> | Res<422, void>
+    | Res<201, t_pull_request_simple>
+    | Res<403, t_basic_error>
+    | Res<422, void>
+    | Res<
+        503,
+        {
+          code?: string
+          documentation_url?: string
+          message?: string
+        }
+      >
   > {
     const url =
       this.basePath +
@@ -23203,6 +30205,35 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     const body = JSON.stringify(p.requestBody)
 
     return this._fetch(url, {method: "DELETE", body, ...opts, headers}, timeout)
+  }
+
+  async pullsRerequestReviewers(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      requestBody?: t_PullsRerequestReviewersRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<201, t_pull_request_simple> | Res<403, t_basic_error> | Res<422, void>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/requested_reviewers/rerequest`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined ? "application/json" : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined ? JSON.stringify(p.requestBody) : null
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
 
   async pullsListReviews(
@@ -23939,6 +30970,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       owner: string
       repo: string
       ruleSuiteId: number
+      includeMetadata?: boolean
     },
     timeout?: number,
     opts: RequestInit = {},
@@ -23949,8 +30981,9 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       this.basePath +
       `/repos/${p["owner"]}/${p["repo"]}/rulesets/rule-suites/${p["ruleSuiteId"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({include_metadata: p["includeMetadata"]})
 
-    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
   }
 
   async reposGetRepoRuleset(
@@ -24245,15 +31278,22 @@ export class GitHubV3RestApi extends AbstractFetchClient {
       repo: string
       state?: "published" | "unpublished" | UnknownEnumStringValue
       pushProtection?: "enabled" | "disabled" | UnknownEnumStringValue
+      dryRunStatus?:
+        | "pending"
+        | "in_progress"
+        | "completed"
+        | "failed"
+        | "cancelled"
+        | UnknownEnumStringValue
       sort?: "created" | "updated" | "name" | UnknownEnumStringValue
       direction?: "asc" | "desc" | UnknownEnumStringValue
-      page?: number
-      perPage?: number
+      before?: string
+      after?: string
     },
     timeout?: number,
     opts: RequestInit = {},
   ): Promise<
-    | Res<200, t_secret_scanning_custom_pattern[]>
+    | Res<200, t_secret_scanning_custom_pattern_with_dry_run[]>
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
   > {
@@ -24264,10 +31304,11 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     const query = this._query({
       state: p["state"],
       push_protection: p["pushProtection"],
+      dry_run_status: p["dryRunStatus"],
       sort: p["sort"],
       direction: p["direction"],
-      page: p["page"],
-      per_page: p["perPage"],
+      before: p["before"],
+      after: p["after"],
     })
 
     return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
@@ -24341,6 +31382,100 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     const body = JSON.stringify(p.requestBody)
 
     return this._fetch(url, {method: "DELETE", body, ...opts, headers}, timeout)
+  }
+
+  async secretScanningBulkDryRunRepoCustomPatterns(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_SecretScanningBulkDryRunRepoCustomPatternsRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        202,
+        {
+          dry_run_id: number
+        }
+      >
+    | Res<400, t_scim_error>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<
+        422,
+        {
+          message?: string
+          validation_errors?: Record<
+            string,
+            {
+              errors?: t_secret_scanning_custom_pattern_validation_error[]
+            }
+          >
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns/dry-runs`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async secretScanningGetBulkDryRunRepoCustomPatterns(
+    p: {
+      owner: string
+      repo: string
+      dryRunId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_secret_scanning_custom_pattern_bulk_dry_run_status>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async secretScanningCancelBulkDryRunRepoCustomPatterns(
+    p: {
+      owner: string
+      repo: string
+      dryRunId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        202,
+        {
+          dry_run_id: number
+          status: "cancelling"
+        }
+      >
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
   }
 
   async secretScanningUpdateRepoCustomPattern(
@@ -24483,7 +31618,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     | Res<201, t_repository_advisory>
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
-    | Res<422, t_validation_error>
+    | Res<422, t_repository_advisory_description_validation_error>
   > {
     const url =
       this.basePath + `/repos/${p["owner"]}/${p["repo"]}/security-advisories`
@@ -24508,7 +31643,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     | Res<201, t_repository_advisory>
     | Res<403, t_basic_error>
     | Res<404, t_basic_error>
-    | Res<422, t_validation_error>
+    | Res<422, t_repository_advisory_description_validation_error>
   > {
     const url =
       this.basePath +
@@ -24570,6 +31705,112 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
   }
 
+  async securityAdvisoriesListRepositoryAdvisoryComments(
+    p: {
+      owner: string
+      repo: string
+      ghsaId: string
+      since?: string
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_repository_advisory_comment[]>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      since: p["since"],
+      per_page: p["perPage"],
+      page: p["page"],
+    })
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async securityAdvisoriesCreateRepositoryAdvisoryComment(
+    p: {
+      owner: string
+      repo: string
+      ghsaId: string
+      requestBody: t_SecurityAdvisoriesCreateRepositoryAdvisoryCommentRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<201, t_repository_advisory_comment>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async securityAdvisoriesGetRepositoryAdvisoryComment(
+    p: {
+      owner: string
+      repo: string
+      ghsaId: string
+      commentId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_repository_advisory_comment>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments/${p["commentId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async securityAdvisoriesUpdateRepositoryAdvisoryComment(
+    p: {
+      owner: string
+      repo: string
+      ghsaId: string
+      commentId: number
+      requestBody: t_SecurityAdvisoriesUpdateRepositoryAdvisoryCommentRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_repository_advisory_comment>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments/${p["commentId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
   async securityAdvisoriesCreateRepositoryAdvisoryCveRequest(
     p: {
       owner: string
@@ -24616,6 +31857,209 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     return this._fetch(url, {method: "POST", ...opts, headers}, timeout)
   }
 
+  async pullRequestStacksList(
+    p: {
+      owner: string
+      repo: string
+      pullRequest?: number
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_pull_request_stack_minimal[]>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url = this.basePath + `/repos/${p["owner"]}/${p["repo"]}/stacks`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      pull_request: p["pullRequest"],
+      per_page: p["perPage"],
+      page: p["page"],
+    })
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async pullRequestStacksCreate(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_PullRequestStacksCreateRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        201,
+        {
+          base: {
+            ref: string
+          }
+          created_at: string
+          id: number
+          node_id: string
+          number: number
+          open: boolean
+          pull_requests: t_pull_request_stack_pull_request[]
+          url: string
+        }
+      >
+    | Res<404, t_basic_error>
+    | Res<
+        422,
+        {
+          documentation_url: string
+          errors?: {
+            code: string
+            field?: string
+            index?: number
+            message?: string
+            resource?: string
+            value?: string | null | number | (string | number)[]
+          }[]
+          message: string
+        }
+      >
+  > {
+    const url = this.basePath + `/repos/${p["owner"]}/${p["repo"]}/stacks`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async pullRequestStacksGet(
+    p: {
+      owner: string
+      repo: string
+      stackNumber: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          base: {
+            ref: string
+          }
+          created_at: string
+          id: number
+          node_id: string
+          number: number
+          open: boolean
+          pull_requests: t_pull_request_stack_pull_request[]
+          url: string
+        }
+      >
+    | Res<404, t_basic_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/stacks/${p["stackNumber"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async pullRequestStacksAdd(
+    p: {
+      owner: string
+      repo: string
+      stackNumber: number
+      requestBody: t_PullRequestStacksAddRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          base: {
+            ref: string
+          }
+          created_at: string
+          id: number
+          node_id: string
+          number: number
+          open: boolean
+          pull_requests: t_pull_request_stack_pull_request[]
+          url: string
+        }
+      >
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<
+        422,
+        {
+          documentation_url: string
+          errors?: {
+            code: string
+            field?: string
+            index?: number
+            message?: string
+            resource?: string
+            value?: string | null | number | (string | number)[]
+          }[]
+          message: string
+        }
+      >
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/stacks/${p["stackNumber"]}/add`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async pullRequestStacksUnstack(
+    p: {
+      owner: string
+      repo: string
+      stackNumber: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          base: {
+            ref: string
+          }
+          created_at: string
+          id: number
+          node_id: string
+          number: number
+          open: boolean
+          pull_requests: t_pull_request_stack_pull_request[]
+          url: string
+        }
+      >
+    | Res<204, void>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
+    | Res<422, t_validation_error>
+  > {
+    const url =
+      this.basePath +
+      `/repos/${p["owner"]}/${p["repo"]}/stacks/${p["stackNumber"]}/unstack`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "POST", ...opts, headers}, timeout)
+  }
+
   async activityListStargazersForRepo(
     p: {
       owner: string
@@ -24629,6 +32073,47 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     Res<200, t_simple_user[] | t_stargazer[]> | Res<422, t_validation_error>
   > {
     const url = this.basePath + `/repos/${p["owner"]}/${p["repo"]}/stargazers`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({per_page: p["perPage"], page: p["page"]})
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async activityGetStargazerCountForRepo(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          count: number
+        }
+      >
+    | Res<404, t_basic_error>
+  > {
+    const url =
+      this.basePath + `/repos/${p["owner"]}/${p["repo"]}/stargazers/count`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async activityGetStargazerHistoryForRepo(
+    p: {
+      owner: string
+      repo: string
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<Res<200, t_stargazer_history[]> | Res<422, t_validation_error>> {
+    const url =
+      this.basePath + `/repos/${p["owner"]}/${p["repo"]}/stargazers/history`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
     const query = this._query({per_page: p["perPage"], page: p["page"]})
 
@@ -25013,7 +32498,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<Res<204, void>> {
+  ): Promise<Res<202, void> | Res<204, void>> {
     const url =
       this.basePath + `/repos/${p["owner"]}/${p["repo"]}/vulnerability-alerts`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
@@ -26692,6 +34177,146 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     opts: RequestInit = {},
   ): Promise<Res<204, void>> {
     const url = this.basePath + `/user/interaction-limits`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
+  }
+
+  async usersListIssueFieldsForAuthenticatedUser(
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<Res<200, t_user_issue_field[]> | Res<404, t_basic_error>> {
+    const url = this.basePath + `/user/issue-fields`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async usersCreateIssueFieldForAuthenticatedUser(
+    p: {
+      requestBody: t_user_create_issue_field
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_user_issue_field>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+  > {
+    const url = this.basePath + `/user/issue-fields`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async usersUpdateIssueFieldForAuthenticatedUser(
+    p: {
+      issueFieldId: number
+      requestBody: t_user_update_issue_field
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_user_issue_field>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+  > {
+    const url = this.basePath + `/user/issue-fields/${p["issueFieldId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PATCH", body, ...opts, headers}, timeout)
+  }
+
+  async usersDeleteIssueFieldForAuthenticatedUser(
+    p: {
+      issueFieldId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+  > {
+    const url = this.basePath + `/user/issue-fields/${p["issueFieldId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)
+  }
+
+  async usersListIssueTypesForAuthenticatedUser(
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<Res<200, t_issue_type[]> | Res<404, t_basic_error>> {
+    const url = this.basePath + `/user/issue-types`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._fetch(url, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async usersCreateIssueTypeForAuthenticatedUser(
+    p: {
+      requestBody: t_issue_type_request
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_issue_type>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+  > {
+    const url = this.basePath + `/user/issue-types`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async usersUpdateIssueTypeForAuthenticatedUser(
+    p: {
+      issueTypeId: number
+      requestBody: t_issue_type_request
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_issue_type>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+  > {
+    const url = this.basePath + `/user/issue-types/${p["issueTypeId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._fetch(url, {method: "PUT", body, ...opts, headers}, timeout)
+  }
+
+  async usersDeleteIssueTypeForAuthenticatedUser(
+    p: {
+      issueTypeId: number
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<204, void>
+    | Res<404, t_basic_error>
+    | Res<422, t_validation_error_simple>
+  > {
+    const url = this.basePath + `/user/issue-types/${p["issueTypeId"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
     return this._fetch(url, {method: "DELETE", ...opts, headers}, timeout)

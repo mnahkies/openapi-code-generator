@@ -155,6 +155,71 @@ export type t_actions_organization_permissions = {
   sha_pinning_required?: t_sha_pinning_required
 }
 
+export type t_actions_policy = {
+  _links?: {
+    html?: {
+      href?: string
+    }
+    self?: {
+      href?: string
+    }
+  }
+  conditions?:
+    | t_actions_policy_repo_conditions
+    | t_actions_policy_org_conditions
+    | t_actions_policy_enterprise_conditions
+    | null
+  created_at?: string
+  enforcement: t_repository_rule_enforcement
+  id: number
+  name: string
+  node_id?: string
+  rules?: t_actions_rule[]
+  source: string
+  source_type: "Repository" | "Organization" | "Enterprise"
+  target: "actions"
+  updated_at?: string
+}
+
+export type t_actions_policy_enterprise_conditions =
+  | (t_enterprise_ruleset_conditions_organization_name_target &
+      t_repository_ruleset_conditions_repository_name_target &
+      t_actions_policy_workflow_path_condition)
+  | (t_enterprise_ruleset_conditions_organization_name_target &
+      t_repository_ruleset_conditions_repository_property_target &
+      t_actions_policy_workflow_path_condition)
+  | (t_enterprise_ruleset_conditions_organization_id_target &
+      t_repository_ruleset_conditions_repository_name_target &
+      t_actions_policy_workflow_path_condition)
+  | (t_enterprise_ruleset_conditions_organization_id_target &
+      t_repository_ruleset_conditions_repository_property_target &
+      t_actions_policy_workflow_path_condition)
+  | (t_enterprise_ruleset_conditions_organization_property_target &
+      t_repository_ruleset_conditions_repository_name_target &
+      t_actions_policy_workflow_path_condition)
+  | (t_enterprise_ruleset_conditions_organization_property_target &
+      t_repository_ruleset_conditions_repository_property_target &
+      t_actions_policy_workflow_path_condition)
+
+export type t_actions_policy_org_conditions =
+  | (t_repository_ruleset_conditions_repository_name_target &
+      t_actions_policy_workflow_path_condition)
+  | (t_repository_ruleset_conditions_repository_id_target &
+      t_actions_policy_workflow_path_condition)
+  | (t_repository_ruleset_conditions_repository_property_target &
+      t_actions_policy_workflow_path_condition)
+
+export type t_actions_policy_repo_conditions =
+  | Record<string, unknown>
+  | t_actions_policy_workflow_path_condition
+
+export type t_actions_policy_workflow_path_condition = {
+  workflow_path?: {
+    exclude: string[]
+    include: string[]
+  }
+}
+
 export type t_actions_public_key = {
   created_at?: string
   id?: number
@@ -169,6 +234,79 @@ export type t_actions_repository_permissions = {
   enabled: t_actions_enabled
   selected_actions_url?: t_selected_actions_url
   sha_pinning_required?: t_sha_pinning_required
+}
+
+export type t_actions_rule =
+  | t_actions_rule_restrict_actions_actors
+  | t_actions_rule_restrict_action_events
+  | t_actions_rule_require_lockfile
+
+export type t_actions_rule_params_actor = {
+  id: number
+  type:
+    | "User"
+    | "Bot"
+    | "Team"
+    | "BusinessTeam"
+    | "EnterpriseTeam"
+    | "IntegrationInstallation"
+    | "App"
+    | "RepositoryRole"
+}
+
+export type t_actions_rule_require_lockfile = {
+  type: "require_lockfile"
+}
+
+export type t_actions_rule_restrict_action_events = {
+  parameters?: {
+    allowed_events: (
+      | "branch_protection_rule"
+      | "check_run"
+      | "check_suite"
+      | "create"
+      | "delete"
+      | "deployment"
+      | "deployment_status"
+      | "discussion"
+      | "discussion_comment"
+      | "fork"
+      | "gollum"
+      | "image_version"
+      | "issue_comment"
+      | "issues"
+      | "label"
+      | "merge_group"
+      | "milestone"
+      | "page_build"
+      | "project"
+      | "project_card"
+      | "project_column"
+      | "public"
+      | "pull_request"
+      | "pull_request_review"
+      | "pull_request_review_comment"
+      | "pull_request_target"
+      | "push"
+      | "registry_package"
+      | "release"
+      | "repository_dispatch"
+      | "schedule"
+      | "status"
+      | "watch"
+      | "workflow_call"
+      | "workflow_dispatch"
+      | "workflow_run"
+    )[]
+  }
+  type: "restrict_action_events"
+}
+
+export type t_actions_rule_restrict_actions_actors = {
+  parameters?: {
+    allowed_actors: t_actions_rule_params_actor[]
+  }
+  type: "restrict_actions_actors"
 }
 
 export type t_actions_secret = {
@@ -322,6 +460,7 @@ export type t_api_overview = {
     codespaces?: string[]
     copilot?: string[]
     packages?: string[]
+    storage?: string[]
     website?: string[]
   }
   git?: string[]
@@ -330,6 +469,7 @@ export type t_api_overview = {
   importer?: string[]
   packages?: string[]
   pages?: string[]
+  shared_ingress?: string[]
   ssh_key_fingerprints?: {
     SHA256_DSA?: string
     SHA256_ECDSA?: string
@@ -368,11 +508,13 @@ export type t_app_permissions = {
   organization_administration?: "read" | "write"
   organization_announcement_banners?: "read" | "write"
   organization_copilot_agent_settings?: "read" | "write"
+  organization_copilot_requests?: "read"
   organization_copilot_seat_management?: "read" | "write"
   organization_custom_org_roles?: "read" | "write"
   organization_custom_properties?: "read" | "write" | "admin"
   organization_custom_roles?: "read" | "write"
   organization_events?: "read"
+  organization_external_properties_for_repos?: "read" | "write" | "admin"
   organization_hooks?: "read" | "write"
   organization_packages?: "read" | "write"
   organization_personal_access_token_requests?: "read" | "write"
@@ -571,6 +713,12 @@ export type t_billing_ai_credit_usage_report_org = {
     pricePerUnit: number
     product: string
     sku: string
+    tokenCacheRead?: number
+    tokenCacheWrite?: number
+    tokenImageInput?: number
+    tokenImageOutput?: number
+    tokenInput?: number
+    tokenOutput?: number
     unitType: string
   }[]
   user?: string
@@ -595,6 +743,12 @@ export type t_billing_ai_credit_usage_report_user = {
     pricePerUnit: number
     product: string
     sku: string
+    tokenCacheRead?: number
+    tokenCacheWrite?: number
+    tokenImageInput?: number
+    tokenImageOutput?: number
+    tokenInput?: number
+    tokenOutput?: number
     unitType: string
   }[]
   user: string
@@ -939,7 +1093,15 @@ export type t_budget = {
     | "multi_user_customer"
     | "multi_user_cost_center"
     | "user"
+  budget_thresholds?: Record<
+    string,
+    {
+      userCount: number
+    }
+  >
   budget_type: "SkuPricing" | "ProductPricing"
+  consumed_amount?: number
+  expires_at?: string
   id: string
   prevent_further_usage: boolean
   user?: string
@@ -1081,61 +1243,6 @@ export type t_check_suite_preference = {
   repository: t_minimal_repository
 }
 
-export type t_classroom = {
-  archived: boolean
-  id: number
-  name: string
-  organization: t_simple_classroom_organization
-  url: string
-}
-
-export type t_classroom_accepted_assignment = {
-  assignment: t_simple_classroom_assignment
-  commit_count: number
-  grade: string
-  id: number
-  passing: boolean
-  repository: t_simple_classroom_repository
-  students: t_simple_classroom_user[]
-  submitted: boolean
-}
-
-export type t_classroom_assignment = {
-  accepted: number
-  classroom: t_classroom
-  deadline: string | null
-  editor: string
-  feedback_pull_requests_enabled: boolean
-  id: number
-  invitations_enabled: boolean
-  invite_link: string
-  language: string
-  max_members: number | null
-  max_teams: number | null
-  passing: number
-  public_repo: boolean
-  slug: string
-  starter_code_repository: t_simple_classroom_repository
-  students_are_repo_admins: boolean
-  submitted: number
-  title: string
-  type: "individual" | "group"
-}
-
-export type t_classroom_assignment_grade = {
-  assignment_name: string
-  assignment_url: string
-  github_username: string
-  group_name?: string
-  points_available: number
-  points_awarded: number
-  roster_identifier: string
-  starter_code_url: string
-  student_repository_name: string
-  student_repository_url: string
-  submission_timestamp: string
-}
-
 export type t_clone_traffic = {
   clones: t_traffic[]
   count: number
@@ -1252,6 +1359,26 @@ export type t_code_quality_setup_update_response = {
   run_url?: string
 }
 
+export type t_code_scanning_ai_scan_enablement = {
+  pr_scan: "enabled" | "disabled"
+  repository_scan?: "enabled" | "disabled"
+}
+
+export type t_code_scanning_ai_scan_enablement_update = {
+  pr_scan?: "enabled" | "disabled"
+  repository_scan?: "enabled" | "disabled"
+}
+
+export type t_code_scanning_ai_scan_org_enablement_update = {
+  pr_scan?: "enabled" | "disabled"
+  repository_scan?: "enabled" | "disabled"
+}
+
+export type t_code_scanning_ai_scan_org_settings = {
+  pr_scan: "enabled" | "disabled"
+  repository_scan?: "enabled" | "disabled"
+}
+
 export type t_code_scanning_alert = {
   assignees?: t_simple_user[]
   created_at: t_alert_created_at
@@ -1263,6 +1390,8 @@ export type t_code_scanning_alert = {
   fixed_at?: t_alert_fixed_at
   html_url: t_alert_html_url
   instances_url: t_alert_instances_url
+  linked_issues?: t_code_scanning_alert_linked_issue[]
+  linked_pull_requests?: t_pull_request_simple[]
   most_recent_instance: t_code_scanning_alert_instance
   number: t_alert_number
   rule: t_code_scanning_alert_rule
@@ -1289,6 +1418,7 @@ export type t_code_scanning_alert_dismissed_reason =
   | "false positive"
   | "won't fix"
   | "used in tests"
+  | "mitigated"
   | null
 
 export type t_code_scanning_alert_environment = string
@@ -1337,6 +1467,8 @@ export type t_code_scanning_alert_items = {
   fixed_at?: t_alert_fixed_at
   html_url: t_alert_html_url
   instances_url: t_alert_instances_url
+  linked_issues?: t_code_scanning_alert_linked_issue[]
+  linked_pull_requests?: t_pull_requests_on_alerts[]
   most_recent_instance: t_code_scanning_alert_instance
   number: t_alert_number
   rule: t_code_scanning_alert_rule_summary
@@ -1344,6 +1476,16 @@ export type t_code_scanning_alert_items = {
   tool: t_code_scanning_analysis_tool
   updated_at?: t_alert_updated_at
   url: t_alert_url
+}
+
+export type t_code_scanning_alert_linked_issue = {
+  html_url: string
+  issue_type: t_issue_type
+  number: number
+  repository: t_simple_repository
+  state: string
+  title: string
+  url: string
 }
 
 export type t_code_scanning_alert_location = {
@@ -1695,6 +1837,7 @@ export type t_code_security_configuration = {
     | "disabled"
     | "not_set"
     | null
+  dependabot_reachability?: "enabled" | "disabled" | "not_set"
   dependabot_security_updates?: "enabled" | "disabled" | "not_set"
   dependency_graph?: "enabled" | "disabled" | "not_set"
   dependency_graph_autosubmit_action?: "enabled" | "disabled" | "not_set"
@@ -1702,7 +1845,7 @@ export type t_code_security_configuration = {
     labeled_runners?: boolean
   }
   description?: string | null
-  enforcement?: "enforced" | "unenforced"
+  enforcement?: "enforced" | "unenforced" | "enterprise_enforced"
   html_url?: string
   id?: number
   name?: string
@@ -1720,6 +1863,10 @@ export type t_code_security_configuration = {
   }
   secret_scanning_extended_metadata?: "enabled" | "disabled" | "not_set"
   secret_scanning_generic_secrets?: "enabled" | "disabled" | "not_set"
+  secret_scanning_generic_secrets_push_protection?:
+    | "enabled"
+    | "disabled"
+    | "not_set"
   secret_scanning_non_provider_patterns?: "enabled" | "disabled" | "not_set"
   secret_scanning_push_protection?: "enabled" | "disabled" | "not_set"
   secret_scanning_validity_checks?: "enabled" | "disabled" | "not_set"
@@ -1739,6 +1886,7 @@ export type t_code_security_configuration_for_repository = {
     | "failed"
     | "updating"
     | "removed_by_enterprise"
+    | "enterprise_enforced"
 }
 
 export type t_code_security_configuration_repositories = {
@@ -1752,6 +1900,7 @@ export type t_code_security_configuration_repositories = {
     | "failed"
     | "updating"
     | "removed_by_enterprise"
+    | "enterprise_enforced"
 }
 
 export type t_code_security_default_configurations = {
@@ -2297,6 +2446,27 @@ export type t_converted_note_to_issue_issue_event = {
   url: string
 }
 
+export type t_copilot_code_review_request = {
+  node_id: string
+  state: "PENDING"
+}
+
+export type t_copilot_code_review_request_denied = t_basic_error & {
+  failure_reason?:
+    | "ACTOR_INELIGIBLE"
+    | "REPOSITORY_INELIGIBLE"
+    | "APP_NOT_INSTALLED"
+    | "NO_QUOTA_REMAINING"
+    | "LICENSED_ORGANIZATION_UNAVAILABLE"
+    | "INVALID_REVIEW_EFFORT"
+    | "REQUEST_FAILED"
+    | "REQUEST_CONFLICT"
+    | "REVIEWER_UNAVAILABLE"
+    | "REQUEST_UNAVAILABLE"
+    | "ACTOR_FLAGGED"
+    | "RATE_LIMITED"
+}
+
 export type t_copilot_organization_content_exclusion_details = Record<
   string,
   string[]
@@ -2305,7 +2475,7 @@ export type t_copilot_organization_content_exclusion_details = Record<
 export type t_copilot_organization_details = {
   cli?: "enabled" | "disabled" | "unconfigured"
   ide_chat?: "enabled" | "disabled" | "unconfigured"
-  plan_type?: "business" | "enterprise"
+  plan_type?: "business" | "enterprise" | "access"
   platform_chat?: "enabled" | "disabled" | "unconfigured"
   public_code_suggestions: "allow" | "block" | "unconfigured"
   seat_breakdown: t_copilot_organization_seat_breakdown
@@ -2335,7 +2505,7 @@ export type t_copilot_seat_details = {
   last_authenticated_at?: string | null
   organization?: t_nullable_organization_simple
   pending_cancellation_date?: string | null
-  plan_type?: "business" | "enterprise" | "unknown"
+  plan_type?: "business" | "enterprise" | "unknown" | "access"
   updated_at?: string
 }
 
@@ -2449,8 +2619,11 @@ export type t_create_budget = {
       | "multi_user_cost_center"
       | "user"
     budget_type?: "ProductPricing" | "SkuPricing"
+    consumed_amount?: number
+    expires_at?: string
     id?: string
     prevent_further_usage?: boolean
+    user?: string
   }
   message: string
 }
@@ -2476,6 +2649,7 @@ export type t_custom_property = {
   default_value?: string | string[] | null
   description?: string | null
   property_name: string
+  regex?: string | null
   require_explicit_values?: boolean
   required?: boolean
   source_type?: "organization" | "enterprise"
@@ -2484,10 +2658,23 @@ export type t_custom_property = {
   values_editable_by?: "org_actors" | "org_and_repo_actors" | null
 }
 
+export type t_custom_property_batch_item_payload = {
+  allowed_values?: string[] | null
+  default_value?: string | null | string[]
+  description?: string | null
+  property_name: string
+  regex?: string | null
+  require_explicit_values?: boolean
+  required?: boolean
+  value_type: "string" | "single_select" | "multi_select" | "true_false" | "url"
+  values_editable_by?: "org_actors" | "org_and_repo_actors" | null
+}
+
 export type t_custom_property_set_payload = {
   allowed_values?: string[] | null
-  default_value?: string | string[] | null
+  default_value?: string | null | string[]
   description?: string | null
+  regex?: string | null
   require_explicit_values?: boolean
   required?: boolean
   value_type: "string" | "single_select" | "multi_select" | "true_false" | "url"
@@ -2496,7 +2683,7 @@ export type t_custom_property_set_payload = {
 
 export type t_custom_property_value = {
   property_name: string
-  value: string | string[] | null
+  value: string | null | string[]
 }
 
 export type t_cvss_severities = {
@@ -2546,6 +2733,7 @@ export type t_dependabot_alert = {
     package?: t_dependabot_alert_package
     relationship?: "unknown" | "direct" | "transitive" | "inconclusive" | null
     scope?: "development" | "runtime" | null
+    version_requirement?: string | null
   }
   dismissal_request?: t_dependabot_alert_dismissal_request_simple
   dismissed_at: t_alert_dismissed_at
@@ -2561,6 +2749,30 @@ export type t_dependabot_alert = {
   fixed_at: t_alert_fixed_at
   html_url: t_alert_html_url
   number: t_alert_number
+  reachability?: {
+    reason?:
+      | "unknown"
+      | "unavailable_unsupported_ecosystem"
+      | "unavailable_analysis_timed_out"
+      | "potentially_reachable_invalid_manifest_path"
+      | "potentially_reachable_missing_vulnerable_function_annotation"
+      | "potentially_reachable_dependency_not_found"
+      | "potentially_reachable_dependency_analysis_incomplete"
+      | "potentially_reachable_repository_analysis_incomplete"
+      | "potentially_reachable_call_found_outside_manifest_scope"
+      | "potentially_reachable_unclassified_analysis_state"
+      | "reachable_vulnerable_function_called"
+      | "unreachable_vulnerable_function_not_called"
+      | "potentially_reachable_unresolved_dynamic_call"
+      | "potentially_reachable_vulnerability_not_reviewable"
+      | "potentially_reachable_minified_files_function"
+    verdict:
+      | "reachable"
+      | "unreachable"
+      | "potentially_reachable"
+      | "unavailable"
+      | "disabled"
+  }
   security_advisory: t_dependabot_alert_security_advisory
   security_vulnerability: t_dependabot_alert_security_vulnerability
   state: "auto_dismissed" | "dismissed" | "fixed" | "open"
@@ -2632,6 +2844,7 @@ export type t_dependabot_alert_with_repository = {
     package?: t_dependabot_alert_package
     relationship?: "unknown" | "direct" | "transitive" | "inconclusive" | null
     scope?: "development" | "runtime" | null
+    version_requirement?: string | null
   }
   dismissal_request?: t_dependabot_alert_dismissal_request_simple
   dismissed_at: t_alert_dismissed_at
@@ -2647,12 +2860,41 @@ export type t_dependabot_alert_with_repository = {
   fixed_at: t_alert_fixed_at
   html_url: t_alert_html_url
   number: t_alert_number
+  reachability?: {
+    reason?:
+      | "unknown"
+      | "unavailable_unsupported_ecosystem"
+      | "unavailable_analysis_timed_out"
+      | "potentially_reachable_invalid_manifest_path"
+      | "potentially_reachable_missing_vulnerable_function_annotation"
+      | "potentially_reachable_dependency_not_found"
+      | "potentially_reachable_dependency_analysis_incomplete"
+      | "potentially_reachable_repository_analysis_incomplete"
+      | "potentially_reachable_call_found_outside_manifest_scope"
+      | "potentially_reachable_unclassified_analysis_state"
+      | "reachable_vulnerable_function_called"
+      | "unreachable_vulnerable_function_not_called"
+      | "potentially_reachable_unresolved_dynamic_call"
+      | "potentially_reachable_vulnerability_not_reviewable"
+      | "potentially_reachable_minified_files_function"
+    verdict:
+      | "reachable"
+      | "unreachable"
+      | "potentially_reachable"
+      | "unavailable"
+      | "disabled"
+  }
   repository: t_simple_repository
   security_advisory: t_dependabot_alert_security_advisory
   security_vulnerability: t_dependabot_alert_security_vulnerability
   state: "auto_dismissed" | "dismissed" | "fixed" | "open"
   updated_at: t_alert_updated_at
   url: t_alert_url
+}
+
+export type t_dependabot_multi_ecosystem_group_update = {
+  jobs: t_dependabot_update_job[]
+  multi_ecosystem_group: string
 }
 
 export type t_dependabot_public_key = {
@@ -2665,10 +2907,46 @@ export type t_dependabot_repository_access_details = {
   default_level?: "public" | "internal" | null
 }
 
+export type t_dependabot_runner_settings = {
+  runner_group: string | null
+  runner_labels: string[]
+  runner_type: "standard" | "labeled"
+}
+
+export type t_dependabot_runner_settings_update = {
+  runner_group?: string | null
+  runner_labels?: string[]
+  runner_type: "standard" | "labeled"
+}
+
 export type t_dependabot_secret = {
   created_at: string
   name: string
   updated_at: string
+}
+
+export type t_dependabot_update_job = {
+  directories: string[]
+  errors: {
+    message: string
+    type: string
+  }[]
+  finished_at: string | null
+  html_url: string
+  job_id: number
+  multi_ecosystem_group: string | null
+  package_ecosystem: string | null
+  pull_requests: number[]
+  status:
+    | "queued"
+    | "in_progress"
+    | "completed"
+    | "completed_with_errors"
+    | "failed"
+    | "cancelled"
+  target_branch: string
+  trigger: "api" | "schedule" | "button" | "config_change" | "unknown"
+  update_config_id: number
 }
 
 export type t_dependency = {
@@ -2991,6 +3269,39 @@ export type t_enterprise = {
   website_url?: string | null
 }
 
+export type t_enterprise_copilot_code_review_policy = {
+  policy_state:
+    | "enabled_for_all_organizations"
+    | "disabled_for_all_organizations"
+    | "configured_by_organization_admins"
+    | null
+}
+
+export type t_enterprise_ruleset_conditions_organization_id_target = {
+  organization_id: {
+    organization_ids?: number[]
+  }
+}
+
+export type t_enterprise_ruleset_conditions_organization_name_target = {
+  organization_name: {
+    exclude?: string[]
+    include?: string[]
+  }
+}
+
+export type t_enterprise_ruleset_conditions_organization_property_spec = {
+  name: string
+  property_values: string[]
+}
+
+export type t_enterprise_ruleset_conditions_organization_property_target = {
+  organization_property: {
+    exclude?: t_enterprise_ruleset_conditions_organization_property_spec[]
+    include?: t_enterprise_ruleset_conditions_organization_property_spec[]
+  }
+}
+
 export type t_enterprise_team = {
   created_at: string
   description?: string
@@ -3086,6 +3397,10 @@ export type t_event = {
     url: string
   }
   type: string | null
+}
+
+export type t_external_property = {
+  property_name: string
 }
 
 export type t_feed = {
@@ -3383,7 +3698,10 @@ export type t_get_budget = {
     | "multi_user_customer"
     | "multi_user_cost_center"
     | "user"
+  budget_thresholds?: Record<string, string[]>
   budget_type: "ProductPricing" | "SkuPricing"
+  consumed_amount?: number
+  has_next_page?: boolean
   id: string
   prevent_further_usage: boolean
   user?: string
@@ -3924,6 +4242,7 @@ export type t_issue = {
   labels: (
     | string
     | {
+        archived_by?: t_simple_user | null
         color?: string | null
         default?: boolean
         description?: string | null
@@ -3953,6 +4272,11 @@ export type t_issue = {
   repository_url: string
   state: string
   state_reason?: "completed" | "reopened" | "not_planned" | "duplicate" | null
+  status?: {
+    category: string
+    id: number
+    name: string
+  } | null
   sub_issues_summary?: t_sub_issues_summary
   timeline_url?: string
   title: string
@@ -3960,6 +4284,27 @@ export type t_issue = {
   updated_at: string
   url: string
   user: t_nullable_simple_user
+}
+
+export type t_issue_artifact = {
+  body: string
+  body_html: string | null
+  created_at: string | null
+  creator: {
+    id: number
+    login: string
+  } | null
+  description: string
+  html_url?: string
+  id: number
+  name: string
+  number: number
+  type: string
+  updated_at: string | null
+  updated_by_actor: {
+    id: number
+    login: string
+  } | null
 }
 
 export type t_issue_comment = {
@@ -4112,7 +4457,7 @@ export type t_issue_field = {
       }[]
     | null
   updated_at?: string
-  visibility?: "organization_members_only" | "all"
+  visibility?: "organization_members_only" | "all" | "restricted"
 } | null
 
 export type t_issue_field_value = {
@@ -4154,6 +4499,8 @@ export type t_issue_search_result_item = {
   issue_dependencies_summary?: t_issue_dependencies_summary
   issue_field_values?: t_issue_field_value[]
   labels: {
+    archived_at?: string | null
+    archived_by?: t_simple_user | null
     color?: string
     default?: boolean
     description?: string | null
@@ -4167,6 +4514,7 @@ export type t_issue_search_result_item = {
   milestone: t_nullable_milestone
   node_id: string
   number: number
+  parent_issue_url?: string | null
   performed_via_github_app?: t_nullable_integration
   pinned_comment?: t_nullable_issue_comment
   pull_request?: {
@@ -4182,6 +4530,11 @@ export type t_issue_search_result_item = {
   score: number
   state: string
   state_reason?: string | null
+  status?: {
+    category: string
+    id: number
+    name: string
+  } | null
   sub_issues_summary?: t_sub_issues_summary
   text_matches?: t_search_result_text_matches
   timeline_url?: string
@@ -4207,7 +4560,13 @@ export type t_issue_suggestion = {
   issue_id: number
   rationale: string | null
   resolved_by: number | null
-  state: "pending" | "applied" | "approved" | "dismissed" | "replaced"
+  state:
+    | "pending"
+    | "applied"
+    | "approved"
+    | "dismissed"
+    | "replaced"
+    | "invalidated"
   target_id: number | null
   target_value: string | number | boolean | string[] | null
   updated_at: string
@@ -4274,6 +4633,22 @@ export type t_issue_type_removed_issue_event = {
   performed_via_github_app: t_nullable_integration
   prev_issue_type: t_issue_type_webhook
   url: string
+}
+
+export type t_issue_type_request = {
+  color?:
+    | "gray"
+    | "blue"
+    | "green"
+    | "yellow"
+    | "orange"
+    | "red"
+    | "pink"
+    | "purple"
+    | null
+  description?: string | null
+  is_enabled: boolean
+  name: string
 }
 
 export type t_issue_type_webhook = {
@@ -4366,6 +4741,8 @@ export type t_key_simple = {
 }
 
 export type t_label = {
+  archived_at: string | null
+  archived_by: t_simple_user | null
   color: string
   default: boolean
   description: string | null
@@ -4376,6 +4753,8 @@ export type t_label = {
 }
 
 export type t_label_search_result_item = {
+  archived_at: string | null
+  archived_by: t_simple_user | null
   color: string
   default: boolean
   description: string | null
@@ -4863,6 +5242,7 @@ export type t_nullable_issue = {
   labels: (
     | string
     | {
+        archived_by?: t_simple_user | null
         color?: string | null
         default?: boolean
         description?: string | null
@@ -4892,6 +5272,11 @@ export type t_nullable_issue = {
   repository_url: string
   state: string
   state_reason?: "completed" | "reopened" | "not_planned" | "duplicate" | null
+  status?: {
+    category: string
+    id: number
+    name: string
+  } | null
   sub_issues_summary?: t_sub_issues_summary
   timeline_url?: string
   title: string
@@ -5243,6 +5628,7 @@ export type t_nullable_secret_scanning_first_detected_location =
   | t_secret_scanning_location_pull_request_comment
   | t_secret_scanning_location_pull_request_review
   | t_secret_scanning_location_pull_request_review_comment
+  | t_secret_scanning_location_actions_log
   | null
 
 export type t_nullable_simple_commit = {
@@ -5419,6 +5805,7 @@ export type t_org_private_registry_configuration = {
     | "oidc_jfrog"
     | "oidc_cloudsmith"
     | "oidc_gcp"
+    | "anonymous"
   aws_region?: string
   client_id?: string
   created_at: string
@@ -5468,6 +5855,7 @@ export type t_org_private_registry_configuration_with_selected_repositories = {
     | "oidc_jfrog"
     | "oidc_cloudsmith"
     | "oidc_gcp"
+    | "anonymous"
   aws_region?: string
   client_id?: string
   created_at: string
@@ -5561,6 +5949,32 @@ export type t_organization_actions_variable = {
   visibility: "all" | "private" | "selected"
 }
 
+export type t_organization_copilot_code_review_policy = {
+  configured_state: "enabled" | "disabled" | null
+  editable: boolean
+  effective_state: "enabled" | "disabled"
+  managed_by: "enterprise" | "organization"
+}
+
+export type t_organization_copilot_code_review_runner = {
+  allow_repository_customization: boolean
+  configured_by: "code_review" | "coding_agent"
+  runner_group_name: string | null
+  runner_labels: string[]
+  runner_type: "standard" | "labeled"
+}
+
+export type t_organization_copilot_code_review_settings = {
+  available_review_efforts: string[]
+  default_review_effort: {
+    configured: string | null
+    editable: boolean
+    effective: string
+    github_default: string
+    managed_by: "enterprise" | "organization"
+  }
+}
+
 export type t_organization_create_issue_field = {
   data_type: "text" | "date" | "single_select" | "multi_select" | "number"
   description?: string | null
@@ -5581,23 +5995,7 @@ export type t_organization_create_issue_field = {
         priority: number
       }[]
     | null
-  visibility?: "organization_members_only" | "all"
-}
-
-export type t_organization_create_issue_type = {
-  color?:
-    | "gray"
-    | "blue"
-    | "green"
-    | "yellow"
-    | "orange"
-    | "red"
-    | "pink"
-    | "purple"
-    | null
-  description?: string | null
-  is_enabled: boolean
-  name: string
+  visibility?: "organization_members_only" | "all" | "restricted"
 }
 
 export type t_organization_dependabot_secret = {
@@ -5608,14 +6006,21 @@ export type t_organization_dependabot_secret = {
   visibility: "all" | "private" | "selected"
 }
 
+export type t_organization_external_property_installation = {
+  display_name: string
+  installation: {
+    id: number
+  }
+}
+
 export type t_organization_full = {
   advanced_security_enabled_for_new_repositories?: boolean
   archived_at: string | null
   avatar_url: string
   billing_email?: string | null
-  blog?: string
+  blog?: string | null
   collaborators?: number | null
-  company?: string
+  company?: string | null
   created_at: string
   default_repository_branch?: string | null
   default_repository_permission?: string | null
@@ -5626,7 +6031,7 @@ export type t_organization_full = {
   description: string | null
   disk_usage?: number | null
   display_commenter_full_name_setting_enabled?: boolean
-  email?: string
+  email?: string | null
   events_url: string
   followers: number
   following: number
@@ -5637,7 +6042,7 @@ export type t_organization_full = {
   id: number
   is_verified?: boolean
   issues_url: string
-  location?: string
+  location?: string | null
   login: string
   members_allowed_repository_creation_type?: string
   members_can_change_repo_visibility?: boolean
@@ -5737,7 +6142,14 @@ export type t_organization_programmatic_access_grant_request = {
 }
 
 export type t_organization_role = {
-  base_role?: "read" | "triage" | "write" | "maintain" | "admin" | null
+  base_role?:
+    | "read"
+    | "triage"
+    | "moderate"
+    | "write"
+    | "maintain"
+    | "admin"
+    | null
   created_at: string
   description?: string | null
   id: number
@@ -5818,23 +6230,7 @@ export type t_organization_update_issue_field = {
     name: string
     priority: number
   }[]
-  visibility?: "organization_members_only" | "all"
-}
-
-export type t_organization_update_issue_type = {
-  color?:
-    | "gray"
-    | "blue"
-    | "green"
-    | "yellow"
-    | "orange"
-    | "red"
-    | "pink"
-    | "purple"
-    | null
-  description?: string | null
-  is_enabled: boolean
-  name: string
+  visibility?: "organization_members_only" | "all" | "restricted"
 }
 
 export type t_package = {
@@ -6069,6 +6465,12 @@ export type t_pending_deployment = {
   wait_timer_started_at: string | null
 }
 
+export type t_planning_status = {
+  category: string
+  id: number
+  name: string
+}
+
 export type t_porter_author = {
   email: string
   id: number
@@ -6222,13 +6624,13 @@ export type t_projects_v2_field = {
 }
 
 export type t_projects_v2_field_iteration_configuration = {
-  duration?: number
+  duration: number
   iterations?: {
-    duration?: number
-    start_date?: string
-    title?: string
+    duration: number
+    start_date: string
+    title: string
   }[]
-  start_date?: string
+  start_date: string
 }
 
 export type t_projects_v2_field_single_select_option = {
@@ -6514,6 +6916,7 @@ export type t_pull_request = {
   id: number
   issue_url: string
   labels: {
+    archived_by: t_simple_user | null
     color: string
     default: boolean
     description: string | null
@@ -6549,6 +6952,37 @@ export type t_pull_request = {
   user: t_simple_user
 }
 
+export type t_pull_request_artifact = {
+  body: string
+  commit_oid: string | null
+  created_at: string | null
+  creator: {
+    id: number
+    login: string
+  }
+  id: number
+  name: string
+  number: number
+  type: string
+  updated_at: string | null
+  updated_by_actor: {
+    id: number
+    login: string
+  } | null
+}
+
+export type t_pull_request_artifact_version = {
+  actor: {
+    id: number
+    login: string
+  } | null
+  body: string
+  commit_oid: string | null
+  created_at: string | null
+  name: string
+  version: number
+}
+
 export type t_pull_request_event = {
   action: string
   assignee?: t_simple_user
@@ -6557,6 +6991,26 @@ export type t_pull_request_event = {
   labels?: t_label[]
   number: number
   pull_request: t_pull_request_minimal
+}
+
+export type t_pull_request_merge_async_result = {
+  details:
+    | {
+        bypass_rules?: boolean
+        expected_head_sha: string
+        merge_action: "default" | "merge_queue" | "direct_merge"
+        merge_method: "default" | "merge" | "squash" | "rebase"
+        message: string
+        uuid: string
+      }
+    | {
+        message: string
+      }
+    | {
+        message: string
+        sha: string
+      }
+  status: "pending" | "merged" | "enqueued" | "failed"
 }
 
 export type t_pull_request_merge_result = {
@@ -6603,8 +7057,10 @@ export type t_pull_request_review = {
   body_html?: string
   body_text?: string
   commit_id: string | null
+  copilot_code_review_effort?: string | null
   html_url: string
   id: number
+  is_copilot_code_review?: boolean
   node_id: string
   pull_request_url: string
   state: string
@@ -6629,11 +7085,21 @@ export type t_pull_request_review_comment = {
   body_html?: string
   body_text?: string
   commit_id: string
+  copilot_code_review_severity?: "low" | "medium" | "high" | null
+  copilot_code_review_sources?: {
+    contributor_id?: string
+    kind: "SKILL" | "MCP" | "CUSTOM_INSTRUCTIONS" | "CUSTOM_AGENT"
+    name: string
+    path?: string
+    plugin_name?: string
+    scope?: "REPOSITORY" | "ORGANIZATION" | "ENTERPRISE" | "PLUGIN"
+  }[]
   created_at: string
   diff_hunk: string
   html_url: string
   id: number
   in_reply_to_id?: number
+  is_copilot_code_review?: boolean
   line?: number
   node_id: string
   original_commit_id: string
@@ -6796,6 +7262,7 @@ export type t_pull_request_simple = {
   id: number
   issue_url: string
   labels: {
+    archived_by: t_simple_user | null
     color: string
     default: boolean
     description: string
@@ -6834,6 +7301,50 @@ export type t_pull_request_stack = {
   position?: number
   size?: number
 } | null
+
+export type t_pull_request_stack_minimal = {
+  base: {
+    ref: string
+  }
+  created_at: string
+  id: number
+  node_id: string
+  number: number
+  open: boolean
+  pull_requests: {
+    draft: boolean
+    head: {
+      ref: string
+      sha: string
+    }
+    merged_at: string | null
+    number: number
+    state: "open" | "closed"
+  }[]
+  url: string
+}
+
+export type t_pull_request_stack_pull_request = t_pull_request_minimal & {
+  draft: boolean
+  html_url: string
+  merged_at: string | null
+  node_id: string
+  state: "open" | "closed"
+  title: string
+  user: t_nullable_simple_user
+}
+
+export type t_pull_requests_on_alerts = {
+  draft: boolean
+  html_url: string
+  id: number
+  merged_at: string | null
+  number: number
+  repository: t_simple_repository
+  state: "open" | "closed" | "merged"
+  title: string
+  url: string
+}
 
 export type t_push_event = {
   before: string
@@ -7267,6 +7778,19 @@ export type t_repository_advisory = {
   withdrawn_at: string | null
 }
 
+export type t_repository_advisory_comment = {
+  advisory_url: string
+  author_association: t_author_association
+  body: string
+  created_at: string
+  html_url: string
+  id: number
+  node_id: string
+  updated_at: string
+  url: string
+  user: t_nullable_simple_user
+}
+
 export type t_repository_advisory_create = {
   credits?:
     | {
@@ -7296,6 +7820,21 @@ export type t_repository_advisory_credit = {
   state: "accepted" | "declined" | "pending"
   type: t_security_advisory_credit_types
   user: t_simple_user
+}
+
+export type t_repository_advisory_description_validation_error = {
+  documentation_url: string
+  errors?: {
+    code: string
+    field?: string
+    index?: number
+    message?: string
+    option?: string
+    resource?: string
+    section?: string
+    value?: string | null | number | string[]
+  }[]
+  message: string
 }
 
 export type t_repository_advisory_update = {
@@ -7341,6 +7880,23 @@ export type t_repository_collaborator_permission = {
   user: t_nullable_collaborator
 }
 
+export type t_repository_copilot_code_review_settings = {
+  available_review_efforts: string[]
+  cross_repo_context_enabled: boolean
+  custom_instructions_enabled: boolean
+  mcp_enabled: boolean
+  review_effort: {
+    configured: string | null
+    effective: string
+  }
+  severity_filter: "no_filter" | "low" | "low_and_medium"
+}
+
+export type t_repository_external_property_payload = {
+  repository_name: string
+  value: string | null
+}
+
 export type t_repository_hash_algorithm = {
   hash_algorithm: "sha1" | "sha256"
 }
@@ -7353,7 +7909,7 @@ export type t_repository_invitation = {
   invitee: t_nullable_simple_user
   inviter: t_nullable_simple_user
   node_id: string
-  permissions: "read" | "write" | "admin" | "triage" | "maintain"
+  permissions: "read" | "write" | "admin" | "triage" | "moderate" | "maintain"
   repository: t_minimal_repository
   url: string
 }
@@ -7376,6 +7932,8 @@ export type t_repository_rule =
   | t_repository_rule_tag_name_pattern
   | t_repository_rule_workflows
   | t_repository_rule_code_scanning
+  | t_repository_rule_code_quality
+  | t_repository_rule_code_coverage
   | t_repository_rule_copilot_code_review
   | t_repository_rule_license_compliance_scanning
   | t_repository_rule_file_path_restriction
@@ -7391,6 +7949,21 @@ export type t_repository_rule_branch_name_pattern = {
     pattern: string
   }
   type: "branch_name_pattern"
+}
+
+export type t_repository_rule_code_coverage = {
+  parameters?: {
+    max_coverage_drop?: number
+    minimum_coverage?: number
+  }
+  type: "code_coverage"
+}
+
+export type t_repository_rule_code_quality = {
+  parameters?: {
+    severity: "errors" | "warnings" | "notes" | "all"
+  }
+  type: "code_quality"
 }
 
 export type t_repository_rule_code_scanning = {
@@ -7465,6 +8038,8 @@ export type t_repository_rule_detailed =
   | (t_repository_rule_tag_name_pattern & t_repository_rule_ruleset_info)
   | (t_repository_rule_workflows & t_repository_rule_ruleset_info)
   | (t_repository_rule_code_scanning & t_repository_rule_ruleset_info)
+  | (t_repository_rule_code_quality & t_repository_rule_ruleset_info)
+  | (t_repository_rule_code_coverage & t_repository_rule_ruleset_info)
   | (t_repository_rule_copilot_code_review & t_repository_rule_ruleset_info)
   | (t_repository_rule_license_compliance_scanning &
       t_repository_rule_ruleset_info)
@@ -7485,6 +8060,7 @@ export type t_repository_rule_file_extension_restriction = {
 
 export type t_repository_rule_file_path_restriction = {
   parameters?: {
+    ignored_file_paths?: string[]
     restricted_file_paths: string[]
   }
   type: "file_path_restriction"
@@ -7503,6 +8079,7 @@ export type t_repository_rule_max_file_path_length = {
 
 export type t_repository_rule_max_file_size = {
   parameters?: {
+    ignored_file_paths?: string[]
     max_file_size: number
   }
   type: "max_file_size"
@@ -7575,6 +8152,7 @@ export type t_repository_rule_pull_request = {
     dismiss_stale_reviews_on_push: boolean
     dismissal_restriction?: t_repository_rule_params_dismissal_restriction
     require_code_owner_review: boolean
+    require_extra_approval_for_unattributed_changes?: boolean
     require_last_push_approval: boolean
     required_approving_review_count: number
     required_review_thread_resolution: boolean
@@ -7742,11 +8320,21 @@ export type t_review_comment = {
   body_html?: string
   body_text?: string
   commit_id: string
+  copilot_code_review_severity?: "low" | "medium" | "high" | null
+  copilot_code_review_sources?: {
+    contributor_id?: string
+    kind: "SKILL" | "MCP" | "CUSTOM_INSTRUCTIONS" | "CUSTOM_AGENT"
+    name: string
+    path?: string
+    plugin_name?: string
+    scope?: "REPOSITORY" | "ORGANIZATION" | "ENTERPRISE" | "PLUGIN"
+  }[]
   created_at: string
   diff_hunk: string
   html_url: string
   id: number
   in_reply_to_id?: number
+  is_copilot_code_review?: boolean
   line?: number
   node_id: string
   original_commit_id: string
@@ -7877,6 +8465,10 @@ export type t_rule_suite = {
   rule_evaluations?: {
     details?: string | null
     enforcement?: "active" | "evaluate" | "deleted ruleset"
+    metadata?:
+      | t_rule_suite_pull_request
+      | t_rule_suite_required_status_checks
+      | null
     result?: "pass" | "fail"
     rule_source?: {
       id?: number | null
@@ -7884,6 +8476,55 @@ export type t_rule_suite = {
       type?: string
     }
     rule_type?: string
+  }[]
+}
+
+export type t_rule_suite_pull_request = {
+  pull_request?: {
+    id?: number
+    number?: number
+    proof_of_presence?: {
+      base_sha?: string
+      code?: string
+      head_sha?: string
+      required_level?: string
+      state?: string
+      verified_at?: string
+      verified_level?: string
+      verifier?: {
+        id?: number
+        login?: string
+        type?: string
+      } | null
+    } | null
+    reviews?: {
+      id?: number
+      state?: string
+      user?: {
+        id?: number
+        login?: string
+        type?: string
+      }
+    }[]
+    user?: {
+      id?: number
+      login?: string
+      type?: string
+    }
+  }
+}
+
+export type t_rule_suite_required_status_checks = {
+  checks?: {
+    app?: {
+      id?: number
+      name?: string
+      slug?: string
+    } | null
+    context?: string
+    id?: number
+    state?: string
+    type?: string
   }[]
 }
 
@@ -8085,6 +8726,24 @@ export type t_secret_scanning_custom_pattern = {
   updated_at?: string
 }
 
+export type t_secret_scanning_custom_pattern_bulk_dry_run_status = {
+  dry_run_id: number
+  finished_at: string | null
+  patterns: t_secret_scanning_custom_pattern_dry_run_result[]
+  started_at: string | null
+  status: "pending" | "in_progress" | "completed" | "failed" | "cancelled"
+  total_repos: number
+}
+
+export type t_secret_scanning_custom_pattern_dry_run_result = {
+  custom_pattern_version: t_secret_scanning_row_version
+  id: number
+  match_count: number
+  name: string
+  reason: string | null
+  status: "pending" | "in_progress" | "completed" | "failed" | "cancelled"
+}
+
 export type t_secret_scanning_custom_pattern_to_create = {
   end_delimiter?: string
   must_match?: string[]
@@ -8096,6 +8755,11 @@ export type t_secret_scanning_custom_pattern_to_create = {
 
 export type t_secret_scanning_custom_pattern_to_delete = {
   custom_pattern_version?: t_secret_scanning_row_version
+  pattern_id: number
+}
+
+export type t_secret_scanning_custom_pattern_to_dry_run = {
+  custom_pattern_version: t_secret_scanning_row_version
   pattern_id: number
 }
 
@@ -8134,7 +8798,32 @@ export type t_secret_scanning_custom_pattern_validation_error = {
     | "must_match"
     | "must_not_match"
     | "custom_pattern_version_mismatch"
+    | "invalid_state"
+    | "dry_run_in_progress"
   message?: string
+}
+
+export type t_secret_scanning_custom_pattern_with_dry_run = {
+  created_at?: string
+  custom_pattern_version?: t_secret_scanning_row_version
+  dry_run?: {
+    dry_run_id: number | null
+    finished_at: string | null
+    match_count: number
+    started_at: string | null
+    status: "pending" | "in_progress" | "completed" | "failed" | "cancelled"
+  } | null
+  end_delimiter?: string | null
+  id: number
+  must_match?: string[] | null
+  must_not_match?: string[] | null
+  name: string
+  pattern: string
+  push_protection_enabled: boolean
+  slug: string
+  start_delimiter?: string | null
+  state: "published" | "unpublished"
+  updated_at?: string
 }
 
 export type t_secret_scanning_location = {
@@ -8152,6 +8841,7 @@ export type t_secret_scanning_location = {
     | t_secret_scanning_location_pull_request_comment
     | t_secret_scanning_location_pull_request_review
     | t_secret_scanning_location_pull_request_review_comment
+    | t_secret_scanning_location_actions_log
   type?:
     | "commit"
     | "wiki_commit"
@@ -8166,6 +8856,19 @@ export type t_secret_scanning_location = {
     | "pull_request_comment"
     | "pull_request_review"
     | "pull_request_review_comment"
+    | "actions_log"
+}
+
+export type t_secret_scanning_location_actions_log = {
+  commit_sha?: string | null
+  end_column: number
+  end_line: number
+  html_url?: string | null
+  job_id?: number
+  path: string
+  start_column: number
+  start_line: number
+  workflow_run_id?: number | null
 }
 
 export type t_secret_scanning_location_commit = {
@@ -8399,59 +9102,6 @@ export type t_short_branch = {
   protection_url?: string
 }
 
-export type t_simple_classroom = {
-  archived: boolean
-  id: number
-  name: string
-  url: string
-}
-
-export type t_simple_classroom_assignment = {
-  accepted: number
-  classroom: t_simple_classroom
-  deadline: string | null
-  editor: string
-  feedback_pull_requests_enabled: boolean
-  id: number
-  invitations_enabled: boolean
-  invite_link: string
-  language: string
-  max_members?: number | null
-  max_teams?: number | null
-  passing: number
-  public_repo: boolean
-  slug: string
-  students_are_repo_admins: boolean
-  submitted: number
-  title: string
-  type: "individual" | "group"
-}
-
-export type t_simple_classroom_organization = {
-  avatar_url: string
-  html_url: string
-  id: number
-  login: string
-  name: string | null
-  node_id: string
-}
-
-export type t_simple_classroom_repository = {
-  default_branch: string
-  full_name: string
-  html_url: string
-  id: number
-  node_id: string
-  private: boolean
-}
-
-export type t_simple_classroom_user = {
-  avatar_url: string
-  html_url: string
-  id: number
-  login: string
-}
-
 export type t_simple_commit = {
   author: {
     email: string
@@ -8589,6 +9239,12 @@ export type t_ssh_signing_key = {
 export type t_stargazer = {
   starred_at: string
   user: t_nullable_simple_user
+}
+
+export type t_stargazer_history = {
+  days: number[]
+  total: number
+  week: number
 }
 
 export type t_starred_repository = {
@@ -8767,14 +9423,14 @@ export type t_team_organization = {
   archived_at: string | null
   avatar_url: string
   billing_email?: string | null
-  blog?: string
+  blog?: string | null
   collaborators?: number | null
-  company?: string
+  company?: string | null
   created_at: string
   default_repository_permission?: string | null
   description: string | null
   disk_usage?: number | null
-  email?: string
+  email?: string | null
   events_url: string
   followers: number
   following: number
@@ -8785,7 +9441,7 @@ export type t_team_organization = {
   id: number
   is_verified?: boolean
   issues_url: string
-  location?: string
+  location?: string | null
   login: string
   members_allowed_repository_creation_type?: string
   members_can_create_internal_repositories?: boolean
@@ -9069,6 +9725,18 @@ export type t_timeline_committed_event = {
   }
 }
 
+export type t_timeline_connected_event = {
+  actor: t_simple_user
+  commit_id: string | null
+  commit_url: string | null
+  created_at: string
+  event: string
+  id: number
+  node_id: string
+  performed_via_github_app: t_nullable_integration
+  url: string
+}
+
 export type t_timeline_cross_referenced_event = {
   actor?: t_simple_user
   created_at: string
@@ -9078,6 +9746,18 @@ export type t_timeline_cross_referenced_event = {
     type?: string
   }
   updated_at: string
+}
+
+export type t_timeline_disconnected_event = {
+  actor: t_simple_user
+  commit_id: string | null
+  commit_url: string | null
+  created_at: string
+  event: string
+  id: number
+  node_id: string
+  performed_via_github_app: t_nullable_integration
+  url: string
 }
 
 export type t_timeline_issue_events =
@@ -9114,6 +9794,8 @@ export type t_timeline_issue_events =
   | t_blocked_by_removed_issue_event
   | t_blocking_added_issue_event
   | t_blocking_removed_issue_event
+  | t_timeline_connected_event
+  | t_timeline_disconnected_event
 
 export type t_timeline_line_commented_event = {
   comments?: t_pull_request_review_comment[]
@@ -9256,12 +9938,67 @@ export type t_update_budget = {
       | "user"
     budget_type?: "ProductPricing" | "SkuPricing"
     consumed_amount?: number
+    expires_at?: string
     id?: string
     prevent_further_usage?: boolean
     user?: string
   }
   message: string
 }
+
+export type t_user_create_issue_field = {
+  data_type: "text" | "date" | "single_select" | "multi_select" | "number"
+  description?: string | null
+  name: string
+  options?:
+    | {
+        color:
+          | "gray"
+          | "blue"
+          | "green"
+          | "yellow"
+          | "orange"
+          | "red"
+          | "pink"
+          | "purple"
+        description?: string | null
+        name: string
+        priority: number
+      }[]
+    | null
+  visibility?: "restricted" | "all"
+}
+
+export type t_user_issue_field = {
+  created_at?: string
+  data_type: "text" | "date" | "single_select" | "multi_select" | "number"
+  description?: string | null
+  id: number
+  name: string
+  node_id: string
+  options?:
+    | {
+        color?:
+          | "gray"
+          | "blue"
+          | "green"
+          | "yellow"
+          | "orange"
+          | "red"
+          | "pink"
+          | "purple"
+          | null
+        created_at?: string
+        description?: string | null
+        id: number
+        name: string
+        priority?: number | null
+        updated_at?: string
+      }[]
+    | null
+  updated_at?: string
+  visibility?: "restricted" | "all"
+} | null
 
 export type t_user_marketplace_purchase = {
   account: t_marketplace_account
@@ -9337,6 +10074,27 @@ export type t_user_search_result_item = {
   updated_at?: string
   url: string
   user_view_type?: string
+}
+
+export type t_user_update_issue_field = {
+  description?: string | null
+  name?: string
+  options?: {
+    color:
+      | "gray"
+      | "blue"
+      | "green"
+      | "yellow"
+      | "orange"
+      | "red"
+      | "pink"
+      | "purple"
+    description?: string | null
+    id?: number
+    name: string
+    priority: number
+  }[]
+  visibility?: "restricted" | "all"
 }
 
 export type t_validation_error = {
@@ -9632,6 +10390,17 @@ export type t_ActionsCreateOrUpdateRepoSecretRequestBody = {
   key_id: string
 }
 
+export type t_ActionsCreateOrgActionsPolicyParamSchema = {
+  org: string
+}
+
+export type t_ActionsCreateOrgActionsPolicyRequestBody = {
+  conditions?: t_actions_policy_org_conditions
+  enforcement: t_repository_rule_enforcement
+  name: string
+  rules?: t_actions_rule[]
+}
+
 export type t_ActionsCreateOrgVariableParamSchema = {
   org: string
 }
@@ -9659,6 +10428,18 @@ export type t_ActionsCreateRemoveTokenForOrgParamSchema = {
 export type t_ActionsCreateRemoveTokenForRepoParamSchema = {
   owner: string
   repo: string
+}
+
+export type t_ActionsCreateRepoActionsPolicyParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_ActionsCreateRepoActionsPolicyRequestBody = {
+  conditions?: t_actions_policy_repo_conditions
+  enforcement: t_repository_rule_enforcement
+  name: string
+  rules?: t_actions_rule[]
 }
 
 export type t_ActionsCreateRepoVariableParamSchema = {
@@ -9750,6 +10531,11 @@ export type t_ActionsDeleteHostedRunnerForOrgParamSchema = {
   org: string
 }
 
+export type t_ActionsDeleteOrgActionsPolicyParamSchema = {
+  org: string
+  policy_id: number
+}
+
 export type t_ActionsDeleteOrgSecretParamSchema = {
   org: string
   secret_name: string
@@ -9758,6 +10544,12 @@ export type t_ActionsDeleteOrgSecretParamSchema = {
 export type t_ActionsDeleteOrgVariableParamSchema = {
   name: string
   org: string
+}
+
+export type t_ActionsDeleteRepoActionsPolicyParamSchema = {
+  owner: string
+  policy_id: number
+  repo: string
 }
 
 export type t_ActionsDeleteRepoSecretParamSchema = {
@@ -9829,6 +10621,13 @@ export type t_ActionsDownloadJobLogsForWorkflowRunParamSchema = {
   job_id: number
   owner: string
   repo: string
+}
+
+export type t_ActionsDownloadStepLogsForWorkflowRunJobParamSchema = {
+  job_id: number
+  owner: string
+  repo: string
+  step_number: number
 }
 
 export type t_ActionsDownloadWorkflowRunAttemptLogsParamSchema = {
@@ -10083,6 +10882,21 @@ export type t_ActionsGetJobForWorkflowRunParamSchema = {
   repo: string
 }
 
+export type t_ActionsGetOrgActionsPoliciesParamSchema = {
+  org: string
+}
+
+export type t_ActionsGetOrgActionsPoliciesQuerySchema = {
+  has_parents?: boolean
+  page?: number
+  per_page?: number
+}
+
+export type t_ActionsGetOrgActionsPolicyParamSchema = {
+  org: string
+  policy_id: number
+}
+
 export type t_ActionsGetOrgPublicKeyParamSchema = {
   org: string
 }
@@ -10114,6 +10928,23 @@ export type t_ActionsGetPrivateRepoForkPrWorkflowsSettingsRepositoryParamSchema 
     repo: string
   }
 
+export type t_ActionsGetRepoActionsPoliciesParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_ActionsGetRepoActionsPoliciesQuerySchema = {
+  has_parents?: boolean
+  page?: number
+  per_page?: number
+}
+
+export type t_ActionsGetRepoActionsPolicyParamSchema = {
+  owner: string
+  policy_id: number
+  repo: string
+}
+
 export type t_ActionsGetRepoPublicKeyParamSchema = {
   owner: string
   repo: string
@@ -10135,6 +10966,17 @@ export type t_ActionsGetReviewsForRunParamSchema = {
   owner: string
   repo: string
   run_id: number
+}
+
+export type t_ActionsGetRunnerVersionDeprecationForOrgParamSchema = {
+  org: string
+  version: string
+}
+
+export type t_ActionsGetRunnerVersionDeprecationForRepoParamSchema = {
+  owner: string
+  repo: string
+  version: string
 }
 
 export type t_ActionsGetSelfHostedRunnerForOrgParamSchema = {
@@ -10893,6 +11735,18 @@ export type t_ActionsUpdateHostedRunnerForOrgRequestBody = {
   size?: string
 }
 
+export type t_ActionsUpdateOrgActionsPolicyParamSchema = {
+  org: string
+  policy_id: number
+}
+
+export type t_ActionsUpdateOrgActionsPolicyRequestBody = {
+  conditions?: t_actions_policy_org_conditions
+  enforcement?: t_repository_rule_enforcement
+  name?: string
+  rules?: t_actions_rule[]
+}
+
 export type t_ActionsUpdateOrgVariableParamSchema = {
   name: string
   org: string
@@ -10903,6 +11757,19 @@ export type t_ActionsUpdateOrgVariableRequestBody = {
   selected_repository_ids?: number[]
   value?: string
   visibility?: "all" | "private" | "selected"
+}
+
+export type t_ActionsUpdateRepoActionsPolicyParamSchema = {
+  owner: string
+  policy_id: number
+  repo: string
+}
+
+export type t_ActionsUpdateRepoActionsPolicyRequestBody = {
+  conditions?: t_actions_policy_repo_conditions
+  enforcement?: t_repository_rule_enforcement
+  name?: string
+  rules?: t_actions_rule[]
 }
 
 export type t_ActionsUpdateRepoVariableParamSchema = {
@@ -10949,6 +11816,21 @@ export type t_ActivityGetRepoSubscriptionParamSchema = {
   repo: string
 }
 
+export type t_ActivityGetStargazerCountForRepoParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_ActivityGetStargazerHistoryForRepoParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_ActivityGetStargazerHistoryForRepoQuerySchema = {
+  page?: number
+  per_page?: number
+}
+
 export type t_ActivityGetThreadParamSchema = {
   thread_id: number
 }
@@ -10969,6 +11851,7 @@ export type t_ActivityListEventsForAuthenticatedUserQuerySchema = {
 export type t_ActivityListNotificationsForAuthenticatedUserQuerySchema = {
   all?: boolean
   before?: string
+  is_done?: boolean
   page?: number
   participating?: boolean
   per_page?: number
@@ -11054,6 +11937,7 @@ export type t_ActivityListRepoNotificationsForAuthenticatedUserParamSchema = {
 export type t_ActivityListRepoNotificationsForAuthenticatedUserQuerySchema = {
   all?: boolean
   before?: string
+  is_done?: boolean
   page?: number
   participating?: boolean
   per_page?: number
@@ -11160,6 +12044,637 @@ export type t_ActivityStarRepoForAuthenticatedUserParamSchema = {
 export type t_ActivityUnstarRepoForAuthenticatedUserParamSchema = {
   owner: string
   repo: string
+}
+
+export type t_AgentAutomationsAttachAutomationTagParamSchema = {
+  automation_id: string
+  owner: string
+  repo: string
+  tag_id: string
+}
+
+export type t_AgentAutomationsAttachAutomationTagRequestBody = {
+  expected_tag_membership_version: string
+}
+
+export type t_AgentAutomationsCreateRepoAutomationParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsCreateRepoAutomationRequestBody = {
+  continuous_history?: boolean
+  enabled?: boolean
+  model?: string
+  name: string
+  prompt: string
+  reasoning_effort?:
+    | string
+    | "none"
+    | "low"
+    | "medium"
+    | "high"
+    | "xhigh"
+    | "max"
+  require_actor_write_permission?: boolean
+  tools?: string[]
+  triggers?: {
+    automation_completed?: {
+      allow_copilot_triggers?: boolean
+      automation_ids: string[]
+      write_scope?: "trigger" | "repository"
+    }
+    automation_failed?: {
+      allow_copilot_triggers?: boolean
+      automation_ids: string[]
+      reasons?: ("reported" | "crashed" | "timed_out")[]
+      write_scope?: "trigger" | "repository"
+    }
+    code_scanning_alert?: {
+      allow_copilot_triggers?: boolean
+      write_scope?: "trigger" | "repository"
+    }
+    dependabot_alert?: {
+      allow_copilot_triggers?: boolean
+      write_scope?: "trigger" | "repository"
+    }
+    discussion_comment?: {
+      allow_copilot_triggers?: boolean
+      body_substring?: string
+      categories?: string[]
+      comment_types?: ("comment" | "reply")[]
+      write_scope?: "trigger" | "repository"
+    }
+    discussion_opened?: {
+      allow_copilot_triggers?: boolean
+      body_substring?: string
+      categories?: string[]
+      write_scope?: "trigger" | "repository"
+    }
+    discussion_updated?: {
+      allow_copilot_triggers?: boolean
+      body_substring?: string
+      categories?: string[]
+      write_scope?: "trigger" | "repository"
+    }
+    interval?: {
+      allow_copilot_triggers?: boolean
+      cadence: ("hourly" | "daily" | "weekly")[]
+      day_of_week?: number
+      hour_utc?: number
+      minute_utc?: 0 | 15 | 30 | 45
+      write_scope?: "trigger" | "repository"
+    }
+    issue_assigned?: {
+      allow_copilot_triggers?: boolean
+      assignees?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    issue_closed?: {
+      allow_copilot_triggers?: boolean
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    issue_comment?: {
+      allow_copilot_triggers?: boolean
+      body_substring?: string
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    issue_labeled?: {
+      allow_copilot_triggers?: boolean
+      labels?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    issue_opened?: {
+      allow_copilot_triggers?: boolean
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    issue_reopened?: {
+      allow_copilot_triggers?: boolean
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_assigned?: {
+      allow_copilot_triggers?: boolean
+      assignees?: string[]
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_closed?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_comment?: {
+      allow_copilot_triggers?: boolean
+      body_substring?: string
+      comment_types: ("timeline_comment" | "review_comment")[]
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_converted_to_draft?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_labeled?: {
+      allow_copilot_triggers?: boolean
+      labels?: string[]
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_merge_conflict?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_merged?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_opened?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_ready_for_review?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_reopened?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_review_dismissed?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_review_requested?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_review_submitted?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      states: ("approved" | "changes_requested" | "commented")[]
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_review_thread_resolved?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_review_thread_unresolved?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_synchronize?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    secret_scanning_alert?: {
+      allow_copilot_triggers?: boolean
+      write_scope?: "trigger" | "repository"
+    }
+    sub_issue_added?: {
+      allow_copilot_triggers?: boolean
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    workflow_run?: {
+      allow_copilot_triggers?: boolean
+      conclusions: "failure"[]
+      query?: string
+      workflows: string[]
+      write_scope?: "trigger" | "repository"
+    }
+  }
+  type?: "personal" | "shared"
+}
+
+export type t_AgentAutomationsCreateRepoAutomationTagParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsCreateRepoAutomationTagRequestBody = {
+  description?: string
+  idempotency_key: string
+  name: string
+}
+
+export type t_AgentAutomationsCreateRepoAutomationTaskParamSchema = {
+  automation_id: string
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsCreateRepoAutomationTaskRequestBody = {
+  context?: string
+  event: "manual"
+}
+
+export type t_AgentAutomationsDeleteRepoAutomationParamSchema = {
+  automation_id: string
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsDeleteRepoAutomationTagParamSchema = {
+  owner: string
+  repo: string
+  tag_id: string
+}
+
+export type t_AgentAutomationsDeleteRepoAutomationTagQuerySchema = {
+  expected_tag_version: string
+}
+
+export type t_AgentAutomationsDetachAutomationTagParamSchema = {
+  automation_id: string
+  owner: string
+  repo: string
+  tag_id: string
+}
+
+export type t_AgentAutomationsDetachAutomationTagQuerySchema = {
+  expected_tag_membership_version: string
+}
+
+export type t_AgentAutomationsEditRepoAutomationParamSchema = {
+  automation_id: string
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsEditRepoAutomationRequestBody = {
+  continuous_history?: boolean
+  enabled?: boolean
+  model?: string
+  name?: string
+  prompt?: string
+  reasoning_effort?:
+    | string
+    | "none"
+    | "low"
+    | "medium"
+    | "high"
+    | "xhigh"
+    | "max"
+  require_actor_write_permission?: boolean
+  tools?: string[]
+  triggers?: {
+    automation_completed?: {
+      allow_copilot_triggers?: boolean
+      automation_ids: string[]
+      write_scope?: "trigger" | "repository"
+    }
+    automation_failed?: {
+      allow_copilot_triggers?: boolean
+      automation_ids: string[]
+      reasons?: ("reported" | "crashed" | "timed_out")[]
+      write_scope?: "trigger" | "repository"
+    }
+    code_scanning_alert?: {
+      allow_copilot_triggers?: boolean
+      write_scope?: "trigger" | "repository"
+    }
+    dependabot_alert?: {
+      allow_copilot_triggers?: boolean
+      write_scope?: "trigger" | "repository"
+    }
+    discussion_comment?: {
+      allow_copilot_triggers?: boolean
+      body_substring?: string
+      categories?: string[]
+      comment_types?: ("comment" | "reply")[]
+      write_scope?: "trigger" | "repository"
+    }
+    discussion_opened?: {
+      allow_copilot_triggers?: boolean
+      body_substring?: string
+      categories?: string[]
+      write_scope?: "trigger" | "repository"
+    }
+    discussion_updated?: {
+      allow_copilot_triggers?: boolean
+      body_substring?: string
+      categories?: string[]
+      write_scope?: "trigger" | "repository"
+    }
+    interval?: {
+      allow_copilot_triggers?: boolean
+      cadence: ("hourly" | "daily" | "weekly")[]
+      day_of_week?: number
+      hour_utc?: number
+      minute_utc?: 0 | 15 | 30 | 45
+      write_scope?: "trigger" | "repository"
+    }
+    issue_assigned?: {
+      allow_copilot_triggers?: boolean
+      assignees?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    issue_closed?: {
+      allow_copilot_triggers?: boolean
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    issue_comment?: {
+      allow_copilot_triggers?: boolean
+      body_substring?: string
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    issue_labeled?: {
+      allow_copilot_triggers?: boolean
+      labels?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    issue_opened?: {
+      allow_copilot_triggers?: boolean
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    issue_reopened?: {
+      allow_copilot_triggers?: boolean
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_assigned?: {
+      allow_copilot_triggers?: boolean
+      assignees?: string[]
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_closed?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_comment?: {
+      allow_copilot_triggers?: boolean
+      body_substring?: string
+      comment_types: ("timeline_comment" | "review_comment")[]
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_converted_to_draft?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_labeled?: {
+      allow_copilot_triggers?: boolean
+      labels?: string[]
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_merge_conflict?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_merged?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_opened?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_ready_for_review?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_reopened?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_review_dismissed?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_review_requested?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_review_submitted?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      states: ("approved" | "changes_requested" | "commented")[]
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_review_thread_resolved?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_review_thread_unresolved?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    pull_request_synchronize?: {
+      allow_copilot_triggers?: boolean
+      paths?: string[]
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    secret_scanning_alert?: {
+      allow_copilot_triggers?: boolean
+      write_scope?: "trigger" | "repository"
+    }
+    sub_issue_added?: {
+      allow_copilot_triggers?: boolean
+      query?: string
+      write_scope?: "trigger" | "repository"
+    }
+    workflow_run?: {
+      allow_copilot_triggers?: boolean
+      conclusions: "failure"[]
+      query?: string
+      workflows: string[]
+      write_scope?: "trigger" | "repository"
+    }
+  }
+}
+
+export type t_AgentAutomationsGetAutomationRevisionParamSchema = {
+  automation_id: string
+  owner: string
+  repo: string
+  revision_id: string
+}
+
+export type t_AgentAutomationsGetRepoAutomationParamSchema = {
+  automation_id: string
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsGetRepoAutomationQuerySchema = {
+  is_tag_membership_included?: boolean
+}
+
+export type t_AgentAutomationsGetRepoAutomationConfigurationParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsGetRepoAutomationTagParamSchema = {
+  owner: string
+  repo: string
+  tag_id: string
+}
+
+export type t_AgentAutomationsListAutomationRevisionsParamSchema = {
+  automation_id: string
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsListAutomationRevisionsQuerySchema = {
+  cursor?: string
+  per_page?: number
+}
+
+export type t_AgentAutomationsListAutomationsQuerySchema = {
+  page?: number
+  per_page?: number
+  type?: "personal" | "shared"
+}
+
+export type t_AgentAutomationsListAvailableRepoAutomationToolsParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsListAvailableRepoAutomationTriggersParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsListRepoAutomationTagsParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsListRepoAutomationTagsQuerySchema = {
+  page?: number
+  per_page?: number
+}
+
+export type t_AgentAutomationsListRepoAutomationTasksParamSchema = {
+  automation_id: string
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsListRepoAutomationTasksQuerySchema = {
+  direction?: "asc" | "desc"
+  is_archived?: boolean
+  page?: number
+  per_page?: number
+  sort?: "updated_at" | "created_at"
+  state?: string
+}
+
+export type t_AgentAutomationsListRepoAutomationsParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_AgentAutomationsListRepoAutomationsQuerySchema = {
+  is_tag_membership_included?: boolean
+  page?: number
+  per_page?: number
+  tag_id?: string
+  type?: "personal" | "shared"
+}
+
+export type t_AgentAutomationsUpdateRepoAutomationTagParamSchema = {
+  owner: string
+  repo: string
+  tag_id: string
+}
+
+export type t_AgentAutomationsUpdateRepoAutomationTagRequestBody = {
+  description?: string
+  expected_tag_version: string
+  name?: string
+}
+
+export type t_AgentMergeDeleteAgentMergeEnrollmentParamSchema = {
+  owner: string
+  pull_number: number
+  repo: string
+}
+
+export type t_AgentMergeGetAgentMergeEnrollmentParamSchema = {
+  owner: string
+  pull_number: number
+  repo: string
+}
+
+export type t_AgentMergePutAgentMergeEnrollmentParamSchema = {
+  owner: string
+  pull_number: number
+  repo: string
+}
+
+export type t_AgentMergePutAgentMergeEnrollmentRequestBody = {
+  allowed_actions: ("fix_ci" | "resolve_merge_conflicts")[]
 }
 
 export type t_AgentTasksCreateTaskInRepoParamSchema = {
@@ -11812,6 +13327,7 @@ export type t_BillingCreateOrganizationBudgetRequestBody = {
   budget_product_sku?: string
   budget_scope?: "organization" | "repository" | "multi_user_customer" | "user"
   budget_type?: "BundlePricing" | "ProductPricing" | "SkuPricing"
+  expires_at?: string
   prevent_further_usage?: boolean
   user?: string
 }
@@ -11952,18 +13468,8 @@ export type t_BillingUpdateBudgetOrgRequestBody = {
     will_alert?: boolean
   }
   budget_amount?: number
-  budget_entity_name?: string
-  budget_product_sku?: string
-  budget_scope?:
-    | "enterprise"
-    | "organization"
-    | "repository"
-    | "cost_center"
-    | "multi_user_customer"
-    | "user"
-  budget_type?: "BundlePricing" | "ProductPricing" | "SkuPricing"
+  expires_at?: string | null | 0
   prevent_further_usage?: boolean
-  user?: string
 }
 
 export type t_CampaignsCreateCampaignParamSchema = {
@@ -12295,23 +13801,8 @@ export type t_ClassroomListAcceptedAssignmentsForAnAssignmentParamSchema = {
   assignment_id: number
 }
 
-export type t_ClassroomListAcceptedAssignmentsForAnAssignmentQuerySchema = {
-  page?: number
-  per_page?: number
-}
-
 export type t_ClassroomListAssignmentsForAClassroomParamSchema = {
   classroom_id: number
-}
-
-export type t_ClassroomListAssignmentsForAClassroomQuerySchema = {
-  page?: number
-  per_page?: number
-}
-
-export type t_ClassroomListClassroomsQuerySchema = {
-  page?: number
-  per_page?: number
 }
 
 export type t_CodeQualityGetFindingParamSchema = {
@@ -12347,6 +13838,15 @@ export type t_CodeScanningCommitAutofixParamSchema = {
   alert_number: t_alert_number
   owner: string
   repo: string
+}
+
+export type t_CodeScanningCreateAgenticAutofixParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_CodeScanningCreateAgenticAutofixRequestBody = {
+  alert_numbers: number[]
 }
 
 export type t_CodeScanningCreateAutofixParamSchema = {
@@ -12392,6 +13892,15 @@ export type t_CodeScanningDeleteCodeqlDatabaseParamSchema = {
   language: string
   owner: string
   repo: string
+}
+
+export type t_CodeScanningGetAiScanEnablementParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_CodeScanningGetAiScanEnablementForOrgParamSchema = {
+  org: string
 }
 
 export type t_CodeScanningGetAlertParamSchema = {
@@ -12517,6 +14026,15 @@ export type t_CodeScanningListRecentAnalysesQuerySchema = {
   tool_name?: t_code_scanning_analysis_tool_name
 }
 
+export type t_CodeScanningUpdateAiScanEnablementParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_CodeScanningUpdateAiScanEnablementForOrgParamSchema = {
+  org: string
+}
+
 export type t_CodeScanningUpdateAlertParamSchema = {
   alert_number: t_alert_number
   owner: string
@@ -12599,6 +14117,7 @@ export type t_CodeSecurityCreateConfigurationRequestBody = {
   code_security?: "enabled" | "disabled" | "not_set"
   dependabot_alerts?: "enabled" | "disabled" | "not_set"
   dependabot_delegated_alert_dismissal?: "enabled" | "disabled" | "not_set"
+  dependabot_reachability?: "enabled" | "disabled" | "not_set"
   dependabot_security_updates?: "enabled" | "disabled" | "not_set"
   dependency_graph?: "enabled" | "disabled" | "not_set"
   dependency_graph_autosubmit_action?: "enabled" | "disabled" | "not_set"
@@ -12622,6 +14141,10 @@ export type t_CodeSecurityCreateConfigurationRequestBody = {
   }
   secret_scanning_extended_metadata?: "enabled" | "disabled" | "not_set"
   secret_scanning_generic_secrets?: "enabled" | "disabled" | "not_set"
+  secret_scanning_generic_secrets_push_protection?:
+    | "enabled"
+    | "disabled"
+    | "not_set"
   secret_scanning_non_provider_patterns?: "enabled" | "disabled" | "not_set"
   secret_scanning_push_protection?: "enabled" | "disabled" | "not_set"
   secret_scanning_validity_checks?: "enabled" | "disabled" | "not_set"
@@ -12643,6 +14166,7 @@ export type t_CodeSecurityCreateConfigurationForEnterpriseRequestBody = {
   code_scanning_options?: t_code_scanning_options
   code_security?: "enabled" | "disabled" | "not_set"
   dependabot_alerts?: "enabled" | "disabled" | "not_set"
+  dependabot_reachability?: "enabled" | "disabled" | "not_set"
   dependabot_security_updates?: "enabled" | "disabled" | "not_set"
   dependency_graph?: "enabled" | "disabled" | "not_set"
   dependency_graph_autosubmit_action?: "enabled" | "disabled" | "not_set"
@@ -12650,7 +14174,7 @@ export type t_CodeSecurityCreateConfigurationForEnterpriseRequestBody = {
     labeled_runners?: boolean
   }
   description?: string
-  enforcement?: "enforced" | "unenforced"
+  enforcement?: "enforced" | "unenforced" | "enterprise_enforced"
   name: string
   private_vulnerability_reporting?: "enabled" | "disabled" | "not_set"
   secret_protection?: "enabled" | "disabled" | "not_set"
@@ -12658,6 +14182,10 @@ export type t_CodeSecurityCreateConfigurationForEnterpriseRequestBody = {
   secret_scanning_delegated_alert_dismissal?: "enabled" | "disabled" | "not_set"
   secret_scanning_extended_metadata?: "enabled" | "disabled" | "not_set"
   secret_scanning_generic_secrets?: "enabled" | "disabled" | "not_set"
+  secret_scanning_generic_secrets_push_protection?:
+    | "enabled"
+    | "disabled"
+    | "not_set"
   secret_scanning_non_provider_patterns?: "enabled" | "disabled" | "not_set"
   secret_scanning_push_protection?: "enabled" | "disabled" | "not_set"
   secret_scanning_validity_checks?: "enabled" | "disabled" | "not_set"
@@ -12787,6 +14315,7 @@ export type t_CodeSecurityUpdateConfigurationRequestBody = {
   code_security?: "enabled" | "disabled" | "not_set"
   dependabot_alerts?: "enabled" | "disabled" | "not_set"
   dependabot_delegated_alert_dismissal?: "enabled" | "disabled" | "not_set"
+  dependabot_reachability?: "enabled" | "disabled" | "not_set"
   dependabot_security_updates?: "enabled" | "disabled" | "not_set"
   dependency_graph?: "enabled" | "disabled" | "not_set"
   dependency_graph_autosubmit_action?: "enabled" | "disabled" | "not_set"
@@ -12810,6 +14339,10 @@ export type t_CodeSecurityUpdateConfigurationRequestBody = {
   }
   secret_scanning_extended_metadata?: "enabled" | "disabled" | "not_set"
   secret_scanning_generic_secrets?: "enabled" | "disabled" | "not_set"
+  secret_scanning_generic_secrets_push_protection?:
+    | "enabled"
+    | "disabled"
+    | "not_set"
   secret_scanning_non_provider_patterns?: "enabled" | "disabled" | "not_set"
   secret_scanning_push_protection?: "enabled" | "disabled" | "not_set"
   secret_scanning_validity_checks?: "enabled" | "disabled" | "not_set"
@@ -12832,6 +14365,7 @@ export type t_CodeSecurityUpdateEnterpriseConfigurationRequestBody = {
   code_scanning_options?: t_code_scanning_options
   code_security?: "enabled" | "disabled" | "not_set"
   dependabot_alerts?: "enabled" | "disabled" | "not_set"
+  dependabot_reachability?: "enabled" | "disabled" | "not_set"
   dependabot_security_updates?: "enabled" | "disabled" | "not_set"
   dependency_graph?: "enabled" | "disabled" | "not_set"
   dependency_graph_autosubmit_action?: "enabled" | "disabled" | "not_set"
@@ -12839,7 +14373,7 @@ export type t_CodeSecurityUpdateEnterpriseConfigurationRequestBody = {
     labeled_runners?: boolean
   }
   description?: string
-  enforcement?: "enforced" | "unenforced"
+  enforcement?: "enforced" | "unenforced" | "enterprise_enforced"
   name?: string
   private_vulnerability_reporting?: "enabled" | "disabled" | "not_set"
   secret_protection?: "enabled" | "disabled" | "not_set"
@@ -12847,6 +14381,10 @@ export type t_CodeSecurityUpdateEnterpriseConfigurationRequestBody = {
   secret_scanning_delegated_alert_dismissal?: "enabled" | "disabled" | "not_set"
   secret_scanning_extended_metadata?: "enabled" | "disabled" | "not_set"
   secret_scanning_generic_secrets?: "enabled" | "disabled" | "not_set"
+  secret_scanning_generic_secrets_push_protection?:
+    | "enabled"
+    | "disabled"
+    | "not_set"
   secret_scanning_non_provider_patterns?: "enabled" | "disabled" | "not_set"
   secret_scanning_push_protection?: "enabled" | "disabled" | "not_set"
   secret_scanning_validity_checks?: "enabled" | "disabled" | "not_set"
@@ -13373,6 +14911,11 @@ export type t_CopilotCopilotUsersUsageMetricsParamSchema = {
   enterprise: string
 }
 
+export type t_CopilotDeleteCopilotTeamCustomizationsParamSchema = {
+  org: string
+  team_slug: string
+}
+
 export type t_CopilotDisableCopilotCodingAgentForRepositoryInOrganizationParamSchema =
   {
     org: string
@@ -13401,6 +14944,32 @@ export type t_CopilotGetCopilotOrganizationDetailsParamSchema = {
 export type t_CopilotGetCopilotSeatDetailsForUserParamSchema = {
   org: string
   username: string
+}
+
+export type t_CopilotGetCopilotTeamCustomizationsParamSchema = {
+  org: string
+  team_slug: string
+}
+
+export type t_CopilotGetEnterpriseCodeReviewPolicyParamSchema = {
+  enterprise: string
+}
+
+export type t_CopilotGetOrganizationCodeReviewPolicyParamSchema = {
+  org: string
+}
+
+export type t_CopilotGetOrganizationCodeReviewRunnerParamSchema = {
+  org: string
+}
+
+export type t_CopilotGetOrganizationCodeReviewSettingsParamSchema = {
+  org: string
+}
+
+export type t_CopilotGetRepositoryCodeReviewSettingsParamSchema = {
+  owner: string
+  repo: string
 }
 
 export type t_CopilotListCopilotCodingAgentSelectedRepositoriesForOrganizationParamSchema =
@@ -13473,6 +15042,33 @@ export type t_CopilotSetCopilotContentExclusionForOrganizationRequestBody =
     )[]
   >
 
+export type t_CopilotSetCopilotTeamCustomizationsParamSchema = {
+  org: string
+  team_slug: string
+}
+
+export type t_CopilotSetCopilotTeamCustomizationsRequestBody = {
+  extraKnownMarketplaces?: Record<string, Record<string, unknown>>
+  pluginAssignments?: Record<
+    string,
+    {
+      state?: "defaultEnabled"
+    }
+  >
+  [key: string]: unknown | undefined
+}
+
+export type t_CopilotSetEnterpriseCodeReviewPolicyParamSchema = {
+  enterprise: string
+}
+
+export type t_CopilotSetEnterpriseCodeReviewPolicyRequestBody = {
+  policy_state:
+    | "enabled_for_all_organizations"
+    | "disabled_for_all_organizations"
+    | "configured_by_organization_admins"
+}
+
 export type t_CopilotSetEnterpriseCodingAgentPolicyParamSchema = {
   enterprise: string
 }
@@ -13483,6 +15079,25 @@ export type t_CopilotSetEnterpriseCodingAgentPolicyRequestBody = {
     | "disabled_for_all_orgs"
     | "enabled_for_selected_orgs"
     | "configured_by_org_admins"
+}
+
+export type t_CopilotSetOrganizationCodeReviewPolicyParamSchema = {
+  org: string
+}
+
+export type t_CopilotSetOrganizationCodeReviewPolicyRequestBody = {
+  state: "enabled" | "disabled"
+}
+
+export type t_CopilotSetOrganizationCodeReviewRunnerParamSchema = {
+  org: string
+}
+
+export type t_CopilotSetOrganizationCodeReviewRunnerRequestBody = {
+  allow_repository_customization?: boolean
+  runner_group_name?: string | null
+  runner_labels?: string[] | null
+  runner_type: "standard" | "labeled"
 }
 
 export type t_CopilotSpacesAddCollaboratorForOrgParamSchema = {
@@ -13791,6 +15406,27 @@ export type t_CopilotSpacesUpdateResourceForUserRequestBody = {
   metadata?: Record<string, unknown>
 }
 
+export type t_CopilotUpdateOrganizationCodeReviewSettingsParamSchema = {
+  org: string
+}
+
+export type t_CopilotUpdateOrganizationCodeReviewSettingsRequestBody = {
+  default_review_effort?: string
+}
+
+export type t_CopilotUpdateRepositoryCodeReviewSettingsParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_CopilotUpdateRepositoryCodeReviewSettingsRequestBody = {
+  cross_repo_context_enabled?: boolean
+  custom_instructions_enabled?: boolean
+  mcp_enabled?: boolean
+  review_effort?: string
+  severity_filter?: "no_filter" | "low" | "low_and_medium"
+}
+
 export type t_CredentialsRevokeRequestBody = {
   credentials: string[]
 }
@@ -13861,6 +15497,17 @@ export type t_DependabotGetRepoSecretParamSchema = {
   secret_name: string
 }
 
+export type t_DependabotGetRepositoryRunnerSettingsParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_DependabotGetUpdateJobParamSchema = {
+  owner: string
+  repo: string
+  update_job_id: number
+}
+
 export type t_DependabotListAlertsForEnterpriseParamSchema = {
   enterprise: string
 }
@@ -13876,6 +15523,7 @@ export type t_DependabotListAlertsForEnterpriseQuerySchema = {
   has?: string | "patch"[]
   package?: string
   per_page?: number
+  relationship?: string
   scope?: "development" | "runtime"
   severity?: string
   sort?: "created" | "updated" | "epss_percentage"
@@ -13899,6 +15547,7 @@ export type t_DependabotListAlertsForOrgQuerySchema = {
   has?: string | ("patch" | "deployment")[]
   package?: string
   per_page?: number
+  relationship?: string
   runtime_risk?: string
   scope?: "development" | "runtime"
   severity?: string
@@ -13923,6 +15572,7 @@ export type t_DependabotListAlertsForRepoQuerySchema = {
   manifest?: string
   package?: string
   per_page?: number
+  relationship?: string
   scope?: "development" | "runtime"
   severity?: string
   sort?: "created" | "updated" | "epss_percentage"
@@ -14000,6 +15650,11 @@ export type t_DependabotSetRepositoryAccessDefaultLevelForEnterpriseRequestBody 
     default_level: "public" | "internal"
   }
 
+export type t_DependabotSetRepositoryRunnerSettingsParamSchema = {
+  owner: string
+  repo: string
+}
+
 export type t_DependabotSetSelectedReposForOrgSecretParamSchema = {
   org: string
   secret_name: string
@@ -14007,6 +15662,23 @@ export type t_DependabotSetSelectedReposForOrgSecretParamSchema = {
 
 export type t_DependabotSetSelectedReposForOrgSecretRequestBody = {
   selected_repository_ids: number[]
+}
+
+export type t_DependabotTriggerMultiEcosystemGroupUpdateParamSchema = {
+  group_name: string
+  owner: string
+  repo: string
+}
+
+export type t_DependabotTriggerVersionUpdateParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_DependabotTriggerVersionUpdateRequestBody = {
+  directory: string
+  package_ecosystem: string
+  target_branch?: string
 }
 
 export type t_DependabotUpdateAlertParamSchema = {
@@ -14086,144 +15758,6 @@ export type t_DependencyGraphFetchSbomReportParamSchema = {
 export type t_DependencyGraphGenerateSbomReportParamSchema = {
   owner: string
   repo: string
-}
-
-export type t_EnterpriseTeamMembershipsAddParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-  username: string
-}
-
-export type t_EnterpriseTeamMembershipsBulkAddParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-}
-
-export type t_EnterpriseTeamMembershipsBulkAddRequestBody = {
-  usernames: string[]
-}
-
-export type t_EnterpriseTeamMembershipsBulkRemoveParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-}
-
-export type t_EnterpriseTeamMembershipsBulkRemoveRequestBody = {
-  usernames: string[]
-}
-
-export type t_EnterpriseTeamMembershipsGetParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-  username: string
-}
-
-export type t_EnterpriseTeamMembershipsListParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-}
-
-export type t_EnterpriseTeamMembershipsListQuerySchema = {
-  page?: number
-  per_page?: number
-}
-
-export type t_EnterpriseTeamMembershipsRemoveParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-  username: string
-}
-
-export type t_EnterpriseTeamOrganizationsAddParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-  org: string
-}
-
-export type t_EnterpriseTeamOrganizationsBulkAddParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-}
-
-export type t_EnterpriseTeamOrganizationsBulkAddRequestBody = {
-  organization_slugs: string[]
-}
-
-export type t_EnterpriseTeamOrganizationsBulkRemoveParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-}
-
-export type t_EnterpriseTeamOrganizationsBulkRemoveRequestBody = {
-  organization_slugs: string[]
-}
-
-export type t_EnterpriseTeamOrganizationsDeleteParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-  org: string
-}
-
-export type t_EnterpriseTeamOrganizationsGetAssignmentParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-  org: string
-}
-
-export type t_EnterpriseTeamOrganizationsGetAssignmentsParamSchema = {
-  enterprise: string
-  "enterprise-team": string
-}
-
-export type t_EnterpriseTeamOrganizationsGetAssignmentsQuerySchema = {
-  page?: number
-  per_page?: number
-}
-
-export type t_EnterpriseTeamsCreateParamSchema = {
-  enterprise: string
-}
-
-export type t_EnterpriseTeamsCreateRequestBody = {
-  description?: string | null
-  group_id?: string | null
-  name: string
-  notification_setting?: "notifications_enabled" | "notifications_disabled"
-  organization_selection_type?: "disabled" | "selected" | "all"
-  sync_to_organizations?: "all" | "disabled"
-}
-
-export type t_EnterpriseTeamsDeleteParamSchema = {
-  enterprise: string
-  team_slug: string
-}
-
-export type t_EnterpriseTeamsGetParamSchema = {
-  enterprise: string
-  team_slug: string
-}
-
-export type t_EnterpriseTeamsListParamSchema = {
-  enterprise: string
-}
-
-export type t_EnterpriseTeamsListQuerySchema = {
-  page?: number
-  per_page?: number
-}
-
-export type t_EnterpriseTeamsUpdateParamSchema = {
-  enterprise: string
-  team_slug: string
-}
-
-export type t_EnterpriseTeamsUpdateRequestBody = {
-  description?: string | null
-  group_id?: string | null
-  name?: string | null
-  notification_setting?: "notifications_enabled" | "notifications_disabled"
-  organization_selection_type?: "disabled" | "selected" | "all"
-  sync_to_organizations?: "all" | "disabled"
 }
 
 export type t_GistsCheckIsStarredParamSchema = {
@@ -14553,6 +16087,10 @@ export type t_InteractionsGetPullRequestBypassListForRepoParamSchema = {
   repo: string
 }
 
+export type t_InteractionsGetPullRequestCreationCapForOrgParamSchema = {
+  org: string
+}
+
 export type t_InteractionsGetPullRequestCreationCapForRepoParamSchema = {
   owner: string
   repo: string
@@ -14595,6 +16133,16 @@ export type t_InteractionsSetRestrictionsForRepoParamSchema = {
   repo: string
 }
 
+export type t_InteractionsUpdatePullRequestCreationCapForOrgParamSchema = {
+  org: string
+}
+
+export type t_InteractionsUpdatePullRequestCreationCapForOrgRequestBody = {
+  enabled: boolean
+  include_drafts?: boolean
+  max_open_pull_requests?: number
+}
+
 export type t_InteractionsUpdatePullRequestCreationCapForRepoParamSchema = {
   owner: string
   repo: string
@@ -14602,6 +16150,7 @@ export type t_InteractionsUpdatePullRequestCreationCapForRepoParamSchema = {
 
 export type t_InteractionsUpdatePullRequestCreationCapForRepoRequestBody = {
   enabled: boolean
+  include_drafts?: boolean
   max_open_pull_requests?: number
 }
 
@@ -14672,6 +16221,16 @@ export type t_IssuesAddLabelsRequestBody =
       suggest?: boolean
     }[]
 
+export type t_IssuesAddRelatesToParamSchema = {
+  issue_number: number
+  owner: string
+  repo: string
+}
+
+export type t_IssuesAddRelatesToRequestBody = {
+  issue_id: number
+}
+
 export type t_IssuesAddSubIssueParamSchema = {
   issue_number: number
   owner: string
@@ -14726,6 +16285,8 @@ export type t_IssuesCreateRequestBody = {
       }
   )[]
   milestone?: string | number | null
+  parent_issue_id?: number
+  status?: string
   title: string | number
   type?: string | null
 }
@@ -14738,6 +16299,18 @@ export type t_IssuesCreateCommentParamSchema = {
 
 export type t_IssuesCreateCommentRequestBody = {
   body: string
+}
+
+export type t_IssuesCreateIssueArtifactParamSchema = {
+  issue_number: number
+  owner: string
+  repo: string
+}
+
+export type t_IssuesCreateIssueArtifactRequestBody = {
+  body: string
+  name: string
+  type?: "generic" | "link" | "plan" | "embedded_html"
 }
 
 export type t_IssuesCreateLabelParamSchema = {
@@ -14765,6 +16338,13 @@ export type t_IssuesCreateMilestoneRequestBody = {
 
 export type t_IssuesDeleteCommentParamSchema = {
   comment_id: number
+  owner: string
+  repo: string
+}
+
+export type t_IssuesDeleteIssueArtifactParamSchema = {
+  artifact_number: number
+  issue_number: number
   owner: string
   repo: string
 }
@@ -14811,6 +16391,18 @@ export type t_IssuesGetEventParamSchema = {
   event_id: number
   owner: string
   repo: string
+}
+
+export type t_IssuesGetIssueArtifactParamSchema = {
+  artifact_number: number
+  issue_number: number
+  owner: string
+  repo: string
+}
+
+export type t_IssuesGetIssueArtifactQuerySchema = {
+  page?: number
+  per_page?: number
 }
 
 export type t_IssuesGetLabelParamSchema = {
@@ -14984,6 +16576,18 @@ export type t_IssuesListForRepoQuerySchema = {
   type?: string
 }
 
+export type t_IssuesListIssueArtifactsParamSchema = {
+  issue_number: number
+  owner: string
+  repo: string
+}
+
+export type t_IssuesListIssueArtifactsQuerySchema = {
+  page?: number
+  per_page?: number
+  type?: "generic" | "link" | "plan" | "embedded_html"
+}
+
 export type t_IssuesListIssueFieldValuesForIssueParamSchema = {
   issue_number: number
   owner: string
@@ -15040,6 +16644,17 @@ export type t_IssuesListMilestonesQuerySchema = {
   state?: "open" | "closed" | "all"
 }
 
+export type t_IssuesListRelatesToParamSchema = {
+  issue_number: number
+  owner: string
+  repo: string
+}
+
+export type t_IssuesListRelatesToQuerySchema = {
+  page?: number
+  per_page?: number
+}
+
 export type t_IssuesListSubIssuesParamSchema = {
   issue_number: number
   owner: string
@@ -15066,7 +16681,14 @@ export type t_IssuesListSuggestionsQuerySchema = {
     | "close_issue"
   page?: number
   per_page?: number
-  state?: "pending" | "applied" | "approved" | "dismissed" | "replaced" | "all"
+  state?:
+    | "pending"
+    | "applied"
+    | "approved"
+    | "dismissed"
+    | "replaced"
+    | "invalidated"
+    | "all"
 }
 
 export type t_IssuesLockParamSchema = {
@@ -15111,6 +16733,13 @@ export type t_IssuesRemoveDependencyBlockedByParamSchema = {
 export type t_IssuesRemoveLabelParamSchema = {
   issue_number: number
   name: string
+  owner: string
+  repo: string
+}
+
+export type t_IssuesRemoveRelatesToParamSchema = {
+  issue_id: number
+  issue_number: number
   owner: string
   repo: string
 }
@@ -15224,6 +16853,7 @@ export type t_IssuesUpdateRequestBody = {
   milestone?: string | number | null
   state?: "open" | "closed"
   state_reason?: "completed" | "not_planned" | "duplicate" | "reopened" | null
+  status?: string
   title?: string | number | null
   type?:
     | string
@@ -15246,6 +16876,25 @@ export type t_IssuesUpdateCommentRequestBody = {
   body: string
 }
 
+export type t_IssuesUpdateIssueArtifactParamSchema = {
+  artifact_number: number
+  issue_number: number
+  owner: string
+  repo: string
+}
+
+export type t_IssuesUpdateIssueArtifactRequestBody = {
+  body?: string
+  name?: string
+} & (
+  | {
+      name: string
+    }
+  | {
+      body: string
+    }
+)
+
 export type t_IssuesUpdateLabelParamSchema = {
   name: string
   owner: string
@@ -15253,6 +16902,7 @@ export type t_IssuesUpdateLabelParamSchema = {
 }
 
 export type t_IssuesUpdateLabelRequestBody = {
+  archived?: boolean
   color?: string
   description?: string
   new_name?: string
@@ -15608,6 +17258,31 @@ export type t_OrgsCreateArtifactStorageRecordRequestBody = {
   version?: string
 }
 
+export type t_OrgsCreateClusterDeploymentRecordsJobParamSchema = {
+  cluster: string
+  org: string
+}
+
+export type t_OrgsCreateClusterDeploymentRecordsJobRequestBody = {
+  deployments: {
+    deployment_name: string
+    digest: string
+    github_repository?: string
+    name: string
+    runtime_risks?: (
+      | "critical-resource"
+      | "internet-exposed"
+      | "lateral-movement"
+      | "sensitive-data"
+    )[]
+    status?: "deployed" | "decommissioned"
+    tags?: Record<string, string>
+    version?: string
+  }[]
+  logical_environment: string
+  physical_environment?: string
+}
+
 export type t_OrgsCreateInvitationParamSchema = {
   org: string
 }
@@ -15658,7 +17333,7 @@ export type t_OrgsCustomPropertiesForReposCreateOrUpdateOrganizationDefinitionsP
 
 export type t_OrgsCustomPropertiesForReposCreateOrUpdateOrganizationDefinitionsRequestBody =
   {
-    properties: t_custom_property[]
+    properties: t_custom_property_batch_item_payload[]
   }
 
 export type t_OrgsCustomPropertiesForReposCreateOrUpdateOrganizationValuesParamSchema =
@@ -15769,7 +17444,62 @@ export type t_OrgsEnableSelectedRepositoryImmutableReleasesOrganizationParamSche
     repository_id: number
   }
 
+export type t_OrgsExternalPropertiesForReposCreateOrUpdateOrganizationValuesParamSchema =
+  {
+    org: string
+  }
+
+export type t_OrgsExternalPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody =
+  {
+    properties: t_custom_property_value[]
+    repository_names: string[]
+  }
+
+export type t_OrgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationPropertyParamSchema =
+  {
+    org: string
+    property_name: string
+  }
+
+export type t_OrgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationPropertyRequestBody =
+  {
+    repository_values: t_repository_external_property_payload[]
+  }
+
+export type t_OrgsExternalPropertiesForReposDeleteOrganizationValuesParamSchema =
+  {
+    org: string
+    property_name: string
+  }
+
+export type t_OrgsExternalPropertiesForReposGetOrganizationAppInstallationsParamSchema =
+  {
+    org: string
+  }
+
+export type t_OrgsExternalPropertiesForReposGetOrganizationDefinitionsParamSchema =
+  {
+    org: string
+  }
+
+export type t_OrgsExternalPropertiesForReposRegisterOrganizationAppInstallationParamSchema =
+  {
+    org: string
+  }
+
+export type t_OrgsExternalPropertiesForReposRegisterOrganizationAppInstallationRequestBody =
+  {
+    display_name: string
+    installation_id?: number
+  }
+
 export type t_OrgsGetParamSchema = {
+  org: string
+}
+
+export type t_OrgsGetClusterDeploymentRecordsJobParamSchema = {
+  cluster: string
+  job_id: number
   org: string
 }
 
@@ -16556,6 +18286,7 @@ export type t_PrivateRegistriesCreateOrgPrivateRegistryRequestBody = {
     | "oidc_jfrog"
     | "oidc_cloudsmith"
     | "oidc_gcp"
+    | "anonymous"
   aws_region?: string
   client_id?: string
   domain?: string
@@ -16633,6 +18364,7 @@ export type t_PrivateRegistriesUpdateOrgPrivateRegistryRequestBody = {
     | "oidc_jfrog"
     | "oidc_cloudsmith"
     | "oidc_gcp"
+    | "anonymous"
   aws_region?: string
   client_id?: string
   domain?: string
@@ -16786,8 +18518,11 @@ export type t_ProjectsCreateViewForOrgParamSchema = {
 
 export type t_ProjectsCreateViewForOrgRequestBody = {
   filter?: string
+  group_by?: number[]
   layout: "table" | "board" | "roadmap"
   name: string
+  sort_by?: (number | string)[][]
+  vertical_group_by?: number[]
   visible_fields?: number[]
 }
 
@@ -16798,8 +18533,11 @@ export type t_ProjectsCreateViewForUserParamSchema = {
 
 export type t_ProjectsCreateViewForUserRequestBody = {
   filter?: string
+  group_by?: number[]
   layout: "table" | "board" | "roadmap"
   name: string
+  sort_by?: (number | string)[][]
+  vertical_group_by?: number[]
   visible_fields?: number[]
 }
 
@@ -16979,6 +18717,48 @@ export type t_ProjectsUpdateItemForUserRequestBody = {
   }[]
 }
 
+export type t_PullRequestStacksAddParamSchema = {
+  owner: string
+  repo: string
+  stack_number: number
+}
+
+export type t_PullRequestStacksAddRequestBody = {
+  pull_requests: number[]
+}
+
+export type t_PullRequestStacksCreateParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_PullRequestStacksCreateRequestBody = {
+  pull_requests: number[]
+}
+
+export type t_PullRequestStacksGetParamSchema = {
+  owner: string
+  repo: string
+  stack_number: number
+}
+
+export type t_PullRequestStacksListParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_PullRequestStacksListQuerySchema = {
+  page?: number
+  per_page?: number
+  pull_request?: number
+}
+
+export type t_PullRequestStacksUnstackParamSchema = {
+  owner: string
+  repo: string
+  stack_number: number
+}
+
 export type t_PullsCheckIfMergedParamSchema = {
   owner: string
   pull_number: number
@@ -16999,6 +18779,19 @@ export type t_PullsCreateRequestBody = {
   issue?: number
   maintainer_can_modify?: boolean
   title?: string
+}
+
+export type t_PullsCreateOrUpdatePullRequestArtifactParamSchema = {
+  identifier: string
+  owner: string
+  pull_number: number
+  repo: string
+}
+
+export type t_PullsCreateOrUpdatePullRequestArtifactRequestBody = {
+  body: string
+  commit_oid?: string
+  type?: "generic" | "embedded_html"
 }
 
 export type t_PullsCreateReplyForReviewCommentParamSchema = {
@@ -17059,6 +18852,13 @@ export type t_PullsDeletePendingReviewParamSchema = {
   review_id: number
 }
 
+export type t_PullsDeletePullRequestArtifactParamSchema = {
+  identifier: string
+  owner: string
+  pull_number: number
+  repo: string
+}
+
 export type t_PullsDeleteReviewCommentParamSchema = {
   comment_id: number
   owner: string
@@ -17081,6 +18881,25 @@ export type t_PullsGetParamSchema = {
   owner: string
   pull_number: number
   repo: string
+}
+
+export type t_PullsGetMergeAsyncResultParamSchema = {
+  owner: string
+  pull_number: number
+  repo: string
+  uuid: string
+}
+
+export type t_PullsGetPullRequestArtifactParamSchema = {
+  identifier: string
+  owner: string
+  pull_number: number
+  repo: string
+}
+
+export type t_PullsGetPullRequestArtifactQuerySchema = {
+  page?: number
+  per_page?: number
 }
 
 export type t_PullsGetReviewParamSchema = {
@@ -17145,6 +18964,18 @@ export type t_PullsListFilesQuerySchema = {
   per_page?: number
 }
 
+export type t_PullsListPullRequestArtifactsParamSchema = {
+  owner: string
+  pull_number: number
+  repo: string
+}
+
+export type t_PullsListPullRequestArtifactsQuerySchema = {
+  commit_oid?: string
+  page?: number
+  per_page?: number
+}
+
 export type t_PullsListRequestedReviewersParamSchema = {
   owner: string
   pull_number: number
@@ -17202,6 +19033,21 @@ export type t_PullsMergeRequestBody = {
   sha?: string
 } | null
 
+export type t_PullsMergeAsyncParamSchema = {
+  owner: string
+  pull_number: number
+  repo: string
+}
+
+export type t_PullsMergeAsyncRequestBody = {
+  bypass_rules?: boolean
+  commit_message?: string
+  commit_title?: string
+  merge_action?: "default" | "direct_merge" | "merge_queue"
+  merge_method?: "merge" | "squash" | "rebase"
+  sha?: string
+} | null
+
 export type t_PullsRemoveRequestedReviewersParamSchema = {
   owner: string
   pull_number: number
@@ -17213,6 +19059,16 @@ export type t_PullsRemoveRequestedReviewersRequestBody = {
   team_reviewers?: string[]
 }
 
+export type t_PullsRequestCopilotCodeReviewParamSchema = {
+  owner: string
+  pull_number: number
+  repo: string
+}
+
+export type t_PullsRequestCopilotCodeReviewRequestBody = {
+  review_effort?: string
+} | null
+
 export type t_PullsRequestReviewersParamSchema = {
   owner: string
   pull_number: number
@@ -17220,6 +19076,24 @@ export type t_PullsRequestReviewersParamSchema = {
 }
 
 export type t_PullsRequestReviewersRequestBody = {
+  reviewers?: string[]
+  team_reviewers?: string[]
+} & (
+  | {
+      reviewers: string[]
+    }
+  | {
+      team_reviewers: string[]
+    }
+)
+
+export type t_PullsRerequestReviewersParamSchema = {
+  owner: string
+  pull_number: number
+  repo: string
+}
+
+export type t_PullsRerequestReviewersRequestBody = {
   reviewers?: string[]
   team_reviewers?: string[]
 } & (
@@ -17266,6 +19140,25 @@ export type t_PullsUpdateBranchParamSchema = {
 export type t_PullsUpdateBranchRequestBody = {
   expected_head_sha?: string
 } | null
+
+export type t_PullsUpdatePullRequestArtifactParamSchema = {
+  identifier: string
+  owner: string
+  pull_number: number
+  repo: string
+}
+
+export type t_PullsUpdatePullRequestArtifactRequestBody = {
+  body?: string
+  commit_oid?: string
+} & (
+  | {
+      body: string
+    }
+  | {
+      commit_oid: string
+    }
+)
 
 export type t_PullsUpdateReviewParamSchema = {
   owner: string
@@ -17754,6 +19647,7 @@ export type t_ReposCreateForAuthenticatedUserRequestBody = {
   has_issues?: boolean
   has_projects?: boolean
   has_wiki?: boolean
+  hash_algorithm?: "sha1" | "sha256"
   homepage?: string
   is_template?: boolean
   license_template?: string
@@ -17795,6 +19689,7 @@ export type t_ReposCreateInOrgRequestBody = {
   has_issues?: boolean
   has_projects?: boolean
   has_wiki?: boolean
+  hash_algorithm?: "sha1" | "sha256"
   homepage?: string
   is_template?: boolean
   license_template?: string
@@ -17940,6 +19835,7 @@ export type t_ReposCreateUsingTemplateParamSchema = {
 }
 
 export type t_ReposCreateUsingTemplateRequestBody = {
+  custom_properties?: Record<string, unknown>
   description?: string
   include_all_branches?: boolean
   name: string
@@ -18409,6 +20305,10 @@ export type t_ReposGetOrgRuleSuiteParamSchema = {
   rule_suite_id: number
 }
 
+export type t_ReposGetOrgRuleSuiteQuerySchema = {
+  include_metadata?: boolean
+}
+
 export type t_ReposGetOrgRuleSuitesParamSchema = {
   org: string
 }
@@ -18518,6 +20418,10 @@ export type t_ReposGetRepoRuleSuiteParamSchema = {
   owner: string
   repo: string
   rule_suite_id: number
+}
+
+export type t_ReposGetRepoRuleSuiteQuerySchema = {
+  include_metadata?: boolean
 }
 
 export type t_ReposGetRepoRuleSuitesParamSchema = {
@@ -18697,7 +20601,7 @@ export type t_ReposListCollaboratorsQuerySchema = {
   affiliation?: "outside" | "direct" | "all"
   page?: number
   per_page?: number
-  permission?: "pull" | "triage" | "push" | "maintain" | "admin"
+  permission?: "pull" | "triage" | "moderate" | "push" | "maintain" | "admin"
 }
 
 export type t_ReposListCommentsForCommitParamSchema = {
@@ -18896,6 +20800,11 @@ export type t_ReposListPagesBuildsParamSchema = {
 export type t_ReposListPagesBuildsQuerySchema = {
   page?: number
   per_page?: number
+}
+
+export type t_ReposListPlanningStatusesParamSchema = {
+  owner: string
+  repo: string
 }
 
 export type t_ReposListPublicQuerySchema = {
@@ -19151,6 +21060,7 @@ export type t_ReposTransferParamSchema = {
 }
 
 export type t_ReposTransferRequestBody = {
+  custom_properties?: Record<string, string | null | string[]>
   new_name?: string
   new_owner: string
   team_ids?: number[]
@@ -19333,7 +21243,7 @@ export type t_ReposUpdateInvitationParamSchema = {
 }
 
 export type t_ReposUpdateInvitationRequestBody = {
-  permissions?: "read" | "write" | "maintain" | "triage" | "admin"
+  permissions?: "read" | "write" | "maintain" | "triage" | "moderate" | "admin"
 }
 
 export type t_ReposUpdateOrgRulesetParamSchema = {
@@ -19574,6 +21484,35 @@ export type t_SecretScanningBulkDeleteRepoCustomPatternsRequestBody = {
   post_delete_action?: "delete_alerts" | "resolve_alerts"
 }
 
+export type t_SecretScanningBulkDryRunOrgCustomPatternsParamSchema = {
+  org: string
+}
+
+export type t_SecretScanningBulkDryRunOrgCustomPatternsRequestBody = {
+  patterns: t_secret_scanning_custom_pattern_to_dry_run[]
+  selected_repository_ids?: number[]
+}
+
+export type t_SecretScanningBulkDryRunRepoCustomPatternsParamSchema = {
+  owner: string
+  repo: string
+}
+
+export type t_SecretScanningBulkDryRunRepoCustomPatternsRequestBody = {
+  patterns: t_secret_scanning_custom_pattern_to_dry_run[]
+}
+
+export type t_SecretScanningCancelBulkDryRunOrgCustomPatternsParamSchema = {
+  dry_run_id: number
+  org: string
+}
+
+export type t_SecretScanningCancelBulkDryRunRepoCustomPatternsParamSchema = {
+  dry_run_id: number
+  owner: string
+  repo: string
+}
+
 export type t_SecretScanningCreatePushProtectionBypassParamSchema = {
   owner: string
   repo: string
@@ -19592,6 +21531,17 @@ export type t_SecretScanningGetAlertParamSchema = {
 
 export type t_SecretScanningGetAlertQuerySchema = {
   hide_secret?: boolean
+}
+
+export type t_SecretScanningGetBulkDryRunOrgCustomPatternsParamSchema = {
+  dry_run_id: number
+  org: string
+}
+
+export type t_SecretScanningGetBulkDryRunRepoCustomPatternsParamSchema = {
+  dry_run_id: number
+  owner: string
+  repo: string
 }
 
 export type t_SecretScanningGetScanHistoryParamSchema = {
@@ -19670,9 +21620,15 @@ export type t_SecretScanningListOrgCustomPatternsParamSchema = {
 }
 
 export type t_SecretScanningListOrgCustomPatternsQuerySchema = {
+  after?: string
+  before?: string
   direction?: "asc" | "desc"
-  page?: number
-  per_page?: number
+  dry_run_status?:
+    | "pending"
+    | "in_progress"
+    | "completed"
+    | "failed"
+    | "cancelled"
   push_protection?: "enabled" | "disabled"
   sort?: "created" | "updated" | "name"
   state?: "published" | "unpublished"
@@ -19688,9 +21644,15 @@ export type t_SecretScanningListRepoCustomPatternsParamSchema = {
 }
 
 export type t_SecretScanningListRepoCustomPatternsQuerySchema = {
+  after?: string
+  before?: string
   direction?: "asc" | "desc"
-  page?: number
-  per_page?: number
+  dry_run_status?:
+    | "pending"
+    | "in_progress"
+    | "completed"
+    | "failed"
+    | "cancelled"
   push_protection?: "enabled" | "disabled"
   sort?: "created" | "updated" | "name"
   state?: "published" | "unpublished"
@@ -19764,6 +21726,16 @@ export type t_SecurityAdvisoriesCreateRepositoryAdvisoryParamSchema = {
   repo: string
 }
 
+export type t_SecurityAdvisoriesCreateRepositoryAdvisoryCommentParamSchema = {
+  ghsa_id: string
+  owner: string
+  repo: string
+}
+
+export type t_SecurityAdvisoriesCreateRepositoryAdvisoryCommentRequestBody = {
+  body: string
+}
+
 export type t_SecurityAdvisoriesCreateRepositoryAdvisoryCveRequestParamSchema =
   {
     ghsa_id: string
@@ -19776,6 +21748,13 @@ export type t_SecurityAdvisoriesGetGlobalAdvisoryParamSchema = {
 }
 
 export type t_SecurityAdvisoriesGetRepositoryAdvisoryParamSchema = {
+  ghsa_id: string
+  owner: string
+  repo: string
+}
+
+export type t_SecurityAdvisoriesGetRepositoryAdvisoryCommentParamSchema = {
+  comment_id: number
   ghsa_id: string
   owner: string
   repo: string
@@ -19829,10 +21808,33 @@ export type t_SecurityAdvisoriesListRepositoryAdvisoriesQuerySchema = {
   state?: "triage" | "draft" | "published" | "closed"
 }
 
+export type t_SecurityAdvisoriesListRepositoryAdvisoryCommentsParamSchema = {
+  ghsa_id: string
+  owner: string
+  repo: string
+}
+
+export type t_SecurityAdvisoriesListRepositoryAdvisoryCommentsQuerySchema = {
+  page?: number
+  per_page?: number
+  since?: string
+}
+
 export type t_SecurityAdvisoriesUpdateRepositoryAdvisoryParamSchema = {
   ghsa_id: string
   owner: string
   repo: string
+}
+
+export type t_SecurityAdvisoriesUpdateRepositoryAdvisoryCommentParamSchema = {
+  comment_id: number
+  ghsa_id: string
+  owner: string
+  repo: string
+}
+
+export type t_SecurityAdvisoriesUpdateRepositoryAdvisoryCommentRequestBody = {
+  body: string
 }
 
 export type t_TeamsAddMemberLegacyParamSchema = {
@@ -19877,7 +21879,7 @@ export type t_TeamsAddOrUpdateRepoPermissionsLegacyParamSchema = {
 }
 
 export type t_TeamsAddOrUpdateRepoPermissionsLegacyRequestBody = {
-  permission?: "pull" | "push" | "admin"
+  permission?: "pull" | "moderate" | "push" | "admin"
 }
 
 export type t_TeamsCheckPermissionsForRepoInOrgParamSchema = {
@@ -19903,6 +21905,7 @@ export type t_TeamsCreateRequestBody = {
   name: string
   notification_setting?: "notifications_enabled" | "notifications_disabled"
   parent_team_id?: number
+  parent_team_slug?: string
   permission?: "pull" | "push"
   privacy?: "secret" | "closed"
   repo_names?: string[]
@@ -20074,6 +22077,7 @@ export type t_TeamsUpdateInOrgRequestBody = {
   name?: string
   notification_setting?: "notifications_enabled" | "notifications_disabled"
   parent_team_id?: number | null
+  parent_team_slug?: string | null
   permission?: "pull" | "push" | "admin"
   privacy?: "secret" | "closed"
 }
@@ -20087,6 +22091,7 @@ export type t_TeamsUpdateLegacyRequestBody = {
   name: string
   notification_setting?: "notifications_enabled" | "notifications_disabled"
   parent_team_id?: number | null
+  parent_team_slug?: string | null
   permission?: "pull" | "push" | "admin"
   privacy?: "secret" | "closed"
 }
@@ -20165,6 +22170,14 @@ export type t_UsersDeleteEmailForAuthenticatedUserRequestBody =
 
 export type t_UsersDeleteGpgKeyForAuthenticatedUserParamSchema = {
   gpg_key_id: number
+}
+
+export type t_UsersDeleteIssueFieldForAuthenticatedUserParamSchema = {
+  issue_field_id: number
+}
+
+export type t_UsersDeleteIssueTypeForAuthenticatedUserParamSchema = {
+  issue_type_id: number
 }
 
 export type t_UsersDeletePublicSshKeyForAuthenticatedUserParamSchema = {
@@ -20364,4 +22377,12 @@ export type t_UsersUpdateAuthenticatedRequestBody = {
   location?: string
   name?: string
   twitter_username?: string | null
+}
+
+export type t_UsersUpdateIssueFieldForAuthenticatedUserParamSchema = {
+  issue_field_id: number
+}
+
+export type t_UsersUpdateIssueTypeForAuthenticatedUserParamSchema = {
+  issue_type_id: number
 }
