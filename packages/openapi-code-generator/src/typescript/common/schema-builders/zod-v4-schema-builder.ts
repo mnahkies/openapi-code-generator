@@ -215,6 +215,10 @@ export class ZodV4Builder extends AbstractSchemaBuilder<
       .join(".")
   }
 
+  protected null(): string {
+    return [zod, "null()"].join(".")
+  }
+
   protected nullable(schema: string): string {
     return [schema, "nullable()"].filter(isDefined).join(".")
   }

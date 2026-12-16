@@ -38,6 +38,13 @@ describe("typescript/common/schema-builders/joi-schema-builder - unit tests", ()
     schemaProvider = new FakeSchemaProvider()
   })
 
+  it("accepts only null", async () => {
+    const {execute} = await getActual(ir.null())
+    await expect(execute(null)).resolves.toBeNull()
+    await expect(execute({foo: 1})).rejects.toThrow()
+    await expect(execute("null")).rejects.toThrow()
+  })
+
   describe("numbers", () => {
     it("supports plain number", async () => {
       const {code, execute} = await getActual(ir.number())
@@ -1450,6 +1457,72 @@ describe("typescript/common/schema-builders/joi-schema-builder - unit tests", ()
       expect(code).toMatchInlineSnapshot(`"const x = joi.any().required()"`)
 
       await expect(execute("some string")).rejects.toBe("bla")
+    })
+  })
+
+  describe("null", () => {
+    it("supports plain null", async () => {
+      const {code, execute} = await getActual(ir.null())
+
+      expect(code).toMatchInlineSnapshot(
+        `"const x = joi.valid(null).required()"`,
+      )
+
+      await expect(execute(null)).resolves.toBeNull()
+      await expect(execute({foo: 1})).rejects.toThrow('"value" must be [null]')
+      await expect(execute("null")).rejects.toThrow('"value" must be [null]')
+    })
+
+    it("handles unions with null", async () => {
+      const {code, execute} = await getActual(
+        ir.union({
+          schemas: [
+            ir.object({
+              properties: {
+                error: ir.null(),
+              },
+              required: ["error"],
+            }),
+            ir.object({
+              properties: {
+                error: ir.object({
+                  properties: {message: ir.string()},
+                  required: ["message"],
+                }),
+              },
+              required: ["error"],
+            }),
+          ],
+        }),
+      )
+
+      expect(code).toMatchInlineSnapshot(`
+        "const x = joi
+          .alternatives()
+          .try(
+            joi
+              .object()
+              .keys({ error: joi.valid(null).required() })
+              .options({ stripUnknown: true })
+              .required(),
+            joi
+              .object()
+              .keys({
+                error: joi
+                  .object()
+                  .keys({ message: joi.string().required() })
+                  .options({ stripUnknown: true })
+                  .required(),
+              })
+              .options({ stripUnknown: true })
+              .required(),
+          )
+          .required()"
+      `)
+
+      await expect(execute({error: {message: "boom"}})).resolves.toEqual({
+        error: {message: "boom"},
+      })
     })
   })
 

@@ -106,6 +106,9 @@ export class SchemaNormalizer {
     //             or is the cleanest way to do it. I'm fairly sure this will work fine
     //             for most things though.
     if (Array.isArray(schemaObject.type)) {
+      if (schemaObject.type.length === 1 && schemaObject.type[0] === "null") {
+        return self.normalize({...schemaObject, type: "null"})
+      }
       const nullable = Boolean(schemaObject.type.find((it) => it === "null"))
       return self.normalize({
         type: "object",
@@ -157,12 +160,11 @@ export class SchemaNormalizer {
 
         return self.normalize({...schemaObject, type: "object"})
       }
-      case "null": // TODO: HACK to support OA 3.1
+      case "null": {
+        return {...base, type: "null"}
+      }
       case "object": {
-        if (
-          schemaObject.type !== "null" &&
-          !this.hasPropertiesOrComposition(schemaObject)
-        ) {
+        if (!this.hasPropertiesOrComposition(schemaObject)) {
           if (
             schemaObject.additionalProperties === undefined ||
             schemaObject.additionalProperties === true
@@ -186,9 +188,7 @@ export class SchemaNormalizer {
           hasATypeNull(schemaObject.oneOf) ||
           hasATypeNull(schemaObject.anyOf)
 
-        // TODO: HACK
-        const nullable =
-          base.nullable || schemaObject.type === "null" || hasNull
+        const nullable = base.nullable || hasNull
 
         const required = (schemaObject.required ?? []).filter((it) => {
           const include = Reflect.has(properties, it)

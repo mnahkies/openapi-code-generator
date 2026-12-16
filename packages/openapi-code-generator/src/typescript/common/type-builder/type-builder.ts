@@ -339,9 +339,8 @@ export class TypeBuilder implements ICompilable {
       }
 
       case "null": {
-        throw new Error(
-          "unreachable - 'null' types should be normalized out by SchemaNormalizer",
-        )
+        result.push("null")
+        break
       }
 
       case "record": {

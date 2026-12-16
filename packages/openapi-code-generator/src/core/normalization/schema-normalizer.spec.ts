@@ -332,6 +332,13 @@ describe("core/input - SchemaNormalizer", () => {
         expect(actual).toStrictEqual(ir.const({value: false}))
       })
     })
+
+    describe("null", () => {
+      it("handles a null schema", () => {
+        expect(schemaNormalizer.normalize({type: "null"})).toEqual(ir.null())
+        expect(schemaNormalizer.normalize({type: ["null"]})).toEqual(ir.null())
+      })
+    })
   })
 
   describe("const", () => {
