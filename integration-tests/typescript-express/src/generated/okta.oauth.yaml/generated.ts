@@ -76,15 +76,19 @@ import type {
   t_ParOptionsRequestHeaderSchema,
   t_ParRequest,
   t_ParResponse,
+  t_PrimaryAuthenticateCustomAsParamSchema,
   t_ReplaceClientParamSchema,
   t_RevokeCustomAsParamSchema,
-  t_RevokeRequest,
+  t_RevokeRequestCustomAs,
+  t_RevokeRequestOrgAs,
   t_TokenCustomAsParamSchema,
   t_TokenOptionsCustomAsParamSchema,
   t_TokenOptionsCustomAsRequestHeaderSchema,
   t_TokenOptionsRequestHeaderSchema,
-  t_TokenRequest,
-  t_TokenResponse,
+  t_TokenRequestCustomAs,
+  t_TokenRequestOrgAs,
+  t_TokenResponseCustomAs,
+  t_TokenResponseOrgAs,
   t_UserInfo,
   t_UserinfoCustomAsParamSchema,
 } from "./models.ts"
@@ -116,9 +120,12 @@ import {
   s_Prompt,
   s_ResponseMode,
   s_ResponseTypesSupported,
-  s_RevokeRequest,
-  s_TokenRequest,
-  s_TokenResponse,
+  s_RevokeRequestCustomAs,
+  s_RevokeRequestOrgAs,
+  s_TokenRequestCustomAs,
+  s_TokenRequestOrgAs,
+  s_TokenResponseCustomAs,
+  s_TokenResponseOrgAs,
   s_UserInfo,
 } from "./schemas.ts"
 
@@ -414,6 +421,22 @@ export type Par = (
   next: NextFunction,
 ) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
 
+export type PrimaryAuthenticateResponder = {
+  with200(): ExpressRuntimeResponse<t_OobAuthenticateResponse>
+  with400(): ExpressRuntimeResponse<t_OAuthError>
+  with401(): ExpressRuntimeResponse<t_OAuthError>
+  with403(): ExpressRuntimeResponse<t_OAuthError>
+  with429(): ExpressRuntimeResponse<t_OAuthError>
+} & ExpressRuntimeResponder
+
+export type PrimaryAuthenticate = (
+  params: Params<void, void, t_OobAuthenticateRequest, void>,
+  respond: PrimaryAuthenticateResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
 export type RevokeResponder = {
   with200(): ExpressRuntimeResponse<void>
   with400(): ExpressRuntimeResponse<t_OAuthError>
@@ -422,7 +445,7 @@ export type RevokeResponder = {
 } & ExpressRuntimeResponder
 
 export type Revoke = (
-  params: Params<void, void, t_RevokeRequest, void>,
+  params: Params<void, void, t_RevokeRequestOrgAs, void>,
   respond: RevokeResponder,
   req: Request,
   res: Response,
@@ -443,14 +466,15 @@ export type TokenOptions = (
 ) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
 
 export type TokenResponder = {
-  with200(): ExpressRuntimeResponse<t_TokenResponse>
+  with200(): ExpressRuntimeResponse<t_TokenResponseOrgAs>
   with400(): ExpressRuntimeResponse<t_OAuthError>
   with401(): ExpressRuntimeResponse<t_OAuthError>
+  with403(): ExpressRuntimeResponse<t_OAuthError>
   with429(): ExpressRuntimeResponse<t_Error>
 } & ExpressRuntimeResponder
 
 export type Token = (
-  params: Params<void, void, t_TokenRequest, void>,
+  params: Params<void, void, t_TokenRequestOrgAs, void>,
   respond: TokenResponder,
   req: Request,
   res: Response,
@@ -729,6 +753,27 @@ export type ParCustomAs = (
   next: NextFunction,
 ) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
 
+export type PrimaryAuthenticateCustomAsResponder = {
+  with200(): ExpressRuntimeResponse<t_OobAuthenticateResponse>
+  with400(): ExpressRuntimeResponse<t_OAuthError>
+  with401(): ExpressRuntimeResponse<t_OAuthError>
+  with403(): ExpressRuntimeResponse<t_OAuthError>
+  with429(): ExpressRuntimeResponse<t_OAuthError>
+} & ExpressRuntimeResponder
+
+export type PrimaryAuthenticateCustomAs = (
+  params: Params<
+    t_PrimaryAuthenticateCustomAsParamSchema,
+    void,
+    t_OobAuthenticateRequest,
+    void
+  >,
+  respond: PrimaryAuthenticateCustomAsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
 export type RevokeCustomAsResponder = {
   with200(): ExpressRuntimeResponse<void>
   with400(): ExpressRuntimeResponse<t_OAuthError>
@@ -737,7 +782,12 @@ export type RevokeCustomAsResponder = {
 } & ExpressRuntimeResponder
 
 export type RevokeCustomAs = (
-  params: Params<t_RevokeCustomAsParamSchema, void, t_RevokeRequest, void>,
+  params: Params<
+    t_RevokeCustomAsParamSchema,
+    void,
+    t_RevokeRequestCustomAs,
+    void
+  >,
   respond: RevokeCustomAsResponder,
   req: Request,
   res: Response,
@@ -763,14 +813,20 @@ export type TokenOptionsCustomAs = (
 ) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
 
 export type TokenCustomAsResponder = {
-  with200(): ExpressRuntimeResponse<t_TokenResponse>
+  with200(): ExpressRuntimeResponse<t_TokenResponseCustomAs>
   with400(): ExpressRuntimeResponse<t_OAuthError>
   with401(): ExpressRuntimeResponse<t_OAuthError>
+  with403(): ExpressRuntimeResponse<t_OAuthError>
   with429(): ExpressRuntimeResponse<t_Error>
 } & ExpressRuntimeResponder
 
 export type TokenCustomAs = (
-  params: Params<t_TokenCustomAsParamSchema, void, t_TokenRequest, void>,
+  params: Params<
+    t_TokenCustomAsParamSchema,
+    void,
+    t_TokenRequestCustomAs,
+    void
+  >,
   respond: TokenCustomAsResponder,
   req: Request,
   res: Response,
@@ -813,6 +869,7 @@ export type Implementation = {
   oobAuthenticate: OobAuthenticate
   parOptions: ParOptions
   par: Par
+  primaryAuthenticate: PrimaryAuthenticate
   revoke: Revoke
   tokenOptions: TokenOptions
   token: Token
@@ -831,6 +888,7 @@ export type Implementation = {
   oobAuthenticateCustomAs: OobAuthenticateCustomAs
   parOptionsCustomAs: ParOptionsCustomAs
   parCustomAs: ParCustomAs
+  primaryAuthenticateCustomAs: PrimaryAuthenticateCustomAs
   revokeCustomAs: RevokeCustomAs
   tokenOptionsCustomAs: TokenOptionsCustomAs
   tokenCustomAs: TokenCustomAs
@@ -912,6 +970,7 @@ export function createRouter(
     enroll_amr_values: s_AmrValue.optional(),
     idp_scope: z.string().optional(),
     idp: z.string().optional(),
+    interclient_token: z.string().optional(),
     login_hint: z.string().optional(),
     max_age: z.coerce.number().optional(),
     nonce: z.string().optional(),
@@ -1939,6 +1998,64 @@ export function createRouter(
     },
   )
 
+  const primaryAuthenticateResponseBodyValidator = responseValidationFactory(
+    [
+      ["200", s_OobAuthenticateResponse],
+      ["400", s_OAuthError],
+      ["401", s_OAuthError],
+      ["403", s_OAuthError],
+      ["429", s_OAuthError],
+    ],
+    undefined,
+  )
+
+  // primaryAuthenticate
+  router.post(
+    `/oauth2/v1/primary-authenticate`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: undefined,
+          body: parseRequestInput(
+            s_OobAuthenticateRequest,
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_OobAuthenticateResponse>(200)
+          },
+          with400() {
+            return new ExpressRuntimeResponse<t_OAuthError>(400)
+          },
+          with401() {
+            return new ExpressRuntimeResponse<t_OAuthError>(401)
+          },
+          with403() {
+            return new ExpressRuntimeResponse<t_OAuthError>(403)
+          },
+          with429() {
+            return new ExpressRuntimeResponse<t_OAuthError>(429)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .primaryAuthenticate(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(handleResponse(res, primaryAuthenticateResponseBodyValidator))
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
   const revokeResponseBodyValidator = responseValidationFactory(
     [
       ["200", z.undefined()],
@@ -1958,7 +2075,7 @@ export function createRouter(
           params: undefined,
           query: undefined,
           body: parseRequestInput(
-            s_RevokeRequest,
+            s_RevokeRequestOrgAs,
             req.body,
             RequestInputType.RequestBody,
           ),
@@ -2045,9 +2162,10 @@ export function createRouter(
 
   const tokenResponseBodyValidator = responseValidationFactory(
     [
-      ["200", s_TokenResponse],
+      ["200", s_TokenResponseOrgAs],
       ["400", s_OAuthError],
       ["401", s_OAuthError],
+      ["403", s_OAuthError],
       ["429", s_Error],
     ],
     undefined,
@@ -2062,7 +2180,7 @@ export function createRouter(
           params: undefined,
           query: undefined,
           body: parseRequestInput(
-            s_TokenRequest,
+            s_TokenRequestOrgAs,
             req.body,
             RequestInputType.RequestBody,
           ),
@@ -2071,13 +2189,16 @@ export function createRouter(
 
         const responder = {
           with200() {
-            return new ExpressRuntimeResponse<t_TokenResponse>(200)
+            return new ExpressRuntimeResponse<t_TokenResponseOrgAs>(200)
           },
           with400() {
             return new ExpressRuntimeResponse<t_OAuthError>(400)
           },
           with401() {
             return new ExpressRuntimeResponse<t_OAuthError>(401)
+          },
+          with403() {
+            return new ExpressRuntimeResponse<t_OAuthError>(403)
           },
           with429() {
             return new ExpressRuntimeResponse<t_Error>(429)
@@ -2308,6 +2429,7 @@ export function createRouter(
     enroll_amr_values: s_AmrValue.optional(),
     idp_scope: z.string().optional(),
     idp: z.string().optional(),
+    interclient_token: z.string().optional(),
     login_hint: z.string().optional(),
     max_age: z.coerce.number().optional(),
     nonce: z.string().optional(),
@@ -3028,6 +3150,78 @@ export function createRouter(
     },
   )
 
+  const primaryAuthenticateCustomAsParamSchema = z.object({
+    authorizationServerId: z.string(),
+  })
+
+  const primaryAuthenticateCustomAsResponseBodyValidator =
+    responseValidationFactory(
+      [
+        ["200", s_OobAuthenticateResponse],
+        ["400", s_OAuthError],
+        ["401", s_OAuthError],
+        ["403", s_OAuthError],
+        ["429", s_OAuthError],
+      ],
+      undefined,
+    )
+
+  // primaryAuthenticateCustomAs
+  router.post(
+    `/oauth2/:authorizationServerId/v1/primary-authenticate`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            primaryAuthenticateCustomAsParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: undefined,
+          body: parseRequestInput(
+            s_OobAuthenticateRequest,
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_OobAuthenticateResponse>(200)
+          },
+          with400() {
+            return new ExpressRuntimeResponse<t_OAuthError>(400)
+          },
+          with401() {
+            return new ExpressRuntimeResponse<t_OAuthError>(401)
+          },
+          with403() {
+            return new ExpressRuntimeResponse<t_OAuthError>(403)
+          },
+          with429() {
+            return new ExpressRuntimeResponse<t_OAuthError>(429)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .primaryAuthenticateCustomAs(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              primaryAuthenticateCustomAsResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
   const revokeCustomAsParamSchema = z.object({
     authorizationServerId: z.string(),
   })
@@ -3055,7 +3249,7 @@ export function createRouter(
           ),
           query: undefined,
           body: parseRequestInput(
-            s_RevokeRequest,
+            s_RevokeRequestCustomAs,
             req.body,
             RequestInputType.RequestBody,
           ),
@@ -3152,9 +3346,10 @@ export function createRouter(
 
   const tokenCustomAsResponseBodyValidator = responseValidationFactory(
     [
-      ["200", s_TokenResponse],
+      ["200", s_TokenResponseCustomAs],
       ["400", s_OAuthError],
       ["401", s_OAuthError],
+      ["403", s_OAuthError],
       ["429", s_Error],
     ],
     undefined,
@@ -3173,7 +3368,7 @@ export function createRouter(
           ),
           query: undefined,
           body: parseRequestInput(
-            s_TokenRequest,
+            s_TokenRequestCustomAs,
             req.body,
             RequestInputType.RequestBody,
           ),
@@ -3182,13 +3377,16 @@ export function createRouter(
 
         const responder = {
           with200() {
-            return new ExpressRuntimeResponse<t_TokenResponse>(200)
+            return new ExpressRuntimeResponse<t_TokenResponseCustomAs>(200)
           },
           with400() {
             return new ExpressRuntimeResponse<t_OAuthError>(400)
           },
           with401() {
             return new ExpressRuntimeResponse<t_OAuthError>(401)
+          },
+          with403() {
+            return new ExpressRuntimeResponse<t_OAuthError>(403)
           },
           with429() {
             return new ExpressRuntimeResponse<t_Error>(429)

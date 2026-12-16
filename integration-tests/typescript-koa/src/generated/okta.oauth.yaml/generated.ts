@@ -72,15 +72,19 @@ import type {
   t_ParOptionsRequestHeaderSchema,
   t_ParRequest,
   t_ParResponse,
+  t_PrimaryAuthenticateCustomAsParamSchema,
   t_ReplaceClientParamSchema,
   t_RevokeCustomAsParamSchema,
-  t_RevokeRequest,
+  t_RevokeRequestCustomAs,
+  t_RevokeRequestOrgAs,
   t_TokenCustomAsParamSchema,
   t_TokenOptionsCustomAsParamSchema,
   t_TokenOptionsCustomAsRequestHeaderSchema,
   t_TokenOptionsRequestHeaderSchema,
-  t_TokenRequest,
-  t_TokenResponse,
+  t_TokenRequestCustomAs,
+  t_TokenRequestOrgAs,
+  t_TokenResponseCustomAs,
+  t_TokenResponseOrgAs,
   t_UserInfo,
   t_UserinfoCustomAsParamSchema,
 } from "./models"
@@ -112,9 +116,12 @@ import {
   s_Prompt,
   s_ResponseMode,
   s_ResponseTypesSupported,
-  s_RevokeRequest,
-  s_TokenRequest,
-  s_TokenResponse,
+  s_RevokeRequestCustomAs,
+  s_RevokeRequestOrgAs,
+  s_TokenRequestCustomAs,
+  s_TokenRequestOrgAs,
+  s_TokenResponseCustomAs,
+  s_TokenResponseOrgAs,
   s_UserInfo,
 } from "./schemas"
 
@@ -493,6 +500,28 @@ export type Par = (
   | typeof SkipResponse
 >
 
+export type PrimaryAuthenticateResponder = {
+  with200(): KoaRuntimeResponse<t_OobAuthenticateResponse>
+  with400(): KoaRuntimeResponse<t_OAuthError>
+  with401(): KoaRuntimeResponse<t_OAuthError>
+  with403(): KoaRuntimeResponse<t_OAuthError>
+  with429(): KoaRuntimeResponse<t_OAuthError>
+} & KoaRuntimeResponder
+
+export type PrimaryAuthenticate = (
+  params: Params<void, void, t_OobAuthenticateRequest, void>,
+  respond: PrimaryAuthenticateResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_OobAuthenticateResponse>
+  | Res<400, t_OAuthError>
+  | Res<401, t_OAuthError>
+  | Res<403, t_OAuthError>
+  | Res<429, t_OAuthError>
+  | typeof SkipResponse
+>
+
 export type RevokeResponder = {
   with200(): KoaRuntimeResponse<void>
   with400(): KoaRuntimeResponse<t_OAuthError>
@@ -501,7 +530,7 @@ export type RevokeResponder = {
 } & KoaRuntimeResponder
 
 export type Revoke = (
-  params: Params<void, void, t_RevokeRequest, void>,
+  params: Params<void, void, t_RevokeRequestOrgAs, void>,
   respond: RevokeResponder,
   ctx: RouterContext,
 ) => Promise<
@@ -530,21 +559,23 @@ export type TokenOptions = (
 >
 
 export type TokenResponder = {
-  with200(): KoaRuntimeResponse<t_TokenResponse>
+  with200(): KoaRuntimeResponse<t_TokenResponseOrgAs>
   with400(): KoaRuntimeResponse<t_OAuthError>
   with401(): KoaRuntimeResponse<t_OAuthError>
+  with403(): KoaRuntimeResponse<t_OAuthError>
   with429(): KoaRuntimeResponse<t_Error>
 } & KoaRuntimeResponder
 
 export type Token = (
-  params: Params<void, void, t_TokenRequest, void>,
+  params: Params<void, void, t_TokenRequestOrgAs, void>,
   respond: TokenResponder,
   ctx: RouterContext,
 ) => Promise<
   | KoaRuntimeResponse<unknown>
-  | Res<200, t_TokenResponse>
+  | Res<200, t_TokenResponseOrgAs>
   | Res<400, t_OAuthError>
   | Res<401, t_OAuthError>
+  | Res<403, t_OAuthError>
   | Res<429, t_Error>
   | typeof SkipResponse
 >
@@ -879,6 +910,33 @@ export type ParCustomAs = (
   | typeof SkipResponse
 >
 
+export type PrimaryAuthenticateCustomAsResponder = {
+  with200(): KoaRuntimeResponse<t_OobAuthenticateResponse>
+  with400(): KoaRuntimeResponse<t_OAuthError>
+  with401(): KoaRuntimeResponse<t_OAuthError>
+  with403(): KoaRuntimeResponse<t_OAuthError>
+  with429(): KoaRuntimeResponse<t_OAuthError>
+} & KoaRuntimeResponder
+
+export type PrimaryAuthenticateCustomAs = (
+  params: Params<
+    t_PrimaryAuthenticateCustomAsParamSchema,
+    void,
+    t_OobAuthenticateRequest,
+    void
+  >,
+  respond: PrimaryAuthenticateCustomAsResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_OobAuthenticateResponse>
+  | Res<400, t_OAuthError>
+  | Res<401, t_OAuthError>
+  | Res<403, t_OAuthError>
+  | Res<429, t_OAuthError>
+  | typeof SkipResponse
+>
+
 export type RevokeCustomAsResponder = {
   with200(): KoaRuntimeResponse<void>
   with400(): KoaRuntimeResponse<t_OAuthError>
@@ -887,7 +945,12 @@ export type RevokeCustomAsResponder = {
 } & KoaRuntimeResponder
 
 export type RevokeCustomAs = (
-  params: Params<t_RevokeCustomAsParamSchema, void, t_RevokeRequest, void>,
+  params: Params<
+    t_RevokeCustomAsParamSchema,
+    void,
+    t_RevokeRequestCustomAs,
+    void
+  >,
   respond: RevokeCustomAsResponder,
   ctx: RouterContext,
 ) => Promise<
@@ -921,21 +984,28 @@ export type TokenOptionsCustomAs = (
 >
 
 export type TokenCustomAsResponder = {
-  with200(): KoaRuntimeResponse<t_TokenResponse>
+  with200(): KoaRuntimeResponse<t_TokenResponseCustomAs>
   with400(): KoaRuntimeResponse<t_OAuthError>
   with401(): KoaRuntimeResponse<t_OAuthError>
+  with403(): KoaRuntimeResponse<t_OAuthError>
   with429(): KoaRuntimeResponse<t_Error>
 } & KoaRuntimeResponder
 
 export type TokenCustomAs = (
-  params: Params<t_TokenCustomAsParamSchema, void, t_TokenRequest, void>,
+  params: Params<
+    t_TokenCustomAsParamSchema,
+    void,
+    t_TokenRequestCustomAs,
+    void
+  >,
   respond: TokenCustomAsResponder,
   ctx: RouterContext,
 ) => Promise<
   | KoaRuntimeResponse<unknown>
-  | Res<200, t_TokenResponse>
+  | Res<200, t_TokenResponseCustomAs>
   | Res<400, t_OAuthError>
   | Res<401, t_OAuthError>
+  | Res<403, t_OAuthError>
   | Res<429, t_Error>
   | typeof SkipResponse
 >
@@ -981,6 +1051,7 @@ export type Implementation = {
   oobAuthenticate: OobAuthenticate
   parOptions: ParOptions
   par: Par
+  primaryAuthenticate: PrimaryAuthenticate
   revoke: Revoke
   tokenOptions: TokenOptions
   token: Token
@@ -999,6 +1070,7 @@ export type Implementation = {
   oobAuthenticateCustomAs: OobAuthenticateCustomAs
   parOptionsCustomAs: ParOptionsCustomAs
   parCustomAs: ParCustomAs
+  primaryAuthenticateCustomAs: PrimaryAuthenticateCustomAs
   revokeCustomAs: RevokeCustomAs
   tokenOptionsCustomAs: TokenOptionsCustomAs
   tokenCustomAs: TokenCustomAs
@@ -1073,6 +1145,7 @@ export function createRouter(
     enroll_amr_values: s_AmrValue.optional(),
     idp_scope: z.string().optional(),
     idp: z.string().optional(),
+    interclient_token: z.string().optional(),
     login_hint: z.string().optional(),
     max_age: z.coerce.number().optional(),
     nonce: z.string().optional(),
@@ -1951,6 +2024,60 @@ export function createRouter(
       .then(handleResponse(ctx, parResponseValidator))
   })
 
+  const primaryAuthenticateResponseValidator = responseValidationFactory(
+    [
+      ["200", s_OobAuthenticateResponse],
+      ["400", s_OAuthError],
+      ["401", s_OAuthError],
+      ["403", s_OAuthError],
+      ["429", s_OAuthError],
+    ],
+    undefined,
+  )
+
+  router.post(
+    "primaryAuthenticate",
+    "/oauth2/v1/primary-authenticate",
+    async (ctx) => {
+      const input = {
+        params: undefined,
+        query: undefined,
+        body: parseRequestInput(
+          s_OobAuthenticateRequest,
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_OobAuthenticateResponse>(200)
+        },
+        with400() {
+          return new KoaRuntimeResponse<t_OAuthError>(400)
+        },
+        with401() {
+          return new KoaRuntimeResponse<t_OAuthError>(401)
+        },
+        with403() {
+          return new KoaRuntimeResponse<t_OAuthError>(403)
+        },
+        with429() {
+          return new KoaRuntimeResponse<t_OAuthError>(429)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .primaryAuthenticate(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(handleResponse(ctx, primaryAuthenticateResponseValidator))
+    },
+  )
+
   const revokeResponseValidator = responseValidationFactory(
     [
       ["200", z.undefined()],
@@ -1966,7 +2093,7 @@ export function createRouter(
       params: undefined,
       query: undefined,
       body: parseRequestInput(
-        s_RevokeRequest,
+        s_RevokeRequestOrgAs,
         Reflect.get(ctx.request, "body"),
         RequestInputType.RequestBody,
       ),
@@ -2041,9 +2168,10 @@ export function createRouter(
 
   const tokenResponseValidator = responseValidationFactory(
     [
-      ["200", s_TokenResponse],
+      ["200", s_TokenResponseOrgAs],
       ["400", s_OAuthError],
       ["401", s_OAuthError],
+      ["403", s_OAuthError],
       ["429", s_Error],
     ],
     undefined,
@@ -2054,7 +2182,7 @@ export function createRouter(
       params: undefined,
       query: undefined,
       body: parseRequestInput(
-        s_TokenRequest,
+        s_TokenRequestOrgAs,
         Reflect.get(ctx.request, "body"),
         RequestInputType.RequestBody,
       ),
@@ -2063,13 +2191,16 @@ export function createRouter(
 
     const responder = {
       with200() {
-        return new KoaRuntimeResponse<t_TokenResponse>(200)
+        return new KoaRuntimeResponse<t_TokenResponseOrgAs>(200)
       },
       with400() {
         return new KoaRuntimeResponse<t_OAuthError>(400)
       },
       with401() {
         return new KoaRuntimeResponse<t_OAuthError>(401)
+      },
+      with403() {
+        return new KoaRuntimeResponse<t_OAuthError>(403)
       },
       with429() {
         return new KoaRuntimeResponse<t_Error>(429)
@@ -2268,6 +2399,7 @@ export function createRouter(
     enroll_amr_values: s_AmrValue.optional(),
     idp_scope: z.string().optional(),
     idp: z.string().optional(),
+    interclient_token: z.string().optional(),
     login_hint: z.string().optional(),
     max_age: z.coerce.number().optional(),
     nonce: z.string().optional(),
@@ -2930,6 +3062,69 @@ export function createRouter(
     },
   )
 
+  const primaryAuthenticateCustomAsParamSchema = z.object({
+    authorizationServerId: z.string(),
+  })
+
+  const primaryAuthenticateCustomAsResponseValidator =
+    responseValidationFactory(
+      [
+        ["200", s_OobAuthenticateResponse],
+        ["400", s_OAuthError],
+        ["401", s_OAuthError],
+        ["403", s_OAuthError],
+        ["429", s_OAuthError],
+      ],
+      undefined,
+    )
+
+  router.post(
+    "primaryAuthenticateCustomAs",
+    "/oauth2/:authorizationServerId/v1/primary-authenticate",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          primaryAuthenticateCustomAsParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: undefined,
+        body: parseRequestInput(
+          s_OobAuthenticateRequest,
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_OobAuthenticateResponse>(200)
+        },
+        with400() {
+          return new KoaRuntimeResponse<t_OAuthError>(400)
+        },
+        with401() {
+          return new KoaRuntimeResponse<t_OAuthError>(401)
+        },
+        with403() {
+          return new KoaRuntimeResponse<t_OAuthError>(403)
+        },
+        with429() {
+          return new KoaRuntimeResponse<t_OAuthError>(429)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .primaryAuthenticateCustomAs(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(handleResponse(ctx, primaryAuthenticateCustomAsResponseValidator))
+    },
+  )
+
   const revokeCustomAsParamSchema = z.object({
     authorizationServerId: z.string(),
   })
@@ -2956,7 +3151,7 @@ export function createRouter(
         ),
         query: undefined,
         body: parseRequestInput(
-          s_RevokeRequest,
+          s_RevokeRequestCustomAs,
           Reflect.get(ctx.request, "body"),
           RequestInputType.RequestBody,
         ),
@@ -3046,9 +3241,10 @@ export function createRouter(
 
   const tokenCustomAsResponseValidator = responseValidationFactory(
     [
-      ["200", s_TokenResponse],
+      ["200", s_TokenResponseCustomAs],
       ["400", s_OAuthError],
       ["401", s_OAuthError],
+      ["403", s_OAuthError],
       ["429", s_Error],
     ],
     undefined,
@@ -3066,7 +3262,7 @@ export function createRouter(
         ),
         query: undefined,
         body: parseRequestInput(
-          s_TokenRequest,
+          s_TokenRequestCustomAs,
           Reflect.get(ctx.request, "body"),
           RequestInputType.RequestBody,
         ),
@@ -3075,13 +3271,16 @@ export function createRouter(
 
       const responder = {
         with200() {
-          return new KoaRuntimeResponse<t_TokenResponse>(200)
+          return new KoaRuntimeResponse<t_TokenResponseCustomAs>(200)
         },
         with400() {
           return new KoaRuntimeResponse<t_OAuthError>(400)
         },
         with401() {
           return new KoaRuntimeResponse<t_OAuthError>(401)
+        },
+        with403() {
+          return new KoaRuntimeResponse<t_OAuthError>(403)
         },
         with429() {
           return new KoaRuntimeResponse<t_Error>(429)

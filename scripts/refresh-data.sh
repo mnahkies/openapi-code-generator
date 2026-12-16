@@ -14,9 +14,9 @@ curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://raw.githubuserco
 
 curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://github.com/okta/okta-management-openapi-spec/raw/master/dist/current/idp-minimal.yaml -o ./integration-tests-definitions/okta.idp.yaml
 # spec is currently invalid (https://github.com/okta/okta-management-openapi-spec/issues/180)
-#curl -Lf -write-out "Fetching URL: %{url_effective}\n" https://github.com/okta/okta-management-openapi-spec/raw/master/dist/current/management-minimal.yaml -o ./integration-tests-definitions/okta.management.yaml
+#curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://github.com/okta/okta-management-openapi-spec/raw/master/dist/current/management-minimal.yaml -o ./integration-tests-definitions/okta.management.yaml
 # current version of spec results in circular type references that we can't handle
-#curl -Lf -write-out "Fetching URL: %{url_effective}\n" https://github.com/okta/okta-management-openapi-spec/raw/master/dist/current/oauth-minimal.yaml -o ./integration-tests-definitions/okta.oauth.yaml
+curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://github.com/okta/okta-management-openapi-spec/raw/master/dist/current/oauth-minimal.yaml -o ./integration-tests-definitions/okta.oauth.yaml
 
 # typespec samples
 # these have moved, look at migrating to https://github.com/Azure/azure-rest-api-specs (need to deal with relative urls though)
