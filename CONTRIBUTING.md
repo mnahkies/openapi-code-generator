@@ -112,7 +112,7 @@ Use `pnpm run integration:generate && pnpm run integration:validate`
 ### E2E Tests
 
 Run `pnpm run e2e` to generate, build, and test each OpenAPI version in turn.
-The suite runs 3.1.x first and 3.0.x last so the checked-in generated files
+The suite runs 3.2.x, 3.1.x, then 3.0.x so the checked-in generated files
 match the default `pnpm run e2e:generate` output.
 
 Run generation before validation to create the version-specific TypeScript config.

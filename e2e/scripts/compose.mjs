@@ -2,7 +2,7 @@ import {mkdir, readFile, writeFile} from "node:fs/promises"
 import {dump, load} from "js-yaml"
 import {z} from "zod"
 
-const versions = z.enum(["3.0.x", "3.1.x"])
+const versions = z.enum(["3.0.x", "3.1.x", "3.2.x"])
 const version = versions.parse(process.env.OPENAPI_VERSION)
 
 const base = load(await readFile("./openapi.base.yaml", "utf8"))
