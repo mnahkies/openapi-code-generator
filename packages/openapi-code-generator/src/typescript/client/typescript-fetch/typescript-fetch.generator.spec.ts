@@ -29,6 +29,7 @@ paths:
   )
 
   await generateTypescriptFetch({
+    fsAdaptor: fs,
     input,
     emitter,
     schemaBuilder: "zod-v4",

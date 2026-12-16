@@ -475,7 +475,7 @@ export class ZodV4Builder extends AbstractSchemaBuilder<
       .join(".")
   }
 
-  public void(): string {
+  protected voidSchema(): string {
     return [zod, "undefined()"].filter(isDefined).join(".")
   }
 }
