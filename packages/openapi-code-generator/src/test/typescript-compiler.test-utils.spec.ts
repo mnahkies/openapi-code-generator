@@ -18,6 +18,16 @@ describe("test/typescript-compiler", () => {
     ).toThrow(/TS2322: Type 'string' is not assignable to type 'number'/)
   })
 
+  it("resolves Windows-style virtual files through relative imports", () => {
+    typechecker.typecheck([
+      {filename: ".\\value.ts", content: "export const value = 1"},
+      {
+        filename: ".\\index.ts",
+        content: 'import {value} from "./value"; const result: number = value',
+      },
+    ])
+  })
+
   it("should not throw if the provided code is valid", async () => {
     expect(() =>
       typechecker.typecheck([

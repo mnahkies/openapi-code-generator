@@ -1,4 +1,3 @@
-import path from "node:path"
 import type {IFsAdaptor} from "../../core/file-system/fs-adaptor.ts"
 import type {IFormatter} from "../../core/interfaces.ts"
 import {logger} from "../../core/logger.ts"
@@ -50,15 +49,12 @@ export class TypescriptEmitter {
 
   private async writeOutput(filename: string, data: string) {
     try {
-      const outputDirectory = path.dirname(
-        path.join(this.config.destinationDirectory, filename),
-      )
-      const outputFilepath = path.join(
+      const outputFilepath = this.fsAdaptor.pathJoin(
         this.config.destinationDirectory,
         filename,
       )
 
-      await this.fsAdaptor.mkDir(outputDirectory, true)
+      await this.fsAdaptor.mkDir(this.fsAdaptor.dirname(outputFilepath), true)
       await this.fsAdaptor.writeFile(outputFilepath, data)
 
       logger.info(`Wrote ${outputFilepath}`)

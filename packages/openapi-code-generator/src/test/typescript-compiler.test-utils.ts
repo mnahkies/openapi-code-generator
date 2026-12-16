@@ -74,7 +74,10 @@ export class TestOutputTypeChecker {
     this.files = {}
 
     for (const unit of compilationUnits) {
-      const filename = path.resolve(unit.filename)
+      // TypeScript passes forward-slash paths to the compiler host on every OS.
+      const filename = path.posix.normalize(
+        path.resolve(unit.filename).replaceAll("\\", "/"),
+      )
       this.files[filename] = unit.content
       this.sourceFileCache[filename] = undefined
       rootNames.push(filename)
