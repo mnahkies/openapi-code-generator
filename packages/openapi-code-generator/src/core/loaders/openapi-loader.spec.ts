@@ -1,3 +1,4 @@
+import path from "node:path"
 import {describe, expect, it} from "vitest"
 import {normalizeRef, pathFromRef} from "./openapi-loader.ts"
 
@@ -22,7 +23,7 @@ describe("core/openapi-loader", () => {
         const $ref = "./common.yaml#/components/schemas/Test"
         const loadedFrom = "/absolute/root/path.yaml"
         expect(normalizeRef($ref, loadedFrom)).toBe(
-          "/absolute/root/common.yaml#/components/schemas/Test",
+          `${path.resolve("/absolute/root/common.yaml")}#/components/schemas/Test`,
         )
       })
 

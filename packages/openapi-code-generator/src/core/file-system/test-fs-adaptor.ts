@@ -5,9 +5,11 @@ export function testFsAdaptor(
   files: Record<string, string>,
   sep: typeof path.sep = "/",
 ) {
+  const paths = sep === "/" ? path.posix : path.win32
   return new WebFsAdaptor(
     new Map(Object.entries(files)),
-    sep === "/" ? path.posix.join : path.win32.join,
-    sep === "/" ? path.posix.dirname : path.win32.dirname,
+    paths.join,
+    paths.dirname,
+    paths.resolve,
   )
 }

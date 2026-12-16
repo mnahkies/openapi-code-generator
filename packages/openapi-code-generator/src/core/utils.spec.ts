@@ -140,6 +140,13 @@ describe("core/utils", () => {
         kebab: "./relative-file.ts",
       },
       {
+        input: ".\\directory\\relative file.ts",
+        camel: "./directory/relativeFile.ts",
+        title: "./directory/RelativeFile.ts",
+        snake: "./directory/relative_file.ts",
+        kebab: "./directory/relative-file.ts",
+      },
+      {
         input: "./directory/relative file.ts",
         camel: "./directory/relativeFile.ts",
         title: "./directory/RelativeFile.ts",
