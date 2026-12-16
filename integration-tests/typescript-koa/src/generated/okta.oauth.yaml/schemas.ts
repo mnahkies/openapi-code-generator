@@ -40,7 +40,9 @@ export const s_AmrValue = z.enum([
   "yubikey",
 ])
 
-export const s_ApplicationType = z.enum(["browser", "native", "service", "web"])
+export const s_ApplicationType = z
+  .enum(["browser", "native", "service", "web"])
+  .default("web")
 
 export const s_BackchannelAuthorizeRequest = z.intersection(
   z.object({
@@ -62,6 +64,8 @@ export const s_BackchannelAuthorizeResponse = z.object({
 
 export const s_BindingMethod = z.enum(["none", "prompt", "transfer"])
 
+export const s_ChallengeHint = z.literal("urn:okta:params:oauth:grant-type:oob")
+
 export const s_ChallengeType = z.enum([
   "http://auth0.com/oauth/grant-type/mfa-oob",
   "http://auth0.com/oauth/grant-type/mfa-otp",
@@ -72,6 +76,8 @@ export const s_Channel = z.enum(["push", "sms", "voice"])
 export const s_Claim = z.string()
 
 export const s_CodeChallengeMethod = z.literal("S256")
+
+export const s_ContentEncryptionAlgorithm = z.literal("A256GCM")
 
 export const s_DeviceAuthorizeRequest = z.object({
   client_id: z.string().optional(),
@@ -121,6 +127,7 @@ export const s_GrantType = z.enum([
   "urn:okta:params:oauth:grant-type:oob",
   "http://auth0.com/oauth/grant-type/mfa-otp",
   "http://auth0.com/oauth/grant-type/mfa-oob",
+  "urn:ietf:params:oauth:grant-type:jwt-bearer",
 ])
 
 export const s_IntrospectionResponse = z.intersection(
@@ -143,6 +150,8 @@ export const s_IntrospectionResponse = z.intersection(
   z.record(z.string(), z.unknown()),
 )
 
+export const s_JsonWebKeyBase = z.object({kid: z.string().optional()})
+
 export const s_JsonWebKeyStatus = z.enum(["ACTIVE", "INACTIVE"])
 
 export const s_JsonWebKeyType = z.enum(["EC", "RSA"])
@@ -159,6 +168,12 @@ export const s_OAuthError = z.object({
   error: z.string().optional(),
   error_description: z.string().optional(),
 })
+
+export const s_OAuthIdTokenKeyEncryptionAlgorithm = z.enum([
+  "RSA-OAEP-256",
+  "RSA-OAEP-384",
+  "RSA-OAEP-512",
+])
 
 export const s_ParRequest = z.object({
   client_id: z.string().optional(),
@@ -226,13 +241,31 @@ export const s_SigningAlgorithm = z.enum([
   "RS512",
 ])
 
+export const s_SubIdIssSub = z.object({
+  format: z.literal("iss_sub"),
+  iss: z.string(),
+  sub: z.string(),
+})
+
+export const s_SubIdOpaque = z.object({
+  format: z.literal("opaque"),
+  id: z.string(),
+})
+
 export const s_SubjectType = z.enum(["pairwise", "public"])
 
 export const s_TokenDeliveryMode = z.literal("poll")
 
+export const s_TokenResponseServiceAccount = z.object({
+  password: z.string().optional(),
+  username: z.string().optional(),
+})
+
 export const s_TokenResponseTokenType = z.enum(["Bearer", "N_A"])
 
-export const s_TokenType = z.enum([
+export const s_TokenResponseVaultedSecret = z.record(z.string(), z.string())
+
+export const s_TokenTypeCustomAs = z.enum([
   "urn:ietf:params:oauth:token-type:access_token",
   "urn:ietf:params:oauth:token-type:id_token",
   "urn:ietf:params:oauth:token-type:jwt",
@@ -241,6 +274,7 @@ export const s_TokenType = z.enum([
   "urn:ietf:params:oauth:token-type:saml2",
   "urn:okta:oauth:token-type:web_sso_token",
   "urn:x-oath:params:oauth:token-type:device-secret",
+  "urn:okta:params:oauth:token-type:interclient_token",
 ])
 
 export const s_TokenTypeHintIntrospect = z.enum([
@@ -250,21 +284,39 @@ export const s_TokenTypeHintIntrospect = z.enum([
   "refresh_token",
 ])
 
-export const s_TokenTypeHintRevoke = z.enum([
+export const s_TokenTypeHintRevokeCustomAs = z.enum([
   "access_token",
   "device_secret",
   "refresh_token",
+])
+
+export const s_TokenTypeHintRevokeOrgAs = z.enum([
+  "access_token",
+  "device_secret",
+  "refresh_token",
+  "oauth_sts",
+])
+
+export const s_TokenTypeOrgAs = z.enum([
+  "urn:ietf:params:oauth:token-type:access_token",
+  "urn:ietf:params:oauth:token-type:id_token",
+  "urn:ietf:params:oauth:token-type:jwt",
+  "urn:ietf:params:oauth:token-type:refresh_token",
+  "urn:ietf:params:oauth:token-type:saml1",
+  "urn:ietf:params:oauth:token-type:saml2",
+  "urn:okta:oauth:token-type:web_sso_token",
+  "urn:x-oath:params:oauth:token-type:device-secret",
+  "urn:okta:params:oauth:token-type:interclient_token",
+  "urn:ietf:params:oauth:token-type:id-jag",
+  "urn:okta:params:oauth:token-type:vaulted-secret",
+  "urn:okta:params:oauth:token-type:service-account",
+  "urn:okta:params:oauth:token-type:oauth-sts",
 ])
 
 export const s_UserInfo = z.intersection(
   z.object({sub: z.string().optional()}),
   z.record(z.string(), z.unknown()),
 )
-
-export const s_sub_id = z.object({
-  format: z.literal("opaque").optional(),
-  id: z.string().optional(),
-})
 
 export const s_AuthorizeWithPost = z.object({
   acr_values: z.intersection(s_AcrValue, z.string()).optional(),
@@ -307,13 +359,16 @@ export const s_ChallengeResponse = z.object({
   oob_code: z.string().optional(),
 })
 
-export const s_GlobalTokenRevocationRequest = z.object({
-  sub_id: s_sub_id.optional(),
-})
-
 export const s_IntrospectionRequest = z.object({
   token: z.string().optional(),
   token_type_hint: s_TokenTypeHintIntrospect.optional(),
+})
+
+export const s_JsonEncryptionWebKey = s_JsonWebKeyBase.extend({
+  e: z.string().optional(),
+  kty: z.literal("RSA").optional(),
+  n: z.string().optional(),
+  use: z.literal("enc").optional(),
 })
 
 export const s_JsonWebKey = z.object({
@@ -323,6 +378,24 @@ export const s_JsonWebKey = z.object({
   status: s_JsonWebKeyStatus.optional(),
   use: s_JsonWebKeyUse.optional(),
 })
+
+export const s_JsonWebKeyEC = z.intersection(
+  s_JsonSigningWebKey,
+  z.object({
+    kty: z.literal("EC").optional(),
+    x: z.string().optional(),
+    y: z.string().optional(),
+  }),
+)
+
+export const s_JsonWebKeyRsa = z.intersection(
+  s_JsonSigningWebKey,
+  z.object({
+    e: z.string().optional(),
+    kty: z.literal("RSA").optional(),
+    n: z.string().optional(),
+  }),
+)
 
 export const s_OAuthMetadata = z.object({
   authorization_endpoint: z.string().optional(),
@@ -367,6 +440,7 @@ export const s_OAuthMetadata = z.object({
 })
 
 export const s_OobAuthenticateRequest = z.object({
+  challenge_hint: s_ChallengeHint,
   channel_hint: s_Channel,
   login_hint: z.string(),
 })
@@ -380,22 +454,72 @@ export const s_OobAuthenticateResponse = z.object({
   oob_code: z.string().optional(),
 })
 
-export const s_RevokeRequest = z.object({
+export const s_RevokeRequestCustomAs = z.object({
   token: z.string(),
-  token_type_hint: s_TokenTypeHintRevoke.optional(),
+  token_type_hint: s_TokenTypeHintRevokeCustomAs.optional(),
 })
 
-export const s_TokenRequest = z.object({grant_type: s_GrantType.optional()})
+export const s_RevokeRequestOrgAs = z.object({
+  token: z.string(),
+  token_type_hint: s_TokenTypeHintRevokeOrgAs.optional(),
+})
+
+export const s_TokenRequestCustomAs = z.object({
+  grant_type: s_GrantType.optional(),
+})
+
+export const s_TokenRequestOrgAs = z.object({
+  grant_type: s_GrantType.optional(),
+})
 
 export const s_TokenResponse = z.object({
   access_token: z.string().optional(),
   device_secret: z.string().optional(),
   expires_in: z.coerce.number().optional(),
   id_token: z.string().optional(),
-  issued_token_type: s_TokenType.optional(),
   refresh_token: z.string().optional(),
   scope: z.string().optional(),
   token_type: s_TokenResponseTokenType.optional(),
+})
+
+export const s_sub_id = z.discriminatedUnion("format", [
+  s_SubIdOpaque,
+  s_SubIdIssSub,
+])
+
+export const s_GlobalTokenRevocationRequest = z.object({
+  sub_id: s_sub_id.optional(),
+})
+
+export const s_JsonSigningWebKey = z.intersection(
+  s_JsonWebKeyBase.extend({
+    alg: s_SigningAlgorithm.optional(),
+    use: z.literal("sig").optional(),
+  }),
+  z.union([s_JsonWebKeyEC, s_JsonWebKeyRsa]),
+)
+
+export const s_OAuthKeys = z.object({keys: z.array(s_JsonWebKey).optional()})
+
+export const s_OidcMetadata = s_OAuthMetadata.extend({
+  id_token_encryption_alg_values_supported: z
+    .array(s_OAuthIdTokenKeyEncryptionAlgorithm)
+    .optional(),
+  id_token_encryption_enc_values_supported: z
+    .array(s_ContentEncryptionAlgorithm)
+    .optional(),
+  id_token_signing_alg_values_supported: z.array(s_SigningAlgorithm).optional(),
+  userinfo_endpoint: z.string().optional(),
+})
+
+export const s_TokenResponseCustomAs = s_TokenResponse.extend({
+  issued_token_type: s_TokenTypeCustomAs.optional(),
+})
+
+export const s_TokenResponseOrgAs = s_TokenResponse.extend({
+  issued_token_type: s_TokenTypeOrgAs.optional(),
+  service_account: s_TokenResponseServiceAccount.optional(),
+  vaulted_secret: s_TokenResponseVaultedSecret.optional(),
 })
 
 export const s_Client = z.object({
@@ -408,22 +532,23 @@ export const s_Client = z.object({
   frontchannel_logout_session_required: PermissiveBoolean.optional(),
   frontchannel_logout_uri: z.string().nullable().optional(),
   grant_types: z.array(s_GrantType).optional(),
+  id_token_encrypted_response_alg:
+    s_OAuthIdTokenKeyEncryptionAlgorithm.optional(),
   initiate_login_uri: z.string().optional(),
-  jwks: z.object({keys: z.array(s_JsonWebKey).optional()}).optional(),
+  jwks: z
+    .object({
+      keys: z
+        .array(z.union([s_JsonSigningWebKey, s_JsonEncryptionWebKey]))
+        .optional(),
+    })
+    .optional(),
   jwks_uri: z.string().optional(),
   logo_uri: z.string().nullable().optional(),
   policy_uri: z.string().nullable().optional(),
   post_logout_redirect_uris: z.string().optional(),
   redirect_uris: z.array(z.string()).optional(),
-  request_object_signing_alg: z.array(s_SigningAlgorithm).optional(),
+  request_object_signing_alg: s_SigningAlgorithm.optional(),
   response_types: z.array(s_ResponseType).optional(),
   token_endpoint_auth_method: s_EndpointAuthMethod.optional(),
   tos_uri: z.string().nullable().optional(),
-})
-
-export const s_OAuthKeys = z.object({keys: z.array(s_JsonWebKey).optional()})
-
-export const s_OidcMetadata = s_OAuthMetadata.extend({
-  id_token_signing_alg_values_supported: z.array(s_SigningAlgorithm).optional(),
-  userinfo_endpoint: z.string().optional(),
 })

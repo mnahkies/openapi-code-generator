@@ -85,6 +85,8 @@ export type t_BindingMethod =
   | "transfer"
   | UnknownEnumStringValue
 
+export type t_ChallengeHint = "urn:okta:params:oauth:grant-type:oob"
+
 export type t_ChallengeRequest = {
   challenge_types_supported?: t_ChallengeType[] | undefined
   channel_hint?: t_Channel | undefined
@@ -120,10 +122,13 @@ export type t_Client = {
   frontchannel_logout_session_required?: boolean | undefined
   frontchannel_logout_uri?: (string | null) | undefined
   grant_types?: t_GrantType[] | undefined
+  id_token_encrypted_response_alg?:
+    | t_OAuthIdTokenKeyEncryptionAlgorithm
+    | undefined
   initiate_login_uri?: string | undefined
   jwks?:
     | {
-        keys?: t_JsonWebKey[] | undefined
+        keys?: (t_JsonSigningWebKey | t_JsonEncryptionWebKey)[] | undefined
       }
     | undefined
   jwks_uri?: string | undefined
@@ -131,13 +136,15 @@ export type t_Client = {
   policy_uri?: (string | null) | undefined
   post_logout_redirect_uris?: string | undefined
   redirect_uris?: string[] | undefined
-  request_object_signing_alg?: t_SigningAlgorithm[] | undefined
+  request_object_signing_alg?: t_SigningAlgorithm | undefined
   response_types?: t_ResponseType[] | undefined
   token_endpoint_auth_method?: t_EndpointAuthMethod | undefined
   tos_uri?: (string | null) | undefined
 }
 
 export type t_CodeChallengeMethod = "S256"
+
+export type t_ContentEncryptionAlgorithm = "A256GCM"
 
 export type t_DeviceAuthorizeRequest = {
   client_id?: string | undefined
@@ -218,12 +225,40 @@ export type t_IntrospectionResponse = {
   [key: string]: unknown | undefined
 }
 
+export type t_JsonEncryptionWebKey = t_JsonWebKeyBase & {
+  e?: string | undefined
+  kty?: "RSA" | undefined
+  n?: string | undefined
+  use?: "enc" | undefined
+}
+
+export type t_JsonSigningWebKey = t_JsonWebKeyBase & {
+  alg?: t_SigningAlgorithm | undefined
+  use?: "sig" | undefined
+} & (t_JsonWebKeyEC | t_JsonWebKeyRsa)
+
 export type t_JsonWebKey = {
   alg?: t_SigningAlgorithm | undefined
   kid?: string | undefined
   kty?: t_JsonWebKeyType | undefined
   status?: t_JsonWebKeyStatus | undefined
   use?: t_JsonWebKeyUse | undefined
+}
+
+export type t_JsonWebKeyBase = {
+  kid?: string | undefined
+}
+
+export type t_JsonWebKeyEC = t_JsonSigningWebKey & {
+  kty?: "EC" | undefined
+  x?: string | undefined
+  y?: string | undefined
+}
+
+export type t_JsonWebKeyRsa = t_JsonSigningWebKey & {
+  e?: string | undefined
+  kty?: "RSA" | undefined
+  n?: string | undefined
 }
 
 export type t_JsonWebKeyStatus = "ACTIVE" | "INACTIVE" | UnknownEnumStringValue
@@ -242,6 +277,12 @@ export type t_OAuthError = {
   error?: string | undefined
   error_description?: string | undefined
 }
+
+export type t_OAuthIdTokenKeyEncryptionAlgorithm =
+  | "RSA-OAEP-256"
+  | "RSA-OAEP-384"
+  | "RSA-OAEP-512"
+  | UnknownEnumStringValue
 
 export type t_OAuthKeys = {
   keys?: t_JsonWebKey[] | undefined
@@ -292,11 +333,18 @@ export type t_OAuthMetadata = {
 }
 
 export type t_OidcMetadata = t_OAuthMetadata & {
+  id_token_encryption_alg_values_supported?:
+    | t_OAuthIdTokenKeyEncryptionAlgorithm[]
+    | undefined
+  id_token_encryption_enc_values_supported?:
+    | t_ContentEncryptionAlgorithm[]
+    | undefined
   id_token_signing_alg_values_supported?: t_SigningAlgorithm[] | undefined
   userinfo_endpoint?: string | undefined
 }
 
 export type t_OobAuthenticateRequest = {
+  challenge_hint: t_ChallengeHint
   channel_hint: t_Channel
   login_hint: string
 }
@@ -367,9 +415,14 @@ export type t_ResponseTypesSupported =
   | "token"
   | UnknownEnumStringValue
 
-export type t_RevokeRequest = {
+export type t_RevokeRequestCustomAs = {
   token: string
-  token_type_hint?: t_TokenTypeHintRevoke | undefined
+  token_type_hint?: t_TokenTypeHintRevokeCustomAs | undefined
+}
+
+export type t_RevokeRequestOrgAs = {
+  token: string
+  token_type_hint?: t_TokenTypeHintRevokeOrgAs | undefined
 }
 
 export type t_Scope = string
@@ -386,11 +439,26 @@ export type t_SigningAlgorithm =
   | "RS512"
   | UnknownEnumStringValue
 
+export type t_SubIdIssSub = {
+  format: "iss_sub"
+  iss: string
+  sub: string
+}
+
+export type t_SubIdOpaque = {
+  format: "opaque"
+  id: string
+}
+
 export type t_SubjectType = "pairwise" | "public" | UnknownEnumStringValue
 
 export type t_TokenDeliveryMode = "poll"
 
-export type t_TokenRequest = {
+export type t_TokenRequestCustomAs = {
+  grant_type?: t_GrantType | undefined
+}
+
+export type t_TokenRequestOrgAs = {
   grant_type?: t_GrantType | undefined
 }
 
@@ -399,15 +467,31 @@ export type t_TokenResponse = {
   device_secret?: string | undefined
   expires_in?: number | undefined
   id_token?: string | undefined
-  issued_token_type?: t_TokenType | undefined
   refresh_token?: string | undefined
   scope?: string | undefined
   token_type?: t_TokenResponseTokenType | undefined
 }
 
+export type t_TokenResponseCustomAs = t_TokenResponse & {
+  issued_token_type?: t_TokenTypeCustomAs | undefined
+}
+
+export type t_TokenResponseOrgAs = t_TokenResponse & {
+  issued_token_type?: t_TokenTypeOrgAs | undefined
+  service_account?: t_TokenResponseServiceAccount | undefined
+  vaulted_secret?: t_TokenResponseVaultedSecret | undefined
+}
+
+export type t_TokenResponseServiceAccount = {
+  password?: string | undefined
+  username?: string | undefined
+}
+
 export type t_TokenResponseTokenType = "Bearer" | "N_A" | UnknownEnumStringValue
 
-export type t_TokenType =
+export type t_TokenResponseVaultedSecret = Record<string, string>
+
+export type t_TokenTypeCustomAs =
   | "urn:ietf:params:oauth:token-type:access_token"
   | "urn:ietf:params:oauth:token-type:id_token"
   | "urn:ietf:params:oauth:token-type:jwt"
@@ -416,6 +500,7 @@ export type t_TokenType =
   | "urn:ietf:params:oauth:token-type:saml2"
   | "urn:okta:oauth:token-type:web_sso_token"
   | "urn:x-oath:params:oauth:token-type:device-secret"
+  | "urn:okta:params:oauth:token-type:interclient_token"
   | UnknownEnumStringValue
 
 export type t_TokenTypeHintIntrospect =
@@ -425,10 +510,33 @@ export type t_TokenTypeHintIntrospect =
   | "refresh_token"
   | UnknownEnumStringValue
 
-export type t_TokenTypeHintRevoke =
+export type t_TokenTypeHintRevokeCustomAs =
   | "access_token"
   | "device_secret"
   | "refresh_token"
+  | UnknownEnumStringValue
+
+export type t_TokenTypeHintRevokeOrgAs =
+  | "access_token"
+  | "device_secret"
+  | "refresh_token"
+  | "oauth_sts"
+  | UnknownEnumStringValue
+
+export type t_TokenTypeOrgAs =
+  | "urn:ietf:params:oauth:token-type:access_token"
+  | "urn:ietf:params:oauth:token-type:id_token"
+  | "urn:ietf:params:oauth:token-type:jwt"
+  | "urn:ietf:params:oauth:token-type:refresh_token"
+  | "urn:ietf:params:oauth:token-type:saml1"
+  | "urn:ietf:params:oauth:token-type:saml2"
+  | "urn:okta:oauth:token-type:web_sso_token"
+  | "urn:x-oath:params:oauth:token-type:device-secret"
+  | "urn:okta:params:oauth:token-type:interclient_token"
+  | "urn:ietf:params:oauth:token-type:id-jag"
+  | "urn:okta:params:oauth:token-type:vaulted-secret"
+  | "urn:okta:params:oauth:token-type:service-account"
+  | "urn:okta:params:oauth:token-type:oauth-sts"
   | UnknownEnumStringValue
 
 export type t_UserInfo = {
@@ -436,7 +544,4 @@ export type t_UserInfo = {
   [key: string]: unknown | undefined
 }
 
-export type t_sub_id = {
-  format?: "opaque" | undefined
-  id?: string | undefined
-}
+export type t_sub_id = t_SubIdOpaque | t_SubIdIssSub

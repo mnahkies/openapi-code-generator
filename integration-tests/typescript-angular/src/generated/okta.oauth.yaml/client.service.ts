@@ -26,8 +26,8 @@ import type {
   t_Prompt,
   t_ResponseMode,
   t_ResponseTypesSupported,
-  t_RevokeRequest,
-  t_TokenResponse,
+  t_TokenResponseCustomAs,
+  t_TokenResponseOrgAs,
   t_UserInfo,
 } from "./models"
 
@@ -187,6 +187,7 @@ export class OktaOpenIdConnectOAuth20Service {
     enrollAmrValues?: t_AmrValue
     idpScope?: string
     idp?: string
+    interclientToken?: string
     loginHint?: string
     maxAge?: number
     nonce?: string
@@ -213,6 +214,7 @@ export class OktaOpenIdConnectOAuth20Service {
         enroll_amr_values: p["enrollAmrValues"],
         idp_scope: p["idpScope"],
         idp: p["idp"],
+        interclient_token: p["interclientToken"],
         login_hint: p["loginHint"],
         max_age: p["maxAge"],
         nonce: p["nonce"],
@@ -683,8 +685,32 @@ export class OktaOpenIdConnectOAuth20Service {
     )
   }
 
+  primaryAuthenticate(p: {
+    requestBody: never
+  }): Observable<
+    | (HttpResponse<t_OobAuthenticateResponse> & {status: 200})
+    | (HttpResponse<t_OAuthError> & {status: 400})
+    | (HttpResponse<t_OAuthError> & {status: 401})
+    | (HttpResponse<t_OAuthError> & {status: 403})
+    | (HttpResponse<t_OAuthError> & {status: 429})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/oauth2/v1/primary-authenticate`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   revoke(p: {
-    requestBody: t_RevokeRequest
+    requestBody: never
   }): Observable<
     | (HttpResponse<void> & {status: 200})
     | (HttpResponse<t_OAuthError> & {status: 400})
@@ -692,18 +718,14 @@ export class OktaOpenIdConnectOAuth20Service {
     | (HttpResponse<t_Error> & {status: 429})
     | HttpResponse<unknown>
   > {
-    const headers = this._headers({
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    })
-    const body = p["requestBody"]
+    const headers = this._headers({Accept: "application/json"})
 
     return this.httpClient.request<any>(
       "POST",
       this.config.basePath + `/oauth2/v1/revoke`,
       {
         headers,
-        body,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
         observe: "response",
         reportProgress: false,
       },
@@ -736,9 +758,10 @@ export class OktaOpenIdConnectOAuth20Service {
   token(p: {
     requestBody: never
   }): Observable<
-    | (HttpResponse<t_TokenResponse> & {status: 200})
+    | (HttpResponse<t_TokenResponseOrgAs> & {status: 200})
     | (HttpResponse<t_OAuthError> & {status: 400})
     | (HttpResponse<t_OAuthError> & {status: 401})
+    | (HttpResponse<t_OAuthError> & {status: 403})
     | (HttpResponse<t_Error> & {status: 429})
     | HttpResponse<unknown>
   > {
@@ -836,6 +859,7 @@ export class OktaOpenIdConnectOAuth20Service {
     enrollAmrValues?: t_AmrValue
     idpScope?: string
     idp?: string
+    interclientToken?: string
     loginHint?: string
     maxAge?: number
     nonce?: string
@@ -862,6 +886,7 @@ export class OktaOpenIdConnectOAuth20Service {
         enroll_amr_values: p["enrollAmrValues"],
         idp_scope: p["idpScope"],
         idp: p["idp"],
+        interclient_token: p["interclientToken"],
         login_hint: p["loginHint"],
         max_age: p["maxAge"],
         nonce: p["nonce"],
@@ -1170,9 +1195,35 @@ export class OktaOpenIdConnectOAuth20Service {
     )
   }
 
+  primaryAuthenticateCustomAs(p: {
+    authorizationServerId: string
+    requestBody: never
+  }): Observable<
+    | (HttpResponse<t_OobAuthenticateResponse> & {status: 200})
+    | (HttpResponse<t_OAuthError> & {status: 400})
+    | (HttpResponse<t_OAuthError> & {status: 401})
+    | (HttpResponse<t_OAuthError> & {status: 403})
+    | (HttpResponse<t_OAuthError> & {status: 429})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/oauth2/${p["authorizationServerId"]}/v1/primary-authenticate`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   revokeCustomAs(p: {
     authorizationServerId: string
-    requestBody: t_RevokeRequest
+    requestBody: never
   }): Observable<
     | (HttpResponse<void> & {status: 200})
     | (HttpResponse<t_OAuthError> & {status: 400})
@@ -1180,18 +1231,14 @@ export class OktaOpenIdConnectOAuth20Service {
     | (HttpResponse<t_Error> & {status: 429})
     | HttpResponse<unknown>
   > {
-    const headers = this._headers({
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    })
-    const body = p["requestBody"]
+    const headers = this._headers({Accept: "application/json"})
 
     return this.httpClient.request<any>(
       "POST",
       this.config.basePath + `/oauth2/${p["authorizationServerId"]}/v1/revoke`,
       {
         headers,
-        body,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
         observe: "response",
         reportProgress: false,
       },
@@ -1226,9 +1273,10 @@ export class OktaOpenIdConnectOAuth20Service {
     authorizationServerId: string
     requestBody: never
   }): Observable<
-    | (HttpResponse<t_TokenResponse> & {status: 200})
+    | (HttpResponse<t_TokenResponseCustomAs> & {status: 200})
     | (HttpResponse<t_OAuthError> & {status: 400})
     | (HttpResponse<t_OAuthError> & {status: 401})
+    | (HttpResponse<t_OAuthError> & {status: 403})
     | (HttpResponse<t_Error> & {status: 429})
     | HttpResponse<unknown>
   > {
