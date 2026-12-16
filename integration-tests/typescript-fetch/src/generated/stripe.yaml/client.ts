@@ -15,6 +15,7 @@ import type {
   t_account_session,
   t_apple_pay_domain,
   t_application_fee,
+  t_apps_install,
   t_apps_secret,
   t_balance,
   t_balance_settings,
@@ -24,6 +25,7 @@ import type {
   t_billing_credit_balance_summary,
   t_billing_credit_balance_transaction,
   t_billing_credit_grant,
+  t_billing_feedback_option,
   t_billing_meter,
   t_billing_meter_event,
   t_billing_meter_event_adjustment,
@@ -127,11 +129,15 @@ import type {
   t_PostAccountsAccountPersonsRequestBody,
   t_PostAccountsAccountRejectRequestBody,
   t_PostAccountsAccountRequestBody,
+  t_PostAccountsAccountUnrejectRequestBody,
   t_PostAccountsRequestBody,
   t_PostApplePayDomainsRequestBody,
   t_PostApplicationFeesFeeRefundsIdRequestBody,
   t_PostApplicationFeesIdRefundRequestBody,
   t_PostApplicationFeesIdRefundsRequestBody,
+  t_PostAppsInstallsIdRequestBody,
+  t_PostAppsInstallsIdUninstallRequestBody,
+  t_PostAppsInstallsRequestBody,
   t_PostAppsSecretsDeleteRequestBody,
   t_PostAppsSecretsRequestBody,
   t_PostBalanceSettingsRequestBody,
@@ -143,6 +149,9 @@ import type {
   t_PostBillingCreditGrantsIdRequestBody,
   t_PostBillingCreditGrantsIdVoidRequestBody,
   t_PostBillingCreditGrantsRequestBody,
+  t_PostBillingFeedbackOptionsIdDeactivateRequestBody,
+  t_PostBillingFeedbackOptionsIdRequestBody,
+  t_PostBillingFeedbackOptionsRequestBody,
   t_PostBillingMeterEventAdjustmentsRequestBody,
   t_PostBillingMeterEventsRequestBody,
   t_PostBillingMetersIdDeactivateRequestBody,
@@ -276,6 +285,8 @@ import type {
   t_PostPlansRequestBody,
   t_PostPricesPriceRequestBody,
   t_PostPricesRequestBody,
+  t_PostProductCatalogTrialOffersIdRequestBody,
+  t_PostProductCatalogTrialOffersRequestBody,
   t_PostProductsIdRequestBody,
   t_PostProductsProductFeaturesRequestBody,
   t_PostProductsRequestBody,
@@ -315,9 +326,11 @@ import type {
   t_PostSubscriptionsRequestBody,
   t_PostSubscriptionsSubscriptionExposedIdRequestBody,
   t_PostSubscriptionsSubscriptionMigrateRequestBody,
+  t_PostSubscriptionsSubscriptionPauseRequestBody,
   t_PostSubscriptionsSubscriptionResumeRequestBody,
   t_PostTaxCalculationsRequestBody,
   t_PostTaxIdsRequestBody,
+  t_PostTaxLocationsRequestBody,
   t_PostTaxRatesRequestBody,
   t_PostTaxRatesTaxRateRequestBody,
   t_PostTaxRegistrationsIdRequestBody,
@@ -383,6 +396,9 @@ import type {
   t_PostTestHelpersTreasuryOutboundTransfersOutboundTransferReturnRequestBody,
   t_PostTestHelpersTreasuryReceivedCreditsRequestBody,
   t_PostTestHelpersTreasuryReceivedDebitsRequestBody,
+  t_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody,
+  t_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody,
+  t_PostThreeDSecureAuthenticationsRequestBody,
   t_PostTokensRequestBody,
   t_PostTopupsRequestBody,
   t_PostTopupsTopupCancelRequestBody,
@@ -419,6 +435,7 @@ import type {
   t_plan,
   t_price,
   t_product,
+  t_product_catalog_trial_offer,
   t_product_feature,
   t_promotion_code,
   t_quote,
@@ -446,6 +463,7 @@ import type {
   t_tax_calculation_line_item,
   t_tax_code,
   t_tax_id,
+  t_tax_location,
   t_tax_rate,
   t_tax_registration,
   t_tax_settings,
@@ -458,6 +476,7 @@ import type {
   t_terminal_reader,
   t_terminal_refund,
   t_test_helpers_test_clock,
+  t_three_d_secure_authentication,
   t_token,
   t_topup,
   t_transfer,
@@ -1564,6 +1583,35 @@ export class StripeApi extends AbstractFetchClient {
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
 
+  async postAccountsAccountUnreject(
+    p: {
+      account: string
+      requestBody?: t_PostAccountsAccountUnrejectRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<Res<200, t_account> | Res<Exclude<StatusCode, 200>, t_error>> {
+    const url = this.basePath + `/v1/accounts/${p["account"]}/unreject`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined
+            ? "application/x-www-form-urlencoded"
+            : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined
+        ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            expand: {explode: true, style: "deepObject"},
+          })
+        : null
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
   async getApplePayDomains(
     p: {
       domainName?: string
@@ -1907,6 +1955,194 @@ export class StripeApi extends AbstractFetchClient {
         ? this._requestBodyToUrlSearchParams(p.requestBody, {
             expand: {explode: true, style: "deepObject"},
             metadata: {explode: true, style: "deepObject"},
+          })
+        : null
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async getAppsInstalls(
+    p: {
+      account?: string
+      app?: string
+      approvalRequired?: boolean
+      channel?:
+        | "private_live"
+        | "private_test"
+        | "public"
+        | "testing"
+        | UnknownEnumStringValue
+      created?:
+        | {
+            gt?: number
+            gte?: number
+            lt?: number
+            lte?: number
+          }
+        | number
+      createdBy?: string
+      endingBefore?: string
+      expand?: string[]
+      limit?: number
+      startingAfter?: string
+      status?:
+        | "install_failed"
+        | "installed"
+        | "installing"
+        | "uninstall_failed"
+        | "uninstalling"
+        | UnknownEnumStringValue
+    } = {},
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          data: t_apps_install[]
+          has_more: boolean
+          object: "list"
+          url: string
+        }
+      >
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/apps/installs`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query(
+      {
+        account: p["account"],
+        app: p["app"],
+        approval_required: p["approvalRequired"],
+        channel: p["channel"],
+        created: p["created"],
+        created_by: p["createdBy"],
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        starting_after: p["startingAfter"],
+        status: p["status"],
+      },
+      {
+        created: {
+          style: "deepObject",
+          explode: true,
+        },
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async postAppsInstalls(
+    p: {
+      requestBody: t_PostAppsInstallsRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<200, t_apps_install> | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/apps/installs`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      opts.headers,
+    )
+    const body = this._requestBodyToUrlSearchParams(p.requestBody, {
+      expand: {explode: true, style: "deepObject"},
+    })
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async getAppsInstallsId(
+    p: {
+      expand?: string[]
+      id: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<200, t_apps_install> | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/apps/installs/${p["id"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query(
+      {expand: p["expand"]},
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async postAppsInstallsId(
+    p: {
+      id: string
+      requestBody?: t_PostAppsInstallsIdRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<200, t_apps_install> | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/apps/installs/${p["id"]}`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined
+            ? "application/x-www-form-urlencoded"
+            : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined
+        ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            expand: {explode: true, style: "deepObject"},
+          })
+        : null
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async postAppsInstallsIdUninstall(
+    p: {
+      id: string
+      requestBody?: t_PostAppsInstallsIdUninstallRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<200, t_apps_install> | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/apps/installs/${p["id"]}/uninstall`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined
+            ? "application/x-www-form-urlencoded"
+            : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined
+        ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            expand: {explode: true, style: "deepObject"},
           })
         : null
 
@@ -2775,6 +3011,161 @@ export class StripeApi extends AbstractFetchClient {
     Res<200, t_billing_credit_grant> | Res<Exclude<StatusCode, 200>, t_error>
   > {
     const url = this.basePath + `/v1/billing/credit_grants/${p["id"]}/void`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined
+            ? "application/x-www-form-urlencoded"
+            : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined
+        ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            expand: {explode: true, style: "deepObject"},
+          })
+        : null
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async getBillingFeedbackOptions(
+    p: {
+      endingBefore?: string
+      expand?: string[]
+      limit?: number
+      startingAfter?: string
+      status?: "active" | "inactive" | UnknownEnumStringValue
+    } = {},
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          data: t_billing_feedback_option[]
+          has_more: boolean
+          object: "list"
+          url: string
+        }
+      >
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/billing/feedback_options`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query(
+      {
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        starting_after: p["startingAfter"],
+        status: p["status"],
+      },
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async postBillingFeedbackOptions(
+    p: {
+      requestBody: t_PostBillingFeedbackOptionsRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<200, t_billing_feedback_option> | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/billing/feedback_options`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      opts.headers,
+    )
+    const body = this._requestBodyToUrlSearchParams(p.requestBody, {
+      expand: {explode: true, style: "deepObject"},
+    })
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async getBillingFeedbackOptionsId(
+    p: {
+      expand?: string[]
+      id: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<200, t_billing_feedback_option> | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/billing/feedback_options/${p["id"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query(
+      {expand: p["expand"]},
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async postBillingFeedbackOptionsId(
+    p: {
+      id: string
+      requestBody?: t_PostBillingFeedbackOptionsIdRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<200, t_billing_feedback_option> | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/billing/feedback_options/${p["id"]}`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined
+            ? "application/x-www-form-urlencoded"
+            : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined
+        ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            expand: {explode: true, style: "deepObject"},
+          })
+        : null
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async postBillingFeedbackOptionsIdDeactivate(
+    p: {
+      id: string
+      requestBody?: t_PostBillingFeedbackOptionsIdDeactivateRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<200, t_billing_feedback_option> | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url =
+      this.basePath + `/v1/billing/feedback_options/${p["id"]}/deactivate`
     const headers = this._headers(
       {
         Accept: "application/json",
@@ -3820,6 +4211,7 @@ export class StripeApi extends AbstractFetchClient {
         ? this._requestBodyToUrlSearchParams(p.requestBody, {
             adaptive_pricing: {explode: true, style: "deepObject"},
             after_expiration: {explode: true, style: "deepObject"},
+            allowed_payment_method_types: {explode: true, style: "deepObject"},
             automatic_tax: {explode: true, style: "deepObject"},
             branding_settings: {explode: true, style: "deepObject"},
             consent_collection: {explode: true, style: "deepObject"},
@@ -3838,7 +4230,6 @@ export class StripeApi extends AbstractFetchClient {
             payment_intent_data: {explode: true, style: "deepObject"},
             payment_method_data: {explode: true, style: "deepObject"},
             payment_method_options: {explode: true, style: "deepObject"},
-            payment_method_types: {explode: true, style: "deepObject"},
             permissions: {explode: true, style: "deepObject"},
             phone_number_collection: {explode: true, style: "deepObject"},
             saved_payment_method_options: {explode: true, style: "deepObject"},
@@ -5966,6 +6357,7 @@ export class StripeApi extends AbstractFetchClient {
         | "payco"
         | "paynow"
         | "paypal"
+        | "paypay"
         | "payto"
         | "pix"
         | "promptpay"
@@ -5974,6 +6366,7 @@ export class StripeApi extends AbstractFetchClient {
         | "satispay"
         | "scalapay"
         | "sepa_debit"
+        | "sequra"
         | "sofort"
         | "sunbit"
         | "swish"
@@ -7725,6 +8118,8 @@ export class StripeApi extends AbstractFetchClient {
       account_holder: {explode: true, style: "deepObject"},
       expand: {explode: true, style: "deepObject"},
       filters: {explode: true, style: "deepObject"},
+      limits: {explode: true, style: "deepObject"},
+      manual_entry: {explode: true, style: "deepObject"},
       permissions: {explode: true, style: "deepObject"},
       prefetch: {explode: true, style: "deepObject"},
     })
@@ -10525,6 +10920,8 @@ export class StripeApi extends AbstractFetchClient {
       account_holder: {explode: true, style: "deepObject"},
       expand: {explode: true, style: "deepObject"},
       filters: {explode: true, style: "deepObject"},
+      limits: {explode: true, style: "deepObject"},
+      manual_entry: {explode: true, style: "deepObject"},
       permissions: {explode: true, style: "deepObject"},
       prefetch: {explode: true, style: "deepObject"},
     })
@@ -10905,6 +11302,7 @@ export class StripeApi extends AbstractFetchClient {
       opts.headers,
     )
     const body = this._requestBodyToUrlSearchParams(p.requestBody, {
+      allowed_payment_method_types: {explode: true, style: "deepObject"},
       amount_details: {explode: true, style: "deepObject"},
       automatic_payment_methods: {explode: true, style: "deepObject"},
       excluded_payment_method_types: {explode: true, style: "deepObject"},
@@ -10916,7 +11314,6 @@ export class StripeApi extends AbstractFetchClient {
       payment_details: {explode: true, style: "deepObject"},
       payment_method_data: {explode: true, style: "deepObject"},
       payment_method_options: {explode: true, style: "deepObject"},
-      payment_method_types: {explode: true, style: "deepObject"},
       radar_options: {explode: true, style: "deepObject"},
       shipping: {explode: true, style: "deepObject"},
       transfer_data: {explode: true, style: "deepObject"},
@@ -11018,6 +11415,7 @@ export class StripeApi extends AbstractFetchClient {
     const body =
       p.requestBody !== undefined
         ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            allowed_payment_method_types: {explode: true, style: "deepObject"},
             amount_details: {explode: true, style: "deepObject"},
             application_fee_amount: {explode: true, style: "deepObject"},
             excluded_payment_method_types: {explode: true, style: "deepObject"},
@@ -11027,7 +11425,6 @@ export class StripeApi extends AbstractFetchClient {
             payment_details: {explode: true, style: "deepObject"},
             payment_method_data: {explode: true, style: "deepObject"},
             payment_method_options: {explode: true, style: "deepObject"},
-            payment_method_types: {explode: true, style: "deepObject"},
             receipt_email: {explode: true, style: "deepObject"},
             shipping: {explode: true, style: "deepObject"},
             transfer_data: {explode: true, style: "deepObject"},
@@ -11205,6 +11602,7 @@ export class StripeApi extends AbstractFetchClient {
     const body =
       p.requestBody !== undefined
         ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            allowed_payment_method_types: {explode: true, style: "deepObject"},
             amount_details: {explode: true, style: "deepObject"},
             excluded_payment_method_types: {explode: true, style: "deepObject"},
             expand: {explode: true, style: "deepObject"},
@@ -11214,7 +11612,6 @@ export class StripeApi extends AbstractFetchClient {
             payment_details: {explode: true, style: "deepObject"},
             payment_method_data: {explode: true, style: "deepObject"},
             payment_method_options: {explode: true, style: "deepObject"},
-            payment_method_types: {explode: true, style: "deepObject"},
             radar_options: {explode: true, style: "deepObject"},
             receipt_email: {explode: true, style: "deepObject"},
             shipping: {explode: true, style: "deepObject"},
@@ -11427,7 +11824,10 @@ export class StripeApi extends AbstractFetchClient {
       p.requestBody !== undefined
         ? this._requestBodyToUrlSearchParams(p.requestBody, {
             after_completion: {explode: true, style: "deepObject"},
+            application_fee_amount: {explode: true, style: "deepObject"},
+            application_fee_percent: {explode: true, style: "deepObject"},
             automatic_tax: {explode: true, style: "deepObject"},
+            consent_collection: {explode: true, style: "deepObject"},
             custom_fields: {explode: true, style: "deepObject"},
             custom_text: {explode: true, style: "deepObject"},
             expand: {explode: true, style: "deepObject"},
@@ -11436,6 +11836,7 @@ export class StripeApi extends AbstractFetchClient {
             line_items: {explode: true, style: "deepObject"},
             metadata: {explode: true, style: "deepObject"},
             name_collection: {explode: true, style: "deepObject"},
+            on_behalf_of: {explode: true, style: "deepObject"},
             optional_items: {explode: true, style: "deepObject"},
             payment_intent_data: {explode: true, style: "deepObject"},
             payment_method_options: {explode: true, style: "deepObject"},
@@ -11443,8 +11844,10 @@ export class StripeApi extends AbstractFetchClient {
             phone_number_collection: {explode: true, style: "deepObject"},
             restrictions: {explode: true, style: "deepObject"},
             shipping_address_collection: {explode: true, style: "deepObject"},
+            shipping_options: {explode: true, style: "deepObject"},
             subscription_data: {explode: true, style: "deepObject"},
             tax_id_collection: {explode: true, style: "deepObject"},
+            transfer_data: {explode: true, style: "deepObject"},
           })
         : null
 
@@ -11612,6 +12015,7 @@ export class StripeApi extends AbstractFetchClient {
             payco: {explode: true, style: "deepObject"},
             paynow: {explode: true, style: "deepObject"},
             paypal: {explode: true, style: "deepObject"},
+            paypay: {explode: true, style: "deepObject"},
             payto: {explode: true, style: "deepObject"},
             pix: {explode: true, style: "deepObject"},
             promptpay: {explode: true, style: "deepObject"},
@@ -11620,6 +12024,7 @@ export class StripeApi extends AbstractFetchClient {
             satispay: {explode: true, style: "deepObject"},
             scalapay: {explode: true, style: "deepObject"},
             sepa_debit: {explode: true, style: "deepObject"},
+            sequra: {explode: true, style: "deepObject"},
             sofort: {explode: true, style: "deepObject"},
             sunbit: {explode: true, style: "deepObject"},
             swish: {explode: true, style: "deepObject"},
@@ -11732,6 +12137,7 @@ export class StripeApi extends AbstractFetchClient {
             payco: {explode: true, style: "deepObject"},
             paynow: {explode: true, style: "deepObject"},
             paypal: {explode: true, style: "deepObject"},
+            paypay: {explode: true, style: "deepObject"},
             payto: {explode: true, style: "deepObject"},
             pix: {explode: true, style: "deepObject"},
             promptpay: {explode: true, style: "deepObject"},
@@ -11740,6 +12146,7 @@ export class StripeApi extends AbstractFetchClient {
             satispay: {explode: true, style: "deepObject"},
             scalapay: {explode: true, style: "deepObject"},
             sepa_debit: {explode: true, style: "deepObject"},
+            sequra: {explode: true, style: "deepObject"},
             sofort: {explode: true, style: "deepObject"},
             sunbit: {explode: true, style: "deepObject"},
             swish: {explode: true, style: "deepObject"},
@@ -11967,6 +12374,7 @@ export class StripeApi extends AbstractFetchClient {
         | "payco"
         | "paynow"
         | "paypal"
+        | "paypay"
         | "payto"
         | "pix"
         | "promptpay"
@@ -11975,6 +12383,7 @@ export class StripeApi extends AbstractFetchClient {
         | "satispay"
         | "scalapay"
         | "sepa_debit"
+        | "sequra"
         | "sofort"
         | "sunbit"
         | "swish"
@@ -12089,6 +12498,7 @@ export class StripeApi extends AbstractFetchClient {
             payco: {explode: true, style: "deepObject"},
             paynow: {explode: true, style: "deepObject"},
             paypal: {explode: true, style: "deepObject"},
+            paypay: {explode: true, style: "deepObject"},
             payto: {explode: true, style: "deepObject"},
             pix: {explode: true, style: "deepObject"},
             promptpay: {explode: true, style: "deepObject"},
@@ -12098,6 +12508,7 @@ export class StripeApi extends AbstractFetchClient {
             satispay: {explode: true, style: "deepObject"},
             scalapay: {explode: true, style: "deepObject"},
             sepa_debit: {explode: true, style: "deepObject"},
+            sequra: {explode: true, style: "deepObject"},
             sofort: {explode: true, style: "deepObject"},
             sunbit: {explode: true, style: "deepObject"},
             swish: {explode: true, style: "deepObject"},
@@ -12165,7 +12576,6 @@ export class StripeApi extends AbstractFetchClient {
             card: {explode: true, style: "deepObject"},
             expand: {explode: true, style: "deepObject"},
             metadata: {explode: true, style: "deepObject"},
-            payto: {explode: true, style: "deepObject"},
             us_bank_account: {explode: true, style: "deepObject"},
           })
         : null
@@ -12237,6 +12647,51 @@ export class StripeApi extends AbstractFetchClient {
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
 
+  async getPaymentRecords(
+    p: {
+      createdAfter?: number
+      createdBefore?: number
+      endingBefore?: string
+      expand?: string[]
+      limit?: number
+      startingAfter?: string
+    } = {},
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          data: t_payment_record[]
+          has_more: boolean
+          object: "list"
+          url: string
+        }
+      >
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/payment_records`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query(
+      {
+        created_after: p["createdAfter"],
+        created_before: p["createdBefore"],
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        starting_after: p["startingAfter"],
+      },
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
   async postPaymentRecordsReportPayment(
     p: {
       requestBody: t_PostPaymentRecordsReportPaymentRequestBody
@@ -12256,6 +12711,7 @@ export class StripeApi extends AbstractFetchClient {
     )
     const body = this._requestBodyToUrlSearchParams(p.requestBody, {
       amount_requested: {explode: true, style: "deepObject"},
+      canceled: {explode: true, style: "deepObject"},
       customer_details: {explode: true, style: "deepObject"},
       expand: {explode: true, style: "deepObject"},
       failed: {explode: true, style: "deepObject"},
@@ -12314,6 +12770,7 @@ export class StripeApi extends AbstractFetchClient {
       opts.headers,
     )
     const body = this._requestBodyToUrlSearchParams(p.requestBody, {
+      canceled: {explode: true, style: "deepObject"},
       expand: {explode: true, style: "deepObject"},
       failed: {explode: true, style: "deepObject"},
       guaranteed: {explode: true, style: "deepObject"},
@@ -13037,6 +13494,153 @@ export class StripeApi extends AbstractFetchClient {
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
 
+  async getProductCatalogTrialOffers(
+    p: {
+      active?: boolean
+      created?:
+        | {
+            gt?: number
+            gte?: number
+            lt?: number
+            lte?: number
+          }
+        | number
+      endingBefore?: string
+      expand?: string[]
+      limit?: number
+      prices?: string[]
+      startingAfter?: string
+    } = {},
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          data: t_product_catalog_trial_offer[]
+          has_more: boolean
+          object: "list"
+          url: string
+        }
+      >
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/product_catalog/trial_offers`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query(
+      {
+        active: p["active"],
+        created: p["created"],
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        prices: p["prices"],
+        starting_after: p["startingAfter"],
+      },
+      {
+        created: {
+          style: "deepObject",
+          explode: true,
+        },
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+        prices: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async postProductCatalogTrialOffers(
+    p: {
+      requestBody: t_PostProductCatalogTrialOffersRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_product_catalog_trial_offer>
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/product_catalog/trial_offers`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      opts.headers,
+    )
+    const body = this._requestBodyToUrlSearchParams(p.requestBody, {
+      duration: {explode: true, style: "deepObject"},
+      end_behavior: {explode: true, style: "deepObject"},
+      expand: {explode: true, style: "deepObject"},
+    })
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async getProductCatalogTrialOffersId(
+    p: {
+      expand?: string[]
+      id: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_product_catalog_trial_offer>
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/product_catalog/trial_offers/${p["id"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query(
+      {expand: p["expand"]},
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async postProductCatalogTrialOffersId(
+    p: {
+      id: string
+      requestBody?: t_PostProductCatalogTrialOffersIdRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_product_catalog_trial_offer>
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/product_catalog/trial_offers/${p["id"]}`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined
+            ? "application/x-www-form-urlencoded"
+            : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined
+        ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            expand: {explode: true, style: "deepObject"},
+          })
+        : null
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
   async getProducts(
     p: {
       active?: boolean
@@ -13125,6 +13729,7 @@ export class StripeApi extends AbstractFetchClient {
       marketing_features: {explode: true, style: "deepObject"},
       metadata: {explode: true, style: "deepObject"},
       package_dimensions: {explode: true, style: "deepObject"},
+      tax_details: {explode: true, style: "deepObject"},
     })
 
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
@@ -13240,6 +13845,7 @@ export class StripeApi extends AbstractFetchClient {
             metadata: {explode: true, style: "deepObject"},
             package_dimensions: {explode: true, style: "deepObject"},
             tax_code: {explode: true, style: "deepObject"},
+            tax_details: {explode: true, style: "deepObject"},
             unit_label: {explode: true, style: "deepObject"},
             url: {explode: true, style: "deepObject"},
           })
@@ -14840,6 +15446,7 @@ export class StripeApi extends AbstractFetchClient {
     const body =
       p.requestBody !== undefined
         ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            allowed_payment_method_types: {explode: true, style: "deepObject"},
             automatic_payment_methods: {explode: true, style: "deepObject"},
             excluded_payment_method_types: {explode: true, style: "deepObject"},
             expand: {explode: true, style: "deepObject"},
@@ -14848,7 +15455,6 @@ export class StripeApi extends AbstractFetchClient {
             metadata: {explode: true, style: "deepObject"},
             payment_method_data: {explode: true, style: "deepObject"},
             payment_method_options: {explode: true, style: "deepObject"},
-            payment_method_types: {explode: true, style: "deepObject"},
             single_use: {explode: true, style: "deepObject"},
           })
         : null
@@ -14906,13 +15512,13 @@ export class StripeApi extends AbstractFetchClient {
     const body =
       p.requestBody !== undefined
         ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            allowed_payment_method_types: {explode: true, style: "deepObject"},
             excluded_payment_method_types: {explode: true, style: "deepObject"},
             expand: {explode: true, style: "deepObject"},
             flow_directions: {explode: true, style: "deepObject"},
             metadata: {explode: true, style: "deepObject"},
             payment_method_data: {explode: true, style: "deepObject"},
             payment_method_options: {explode: true, style: "deepObject"},
-            payment_method_types: {explode: true, style: "deepObject"},
           })
         : null
 
@@ -14974,6 +15580,7 @@ export class StripeApi extends AbstractFetchClient {
     const body =
       p.requestBody !== undefined
         ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            allowed_payment_method_types: {explode: true, style: "deepObject"},
             expand: {explode: true, style: "deepObject"},
             mandate_data: {explode: true, style: "deepObject"},
             payment_method_data: {explode: true, style: "deepObject"},
@@ -15534,6 +16141,7 @@ export class StripeApi extends AbstractFetchClient {
     )
     const body = this._requestBodyToUrlSearchParams(p.requestBody, {
       billing_thresholds: {explode: true, style: "deepObject"},
+      current_trial: {explode: true, style: "deepObject"},
       discounts: {explode: true, style: "deepObject"},
       expand: {explode: true, style: "deepObject"},
       metadata: {explode: true, style: "deepObject"},
@@ -15624,6 +16232,7 @@ export class StripeApi extends AbstractFetchClient {
       p.requestBody !== undefined
         ? this._requestBodyToUrlSearchParams(p.requestBody, {
             billing_thresholds: {explode: true, style: "deepObject"},
+            current_trial: {explode: true, style: "deepObject"},
             discounts: {explode: true, style: "deepObject"},
             expand: {explode: true, style: "deepObject"},
             metadata: {explode: true, style: "deepObject"},
@@ -15761,6 +16370,7 @@ export class StripeApi extends AbstractFetchClient {
             default_settings: {explode: true, style: "deepObject"},
             expand: {explode: true, style: "deepObject"},
             metadata: {explode: true, style: "deepObject"},
+            pause_schedules: {explode: true, style: "deepObject"},
             phases: {explode: true, style: "deepObject"},
             start_date: {explode: true, style: "deepObject"},
           })
@@ -15821,6 +16431,7 @@ export class StripeApi extends AbstractFetchClient {
             default_settings: {explode: true, style: "deepObject"},
             expand: {explode: true, style: "deepObject"},
             metadata: {explode: true, style: "deepObject"},
+            pause_schedules: {explode: true, style: "deepObject"},
             phases: {explode: true, style: "deepObject"},
           })
         : null
@@ -16185,6 +16796,7 @@ export class StripeApi extends AbstractFetchClient {
             add_invoice_items: {explode: true, style: "deepObject"},
             application_fee_percent: {explode: true, style: "deepObject"},
             automatic_tax: {explode: true, style: "deepObject"},
+            billing_cycle_anchor: {explode: true, style: "deepObject"},
             billing_schedules: {explode: true, style: "deepObject"},
             billing_thresholds: {explode: true, style: "deepObject"},
             cancel_at: {explode: true, style: "deepObject"},
@@ -16252,6 +16864,38 @@ export class StripeApi extends AbstractFetchClient {
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
 
+  async postSubscriptionsSubscriptionPause(
+    p: {
+      subscription: string
+      requestBody?: t_PostSubscriptionsSubscriptionPauseRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<200, t_subscription> | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/subscriptions/${p["subscription"]}/pause`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined
+            ? "application/x-www-form-urlencoded"
+            : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined
+        ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            bill_for: {explode: true, style: "deepObject"},
+            expand: {explode: true, style: "deepObject"},
+          })
+        : null
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
   async postSubscriptionsSubscriptionResume(
     p: {
       subscription: string
@@ -16276,6 +16920,7 @@ export class StripeApi extends AbstractFetchClient {
     const body =
       p.requestBody !== undefined
         ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            billing_cycle_anchor: {explode: true, style: "deepObject"},
             expand: {explode: true, style: "deepObject"},
           })
         : null
@@ -16393,6 +17038,103 @@ export class StripeApi extends AbstractFetchClient {
         limit: p["limit"],
         starting_after: p["startingAfter"],
       },
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async getTaxLocations(
+    p: {
+      endingBefore?: string
+      expand?: string[]
+      limit?: number
+      startingAfter?: string
+      type: "performance"
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          data: t_tax_location[]
+          has_more: boolean
+          object: "list"
+          url: string
+        }
+      >
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/tax/locations`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query(
+      {
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        starting_after: p["startingAfter"],
+        type: p["type"],
+      },
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+        type: {
+          style: "form",
+          explode: true,
+        },
+      },
+    )
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async postTaxLocations(
+    p: {
+      requestBody: t_PostTaxLocationsRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<200, t_tax_location> | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/tax/locations`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      opts.headers,
+    )
+    const body = this._requestBodyToUrlSearchParams(p.requestBody, {
+      address: {explode: true, style: "deepObject"},
+      expand: {explode: true, style: "deepObject"},
+    })
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async getTaxLocationsLocation(
+    p: {
+      expand?: string[]
+      location: string
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    Res<200, t_tax_location> | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/tax/locations/${p["location"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query(
+      {expand: p["expand"]},
       {
         expand: {
           style: "deepObject",
@@ -17598,7 +18340,8 @@ export class StripeApi extends AbstractFetchClient {
     timeout?: number,
     opts: RequestInit = {},
   ): Promise<
-    Res<200, t_terminal_reader> | Res<Exclude<StatusCode, 200>, t_error>
+    | Res<200, t_terminal_reader | t_deleted_terminal_reader>
+    | Res<Exclude<StatusCode, 200>, t_error>
   > {
     const url =
       this.basePath + `/v1/terminal/readers/${p["reader"]}/cancel_action`
@@ -19211,6 +19954,199 @@ export class StripeApi extends AbstractFetchClient {
       expand: {explode: true, style: "deepObject"},
       initiating_payment_method_details: {explode: true, style: "deepObject"},
     })
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async getThreeDSecureAuthentications(
+    p: {
+      created?:
+        | {
+            gt?: number
+            gte?: number
+            lt?: number
+            lte?: number
+          }
+        | number
+      endingBefore?: string
+      expand?: string[]
+      limit?: number
+      startingAfter?: string
+      status?:
+        | "canceled"
+        | "error"
+        | "failed"
+        | "requires_challenge"
+        | "requires_submission"
+        | "succeeded"
+        | UnknownEnumStringValue
+    } = {},
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<
+        200,
+        {
+          data: t_three_d_secure_authentication[]
+          has_more: boolean
+          object: "list"
+          url: string
+        }
+      >
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/three_d_secure/authentications`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query(
+      {
+        created: p["created"],
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        starting_after: p["startingAfter"],
+        status: p["status"],
+      },
+      {
+        created: {
+          style: "deepObject",
+          explode: true,
+        },
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async postThreeDSecureAuthentications(
+    p: {
+      requestBody: t_PostThreeDSecureAuthenticationsRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_three_d_secure_authentication>
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url = this.basePath + `/v1/three_d_secure/authentications`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      opts.headers,
+    )
+    const body = this._requestBodyToUrlSearchParams(p.requestBody, {
+      acquirer_details: {explode: true, style: "deepObject"},
+      channel: {explode: true, style: "deepObject"},
+      expand: {explode: true, style: "deepObject"},
+      flow_preference: {explode: true, style: "deepObject"},
+      future_usage: {explode: true, style: "deepObject"},
+      metadata: {explode: true, style: "deepObject"},
+      payment_method_data: {explode: true, style: "deepObject"},
+      shipping_address: {explode: true, style: "deepObject"},
+    })
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async getThreeDSecureAuthenticationsAuthentication(
+    p: {
+      authentication: string
+      expand?: string[]
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_three_d_secure_authentication>
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url =
+      this.basePath +
+      `/v1/three_d_secure/authentications/${p["authentication"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query(
+      {expand: p["expand"]},
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
+  }
+
+  async postThreeDSecureAuthenticationsAuthenticationCancel(
+    p: {
+      authentication: string
+      requestBody?: t_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_three_d_secure_authentication>
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url =
+      this.basePath +
+      `/v1/three_d_secure/authentications/${p["authentication"]}/cancel`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined
+            ? "application/x-www-form-urlencoded"
+            : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined
+        ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            expand: {explode: true, style: "deepObject"},
+            metadata: {explode: true, style: "deepObject"},
+          })
+        : null
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
+  async postThreeDSecureAuthenticationsAuthenticationSubmit(
+    p: {
+      authentication: string
+      requestBody?: t_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_three_d_secure_authentication>
+    | Res<Exclude<StatusCode, 200>, t_error>
+  > {
+    const url =
+      this.basePath +
+      `/v1/three_d_secure/authentications/${p["authentication"]}/submit`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined
+            ? "application/x-www-form-urlencoded"
+            : undefined,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined
+        ? this._requestBodyToUrlSearchParams(p.requestBody, {
+            expand: {explode: true, style: "deepObject"},
+            metadata: {explode: true, style: "deepObject"},
+          })
+        : null
 
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }

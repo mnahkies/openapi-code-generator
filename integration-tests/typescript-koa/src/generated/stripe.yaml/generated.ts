@@ -29,6 +29,7 @@ import type {
   t_account_session,
   t_apple_pay_domain,
   t_application_fee,
+  t_apps_install,
   t_apps_secret,
   t_balance,
   t_balance_settings,
@@ -38,6 +39,7 @@ import type {
   t_billing_credit_balance_summary,
   t_billing_credit_balance_transaction,
   t_billing_credit_grant,
+  t_billing_feedback_option,
   t_billing_meter,
   t_billing_meter_event,
   t_billing_meter_event_adjustment,
@@ -172,6 +174,9 @@ import type {
   t_GetApplicationFeesIdRefundsParamSchema,
   t_GetApplicationFeesIdRefundsQuerySchema,
   t_GetApplicationFeesQuerySchema,
+  t_GetAppsInstallsIdParamSchema,
+  t_GetAppsInstallsIdQuerySchema,
+  t_GetAppsInstallsQuerySchema,
   t_GetAppsSecretsFindQuerySchema,
   t_GetAppsSecretsQuerySchema,
   t_GetBalanceHistoryIdParamSchema,
@@ -192,6 +197,9 @@ import type {
   t_GetBillingCreditGrantsIdParamSchema,
   t_GetBillingCreditGrantsIdQuerySchema,
   t_GetBillingCreditGrantsQuerySchema,
+  t_GetBillingFeedbackOptionsIdParamSchema,
+  t_GetBillingFeedbackOptionsIdQuerySchema,
+  t_GetBillingFeedbackOptionsQuerySchema,
   t_GetBillingMetersIdEventSummariesParamSchema,
   t_GetBillingMetersIdEventSummariesQuerySchema,
   t_GetBillingMetersIdParamSchema,
@@ -396,6 +404,7 @@ import type {
   t_GetPaymentMethodsQuerySchema,
   t_GetPaymentRecordsIdParamSchema,
   t_GetPaymentRecordsIdQuerySchema,
+  t_GetPaymentRecordsQuerySchema,
   t_GetPayoutsPayoutParamSchema,
   t_GetPayoutsPayoutQuerySchema,
   t_GetPayoutsQuerySchema,
@@ -406,6 +415,9 @@ import type {
   t_GetPricesPriceQuerySchema,
   t_GetPricesQuerySchema,
   t_GetPricesSearchQuerySchema,
+  t_GetProductCatalogTrialOffersIdParamSchema,
+  t_GetProductCatalogTrialOffersIdQuerySchema,
+  t_GetProductCatalogTrialOffersQuerySchema,
   t_GetProductsIdParamSchema,
   t_GetProductsIdQuerySchema,
   t_GetProductsProductFeaturesIdParamSchema,
@@ -486,6 +498,9 @@ import type {
   t_GetTaxIdsIdParamSchema,
   t_GetTaxIdsIdQuerySchema,
   t_GetTaxIdsQuerySchema,
+  t_GetTaxLocationsLocationParamSchema,
+  t_GetTaxLocationsLocationQuerySchema,
+  t_GetTaxLocationsQuerySchema,
   t_GetTaxRatesQuerySchema,
   t_GetTaxRatesTaxRateParamSchema,
   t_GetTaxRatesTaxRateQuerySchema,
@@ -509,6 +524,9 @@ import type {
   t_GetTestHelpersTestClocksQuerySchema,
   t_GetTestHelpersTestClocksTestClockParamSchema,
   t_GetTestHelpersTestClocksTestClockQuerySchema,
+  t_GetThreeDSecureAuthenticationsAuthenticationParamSchema,
+  t_GetThreeDSecureAuthenticationsAuthenticationQuerySchema,
+  t_GetThreeDSecureAuthenticationsQuerySchema,
   t_GetTokensTokenParamSchema,
   t_GetTokensTokenQuerySchema,
   t_GetTopupsQuerySchema,
@@ -601,6 +619,8 @@ import type {
   t_PostAccountsAccountRejectParamSchema,
   t_PostAccountsAccountRejectRequestBody,
   t_PostAccountsAccountRequestBody,
+  t_PostAccountsAccountUnrejectParamSchema,
+  t_PostAccountsAccountUnrejectRequestBody,
   t_PostAccountsRequestBody,
   t_PostApplePayDomainsRequestBody,
   t_PostApplicationFeesFeeRefundsIdParamSchema,
@@ -609,6 +629,11 @@ import type {
   t_PostApplicationFeesIdRefundRequestBody,
   t_PostApplicationFeesIdRefundsParamSchema,
   t_PostApplicationFeesIdRefundsRequestBody,
+  t_PostAppsInstallsIdParamSchema,
+  t_PostAppsInstallsIdRequestBody,
+  t_PostAppsInstallsIdUninstallParamSchema,
+  t_PostAppsInstallsIdUninstallRequestBody,
+  t_PostAppsInstallsRequestBody,
   t_PostAppsSecretsDeleteRequestBody,
   t_PostAppsSecretsRequestBody,
   t_PostBalanceSettingsRequestBody,
@@ -626,6 +651,11 @@ import type {
   t_PostBillingCreditGrantsIdVoidParamSchema,
   t_PostBillingCreditGrantsIdVoidRequestBody,
   t_PostBillingCreditGrantsRequestBody,
+  t_PostBillingFeedbackOptionsIdDeactivateParamSchema,
+  t_PostBillingFeedbackOptionsIdDeactivateRequestBody,
+  t_PostBillingFeedbackOptionsIdParamSchema,
+  t_PostBillingFeedbackOptionsIdRequestBody,
+  t_PostBillingFeedbackOptionsRequestBody,
   t_PostBillingMeterEventAdjustmentsRequestBody,
   t_PostBillingMeterEventsRequestBody,
   t_PostBillingMetersIdDeactivateParamSchema,
@@ -857,6 +887,9 @@ import type {
   t_PostPricesPriceParamSchema,
   t_PostPricesPriceRequestBody,
   t_PostPricesRequestBody,
+  t_PostProductCatalogTrialOffersIdParamSchema,
+  t_PostProductCatalogTrialOffersIdRequestBody,
+  t_PostProductCatalogTrialOffersRequestBody,
   t_PostProductsIdParamSchema,
   t_PostProductsIdRequestBody,
   t_PostProductsProductFeaturesParamSchema,
@@ -921,10 +954,13 @@ import type {
   t_PostSubscriptionsSubscriptionExposedIdRequestBody,
   t_PostSubscriptionsSubscriptionMigrateParamSchema,
   t_PostSubscriptionsSubscriptionMigrateRequestBody,
+  t_PostSubscriptionsSubscriptionPauseParamSchema,
+  t_PostSubscriptionsSubscriptionPauseRequestBody,
   t_PostSubscriptionsSubscriptionResumeParamSchema,
   t_PostSubscriptionsSubscriptionResumeRequestBody,
   t_PostTaxCalculationsRequestBody,
   t_PostTaxIdsRequestBody,
+  t_PostTaxLocationsRequestBody,
   t_PostTaxRatesRequestBody,
   t_PostTaxRatesTaxRateParamSchema,
   t_PostTaxRatesTaxRateRequestBody,
@@ -1036,6 +1072,11 @@ import type {
   t_PostTestHelpersTreasuryOutboundTransfersOutboundTransferReturnRequestBody,
   t_PostTestHelpersTreasuryReceivedCreditsRequestBody,
   t_PostTestHelpersTreasuryReceivedDebitsRequestBody,
+  t_PostThreeDSecureAuthenticationsAuthenticationCancelParamSchema,
+  t_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody,
+  t_PostThreeDSecureAuthenticationsAuthenticationSubmitParamSchema,
+  t_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody,
+  t_PostThreeDSecureAuthenticationsRequestBody,
   t_PostTokensRequestBody,
   t_PostTopupsRequestBody,
   t_PostTopupsTopupCancelParamSchema,
@@ -1084,6 +1125,7 @@ import type {
   t_plan,
   t_price,
   t_product,
+  t_product_catalog_trial_offer,
   t_product_feature,
   t_promotion_code,
   t_quote,
@@ -1111,6 +1153,7 @@ import type {
   t_tax_calculation_line_item,
   t_tax_code,
   t_tax_id,
+  t_tax_location,
   t_tax_rate,
   t_tax_registration,
   t_tax_settings,
@@ -1123,6 +1166,7 @@ import type {
   t_terminal_reader,
   t_terminal_refund,
   t_test_helpers_test_clock,
+  t_three_d_secure_authentication,
   t_token,
   t_topup,
   t_transfer,
@@ -1147,6 +1191,7 @@ import {
   s_account_session,
   s_apple_pay_domain,
   s_application_fee,
+  s_apps_install,
   s_apps_secret,
   s_balance,
   s_balance_settings,
@@ -1156,6 +1201,7 @@ import {
   s_billing_credit_balance_summary,
   s_billing_credit_balance_transaction,
   s_billing_credit_grant,
+  s_billing_feedback_option,
   s_billing_meter,
   s_billing_meter_event,
   s_billing_meter_event_adjustment,
@@ -1259,11 +1305,15 @@ import {
   s_PostAccountsAccountPersonsRequestBody,
   s_PostAccountsAccountRejectRequestBody,
   s_PostAccountsAccountRequestBody,
+  s_PostAccountsAccountUnrejectRequestBody,
   s_PostAccountsRequestBody,
   s_PostApplePayDomainsRequestBody,
   s_PostApplicationFeesFeeRefundsIdRequestBody,
   s_PostApplicationFeesIdRefundRequestBody,
   s_PostApplicationFeesIdRefundsRequestBody,
+  s_PostAppsInstallsIdRequestBody,
+  s_PostAppsInstallsIdUninstallRequestBody,
+  s_PostAppsInstallsRequestBody,
   s_PostAppsSecretsDeleteRequestBody,
   s_PostAppsSecretsRequestBody,
   s_PostBalanceSettingsRequestBody,
@@ -1275,6 +1325,9 @@ import {
   s_PostBillingCreditGrantsIdRequestBody,
   s_PostBillingCreditGrantsIdVoidRequestBody,
   s_PostBillingCreditGrantsRequestBody,
+  s_PostBillingFeedbackOptionsIdDeactivateRequestBody,
+  s_PostBillingFeedbackOptionsIdRequestBody,
+  s_PostBillingFeedbackOptionsRequestBody,
   s_PostBillingMeterEventAdjustmentsRequestBody,
   s_PostBillingMeterEventsRequestBody,
   s_PostBillingMetersIdDeactivateRequestBody,
@@ -1408,6 +1461,8 @@ import {
   s_PostPlansRequestBody,
   s_PostPricesPriceRequestBody,
   s_PostPricesRequestBody,
+  s_PostProductCatalogTrialOffersIdRequestBody,
+  s_PostProductCatalogTrialOffersRequestBody,
   s_PostProductsIdRequestBody,
   s_PostProductsProductFeaturesRequestBody,
   s_PostProductsRequestBody,
@@ -1447,9 +1502,11 @@ import {
   s_PostSubscriptionsRequestBody,
   s_PostSubscriptionsSubscriptionExposedIdRequestBody,
   s_PostSubscriptionsSubscriptionMigrateRequestBody,
+  s_PostSubscriptionsSubscriptionPauseRequestBody,
   s_PostSubscriptionsSubscriptionResumeRequestBody,
   s_PostTaxCalculationsRequestBody,
   s_PostTaxIdsRequestBody,
+  s_PostTaxLocationsRequestBody,
   s_PostTaxRatesRequestBody,
   s_PostTaxRatesTaxRateRequestBody,
   s_PostTaxRegistrationsIdRequestBody,
@@ -1515,6 +1572,9 @@ import {
   s_PostTestHelpersTreasuryOutboundTransfersOutboundTransferReturnRequestBody,
   s_PostTestHelpersTreasuryReceivedCreditsRequestBody,
   s_PostTestHelpersTreasuryReceivedDebitsRequestBody,
+  s_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody,
+  s_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody,
+  s_PostThreeDSecureAuthenticationsRequestBody,
   s_PostTokensRequestBody,
   s_PostTopupsRequestBody,
   s_PostTopupsTopupCancelRequestBody,
@@ -1551,6 +1611,7 @@ import {
   s_plan,
   s_price,
   s_product,
+  s_product_catalog_trial_offer,
   s_product_feature,
   s_promotion_code,
   s_quote,
@@ -1578,6 +1639,7 @@ import {
   s_tax_calculation_line_item,
   s_tax_code,
   s_tax_id,
+  s_tax_location,
   s_tax_rate,
   s_tax_registration,
   s_tax_settings,
@@ -1590,6 +1652,7 @@ import {
   s_terminal_reader,
   s_terminal_refund,
   s_test_helpers_test_clock,
+  s_three_d_secure_authentication,
   s_token,
   s_topup,
   s_transfer,
@@ -2315,6 +2378,27 @@ export type PostAccountsAccountReject = (
   | typeof SkipResponse
 >
 
+export type PostAccountsAccountUnrejectResponder = {
+  with200(): KoaRuntimeResponse<t_account>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostAccountsAccountUnreject = (
+  params: Params<
+    t_PostAccountsAccountUnrejectParamSchema,
+    void,
+    t_PostAccountsAccountUnrejectRequestBody | undefined,
+    void
+  >,
+  respond: PostAccountsAccountUnrejectResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_account>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
 export type GetApplePayDomainsResponder = {
   with200(): KoaRuntimeResponse<{
     data: t_apple_pay_domain[]
@@ -2561,6 +2645,114 @@ export type PostApplicationFeesIdRefunds = (
 ) => Promise<
   | KoaRuntimeResponse<unknown>
   | Res<200, t_fee_refund>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type GetAppsInstallsResponder = {
+  with200(): KoaRuntimeResponse<{
+    data: t_apps_install[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type GetAppsInstalls = (
+  params: Params<void, t_GetAppsInstallsQuerySchema, void, void>,
+  respond: GetAppsInstallsResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<
+      200,
+      {
+        data: t_apps_install[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }
+    >
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostAppsInstallsResponder = {
+  with200(): KoaRuntimeResponse<t_apps_install>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostAppsInstalls = (
+  params: Params<void, void, t_PostAppsInstallsRequestBody, void>,
+  respond: PostAppsInstallsResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_apps_install>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type GetAppsInstallsIdResponder = {
+  with200(): KoaRuntimeResponse<t_apps_install>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type GetAppsInstallsId = (
+  params: Params<
+    t_GetAppsInstallsIdParamSchema,
+    t_GetAppsInstallsIdQuerySchema,
+    void,
+    void
+  >,
+  respond: GetAppsInstallsIdResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_apps_install>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostAppsInstallsIdResponder = {
+  with200(): KoaRuntimeResponse<t_apps_install>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostAppsInstallsId = (
+  params: Params<
+    t_PostAppsInstallsIdParamSchema,
+    void,
+    t_PostAppsInstallsIdRequestBody | undefined,
+    void
+  >,
+  respond: PostAppsInstallsIdResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_apps_install>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostAppsInstallsIdUninstallResponder = {
+  with200(): KoaRuntimeResponse<t_apps_install>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostAppsInstallsIdUninstall = (
+  params: Params<
+    t_PostAppsInstallsIdUninstallParamSchema,
+    void,
+    t_PostAppsInstallsIdUninstallRequestBody | undefined,
+    void
+  >,
+  respond: PostAppsInstallsIdUninstallResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_apps_install>
   | Res<StatusCode, t_error>
   | typeof SkipResponse
 >
@@ -3120,6 +3312,114 @@ export type PostBillingCreditGrantsIdVoid = (
 ) => Promise<
   | KoaRuntimeResponse<unknown>
   | Res<200, t_billing_credit_grant>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type GetBillingFeedbackOptionsResponder = {
+  with200(): KoaRuntimeResponse<{
+    data: t_billing_feedback_option[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type GetBillingFeedbackOptions = (
+  params: Params<void, t_GetBillingFeedbackOptionsQuerySchema, void, void>,
+  respond: GetBillingFeedbackOptionsResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<
+      200,
+      {
+        data: t_billing_feedback_option[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }
+    >
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostBillingFeedbackOptionsResponder = {
+  with200(): KoaRuntimeResponse<t_billing_feedback_option>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostBillingFeedbackOptions = (
+  params: Params<void, void, t_PostBillingFeedbackOptionsRequestBody, void>,
+  respond: PostBillingFeedbackOptionsResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_billing_feedback_option>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type GetBillingFeedbackOptionsIdResponder = {
+  with200(): KoaRuntimeResponse<t_billing_feedback_option>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type GetBillingFeedbackOptionsId = (
+  params: Params<
+    t_GetBillingFeedbackOptionsIdParamSchema,
+    t_GetBillingFeedbackOptionsIdQuerySchema,
+    void,
+    void
+  >,
+  respond: GetBillingFeedbackOptionsIdResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_billing_feedback_option>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostBillingFeedbackOptionsIdResponder = {
+  with200(): KoaRuntimeResponse<t_billing_feedback_option>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostBillingFeedbackOptionsId = (
+  params: Params<
+    t_PostBillingFeedbackOptionsIdParamSchema,
+    void,
+    t_PostBillingFeedbackOptionsIdRequestBody | undefined,
+    void
+  >,
+  respond: PostBillingFeedbackOptionsIdResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_billing_feedback_option>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostBillingFeedbackOptionsIdDeactivateResponder = {
+  with200(): KoaRuntimeResponse<t_billing_feedback_option>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostBillingFeedbackOptionsIdDeactivate = (
+  params: Params<
+    t_PostBillingFeedbackOptionsIdDeactivateParamSchema,
+    void,
+    t_PostBillingFeedbackOptionsIdDeactivateRequestBody | undefined,
+    void
+  >,
+  respond: PostBillingFeedbackOptionsIdDeactivateResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_billing_feedback_option>
   | Res<StatusCode, t_error>
   | typeof SkipResponse
 >
@@ -9012,6 +9312,35 @@ export type PostPaymentMethodsPaymentMethodDetach = (
   | typeof SkipResponse
 >
 
+export type GetPaymentRecordsResponder = {
+  with200(): KoaRuntimeResponse<{
+    data: t_payment_record[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type GetPaymentRecords = (
+  params: Params<void, t_GetPaymentRecordsQuerySchema, void, void>,
+  respond: GetPaymentRecordsResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<
+      200,
+      {
+        data: t_payment_record[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }
+    >
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
 export type PostPaymentRecordsReportPaymentResponder = {
   with200(): KoaRuntimeResponse<t_payment_record>
   withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
@@ -9529,6 +9858,93 @@ export type PostPricesPrice = (
 ) => Promise<
   | KoaRuntimeResponse<unknown>
   | Res<200, t_price>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type GetProductCatalogTrialOffersResponder = {
+  with200(): KoaRuntimeResponse<{
+    data: t_product_catalog_trial_offer[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type GetProductCatalogTrialOffers = (
+  params: Params<void, t_GetProductCatalogTrialOffersQuerySchema, void, void>,
+  respond: GetProductCatalogTrialOffersResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<
+      200,
+      {
+        data: t_product_catalog_trial_offer[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }
+    >
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostProductCatalogTrialOffersResponder = {
+  with200(): KoaRuntimeResponse<t_product_catalog_trial_offer>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostProductCatalogTrialOffers = (
+  params: Params<void, void, t_PostProductCatalogTrialOffersRequestBody, void>,
+  respond: PostProductCatalogTrialOffersResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_product_catalog_trial_offer>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type GetProductCatalogTrialOffersIdResponder = {
+  with200(): KoaRuntimeResponse<t_product_catalog_trial_offer>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type GetProductCatalogTrialOffersId = (
+  params: Params<
+    t_GetProductCatalogTrialOffersIdParamSchema,
+    t_GetProductCatalogTrialOffersIdQuerySchema,
+    void,
+    void
+  >,
+  respond: GetProductCatalogTrialOffersIdResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_product_catalog_trial_offer>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostProductCatalogTrialOffersIdResponder = {
+  with200(): KoaRuntimeResponse<t_product_catalog_trial_offer>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostProductCatalogTrialOffersId = (
+  params: Params<
+    t_PostProductCatalogTrialOffersIdParamSchema,
+    void,
+    t_PostProductCatalogTrialOffersIdRequestBody | undefined,
+    void
+  >,
+  respond: PostProductCatalogTrialOffersIdResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_product_catalog_trial_offer>
   | Res<StatusCode, t_error>
   | typeof SkipResponse
 >
@@ -11555,6 +11971,27 @@ export type PostSubscriptionsSubscriptionMigrate = (
   | typeof SkipResponse
 >
 
+export type PostSubscriptionsSubscriptionPauseResponder = {
+  with200(): KoaRuntimeResponse<t_subscription>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostSubscriptionsSubscriptionPause = (
+  params: Params<
+    t_PostSubscriptionsSubscriptionPauseParamSchema,
+    void,
+    t_PostSubscriptionsSubscriptionPauseRequestBody | undefined,
+    void
+  >,
+  respond: PostSubscriptionsSubscriptionPauseResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_subscription>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
 export type PostSubscriptionsSubscriptionResumeResponder = {
   with200(): KoaRuntimeResponse<t_subscription>
   withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
@@ -11659,6 +12096,72 @@ export type GetTaxCalculationsCalculationLineItems = (
         url: string
       }
     >
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type GetTaxLocationsResponder = {
+  with200(): KoaRuntimeResponse<{
+    data: t_tax_location[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type GetTaxLocations = (
+  params: Params<void, t_GetTaxLocationsQuerySchema, void, void>,
+  respond: GetTaxLocationsResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<
+      200,
+      {
+        data: t_tax_location[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }
+    >
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostTaxLocationsResponder = {
+  with200(): KoaRuntimeResponse<t_tax_location>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostTaxLocations = (
+  params: Params<void, void, t_PostTaxLocationsRequestBody, void>,
+  respond: PostTaxLocationsResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_tax_location>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type GetTaxLocationsLocationResponder = {
+  with200(): KoaRuntimeResponse<t_tax_location>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type GetTaxLocationsLocation = (
+  params: Params<
+    t_GetTaxLocationsLocationParamSchema,
+    t_GetTaxLocationsLocationQuerySchema,
+    void,
+    void
+  >,
+  respond: GetTaxLocationsLocationResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_tax_location>
   | Res<StatusCode, t_error>
   | typeof SkipResponse
 >
@@ -12473,7 +12976,7 @@ export type PostTerminalReadersReader = (
 >
 
 export type PostTerminalReadersReaderCancelActionResponder = {
-  with200(): KoaRuntimeResponse<t_terminal_reader>
+  with200(): KoaRuntimeResponse<t_terminal_reader | t_deleted_terminal_reader>
   withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
 } & KoaRuntimeResponder
 
@@ -12488,7 +12991,7 @@ export type PostTerminalReadersReaderCancelAction = (
   ctx: RouterContext,
 ) => Promise<
   | KoaRuntimeResponse<unknown>
-  | Res<200, t_terminal_reader>
+  | Res<200, t_terminal_reader | t_deleted_terminal_reader>
   | Res<StatusCode, t_error>
   | typeof SkipResponse
 >
@@ -13616,6 +14119,121 @@ export type PostTestHelpersTreasuryReceivedDebits = (
 ) => Promise<
   | KoaRuntimeResponse<unknown>
   | Res<200, t_treasury_received_debit>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type GetThreeDSecureAuthenticationsResponder = {
+  with200(): KoaRuntimeResponse<{
+    data: t_three_d_secure_authentication[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type GetThreeDSecureAuthentications = (
+  params: Params<void, t_GetThreeDSecureAuthenticationsQuerySchema, void, void>,
+  respond: GetThreeDSecureAuthenticationsResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<
+      200,
+      {
+        data: t_three_d_secure_authentication[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }
+    >
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostThreeDSecureAuthenticationsResponder = {
+  with200(): KoaRuntimeResponse<t_three_d_secure_authentication>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostThreeDSecureAuthentications = (
+  params: Params<
+    void,
+    void,
+    t_PostThreeDSecureAuthenticationsRequestBody,
+    void
+  >,
+  respond: PostThreeDSecureAuthenticationsResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_three_d_secure_authentication>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type GetThreeDSecureAuthenticationsAuthenticationResponder = {
+  with200(): KoaRuntimeResponse<t_three_d_secure_authentication>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type GetThreeDSecureAuthenticationsAuthentication = (
+  params: Params<
+    t_GetThreeDSecureAuthenticationsAuthenticationParamSchema,
+    t_GetThreeDSecureAuthenticationsAuthenticationQuerySchema,
+    void,
+    void
+  >,
+  respond: GetThreeDSecureAuthenticationsAuthenticationResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_three_d_secure_authentication>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostThreeDSecureAuthenticationsAuthenticationCancelResponder = {
+  with200(): KoaRuntimeResponse<t_three_d_secure_authentication>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostThreeDSecureAuthenticationsAuthenticationCancel = (
+  params: Params<
+    t_PostThreeDSecureAuthenticationsAuthenticationCancelParamSchema,
+    void,
+    | t_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody
+    | undefined,
+    void
+  >,
+  respond: PostThreeDSecureAuthenticationsAuthenticationCancelResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_three_d_secure_authentication>
+  | Res<StatusCode, t_error>
+  | typeof SkipResponse
+>
+
+export type PostThreeDSecureAuthenticationsAuthenticationSubmitResponder = {
+  with200(): KoaRuntimeResponse<t_three_d_secure_authentication>
+  withDefault(status: StatusCode): KoaRuntimeResponse<t_error>
+} & KoaRuntimeResponder
+
+export type PostThreeDSecureAuthenticationsAuthenticationSubmit = (
+  params: Params<
+    t_PostThreeDSecureAuthenticationsAuthenticationSubmitParamSchema,
+    void,
+    | t_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody
+    | undefined,
+    void
+  >,
+  respond: PostThreeDSecureAuthenticationsAuthenticationSubmitResponder,
+  ctx: RouterContext,
+) => Promise<
+  | KoaRuntimeResponse<unknown>
+  | Res<200, t_three_d_secure_authentication>
   | Res<StatusCode, t_error>
   | typeof SkipResponse
 >
@@ -14835,6 +15453,7 @@ export type Implementation = {
   getAccountsAccountPersonsPerson: GetAccountsAccountPersonsPerson
   postAccountsAccountPersonsPerson: PostAccountsAccountPersonsPerson
   postAccountsAccountReject: PostAccountsAccountReject
+  postAccountsAccountUnreject: PostAccountsAccountUnreject
   getApplePayDomains: GetApplePayDomains
   postApplePayDomains: PostApplePayDomains
   deleteApplePayDomainsDomain: DeleteApplePayDomainsDomain
@@ -14846,6 +15465,11 @@ export type Implementation = {
   postApplicationFeesIdRefund: PostApplicationFeesIdRefund
   getApplicationFeesIdRefunds: GetApplicationFeesIdRefunds
   postApplicationFeesIdRefunds: PostApplicationFeesIdRefunds
+  getAppsInstalls: GetAppsInstalls
+  postAppsInstalls: PostAppsInstalls
+  getAppsInstallsId: GetAppsInstallsId
+  postAppsInstallsId: PostAppsInstallsId
+  postAppsInstallsIdUninstall: PostAppsInstallsIdUninstall
   getAppsSecrets: GetAppsSecrets
   postAppsSecrets: PostAppsSecrets
   postAppsSecretsDelete: PostAppsSecretsDelete
@@ -14872,6 +15496,11 @@ export type Implementation = {
   postBillingCreditGrantsId: PostBillingCreditGrantsId
   postBillingCreditGrantsIdExpire: PostBillingCreditGrantsIdExpire
   postBillingCreditGrantsIdVoid: PostBillingCreditGrantsIdVoid
+  getBillingFeedbackOptions: GetBillingFeedbackOptions
+  postBillingFeedbackOptions: PostBillingFeedbackOptions
+  getBillingFeedbackOptionsId: GetBillingFeedbackOptionsId
+  postBillingFeedbackOptionsId: PostBillingFeedbackOptionsId
+  postBillingFeedbackOptionsIdDeactivate: PostBillingFeedbackOptionsIdDeactivate
   postBillingMeterEventAdjustments: PostBillingMeterEventAdjustments
   postBillingMeterEvents: PostBillingMeterEvents
   getBillingMeters: GetBillingMeters
@@ -15128,6 +15757,7 @@ export type Implementation = {
   postPaymentMethodsPaymentMethod: PostPaymentMethodsPaymentMethod
   postPaymentMethodsPaymentMethodAttach: PostPaymentMethodsPaymentMethodAttach
   postPaymentMethodsPaymentMethodDetach: PostPaymentMethodsPaymentMethodDetach
+  getPaymentRecords: GetPaymentRecords
   postPaymentRecordsReportPayment: PostPaymentRecordsReportPayment
   getPaymentRecordsId: GetPaymentRecordsId
   postPaymentRecordsIdReportPaymentAttempt: PostPaymentRecordsIdReportPaymentAttempt
@@ -15152,6 +15782,10 @@ export type Implementation = {
   getPricesSearch: GetPricesSearch
   getPricesPrice: GetPricesPrice
   postPricesPrice: PostPricesPrice
+  getProductCatalogTrialOffers: GetProductCatalogTrialOffers
+  postProductCatalogTrialOffers: PostProductCatalogTrialOffers
+  getProductCatalogTrialOffersId: GetProductCatalogTrialOffersId
+  postProductCatalogTrialOffersId: PostProductCatalogTrialOffersId
   getProducts: GetProducts
   postProducts: PostProducts
   getProductsSearch: GetProductsSearch
@@ -15242,11 +15876,15 @@ export type Implementation = {
   postSubscriptionsSubscriptionExposedId: PostSubscriptionsSubscriptionExposedId
   deleteSubscriptionsSubscriptionExposedIdDiscount: DeleteSubscriptionsSubscriptionExposedIdDiscount
   postSubscriptionsSubscriptionMigrate: PostSubscriptionsSubscriptionMigrate
+  postSubscriptionsSubscriptionPause: PostSubscriptionsSubscriptionPause
   postSubscriptionsSubscriptionResume: PostSubscriptionsSubscriptionResume
   getTaxAssociationsFind: GetTaxAssociationsFind
   postTaxCalculations: PostTaxCalculations
   getTaxCalculationsCalculation: GetTaxCalculationsCalculation
   getTaxCalculationsCalculationLineItems: GetTaxCalculationsCalculationLineItems
+  getTaxLocations: GetTaxLocations
+  postTaxLocations: PostTaxLocations
+  getTaxLocationsLocation: GetTaxLocationsLocation
   getTaxRegistrations: GetTaxRegistrations
   postTaxRegistrations: PostTaxRegistrations
   getTaxRegistrationsId: GetTaxRegistrationsId
@@ -15337,6 +15975,11 @@ export type Implementation = {
   postTestHelpersTreasuryOutboundTransfersOutboundTransferReturn: PostTestHelpersTreasuryOutboundTransfersOutboundTransferReturn
   postTestHelpersTreasuryReceivedCredits: PostTestHelpersTreasuryReceivedCredits
   postTestHelpersTreasuryReceivedDebits: PostTestHelpersTreasuryReceivedDebits
+  getThreeDSecureAuthentications: GetThreeDSecureAuthentications
+  postThreeDSecureAuthentications: PostThreeDSecureAuthentications
+  getThreeDSecureAuthenticationsAuthentication: GetThreeDSecureAuthenticationsAuthentication
+  postThreeDSecureAuthenticationsAuthenticationCancel: PostThreeDSecureAuthenticationsAuthenticationCancel
+  postThreeDSecureAuthenticationsAuthenticationSubmit: PostThreeDSecureAuthenticationsAuthenticationSubmit
   postTokens: PostTokens
   getTokensToken: GetTokensToken
   getTopups: GetTopups
@@ -17314,6 +17957,51 @@ export function createRouter(
     },
   )
 
+  const postAccountsAccountUnrejectParamSchema = z.object({
+    account: z.string().max(5000),
+  })
+
+  const postAccountsAccountUnrejectResponseValidator =
+    responseValidationFactory([["200", s_account]], s_error)
+
+  router.post(
+    "postAccountsAccountUnreject",
+    "/v1/accounts/:account/unreject",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          postAccountsAccountUnrejectParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: undefined,
+        body: parseRequestInput(
+          s_PostAccountsAccountUnrejectRequestBody.optional(),
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_account>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .postAccountsAccountUnreject(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(handleResponse(ctx, postAccountsAccountUnrejectResponseValidator))
+    },
+  )
+
   const getApplePayDomainsQuerySchema = z.object({
     domain_name: z.string().max(5000).optional(),
     ending_before: z.string().max(5000).optional(),
@@ -18028,6 +18716,343 @@ export function createRouter(
         .then(
           handleResponse(ctx, postApplicationFeesIdRefundsResponseValidator),
         )
+    },
+  )
+
+  const getAppsInstallsQuerySchema = z.object({
+    account: z.string().max(5000).optional(),
+    app: z.string().max(5000).optional(),
+    approval_required: PermissiveBoolean.optional(),
+    channel: z
+      .enum(["private_live", "private_test", "public", "testing"])
+      .optional(),
+    created: z
+      .union([
+        z.object({
+          gt: z.coerce.number().optional(),
+          gte: z.coerce.number().optional(),
+          lt: z.coerce.number().optional(),
+          lte: z.coerce.number().optional(),
+        }),
+        z.coerce.number(),
+      ])
+      .optional(),
+    created_by: z.string().max(5000).optional(),
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    starting_after: z.string().max(5000).optional(),
+    status: z
+      .enum([
+        "install_failed",
+        "installed",
+        "installing",
+        "uninstall_failed",
+        "uninstalling",
+      ])
+      .optional(),
+  })
+
+  const getAppsInstallsResponseValidator = responseValidationFactory(
+    [
+      [
+        "200",
+        z.object({
+          data: z.array(s_apps_install),
+          has_more: PermissiveBoolean,
+          object: z.literal("list"),
+          url: z.string().max(5000).regex(new RegExp("^/v1/apps/installs")),
+        }),
+      ],
+    ],
+    s_error,
+  )
+
+  router.get("getAppsInstalls", "/v1/apps/installs", async (ctx) => {
+    const input = {
+      params: undefined,
+      query: parseRequestInput(
+        getAppsInstallsQuerySchema,
+        parseQueryParameters(ctx.querystring, [
+          {
+            name: "account",
+            explode: true,
+            style: "form",
+            schema: {type: "string"},
+          },
+          {name: "app", explode: true, style: "form", schema: {type: "string"}},
+          {
+            name: "approval_required",
+            explode: true,
+            style: "form",
+            schema: {type: "boolean"},
+          },
+          {
+            name: "channel",
+            explode: true,
+            style: "form",
+            schema: {type: "string"},
+          },
+          {
+            name: "created",
+            explode: true,
+            style: "deepObject",
+            schema: {
+              type: "object",
+              properties: {
+                gt: {type: "number"},
+                gte: {type: "number"},
+                lt: {type: "number"},
+                lte: {type: "number"},
+              },
+            },
+          },
+          {
+            name: "created_by",
+            explode: true,
+            style: "form",
+            schema: {type: "string"},
+          },
+          {
+            name: "ending_before",
+            explode: true,
+            style: "form",
+            schema: {type: "string"},
+          },
+          {
+            name: "expand",
+            explode: true,
+            style: "deepObject",
+            schema: {type: "array", items: {type: "string"}},
+          },
+          {
+            name: "limit",
+            explode: true,
+            style: "form",
+            schema: {type: "number"},
+          },
+          {
+            name: "starting_after",
+            explode: true,
+            style: "form",
+            schema: {type: "string"},
+          },
+          {
+            name: "status",
+            explode: true,
+            style: "form",
+            schema: {type: "string"},
+          },
+        ]),
+        RequestInputType.QueryString,
+      ),
+      body: undefined,
+      headers: undefined,
+    }
+
+    const responder = {
+      with200() {
+        return new KoaRuntimeResponse<{
+          data: t_apps_install[]
+          has_more: boolean
+          object: "list"
+          url: string
+        }>(200)
+      },
+      withDefault(status: StatusCode) {
+        return new KoaRuntimeResponse<t_error>(status)
+      },
+      withStatus(status: StatusCode) {
+        return new KoaRuntimeResponse(status)
+      },
+    }
+
+    await implementation
+      .getAppsInstalls(input, responder, ctx)
+      .catch(handleImplementationError)
+      .then(handleResponse(ctx, getAppsInstallsResponseValidator))
+  })
+
+  const postAppsInstallsResponseValidator = responseValidationFactory(
+    [["200", s_apps_install]],
+    s_error,
+  )
+
+  router.post("postAppsInstalls", "/v1/apps/installs", async (ctx) => {
+    const input = {
+      params: undefined,
+      query: undefined,
+      body: parseRequestInput(
+        s_PostAppsInstallsRequestBody,
+        Reflect.get(ctx.request, "body"),
+        RequestInputType.RequestBody,
+      ),
+      headers: undefined,
+    }
+
+    const responder = {
+      with200() {
+        return new KoaRuntimeResponse<t_apps_install>(200)
+      },
+      withDefault(status: StatusCode) {
+        return new KoaRuntimeResponse<t_error>(status)
+      },
+      withStatus(status: StatusCode) {
+        return new KoaRuntimeResponse(status)
+      },
+    }
+
+    await implementation
+      .postAppsInstalls(input, responder, ctx)
+      .catch(handleImplementationError)
+      .then(handleResponse(ctx, postAppsInstallsResponseValidator))
+  })
+
+  const getAppsInstallsIdParamSchema = z.object({id: z.string().max(5000)})
+
+  const getAppsInstallsIdQuerySchema = z.object({
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+  })
+
+  const getAppsInstallsIdResponseValidator = responseValidationFactory(
+    [["200", s_apps_install]],
+    s_error,
+  )
+
+  router.get("getAppsInstallsId", "/v1/apps/installs/:id", async (ctx) => {
+    const input = {
+      params: parseRequestInput(
+        getAppsInstallsIdParamSchema,
+        ctx.params,
+        RequestInputType.RouteParam,
+      ),
+      query: parseRequestInput(
+        getAppsInstallsIdQuerySchema,
+        parseQueryParameters(ctx.querystring, [
+          {
+            name: "expand",
+            explode: true,
+            style: "deepObject",
+            schema: {type: "array", items: {type: "string"}},
+          },
+        ]),
+        RequestInputType.QueryString,
+      ),
+      body: undefined,
+      headers: undefined,
+    }
+
+    const responder = {
+      with200() {
+        return new KoaRuntimeResponse<t_apps_install>(200)
+      },
+      withDefault(status: StatusCode) {
+        return new KoaRuntimeResponse<t_error>(status)
+      },
+      withStatus(status: StatusCode) {
+        return new KoaRuntimeResponse(status)
+      },
+    }
+
+    await implementation
+      .getAppsInstallsId(input, responder, ctx)
+      .catch(handleImplementationError)
+      .then(handleResponse(ctx, getAppsInstallsIdResponseValidator))
+  })
+
+  const postAppsInstallsIdParamSchema = z.object({id: z.string().max(5000)})
+
+  const postAppsInstallsIdResponseValidator = responseValidationFactory(
+    [["200", s_apps_install]],
+    s_error,
+  )
+
+  router.post("postAppsInstallsId", "/v1/apps/installs/:id", async (ctx) => {
+    const input = {
+      params: parseRequestInput(
+        postAppsInstallsIdParamSchema,
+        ctx.params,
+        RequestInputType.RouteParam,
+      ),
+      query: undefined,
+      body: parseRequestInput(
+        s_PostAppsInstallsIdRequestBody.optional(),
+        Reflect.get(ctx.request, "body"),
+        RequestInputType.RequestBody,
+      ),
+      headers: undefined,
+    }
+
+    const responder = {
+      with200() {
+        return new KoaRuntimeResponse<t_apps_install>(200)
+      },
+      withDefault(status: StatusCode) {
+        return new KoaRuntimeResponse<t_error>(status)
+      },
+      withStatus(status: StatusCode) {
+        return new KoaRuntimeResponse(status)
+      },
+    }
+
+    await implementation
+      .postAppsInstallsId(input, responder, ctx)
+      .catch(handleImplementationError)
+      .then(handleResponse(ctx, postAppsInstallsIdResponseValidator))
+  })
+
+  const postAppsInstallsIdUninstallParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const postAppsInstallsIdUninstallResponseValidator =
+    responseValidationFactory([["200", s_apps_install]], s_error)
+
+  router.post(
+    "postAppsInstallsIdUninstall",
+    "/v1/apps/installs/:id/uninstall",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          postAppsInstallsIdUninstallParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: undefined,
+        body: parseRequestInput(
+          s_PostAppsInstallsIdUninstallRequestBody.optional(),
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_apps_install>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .postAppsInstallsIdUninstall(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(handleResponse(ctx, postAppsInstallsIdUninstallResponseValidator))
     },
   )
 
@@ -19801,6 +20826,301 @@ export function createRouter(
         .catch(handleImplementationError)
         .then(
           handleResponse(ctx, postBillingCreditGrantsIdVoidResponseValidator),
+        )
+    },
+  )
+
+  const getBillingFeedbackOptionsQuerySchema = z.object({
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    starting_after: z.string().max(5000).optional(),
+    status: z.enum(["active", "inactive"]).optional(),
+  })
+
+  const getBillingFeedbackOptionsResponseValidator = responseValidationFactory(
+    [
+      [
+        "200",
+        z.object({
+          data: z.array(s_billing_feedback_option),
+          has_more: PermissiveBoolean,
+          object: z.literal("list"),
+          url: z.string().max(5000),
+        }),
+      ],
+    ],
+    s_error,
+  )
+
+  router.get(
+    "getBillingFeedbackOptions",
+    "/v1/billing/feedback_options",
+    async (ctx) => {
+      const input = {
+        params: undefined,
+        query: parseRequestInput(
+          getBillingFeedbackOptionsQuerySchema,
+          parseQueryParameters(ctx.querystring, [
+            {
+              name: "ending_before",
+              explode: true,
+              style: "form",
+              schema: {type: "string"},
+            },
+            {
+              name: "expand",
+              explode: true,
+              style: "deepObject",
+              schema: {type: "array", items: {type: "string"}},
+            },
+            {
+              name: "limit",
+              explode: true,
+              style: "form",
+              schema: {type: "number"},
+            },
+            {
+              name: "starting_after",
+              explode: true,
+              style: "form",
+              schema: {type: "string"},
+            },
+            {
+              name: "status",
+              explode: true,
+              style: "form",
+              schema: {type: "string"},
+            },
+          ]),
+          RequestInputType.QueryString,
+        ),
+        body: undefined,
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<{
+            data: t_billing_feedback_option[]
+            has_more: boolean
+            object: "list"
+            url: string
+          }>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .getBillingFeedbackOptions(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(handleResponse(ctx, getBillingFeedbackOptionsResponseValidator))
+    },
+  )
+
+  const postBillingFeedbackOptionsResponseValidator = responseValidationFactory(
+    [["200", s_billing_feedback_option]],
+    s_error,
+  )
+
+  router.post(
+    "postBillingFeedbackOptions",
+    "/v1/billing/feedback_options",
+    async (ctx) => {
+      const input = {
+        params: undefined,
+        query: undefined,
+        body: parseRequestInput(
+          s_PostBillingFeedbackOptionsRequestBody,
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_billing_feedback_option>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .postBillingFeedbackOptions(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(handleResponse(ctx, postBillingFeedbackOptionsResponseValidator))
+    },
+  )
+
+  const getBillingFeedbackOptionsIdParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const getBillingFeedbackOptionsIdQuerySchema = z.object({
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+  })
+
+  const getBillingFeedbackOptionsIdResponseValidator =
+    responseValidationFactory([["200", s_billing_feedback_option]], s_error)
+
+  router.get(
+    "getBillingFeedbackOptionsId",
+    "/v1/billing/feedback_options/:id",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          getBillingFeedbackOptionsIdParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: parseRequestInput(
+          getBillingFeedbackOptionsIdQuerySchema,
+          parseQueryParameters(ctx.querystring, [
+            {
+              name: "expand",
+              explode: true,
+              style: "deepObject",
+              schema: {type: "array", items: {type: "string"}},
+            },
+          ]),
+          RequestInputType.QueryString,
+        ),
+        body: undefined,
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_billing_feedback_option>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .getBillingFeedbackOptionsId(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(handleResponse(ctx, getBillingFeedbackOptionsIdResponseValidator))
+    },
+  )
+
+  const postBillingFeedbackOptionsIdParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const postBillingFeedbackOptionsIdResponseValidator =
+    responseValidationFactory([["200", s_billing_feedback_option]], s_error)
+
+  router.post(
+    "postBillingFeedbackOptionsId",
+    "/v1/billing/feedback_options/:id",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          postBillingFeedbackOptionsIdParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: undefined,
+        body: parseRequestInput(
+          s_PostBillingFeedbackOptionsIdRequestBody.optional(),
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_billing_feedback_option>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .postBillingFeedbackOptionsId(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(ctx, postBillingFeedbackOptionsIdResponseValidator),
+        )
+    },
+  )
+
+  const postBillingFeedbackOptionsIdDeactivateParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const postBillingFeedbackOptionsIdDeactivateResponseValidator =
+    responseValidationFactory([["200", s_billing_feedback_option]], s_error)
+
+  router.post(
+    "postBillingFeedbackOptionsIdDeactivate",
+    "/v1/billing/feedback_options/:id/deactivate",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          postBillingFeedbackOptionsIdDeactivateParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: undefined,
+        body: parseRequestInput(
+          s_PostBillingFeedbackOptionsIdDeactivateRequestBody.optional(),
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_billing_feedback_option>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .postBillingFeedbackOptionsIdDeactivate(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(
+            ctx,
+            postBillingFeedbackOptionsIdDeactivateResponseValidator,
+          ),
         )
     },
   )
@@ -25995,6 +27315,7 @@ export function createRouter(
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -26003,6 +27324,7 @@ export function createRouter(
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -37374,6 +38696,7 @@ export function createRouter(
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -37382,6 +38705,7 @@ export function createRouter(
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -37737,6 +39061,107 @@ export function createRouter(
         )
     },
   )
+
+  const getPaymentRecordsQuerySchema = z.object({
+    created_after: z.coerce.number().optional(),
+    created_before: z.coerce.number().optional(),
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    starting_after: z.string().max(5000).optional(),
+  })
+
+  const getPaymentRecordsResponseValidator = responseValidationFactory(
+    [
+      [
+        "200",
+        z.object({
+          data: z.array(z.lazy(() => s_payment_record)),
+          has_more: PermissiveBoolean,
+          object: z.literal("list"),
+          url: z.string().max(5000),
+        }),
+      ],
+    ],
+    s_error,
+  )
+
+  router.get("getPaymentRecords", "/v1/payment_records", async (ctx) => {
+    const input = {
+      params: undefined,
+      query: parseRequestInput(
+        getPaymentRecordsQuerySchema,
+        parseQueryParameters(ctx.querystring, [
+          {
+            name: "created_after",
+            explode: true,
+            style: "form",
+            schema: {type: "number"},
+          },
+          {
+            name: "created_before",
+            explode: true,
+            style: "form",
+            schema: {type: "number"},
+          },
+          {
+            name: "ending_before",
+            explode: true,
+            style: "form",
+            schema: {type: "string"},
+          },
+          {
+            name: "expand",
+            explode: true,
+            style: "deepObject",
+            schema: {type: "array", items: {type: "string"}},
+          },
+          {
+            name: "limit",
+            explode: true,
+            style: "form",
+            schema: {type: "number"},
+          },
+          {
+            name: "starting_after",
+            explode: true,
+            style: "form",
+            schema: {type: "string"},
+          },
+        ]),
+        RequestInputType.QueryString,
+      ),
+      body: undefined,
+      headers: undefined,
+    }
+
+    const responder = {
+      with200() {
+        return new KoaRuntimeResponse<{
+          data: t_payment_record[]
+          has_more: boolean
+          object: "list"
+          url: string
+        }>(200)
+      },
+      withDefault(status: StatusCode) {
+        return new KoaRuntimeResponse<t_error>(status)
+      },
+      withStatus(status: StatusCode) {
+        return new KoaRuntimeResponse(status)
+      },
+    }
+
+    await implementation
+      .getPaymentRecords(input, responder, ctx)
+      .catch(handleImplementationError)
+      .then(handleResponse(ctx, getPaymentRecordsResponseValidator))
+  })
 
   const postPaymentRecordsReportPaymentResponseValidator =
     responseValidationFactory([["200", s_payment_record]], s_error)
@@ -39209,6 +40634,293 @@ export function createRouter(
       .catch(handleImplementationError)
       .then(handleResponse(ctx, postPricesPriceResponseValidator))
   })
+
+  const getProductCatalogTrialOffersQuerySchema = z.object({
+    active: PermissiveBoolean.optional(),
+    created: z
+      .union([
+        z.object({
+          gt: z.coerce.number().optional(),
+          gte: z.coerce.number().optional(),
+          lt: z.coerce.number().optional(),
+          lte: z.coerce.number().optional(),
+        }),
+        z.coerce.number(),
+      ])
+      .optional(),
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    prices: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    starting_after: z.string().max(5000).optional(),
+  })
+
+  const getProductCatalogTrialOffersResponseValidator =
+    responseValidationFactory(
+      [
+        [
+          "200",
+          z.object({
+            data: z.array(z.lazy(() => s_product_catalog_trial_offer)),
+            has_more: PermissiveBoolean,
+            object: z.literal("list"),
+            url: z.string().max(5000),
+          }),
+        ],
+      ],
+      s_error,
+    )
+
+  router.get(
+    "getProductCatalogTrialOffers",
+    "/v1/product_catalog/trial_offers",
+    async (ctx) => {
+      const input = {
+        params: undefined,
+        query: parseRequestInput(
+          getProductCatalogTrialOffersQuerySchema,
+          parseQueryParameters(ctx.querystring, [
+            {
+              name: "active",
+              explode: true,
+              style: "form",
+              schema: {type: "boolean"},
+            },
+            {
+              name: "created",
+              explode: true,
+              style: "deepObject",
+              schema: {
+                type: "object",
+                properties: {
+                  gt: {type: "number"},
+                  gte: {type: "number"},
+                  lt: {type: "number"},
+                  lte: {type: "number"},
+                },
+              },
+            },
+            {
+              name: "ending_before",
+              explode: true,
+              style: "form",
+              schema: {type: "string"},
+            },
+            {
+              name: "expand",
+              explode: true,
+              style: "deepObject",
+              schema: {type: "array", items: {type: "string"}},
+            },
+            {
+              name: "limit",
+              explode: true,
+              style: "form",
+              schema: {type: "number"},
+            },
+            {
+              name: "prices",
+              explode: true,
+              style: "deepObject",
+              schema: {type: "array", items: {type: "string"}},
+            },
+            {
+              name: "starting_after",
+              explode: true,
+              style: "form",
+              schema: {type: "string"},
+            },
+          ]),
+          RequestInputType.QueryString,
+        ),
+        body: undefined,
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<{
+            data: t_product_catalog_trial_offer[]
+            has_more: boolean
+            object: "list"
+            url: string
+          }>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .getProductCatalogTrialOffers(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(ctx, getProductCatalogTrialOffersResponseValidator),
+        )
+    },
+  )
+
+  const postProductCatalogTrialOffersResponseValidator =
+    responseValidationFactory([["200", s_product_catalog_trial_offer]], s_error)
+
+  router.post(
+    "postProductCatalogTrialOffers",
+    "/v1/product_catalog/trial_offers",
+    async (ctx) => {
+      const input = {
+        params: undefined,
+        query: undefined,
+        body: parseRequestInput(
+          s_PostProductCatalogTrialOffersRequestBody,
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_product_catalog_trial_offer>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .postProductCatalogTrialOffers(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(ctx, postProductCatalogTrialOffersResponseValidator),
+        )
+    },
+  )
+
+  const getProductCatalogTrialOffersIdParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const getProductCatalogTrialOffersIdQuerySchema = z.object({
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+  })
+
+  const getProductCatalogTrialOffersIdResponseValidator =
+    responseValidationFactory([["200", s_product_catalog_trial_offer]], s_error)
+
+  router.get(
+    "getProductCatalogTrialOffersId",
+    "/v1/product_catalog/trial_offers/:id",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          getProductCatalogTrialOffersIdParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: parseRequestInput(
+          getProductCatalogTrialOffersIdQuerySchema,
+          parseQueryParameters(ctx.querystring, [
+            {
+              name: "expand",
+              explode: true,
+              style: "deepObject",
+              schema: {type: "array", items: {type: "string"}},
+            },
+          ]),
+          RequestInputType.QueryString,
+        ),
+        body: undefined,
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_product_catalog_trial_offer>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .getProductCatalogTrialOffersId(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(ctx, getProductCatalogTrialOffersIdResponseValidator),
+        )
+    },
+  )
+
+  const postProductCatalogTrialOffersIdParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const postProductCatalogTrialOffersIdResponseValidator =
+    responseValidationFactory([["200", s_product_catalog_trial_offer]], s_error)
+
+  router.post(
+    "postProductCatalogTrialOffersId",
+    "/v1/product_catalog/trial_offers/:id",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          postProductCatalogTrialOffersIdParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: undefined,
+        body: parseRequestInput(
+          s_PostProductCatalogTrialOffersIdRequestBody.optional(),
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_product_catalog_trial_offer>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .postProductCatalogTrialOffersId(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(ctx, postProductCatalogTrialOffersIdResponseValidator),
+        )
+    },
+  )
 
   const getProductsQuerySchema = z.object({
     active: PermissiveBoolean.optional(),
@@ -45367,6 +47079,56 @@ export function createRouter(
     },
   )
 
+  const postSubscriptionsSubscriptionPauseParamSchema = z.object({
+    subscription: z.string().max(5000),
+  })
+
+  const postSubscriptionsSubscriptionPauseResponseValidator =
+    responseValidationFactory([["200", s_subscription]], s_error)
+
+  router.post(
+    "postSubscriptionsSubscriptionPause",
+    "/v1/subscriptions/:subscription/pause",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          postSubscriptionsSubscriptionPauseParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: undefined,
+        body: parseRequestInput(
+          s_PostSubscriptionsSubscriptionPauseRequestBody.optional(),
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_subscription>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .postSubscriptionsSubscriptionPause(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(
+            ctx,
+            postSubscriptionsSubscriptionPauseResponseValidator,
+          ),
+        )
+    },
+  )
+
   const postSubscriptionsSubscriptionResumeParamSchema = z.object({
     subscription: z.string().max(5000),
   })
@@ -45682,6 +47444,198 @@ export function createRouter(
             getTaxCalculationsCalculationLineItemsResponseValidator,
           ),
         )
+    },
+  )
+
+  const getTaxLocationsQuerySchema = z.object({
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    starting_after: z.string().max(5000).optional(),
+    type: z.literal("performance"),
+  })
+
+  const getTaxLocationsResponseValidator = responseValidationFactory(
+    [
+      [
+        "200",
+        z.object({
+          data: z.array(s_tax_location),
+          has_more: PermissiveBoolean,
+          object: z.literal("list"),
+          url: z.string().max(5000).regex(new RegExp("^/v1/tax/locations")),
+        }),
+      ],
+    ],
+    s_error,
+  )
+
+  router.get("getTaxLocations", "/v1/tax/locations", async (ctx) => {
+    const input = {
+      params: undefined,
+      query: parseRequestInput(
+        getTaxLocationsQuerySchema,
+        parseQueryParameters(ctx.querystring, [
+          {
+            name: "ending_before",
+            explode: true,
+            style: "form",
+            schema: {type: "string"},
+          },
+          {
+            name: "expand",
+            explode: true,
+            style: "deepObject",
+            schema: {type: "array", items: {type: "string"}},
+          },
+          {
+            name: "limit",
+            explode: true,
+            style: "form",
+            schema: {type: "number"},
+          },
+          {
+            name: "starting_after",
+            explode: true,
+            style: "form",
+            schema: {type: "string"},
+          },
+          {
+            name: "type",
+            explode: true,
+            style: "form",
+            schema: {type: "string"},
+          },
+        ]),
+        RequestInputType.QueryString,
+      ),
+      body: undefined,
+      headers: undefined,
+    }
+
+    const responder = {
+      with200() {
+        return new KoaRuntimeResponse<{
+          data: t_tax_location[]
+          has_more: boolean
+          object: "list"
+          url: string
+        }>(200)
+      },
+      withDefault(status: StatusCode) {
+        return new KoaRuntimeResponse<t_error>(status)
+      },
+      withStatus(status: StatusCode) {
+        return new KoaRuntimeResponse(status)
+      },
+    }
+
+    await implementation
+      .getTaxLocations(input, responder, ctx)
+      .catch(handleImplementationError)
+      .then(handleResponse(ctx, getTaxLocationsResponseValidator))
+  })
+
+  const postTaxLocationsResponseValidator = responseValidationFactory(
+    [["200", s_tax_location]],
+    s_error,
+  )
+
+  router.post("postTaxLocations", "/v1/tax/locations", async (ctx) => {
+    const input = {
+      params: undefined,
+      query: undefined,
+      body: parseRequestInput(
+        s_PostTaxLocationsRequestBody,
+        Reflect.get(ctx.request, "body"),
+        RequestInputType.RequestBody,
+      ),
+      headers: undefined,
+    }
+
+    const responder = {
+      with200() {
+        return new KoaRuntimeResponse<t_tax_location>(200)
+      },
+      withDefault(status: StatusCode) {
+        return new KoaRuntimeResponse<t_error>(status)
+      },
+      withStatus(status: StatusCode) {
+        return new KoaRuntimeResponse(status)
+      },
+    }
+
+    await implementation
+      .postTaxLocations(input, responder, ctx)
+      .catch(handleImplementationError)
+      .then(handleResponse(ctx, postTaxLocationsResponseValidator))
+  })
+
+  const getTaxLocationsLocationParamSchema = z.object({
+    location: z.string().max(5000),
+  })
+
+  const getTaxLocationsLocationQuerySchema = z.object({
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+  })
+
+  const getTaxLocationsLocationResponseValidator = responseValidationFactory(
+    [["200", s_tax_location]],
+    s_error,
+  )
+
+  router.get(
+    "getTaxLocationsLocation",
+    "/v1/tax/locations/:location",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          getTaxLocationsLocationParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: parseRequestInput(
+          getTaxLocationsLocationQuerySchema,
+          parseQueryParameters(ctx.querystring, [
+            {
+              name: "expand",
+              explode: true,
+              style: "deepObject",
+              schema: {type: "array", items: {type: "string"}},
+            },
+          ]),
+          RequestInputType.QueryString,
+        ),
+        body: undefined,
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_tax_location>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .getTaxLocationsLocation(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(handleResponse(ctx, getTaxLocationsLocationResponseValidator))
     },
   )
 
@@ -47947,7 +49901,15 @@ export function createRouter(
   })
 
   const postTerminalReadersReaderCancelActionResponseValidator =
-    responseValidationFactory([["200", s_terminal_reader]], s_error)
+    responseValidationFactory(
+      [
+        [
+          "200",
+          z.union([z.lazy(() => s_terminal_reader), s_deleted_terminal_reader]),
+        ],
+      ],
+      s_error,
+    )
 
   router.post(
     "postTerminalReadersReaderCancelAction",
@@ -47970,7 +49932,9 @@ export function createRouter(
 
       const responder = {
         with200() {
-          return new KoaRuntimeResponse<t_terminal_reader>(200)
+          return new KoaRuntimeResponse<
+            t_terminal_reader | t_deleted_terminal_reader
+          >(200)
         },
         withDefault(status: StatusCode) {
           return new KoaRuntimeResponse<t_error>(status)
@@ -50640,6 +52604,367 @@ export function createRouter(
           handleResponse(
             ctx,
             postTestHelpersTreasuryReceivedDebitsResponseValidator,
+          ),
+        )
+    },
+  )
+
+  const getThreeDSecureAuthenticationsQuerySchema = z.object({
+    created: z
+      .union([
+        z.object({
+          gt: z.coerce.number().optional(),
+          gte: z.coerce.number().optional(),
+          lt: z.coerce.number().optional(),
+          lte: z.coerce.number().optional(),
+        }),
+        z.coerce.number(),
+      ])
+      .optional(),
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    starting_after: z.string().max(5000).optional(),
+    status: z
+      .enum([
+        "canceled",
+        "error",
+        "failed",
+        "requires_challenge",
+        "requires_submission",
+        "succeeded",
+      ])
+      .optional(),
+  })
+
+  const getThreeDSecureAuthenticationsResponseValidator =
+    responseValidationFactory(
+      [
+        [
+          "200",
+          z.object({
+            data: z.array(z.lazy(() => s_three_d_secure_authentication)),
+            has_more: PermissiveBoolean,
+            object: z.literal("list"),
+            url: z
+              .string()
+              .max(5000)
+              .regex(new RegExp("^/v1/three_d_secure/authentications")),
+          }),
+        ],
+      ],
+      s_error,
+    )
+
+  router.get(
+    "getThreeDSecureAuthentications",
+    "/v1/three_d_secure/authentications",
+    async (ctx) => {
+      const input = {
+        params: undefined,
+        query: parseRequestInput(
+          getThreeDSecureAuthenticationsQuerySchema,
+          parseQueryParameters(ctx.querystring, [
+            {
+              name: "created",
+              explode: true,
+              style: "deepObject",
+              schema: {
+                type: "object",
+                properties: {
+                  gt: {type: "number"},
+                  gte: {type: "number"},
+                  lt: {type: "number"},
+                  lte: {type: "number"},
+                },
+              },
+            },
+            {
+              name: "ending_before",
+              explode: true,
+              style: "form",
+              schema: {type: "string"},
+            },
+            {
+              name: "expand",
+              explode: true,
+              style: "deepObject",
+              schema: {type: "array", items: {type: "string"}},
+            },
+            {
+              name: "limit",
+              explode: true,
+              style: "form",
+              schema: {type: "number"},
+            },
+            {
+              name: "starting_after",
+              explode: true,
+              style: "form",
+              schema: {type: "string"},
+            },
+            {
+              name: "status",
+              explode: true,
+              style: "form",
+              schema: {type: "string"},
+            },
+          ]),
+          RequestInputType.QueryString,
+        ),
+        body: undefined,
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<{
+            data: t_three_d_secure_authentication[]
+            has_more: boolean
+            object: "list"
+            url: string
+          }>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .getThreeDSecureAuthentications(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(ctx, getThreeDSecureAuthenticationsResponseValidator),
+        )
+    },
+  )
+
+  const postThreeDSecureAuthenticationsResponseValidator =
+    responseValidationFactory(
+      [["200", s_three_d_secure_authentication]],
+      s_error,
+    )
+
+  router.post(
+    "postThreeDSecureAuthentications",
+    "/v1/three_d_secure/authentications",
+    async (ctx) => {
+      const input = {
+        params: undefined,
+        query: undefined,
+        body: parseRequestInput(
+          s_PostThreeDSecureAuthenticationsRequestBody,
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_three_d_secure_authentication>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .postThreeDSecureAuthentications(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(ctx, postThreeDSecureAuthenticationsResponseValidator),
+        )
+    },
+  )
+
+  const getThreeDSecureAuthenticationsAuthenticationParamSchema = z.object({
+    authentication: z.string().max(5000),
+  })
+
+  const getThreeDSecureAuthenticationsAuthenticationQuerySchema = z.object({
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+  })
+
+  const getThreeDSecureAuthenticationsAuthenticationResponseValidator =
+    responseValidationFactory(
+      [["200", s_three_d_secure_authentication]],
+      s_error,
+    )
+
+  router.get(
+    "getThreeDSecureAuthenticationsAuthentication",
+    "/v1/three_d_secure/authentications/:authentication",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          getThreeDSecureAuthenticationsAuthenticationParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: parseRequestInput(
+          getThreeDSecureAuthenticationsAuthenticationQuerySchema,
+          parseQueryParameters(ctx.querystring, [
+            {
+              name: "expand",
+              explode: true,
+              style: "deepObject",
+              schema: {type: "array", items: {type: "string"}},
+            },
+          ]),
+          RequestInputType.QueryString,
+        ),
+        body: undefined,
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_three_d_secure_authentication>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .getThreeDSecureAuthenticationsAuthentication(input, responder, ctx)
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(
+            ctx,
+            getThreeDSecureAuthenticationsAuthenticationResponseValidator,
+          ),
+        )
+    },
+  )
+
+  const postThreeDSecureAuthenticationsAuthenticationCancelParamSchema =
+    z.object({authentication: z.string().max(5000)})
+
+  const postThreeDSecureAuthenticationsAuthenticationCancelResponseValidator =
+    responseValidationFactory(
+      [["200", s_three_d_secure_authentication]],
+      s_error,
+    )
+
+  router.post(
+    "postThreeDSecureAuthenticationsAuthenticationCancel",
+    "/v1/three_d_secure/authentications/:authentication/cancel",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          postThreeDSecureAuthenticationsAuthenticationCancelParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: undefined,
+        body: parseRequestInput(
+          s_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody.optional(),
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_three_d_secure_authentication>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .postThreeDSecureAuthenticationsAuthenticationCancel(
+          input,
+          responder,
+          ctx,
+        )
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(
+            ctx,
+            postThreeDSecureAuthenticationsAuthenticationCancelResponseValidator,
+          ),
+        )
+    },
+  )
+
+  const postThreeDSecureAuthenticationsAuthenticationSubmitParamSchema =
+    z.object({authentication: z.string().max(5000)})
+
+  const postThreeDSecureAuthenticationsAuthenticationSubmitResponseValidator =
+    responseValidationFactory(
+      [["200", s_three_d_secure_authentication]],
+      s_error,
+    )
+
+  router.post(
+    "postThreeDSecureAuthenticationsAuthenticationSubmit",
+    "/v1/three_d_secure/authentications/:authentication/submit",
+    async (ctx) => {
+      const input = {
+        params: parseRequestInput(
+          postThreeDSecureAuthenticationsAuthenticationSubmitParamSchema,
+          ctx.params,
+          RequestInputType.RouteParam,
+        ),
+        query: undefined,
+        body: parseRequestInput(
+          s_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody.optional(),
+          Reflect.get(ctx.request, "body"),
+          RequestInputType.RequestBody,
+        ),
+        headers: undefined,
+      }
+
+      const responder = {
+        with200() {
+          return new KoaRuntimeResponse<t_three_d_secure_authentication>(200)
+        },
+        withDefault(status: StatusCode) {
+          return new KoaRuntimeResponse<t_error>(status)
+        },
+        withStatus(status: StatusCode) {
+          return new KoaRuntimeResponse(status)
+        },
+      }
+
+      await implementation
+        .postThreeDSecureAuthenticationsAuthenticationSubmit(
+          input,
+          responder,
+          ctx,
+        )
+        .catch(handleImplementationError)
+        .then(
+          handleResponse(
+            ctx,
+            postThreeDSecureAuthenticationsAuthenticationSubmitResponseValidator,
           ),
         )
     },

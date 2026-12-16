@@ -11,6 +11,7 @@ import type {
   t_account_session,
   t_apple_pay_domain,
   t_application_fee,
+  t_apps_install,
   t_apps_secret,
   t_balance,
   t_balance_settings,
@@ -20,6 +21,7 @@ import type {
   t_billing_credit_balance_summary,
   t_billing_credit_balance_transaction,
   t_billing_credit_grant,
+  t_billing_feedback_option,
   t_billing_meter,
   t_billing_meter_event,
   t_billing_meter_event_adjustment,
@@ -116,6 +118,7 @@ import type {
   t_plan,
   t_price,
   t_product,
+  t_product_catalog_trial_offer,
   t_product_feature,
   t_promotion_code,
   t_quote,
@@ -143,6 +146,7 @@ import type {
   t_tax_calculation_line_item,
   t_tax_code,
   t_tax_id,
+  t_tax_location,
   t_tax_rate,
   t_tax_registration,
   t_tax_settings,
@@ -155,6 +159,7 @@ import type {
   t_terminal_reader,
   t_terminal_refund,
   t_test_helpers_test_clock,
+  t_three_d_secure_authentication,
   t_token,
   t_topup,
   t_transfer,
@@ -1286,6 +1291,28 @@ export class StripeApiService {
     )
   }
 
+  postAccountsAccountUnreject(p: {
+    account: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_account> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/v1/accounts/${p["account"]}/unreject`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   getApplePayDomains(
     p: {
       domainName?: string
@@ -1646,6 +1673,187 @@ export class StripeApiService {
     return this.httpClient.request<any>(
       "POST",
       this.config.basePath + `/v1/application_fees/${p["id"]}/refunds`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  getAppsInstalls(
+    p: {
+      account?: string
+      app?: string
+      approvalRequired?: boolean
+      channel?:
+        | "private_live"
+        | "private_test"
+        | "public"
+        | "testing"
+        | UnknownEnumStringValue
+      created?:
+        | {
+            gt?: number
+            gte?: number
+            lt?: number
+            lte?: number
+          }
+        | number
+      createdBy?: string
+      endingBefore?: string
+      expand?: string[]
+      limit?: number
+      startingAfter?: string
+      status?:
+        | "install_failed"
+        | "installed"
+        | "installing"
+        | "uninstall_failed"
+        | "uninstalling"
+        | UnknownEnumStringValue
+      requestBody?: never
+    } = {},
+  ): Observable<
+    | (HttpResponse<{
+        data: t_apps_install[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query(
+      {
+        account: p["account"],
+        app: p["app"],
+        approval_required: p["approvalRequired"],
+        channel: p["channel"],
+        created: p["created"],
+        created_by: p["createdBy"],
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        starting_after: p["startingAfter"],
+        status: p["status"],
+      },
+      {
+        created: {
+          style: "deepObject",
+          explode: true,
+        },
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/v1/apps/installs`,
+      {
+        params,
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postAppsInstalls(p: {
+    requestBody: never
+  }): Observable<
+    | (HttpResponse<t_apps_install> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/v1/apps/installs`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  getAppsInstallsId(p: {
+    expand?: string[]
+    id: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_apps_install> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query(
+      {expand: p["expand"]},
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/v1/apps/installs/${p["id"]}`,
+      {
+        params,
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postAppsInstallsId(p: {
+    id: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_apps_install> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/v1/apps/installs/${p["id"]}`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postAppsInstallsIdUninstall(p: {
+    id: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_apps_install> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/v1/apps/installs/${p["id"]}/uninstall`,
       {
         headers,
         // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
@@ -2554,6 +2762,154 @@ export class StripeApiService {
     return this.httpClient.request<any>(
       "POST",
       this.config.basePath + `/v1/billing/credit_grants/${p["id"]}/void`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  getBillingFeedbackOptions(
+    p: {
+      endingBefore?: string
+      expand?: string[]
+      limit?: number
+      startingAfter?: string
+      status?: "active" | "inactive" | UnknownEnumStringValue
+      requestBody?: never
+    } = {},
+  ): Observable<
+    | (HttpResponse<{
+        data: t_billing_feedback_option[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query(
+      {
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        starting_after: p["startingAfter"],
+        status: p["status"],
+      },
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/v1/billing/feedback_options`,
+      {
+        params,
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postBillingFeedbackOptions(p: {
+    requestBody: never
+  }): Observable<
+    | (HttpResponse<t_billing_feedback_option> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/v1/billing/feedback_options`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  getBillingFeedbackOptionsId(p: {
+    expand?: string[]
+    id: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_billing_feedback_option> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query(
+      {expand: p["expand"]},
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/v1/billing/feedback_options/${p["id"]}`,
+      {
+        params,
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postBillingFeedbackOptionsId(p: {
+    id: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_billing_feedback_option> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/v1/billing/feedback_options/${p["id"]}`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postBillingFeedbackOptionsIdDeactivate(p: {
+    id: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_billing_feedback_option> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/v1/billing/feedback_options/${p["id"]}/deactivate`,
       {
         headers,
         // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
@@ -5620,6 +5976,7 @@ export class StripeApiService {
       | "payco"
       | "paynow"
       | "paypal"
+      | "paypay"
       | "payto"
       | "pix"
       | "promptpay"
@@ -5628,6 +5985,7 @@ export class StripeApiService {
       | "satispay"
       | "scalapay"
       | "sepa_debit"
+      | "sequra"
       | "sofort"
       | "sunbit"
       | "swish"
@@ -11224,6 +11582,7 @@ export class StripeApiService {
         | "payco"
         | "paynow"
         | "paypal"
+        | "paypay"
         | "payto"
         | "pix"
         | "promptpay"
@@ -11232,6 +11591,7 @@ export class StripeApiService {
         | "satispay"
         | "scalapay"
         | "sepa_debit"
+        | "sequra"
         | "sofort"
         | "sunbit"
         | "swish"
@@ -11398,6 +11758,57 @@ export class StripeApiService {
       "POST",
       this.config.basePath + `/v1/payment_methods/${p["paymentMethod"]}/detach`,
       {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  getPaymentRecords(
+    p: {
+      createdAfter?: number
+      createdBefore?: number
+      endingBefore?: string
+      expand?: string[]
+      limit?: number
+      startingAfter?: string
+      requestBody?: never
+    } = {},
+  ): Observable<
+    | (HttpResponse<{
+        data: t_payment_record[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query(
+      {
+        created_after: p["createdAfter"],
+        created_before: p["createdBefore"],
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        starting_after: p["startingAfter"],
+      },
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/v1/payment_records`,
+      {
+        params,
         headers,
         // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
         observe: "response",
@@ -12154,6 +12565,150 @@ export class StripeApiService {
     return this.httpClient.request<any>(
       "POST",
       this.config.basePath + `/v1/prices/${p["price"]}`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  getProductCatalogTrialOffers(
+    p: {
+      active?: boolean
+      created?:
+        | {
+            gt?: number
+            gte?: number
+            lt?: number
+            lte?: number
+          }
+        | number
+      endingBefore?: string
+      expand?: string[]
+      limit?: number
+      prices?: string[]
+      startingAfter?: string
+      requestBody?: never
+    } = {},
+  ): Observable<
+    | (HttpResponse<{
+        data: t_product_catalog_trial_offer[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query(
+      {
+        active: p["active"],
+        created: p["created"],
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        prices: p["prices"],
+        starting_after: p["startingAfter"],
+      },
+      {
+        created: {
+          style: "deepObject",
+          explode: true,
+        },
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+        prices: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/v1/product_catalog/trial_offers`,
+      {
+        params,
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postProductCatalogTrialOffers(p: {
+    requestBody: never
+  }): Observable<
+    | (HttpResponse<t_product_catalog_trial_offer> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/v1/product_catalog/trial_offers`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  getProductCatalogTrialOffersId(p: {
+    expand?: string[]
+    id: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_product_catalog_trial_offer> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query(
+      {expand: p["expand"]},
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/v1/product_catalog/trial_offers/${p["id"]}`,
+      {
+        params,
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postProductCatalogTrialOffersId(p: {
+    id: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_product_catalog_trial_offer> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/v1/product_catalog/trial_offers/${p["id"]}`,
       {
         headers,
         // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
@@ -15276,6 +15831,28 @@ export class StripeApiService {
     )
   }
 
+  postSubscriptionsSubscriptionPause(p: {
+    subscription: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_subscription> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/v1/subscriptions/${p["subscription"]}/pause`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   postSubscriptionsSubscriptionResume(p: {
     subscription: string
     requestBody?: never
@@ -15422,6 +15999,111 @@ export class StripeApiService {
       "GET",
       this.config.basePath +
         `/v1/tax/calculations/${p["calculation"]}/line_items`,
+      {
+        params,
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  getTaxLocations(p: {
+    endingBefore?: string
+    expand?: string[]
+    limit?: number
+    startingAfter?: string
+    type: "performance"
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<{
+        data: t_tax_location[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query(
+      {
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        starting_after: p["startingAfter"],
+        type: p["type"],
+      },
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+        type: {
+          style: "form",
+          explode: true,
+        },
+      },
+    )
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/v1/tax/locations`,
+      {
+        params,
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postTaxLocations(p: {
+    requestBody: never
+  }): Observable<
+    | (HttpResponse<t_tax_location> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/v1/tax/locations`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  getTaxLocationsLocation(p: {
+    expand?: string[]
+    location: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_tax_location> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query(
+      {expand: p["expand"]},
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/v1/tax/locations/${p["location"]}`,
       {
         params,
         headers,
@@ -16621,7 +17303,9 @@ export class StripeApiService {
     reader: string
     requestBody?: never
   }): Observable<
-    | (HttpResponse<t_terminal_reader> & {status: 200})
+    | (HttpResponse<t_terminal_reader | t_deleted_terminal_reader> & {
+        status: 200
+      })
     | (HttpResponse<t_error> & {status: StatusCode})
     | HttpResponse<unknown>
   > {
@@ -17843,6 +18527,176 @@ export class StripeApiService {
     return this.httpClient.request<any>(
       "POST",
       this.config.basePath + `/v1/test_helpers/treasury/received_debits`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  getThreeDSecureAuthentications(
+    p: {
+      created?:
+        | {
+            gt?: number
+            gte?: number
+            lt?: number
+            lte?: number
+          }
+        | number
+      endingBefore?: string
+      expand?: string[]
+      limit?: number
+      startingAfter?: string
+      status?:
+        | "canceled"
+        | "error"
+        | "failed"
+        | "requires_challenge"
+        | "requires_submission"
+        | "succeeded"
+        | UnknownEnumStringValue
+      requestBody?: never
+    } = {},
+  ): Observable<
+    | (HttpResponse<{
+        data: t_three_d_secure_authentication[]
+        has_more: boolean
+        object: "list"
+        url: string
+      }> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query(
+      {
+        created: p["created"],
+        ending_before: p["endingBefore"],
+        expand: p["expand"],
+        limit: p["limit"],
+        starting_after: p["startingAfter"],
+        status: p["status"],
+      },
+      {
+        created: {
+          style: "deepObject",
+          explode: true,
+        },
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/v1/three_d_secure/authentications`,
+      {
+        params,
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postThreeDSecureAuthentications(p: {
+    requestBody: never
+  }): Observable<
+    | (HttpResponse<t_three_d_secure_authentication> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/v1/three_d_secure/authentications`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  getThreeDSecureAuthenticationsAuthentication(p: {
+    authentication: string
+    expand?: string[]
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_three_d_secure_authentication> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query(
+      {expand: p["expand"]},
+      {
+        expand: {
+          style: "deepObject",
+          explode: true,
+        },
+      },
+    )
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/v1/three_d_secure/authentications/${p["authentication"]}`,
+      {
+        params,
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postThreeDSecureAuthenticationsAuthenticationCancel(p: {
+    authentication: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_three_d_secure_authentication> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/v1/three_d_secure/authentications/${p["authentication"]}/cancel`,
+      {
+        headers,
+        // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  postThreeDSecureAuthenticationsAuthenticationSubmit(p: {
+    authentication: string
+    requestBody?: never
+  }): Observable<
+    | (HttpResponse<t_three_d_secure_authentication> & {status: 200})
+    | (HttpResponse<t_error> & {status: StatusCode})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/v1/three_d_secure/authentications/${p["authentication"]}/submit`,
       {
         headers,
         // todo: request bodies with content-type 'application/x-www-form-urlencoded' not yet supported,

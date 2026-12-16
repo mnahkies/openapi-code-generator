@@ -10,10 +10,12 @@ import type {
   t_ActionsAddCustomLabelsToSelfHostedRunnerForRepoRequestBody,
   t_ActionsCreateEnvironmentVariableRequestBody,
   t_ActionsCreateHostedRunnerForOrgRequestBody,
+  t_ActionsCreateOrgActionsPolicyRequestBody,
   t_ActionsCreateOrgVariableRequestBody,
   t_ActionsCreateOrUpdateEnvironmentSecretRequestBody,
   t_ActionsCreateOrUpdateOrgSecretRequestBody,
   t_ActionsCreateOrUpdateRepoSecretRequestBody,
+  t_ActionsCreateRepoActionsPolicyRequestBody,
   t_ActionsCreateRepoVariableRequestBody,
   t_ActionsCreateSelfHostedRunnerGroupForOrgRequestBody,
   t_ActionsCreateWorkflowDispatchRequestBody,
@@ -37,13 +39,22 @@ import type {
   t_ActionsSetSelfHostedRunnersPermissionsOrganizationRequestBody,
   t_ActionsUpdateEnvironmentVariableRequestBody,
   t_ActionsUpdateHostedRunnerForOrgRequestBody,
+  t_ActionsUpdateOrgActionsPolicyRequestBody,
   t_ActionsUpdateOrgVariableRequestBody,
+  t_ActionsUpdateRepoActionsPolicyRequestBody,
   t_ActionsUpdateRepoVariableRequestBody,
   t_ActionsUpdateSelfHostedRunnerGroupForOrgRequestBody,
   t_ActivityMarkNotificationsAsReadRequestBody,
   t_ActivityMarkRepoNotificationsAsReadRequestBody,
   t_ActivitySetRepoSubscriptionRequestBody,
   t_ActivitySetThreadSubscriptionRequestBody,
+  t_AgentAutomationsAttachAutomationTagRequestBody,
+  t_AgentAutomationsCreateRepoAutomationRequestBody,
+  t_AgentAutomationsCreateRepoAutomationTagRequestBody,
+  t_AgentAutomationsCreateRepoAutomationTaskRequestBody,
+  t_AgentAutomationsEditRepoAutomationRequestBody,
+  t_AgentAutomationsUpdateRepoAutomationTagRequestBody,
+  t_AgentMergePutAgentMergeEnrollmentRequestBody,
   t_AgentsCreateOrgVariableRequestBody,
   t_AgentsCreateOrUpdateOrgSecretRequestBody,
   t_AgentsCreateOrUpdateRepoSecretRequestBody,
@@ -82,6 +93,7 @@ import type {
   t_actions_hosted_runner_limits,
   t_actions_hosted_runner_machine_spec,
   t_actions_organization_permissions,
+  t_actions_policy,
   t_actions_public_key,
   t_actions_repository_permissions,
   t_actions_secret,
@@ -124,6 +136,7 @@ import type {
   t_ChecksCreateSuiteRequestBody,
   t_ChecksSetSuitesPreferencesRequestBody,
   t_ChecksUpdateRequestBody,
+  t_CodeScanningCreateAgenticAutofixRequestBody,
   t_CodeScanningCreateVariantAnalysisRequestBody,
   t_CodeScanningUpdateAlertRequestBody,
   t_CodeScanningUploadSarifRequestBody,
@@ -158,7 +171,11 @@ import type {
   t_CopilotSetCopilotCodingAgentPermissionsOrganizationRequestBody,
   t_CopilotSetCopilotCodingAgentSelectedRepositoriesForOrganizationRequestBody,
   t_CopilotSetCopilotContentExclusionForOrganizationRequestBody,
+  t_CopilotSetCopilotTeamCustomizationsRequestBody,
+  t_CopilotSetEnterpriseCodeReviewPolicyRequestBody,
   t_CopilotSetEnterpriseCodingAgentPolicyRequestBody,
+  t_CopilotSetOrganizationCodeReviewPolicyRequestBody,
+  t_CopilotSetOrganizationCodeReviewRunnerRequestBody,
   t_CopilotSpacesAddCollaboratorForOrgRequestBody,
   t_CopilotSpacesAddCollaboratorForUserRequestBody,
   t_CopilotSpacesCreateForOrgRequestBody,
@@ -171,6 +188,8 @@ import type {
   t_CopilotSpacesUpdateForUserRequestBody,
   t_CopilotSpacesUpdateResourceForOrgRequestBody,
   t_CopilotSpacesUpdateResourceForUserRequestBody,
+  t_CopilotUpdateOrganizationCodeReviewSettingsRequestBody,
+  t_CopilotUpdateRepositoryCodeReviewSettingsRequestBody,
   t_CredentialsRevokeRequestBody,
   t_campaign_state,
   t_campaign_summary,
@@ -180,10 +199,6 @@ import type {
   t_check_run,
   t_check_suite,
   t_check_suite_preference,
-  t_classroom,
-  t_classroom_accepted_assignment,
-  t_classroom_assignment,
-  t_classroom_assignment_grade,
   t_clone_traffic,
   t_code_frequency_stat,
   t_code_of_conduct,
@@ -191,6 +206,10 @@ import type {
   t_code_quality_setup,
   t_code_quality_setup_update,
   t_code_quality_setup_update_response,
+  t_code_scanning_ai_scan_enablement,
+  t_code_scanning_ai_scan_enablement_update,
+  t_code_scanning_ai_scan_org_enablement_update,
+  t_code_scanning_ai_scan_org_settings,
   t_code_scanning_alert,
   t_code_scanning_alert_instance_list,
   t_code_scanning_alert_items,
@@ -246,6 +265,8 @@ import type {
   t_content_traffic,
   t_contributor,
   t_contributor_activity,
+  t_copilot_code_review_request,
+  t_copilot_code_review_request_denied,
   t_copilot_organization_content_exclusion_details,
   t_copilot_organization_details,
   t_copilot_seat_details,
@@ -264,15 +285,20 @@ import type {
   t_DependabotSetRepositoryAccessDefaultLevelForEnterpriseRequestBody,
   t_DependabotSetRepositoryAccessDefaultLevelRequestBody,
   t_DependabotSetSelectedReposForOrgSecretRequestBody,
+  t_DependabotTriggerVersionUpdateRequestBody,
   t_DependabotUpdateAlertRequestBody,
   t_DependabotUpdateRepositoryAccessForEnterpriseRequestBody,
   t_DependabotUpdateRepositoryAccessForOrgRequestBody,
   t_delete_budget,
   t_dependabot_alert,
   t_dependabot_alert_with_repository,
+  t_dependabot_multi_ecosystem_group_update,
   t_dependabot_public_key,
   t_dependabot_repository_access_details,
+  t_dependabot_runner_settings,
+  t_dependabot_runner_settings_update,
   t_dependabot_secret,
+  t_dependabot_update_job,
   t_dependency_graph_diff,
   t_dependency_graph_spdx_sbom,
   t_deploy_key,
@@ -283,18 +309,13 @@ import type {
   t_deployment_protection_rule,
   t_deployment_status,
   t_diff_entry,
-  t_EnterpriseTeamMembershipsBulkAddRequestBody,
-  t_EnterpriseTeamMembershipsBulkRemoveRequestBody,
-  t_EnterpriseTeamOrganizationsBulkAddRequestBody,
-  t_EnterpriseTeamOrganizationsBulkRemoveRequestBody,
-  t_EnterpriseTeamsCreateRequestBody,
-  t_EnterpriseTeamsUpdateRequestBody,
   t_email,
   t_empty_object,
-  t_enterprise_team,
+  t_enterprise_copilot_code_review_policy,
   t_environment,
   t_environment_approvals,
   t_event,
+  t_external_property,
   t_feed,
   t_file_commit,
   t_full_repository,
@@ -326,13 +347,16 @@ import type {
   t_hook_delivery,
   t_hook_delivery_item,
   t_hovercard,
+  t_InteractionsUpdatePullRequestCreationCapForOrgRequestBody,
   t_InteractionsUpdatePullRequestCreationCapForRepoRequestBody,
   t_IssuesAddAssigneesRequestBody,
   t_IssuesAddBlockedByDependencyRequestBody,
   t_IssuesAddIssueFieldValuesRequestBody,
   t_IssuesAddLabelsRequestBody,
+  t_IssuesAddRelatesToRequestBody,
   t_IssuesAddSubIssueRequestBody,
   t_IssuesCreateCommentRequestBody,
+  t_IssuesCreateIssueArtifactRequestBody,
   t_IssuesCreateLabelRequestBody,
   t_IssuesCreateMilestoneRequestBody,
   t_IssuesCreateRequestBody,
@@ -343,6 +367,7 @@ import type {
   t_IssuesSetIssueFieldValuesRequestBody,
   t_IssuesSetLabelsRequestBody,
   t_IssuesUpdateCommentRequestBody,
+  t_IssuesUpdateIssueArtifactRequestBody,
   t_IssuesUpdateLabelRequestBody,
   t_IssuesUpdateMilestoneRequestBody,
   t_IssuesUpdateRequestBody,
@@ -356,6 +381,7 @@ import type {
   t_interaction_limit_pull_request_bypass_list,
   t_interaction_limit_response,
   t_issue,
+  t_issue_artifact,
   t_issue_comment,
   t_issue_event,
   t_issue_event_for_issue,
@@ -364,6 +390,7 @@ import type {
   t_issue_search_result_item,
   t_issue_suggestion,
   t_issue_type,
+  t_issue_type_request,
   t_job,
   t_key,
   t_key_simple,
@@ -392,12 +419,16 @@ import type {
   t_OrgsConvertMemberToOutsideCollaboratorRequestBody,
   t_OrgsCreateArtifactDeploymentRecordRequestBody,
   t_OrgsCreateArtifactStorageRecordRequestBody,
+  t_OrgsCreateClusterDeploymentRecordsJobRequestBody,
   t_OrgsCreateInvitationRequestBody,
   t_OrgsCreateWebhookRequestBody,
   t_OrgsCustomPropertiesForReposCreateOrUpdateOrganizationDefinitionsRequestBody,
   t_OrgsCustomPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody,
   t_OrgsDeleteAttestationsBulkRequestBody,
   t_OrgsEnableOrDisableSecurityProductOnAllOrgReposRequestBody,
+  t_OrgsExternalPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody,
+  t_OrgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationPropertyRequestBody,
+  t_OrgsExternalPropertiesForReposRegisterOrganizationAppInstallationRequestBody,
   t_OrgsListAttestationsBulkRequestBody,
   t_OrgsReviewPatGrantRequestRequestBody,
   t_OrgsReviewPatGrantRequestsInBulkRequestBody,
@@ -422,9 +453,12 @@ import type {
   t_org_repo_custom_property_values,
   t_organization_actions_secret,
   t_organization_actions_variable,
+  t_organization_copilot_code_review_policy,
+  t_organization_copilot_code_review_runner,
+  t_organization_copilot_code_review_settings,
   t_organization_create_issue_field,
-  t_organization_create_issue_type,
   t_organization_dependabot_secret,
+  t_organization_external_property_installation,
   t_organization_full,
   t_organization_invitation,
   t_organization_programmatic_access_grant,
@@ -433,7 +467,6 @@ import type {
   t_organization_secret_scanning_alert,
   t_organization_simple,
   t_organization_update_issue_field,
-  t_organization_update_issue_type,
   t_PrivateRegistriesCreateOrgPrivateRegistryRequestBody,
   t_PrivateRegistriesUpdateOrgPrivateRegistryRequestBody,
   t_ProjectsAddFieldForOrgRequestBody,
@@ -446,16 +479,23 @@ import type {
   t_ProjectsCreateViewForUserRequestBody,
   t_ProjectsUpdateItemForOrgRequestBody,
   t_ProjectsUpdateItemForUserRequestBody,
+  t_PullRequestStacksAddRequestBody,
+  t_PullRequestStacksCreateRequestBody,
+  t_PullsCreateOrUpdatePullRequestArtifactRequestBody,
   t_PullsCreateReplyForReviewCommentRequestBody,
   t_PullsCreateRequestBody,
   t_PullsCreateReviewCommentRequestBody,
   t_PullsCreateReviewRequestBody,
   t_PullsDismissReviewRequestBody,
+  t_PullsMergeAsyncRequestBody,
   t_PullsMergeRequestBody,
   t_PullsRemoveRequestedReviewersRequestBody,
+  t_PullsRequestCopilotCodeReviewRequestBody,
   t_PullsRequestReviewersRequestBody,
+  t_PullsRerequestReviewersRequestBody,
   t_PullsSubmitReviewRequestBody,
   t_PullsUpdateBranchRequestBody,
+  t_PullsUpdatePullRequestArtifactRequestBody,
   t_PullsUpdateRequestBody,
   t_PullsUpdateReviewCommentRequestBody,
   t_PullsUpdateReviewRequestBody,
@@ -469,6 +509,7 @@ import type {
   t_pages_health_check,
   t_participation_stats,
   t_pending_deployment,
+  t_planning_status,
   t_porter_author,
   t_porter_large_file,
   t_private_user,
@@ -483,11 +524,16 @@ import type {
   t_protected_branch_pull_request_review,
   t_public_user,
   t_pull_request,
+  t_pull_request_artifact,
+  t_pull_request_artifact_version,
+  t_pull_request_merge_async_result,
   t_pull_request_merge_result,
   t_pull_request_review,
   t_pull_request_review_comment,
   t_pull_request_review_request,
   t_pull_request_simple,
+  t_pull_request_stack_minimal,
+  t_pull_request_stack_pull_request,
   t_ReactionsCreateForCommitCommentRequestBody,
   t_ReactionsCreateForIssueCommentRequestBody,
   t_ReactionsCreateForIssueRequestBody,
@@ -558,9 +604,12 @@ import type {
   t_repo_search_result_item,
   t_repository,
   t_repository_advisory,
+  t_repository_advisory_comment,
   t_repository_advisory_create,
+  t_repository_advisory_description_validation_error,
   t_repository_advisory_update,
   t_repository_collaborator_permission,
+  t_repository_copilot_code_review_settings,
   t_repository_hash_algorithm,
   t_repository_invitation,
   t_repository_rule_detailed,
@@ -583,15 +632,21 @@ import type {
   t_SecretScanningBulkCreateRepoCustomPatternsRequestBody,
   t_SecretScanningBulkDeleteOrgCustomPatternsRequestBody,
   t_SecretScanningBulkDeleteRepoCustomPatternsRequestBody,
+  t_SecretScanningBulkDryRunOrgCustomPatternsRequestBody,
+  t_SecretScanningBulkDryRunRepoCustomPatternsRequestBody,
   t_SecretScanningCreatePushProtectionBypassRequestBody,
   t_SecretScanningUpdateAlertRequestBody,
   t_SecretScanningUpdateOrgPatternConfigsRequestBody,
+  t_SecurityAdvisoriesCreateRepositoryAdvisoryCommentRequestBody,
+  t_SecurityAdvisoriesUpdateRepositoryAdvisoryCommentRequestBody,
   t_scim_error,
   t_secret_scanning_alert,
   t_secret_scanning_alert_with_metadata,
   t_secret_scanning_custom_pattern,
+  t_secret_scanning_custom_pattern_bulk_dry_run_status,
   t_secret_scanning_custom_pattern_to_update,
   t_secret_scanning_custom_pattern_validation_error,
+  t_secret_scanning_custom_pattern_with_dry_run,
   t_secret_scanning_location,
   t_secret_scanning_pattern_configuration,
   t_secret_scanning_push_protection_bypass,
@@ -601,13 +656,12 @@ import type {
   t_self_hosted_runners_settings,
   t_short_blob,
   t_short_branch,
-  t_simple_classroom,
-  t_simple_classroom_assignment,
   t_simple_user,
   t_snapshot,
   t_social_account,
   t_ssh_signing_key,
   t_stargazer,
+  t_stargazer_history,
   t_starred_repository,
   t_status,
   t_status_check_policy,
@@ -643,9 +697,12 @@ import type {
   t_UsersSetPrimaryEmailVisibilityForAuthenticatedUserRequestBody,
   t_UsersUpdateAuthenticatedRequestBody,
   t_update_budget,
+  t_user_create_issue_field,
+  t_user_issue_field,
   t_user_marketplace_purchase,
   t_user_role_assignment,
   t_user_search_result_item,
+  t_user_update_issue_field,
   t_validation_error,
   t_validation_error_simple,
   t_view_traffic,
@@ -655,6 +712,7 @@ import type {
   t_workflow_run,
   t_workflow_run_usage,
   t_workflow_usage,
+  UnknownEnumNumberValue,
   UnknownEnumStringValue,
 } from "./models"
 
@@ -904,6 +962,4764 @@ export class GitHubV3RestApiService {
     return this.httpClient.request<any>(
       "GET",
       this.config.basePath + `/advisories/${p["ghsaId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsListAutomations(
+    p: {
+      page?: number
+      perPage?: number
+      type?: "personal" | "shared" | UnknownEnumStringValue
+    } = {},
+  ): Observable<
+    | (HttpResponse<
+        {
+          created_at: string
+          created_by: {
+            id?: number
+          }
+          enabled?: boolean
+          id: string
+          model?: string
+          name: string
+          reasoning_effort?: string
+          repository: {
+            id: number
+            name: string
+            owner: string
+          }
+          require_actor_write_permission?: boolean
+          tools?: string[]
+          triggers?: {
+            automation_completed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            automation_failed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              reasons?: (
+                | "reported"
+                | "crashed"
+                | "timed_out"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            code_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            dependabot_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_opened?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_updated?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            interval?: {
+              allow_copilot_triggers?: boolean
+              cadence: (
+                | "hourly"
+                | "daily"
+                | "weekly"
+                | UnknownEnumStringValue
+              )[]
+              day_of_week?: number
+              hour_utc?: number
+              minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_closed?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_opened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_reopened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_closed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              comment_types: (
+                | "timeline_comment"
+                | "review_comment"
+                | UnknownEnumStringValue
+              )[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_converted_to_draft?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merge_conflict?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merged?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_opened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_ready_for_review?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_reopened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_dismissed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_requested?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_submitted?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              states: (
+                | "approved"
+                | "changes_requested"
+                | "commented"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_resolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_unresolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_synchronize?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            secret_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            sub_issue_added?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            workflow_run?: {
+              allow_copilot_triggers?: boolean
+              conclusions: "failure"[]
+              query?: string
+              workflows: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+          }
+          type?: "personal" | "shared" | UnknownEnumStringValue
+          updated_at: string
+        }[]
+      > & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({
+      page: p["page"],
+      per_page: p["perPage"],
+      type: p["type"],
+    })
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/agents/automations`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsListRepoAutomationTags(p: {
+    owner: string
+    repo: string
+    page?: number
+    perPage?: number
+  }): Observable<
+    | (HttpResponse<{
+        tags: {
+          created_at: string
+          description: string
+          id: string
+          name: string
+          updated_at: string
+          version: string
+        }[]
+        total_count: number
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 408})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({page: p["page"], per_page: p["perPage"]})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsCreateRepoAutomationTag(p: {
+    owner: string
+    repo: string
+    requestBody: t_AgentAutomationsCreateRepoAutomationTagRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        created_at: string
+        description: string
+        id: string
+        name: string
+        updated_at: string
+        version: string
+      }> & {status: 201})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 408})
+    | (HttpResponse<{
+        code: string
+        documentation_url: string
+        message: string
+      }> & {status: 409})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 500})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsGetRepoAutomationTag(p: {
+    owner: string
+    repo: string
+    tagId: string
+  }): Observable<
+    | (HttpResponse<{
+        created_at: string
+        description: string
+        id: string
+        name: string
+        updated_at: string
+        version: string
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 408})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags/${p["tagId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsUpdateRepoAutomationTag(p: {
+    owner: string
+    repo: string
+    tagId: string
+    requestBody: t_AgentAutomationsUpdateRepoAutomationTagRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        created_at: string
+        description: string
+        id: string
+        name: string
+        updated_at: string
+        version: string
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 408})
+    | (HttpResponse<{
+        code: string
+        documentation_url: string
+        message: string
+      }> & {status: 409})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 500})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags/${p["tagId"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsDeleteRepoAutomationTag(p: {
+    owner: string
+    repo: string
+    tagId: string
+    expectedTagVersion: string
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 408})
+    | (HttpResponse<{
+        code: string
+        documentation_url: string
+        message: string
+      }> & {status: 409})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 500})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({expected_tag_version: p["expectedTagVersion"]})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags/${p["tagId"]}`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsListRepoAutomations(p: {
+    owner: string
+    repo: string
+    page?: number
+    perPage?: number
+    type?: "personal" | "shared" | UnknownEnumStringValue
+    tagId?: string
+    isTagMembershipIncluded?: boolean
+  }): Observable<
+    | (HttpResponse<{
+        automations: {
+          created_at: string
+          created_by: {
+            id?: number
+          }
+          enabled?: boolean
+          id: string
+          model?: string
+          name: string
+          reasoning_effort?: string
+          require_actor_write_permission?: boolean
+          tag_ids?: string[]
+          tag_membership_version?: string
+          tools?: string[]
+          triggers?: {
+            automation_completed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            automation_failed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              reasons?: (
+                | "reported"
+                | "crashed"
+                | "timed_out"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            code_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            dependabot_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_opened?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_updated?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            interval?: {
+              allow_copilot_triggers?: boolean
+              cadence: (
+                | "hourly"
+                | "daily"
+                | "weekly"
+                | UnknownEnumStringValue
+              )[]
+              day_of_week?: number
+              hour_utc?: number
+              minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_closed?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_opened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_reopened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_closed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              comment_types: (
+                | "timeline_comment"
+                | "review_comment"
+                | UnknownEnumStringValue
+              )[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_converted_to_draft?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merge_conflict?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merged?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_opened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_ready_for_review?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_reopened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_dismissed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_requested?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_submitted?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              states: (
+                | "approved"
+                | "changes_requested"
+                | "commented"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_resolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_unresolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_synchronize?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            secret_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            sub_issue_added?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            workflow_run?: {
+              allow_copilot_triggers?: boolean
+              conclusions: "failure"[]
+              query?: string
+              workflows: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+          }
+          type?: "personal" | "shared" | UnknownEnumStringValue
+          unavailable_tag_ids?: string[]
+          updated_at: string
+        }[]
+        total_count: number
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 408})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({
+      page: p["page"],
+      per_page: p["perPage"],
+      type: p["type"],
+      tag_id: p["tagId"],
+      is_tag_membership_included: p["isTagMembershipIncluded"],
+    })
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsCreateRepoAutomation(p: {
+    owner: string
+    repo: string
+    requestBody: t_AgentAutomationsCreateRepoAutomationRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        continuous_history?: boolean
+        created_at: string
+        created_by: {
+          id?: number
+        }
+        enabled?: boolean
+        id: string
+        model?: string
+        name: string
+        prompt: string
+        reasoning_effort?: string
+        require_actor_write_permission?: boolean
+        tag_ids?: string[]
+        tag_membership_version?: string
+        tools?: string[]
+        triggers?: {
+          automation_completed?: {
+            allow_copilot_triggers?: boolean
+            automation_ids: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          automation_failed?: {
+            allow_copilot_triggers?: boolean
+            automation_ids: string[]
+            reasons?: (
+              | "reported"
+              | "crashed"
+              | "timed_out"
+              | UnknownEnumStringValue
+            )[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          code_scanning_alert?: {
+            allow_copilot_triggers?: boolean
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          dependabot_alert?: {
+            allow_copilot_triggers?: boolean
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          discussion_comment?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            categories?: string[]
+            comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          discussion_opened?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            categories?: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          discussion_updated?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            categories?: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          interval?: {
+            allow_copilot_triggers?: boolean
+            cadence: ("hourly" | "daily" | "weekly" | UnknownEnumStringValue)[]
+            day_of_week?: number
+            hour_utc?: number
+            minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_assigned?: {
+            allow_copilot_triggers?: boolean
+            assignees?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_closed?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_comment?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_labeled?: {
+            allow_copilot_triggers?: boolean
+            labels?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_opened?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_reopened?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_assigned?: {
+            allow_copilot_triggers?: boolean
+            assignees?: string[]
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_closed?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_comment?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            comment_types: (
+              | "timeline_comment"
+              | "review_comment"
+              | UnknownEnumStringValue
+            )[]
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_converted_to_draft?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_labeled?: {
+            allow_copilot_triggers?: boolean
+            labels?: string[]
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_merge_conflict?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_merged?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_opened?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_ready_for_review?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_reopened?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_dismissed?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_requested?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_submitted?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            states: (
+              | "approved"
+              | "changes_requested"
+              | "commented"
+              | UnknownEnumStringValue
+            )[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_thread_resolved?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_thread_unresolved?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_synchronize?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          secret_scanning_alert?: {
+            allow_copilot_triggers?: boolean
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          sub_issue_added?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          workflow_run?: {
+            allow_copilot_triggers?: boolean
+            conclusions: "failure"[]
+            query?: string
+            workflows: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+        }
+        type?: "personal" | "shared" | UnknownEnumStringValue
+        unavailable_tag_ids?: string[]
+        updated_at: string
+      }> & {status: 201})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsListAvailableRepoAutomationTools(p: {
+    owner: string
+    repo: string
+  }): Observable<
+    | (HttpResponse<{
+        mcp_servers: {
+          name: string
+          supports_wildcard: boolean
+          tools: {
+            id: string
+          }[]
+        }[]
+        tool_groups: {
+          id: string
+          title: string
+          tools: {
+            description: string
+            id: string
+            scope?: "read" | "write" | UnknownEnumStringValue
+            title: string
+          }[]
+        }[]
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/available-tools`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsListAvailableRepoAutomationTriggers(p: {
+    owner: string
+    repo: string
+  }): Observable<
+    | (HttpResponse<
+        {
+          description: string
+          fields: {
+            description?: string
+            id: string
+            label: string
+            required: boolean
+            schema:
+              | {
+                  enum?: string[]
+                  minLength?: number
+                  type: "string"
+                }
+              | {
+                  items: {
+                    enum?: string[]
+                    minLength?: number
+                    type: "string"
+                  }
+                  maxItems?: number
+                  minItems?: number
+                  type: "array"
+                  uniqueItems?: boolean
+                }
+              | {
+                  enum?: number[]
+                  maximum?: number
+                  minimum?: number
+                  type: "integer"
+                }
+          }[]
+          id: string
+          title: string
+        }[]
+      > & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/available-triggers`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsGetRepoAutomationConfiguration(p: {
+    owner: string
+    repo: string
+  }): Observable<
+    | (HttpResponse<{
+        allow_read_access_triggers: boolean
+        automations_enabled: boolean
+        can_manage_automations: boolean
+        require_trigger_scoped_writes: boolean
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/configuration`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsGetRepoAutomation(p: {
+    owner: string
+    repo: string
+    automationId: string
+    isTagMembershipIncluded?: boolean
+  }): Observable<
+    | (HttpResponse<{
+        continuous_history?: boolean
+        created_at: string
+        created_by: {
+          id?: number
+        }
+        enabled?: boolean
+        id: string
+        model?: string
+        name: string
+        prompt: string
+        reasoning_effort?: string
+        require_actor_write_permission?: boolean
+        tag_ids?: string[]
+        tag_membership_version?: string
+        tools?: string[]
+        triggers?: {
+          automation_completed?: {
+            allow_copilot_triggers?: boolean
+            automation_ids: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          automation_failed?: {
+            allow_copilot_triggers?: boolean
+            automation_ids: string[]
+            reasons?: (
+              | "reported"
+              | "crashed"
+              | "timed_out"
+              | UnknownEnumStringValue
+            )[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          code_scanning_alert?: {
+            allow_copilot_triggers?: boolean
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          dependabot_alert?: {
+            allow_copilot_triggers?: boolean
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          discussion_comment?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            categories?: string[]
+            comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          discussion_opened?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            categories?: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          discussion_updated?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            categories?: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          interval?: {
+            allow_copilot_triggers?: boolean
+            cadence: ("hourly" | "daily" | "weekly" | UnknownEnumStringValue)[]
+            day_of_week?: number
+            hour_utc?: number
+            minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_assigned?: {
+            allow_copilot_triggers?: boolean
+            assignees?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_closed?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_comment?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_labeled?: {
+            allow_copilot_triggers?: boolean
+            labels?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_opened?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_reopened?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_assigned?: {
+            allow_copilot_triggers?: boolean
+            assignees?: string[]
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_closed?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_comment?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            comment_types: (
+              | "timeline_comment"
+              | "review_comment"
+              | UnknownEnumStringValue
+            )[]
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_converted_to_draft?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_labeled?: {
+            allow_copilot_triggers?: boolean
+            labels?: string[]
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_merge_conflict?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_merged?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_opened?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_ready_for_review?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_reopened?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_dismissed?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_requested?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_submitted?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            states: (
+              | "approved"
+              | "changes_requested"
+              | "commented"
+              | UnknownEnumStringValue
+            )[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_thread_resolved?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_thread_unresolved?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_synchronize?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          secret_scanning_alert?: {
+            allow_copilot_triggers?: boolean
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          sub_issue_added?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          workflow_run?: {
+            allow_copilot_triggers?: boolean
+            conclusions: "failure"[]
+            query?: string
+            workflows: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+        }
+        type?: "personal" | "shared" | UnknownEnumStringValue
+        unavailable_tag_ids?: string[]
+        updated_at: string
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 408})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({
+      is_tag_membership_included: p["isTagMembershipIncluded"],
+    })
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsEditRepoAutomation(p: {
+    owner: string
+    repo: string
+    automationId: string
+    requestBody: t_AgentAutomationsEditRepoAutomationRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        continuous_history?: boolean
+        created_at: string
+        created_by: {
+          id?: number
+        }
+        enabled?: boolean
+        id: string
+        model?: string
+        name: string
+        prompt: string
+        reasoning_effort?: string
+        require_actor_write_permission?: boolean
+        tag_ids?: string[]
+        tag_membership_version?: string
+        tools?: string[]
+        triggers?: {
+          automation_completed?: {
+            allow_copilot_triggers?: boolean
+            automation_ids: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          automation_failed?: {
+            allow_copilot_triggers?: boolean
+            automation_ids: string[]
+            reasons?: (
+              | "reported"
+              | "crashed"
+              | "timed_out"
+              | UnknownEnumStringValue
+            )[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          code_scanning_alert?: {
+            allow_copilot_triggers?: boolean
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          dependabot_alert?: {
+            allow_copilot_triggers?: boolean
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          discussion_comment?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            categories?: string[]
+            comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          discussion_opened?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            categories?: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          discussion_updated?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            categories?: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          interval?: {
+            allow_copilot_triggers?: boolean
+            cadence: ("hourly" | "daily" | "weekly" | UnknownEnumStringValue)[]
+            day_of_week?: number
+            hour_utc?: number
+            minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_assigned?: {
+            allow_copilot_triggers?: boolean
+            assignees?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_closed?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_comment?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_labeled?: {
+            allow_copilot_triggers?: boolean
+            labels?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_opened?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          issue_reopened?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_assigned?: {
+            allow_copilot_triggers?: boolean
+            assignees?: string[]
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_closed?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_comment?: {
+            allow_copilot_triggers?: boolean
+            body_substring?: string
+            comment_types: (
+              | "timeline_comment"
+              | "review_comment"
+              | UnknownEnumStringValue
+            )[]
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_converted_to_draft?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_labeled?: {
+            allow_copilot_triggers?: boolean
+            labels?: string[]
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_merge_conflict?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_merged?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_opened?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_ready_for_review?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_reopened?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_dismissed?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_requested?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_submitted?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            states: (
+              | "approved"
+              | "changes_requested"
+              | "commented"
+              | UnknownEnumStringValue
+            )[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_thread_resolved?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_review_thread_unresolved?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          pull_request_synchronize?: {
+            allow_copilot_triggers?: boolean
+            paths?: string[]
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          secret_scanning_alert?: {
+            allow_copilot_triggers?: boolean
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          sub_issue_added?: {
+            allow_copilot_triggers?: boolean
+            query?: string
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+          workflow_run?: {
+            allow_copilot_triggers?: boolean
+            conclusions: "failure"[]
+            query?: string
+            workflows: string[]
+            write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+          }
+        }
+        type?: "personal" | "shared" | UnknownEnumStringValue
+        unavailable_tag_ids?: string[]
+        updated_at: string
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsDeleteRepoAutomation(p: {
+    owner: string
+    repo: string
+    automationId: string
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsListAutomationRevisions(p: {
+    owner: string
+    repo: string
+    automationId: string
+    cursor?: string
+    perPage?: number
+  }): Observable<
+    | (HttpResponse<{
+        revisions: {
+          automation_id: string
+          change_type:
+            | "created"
+            | "edited"
+            | "enabled"
+            | "disabled"
+            | "deleted"
+            | "rolled_back"
+            | "unknown"
+            | UnknownEnumStringValue
+          changed_at: string
+          creator?: {
+            id?: number
+          }
+          editor?: {
+            id?: number
+          }
+          editor_type?: "user" | "system" | "unknown" | UnknownEnumStringValue
+          id: string
+          restored_from_revision_id?: string
+          revision_number: number
+          snapshot?: {
+            created_at: string
+            created_by: {
+              id?: number
+            }
+            enabled?: boolean
+            id: string
+            model?: string
+            name: string
+            prompt: string
+            reasoning_effort?: string
+            require_actor_write_permission?: boolean
+            tools?: string[]
+            triggers?: {
+              automation_completed?: {
+                allow_copilot_triggers?: boolean
+                automation_ids: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              automation_failed?: {
+                allow_copilot_triggers?: boolean
+                automation_ids: string[]
+                reasons?: (
+                  | "reported"
+                  | "crashed"
+                  | "timed_out"
+                  | UnknownEnumStringValue
+                )[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              code_scanning_alert?: {
+                allow_copilot_triggers?: boolean
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              dependabot_alert?: {
+                allow_copilot_triggers?: boolean
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              discussion_comment?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                categories?: string[]
+                comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              discussion_opened?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                categories?: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              discussion_updated?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                categories?: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              interval?: {
+                allow_copilot_triggers?: boolean
+                cadence: (
+                  | "hourly"
+                  | "daily"
+                  | "weekly"
+                  | UnknownEnumStringValue
+                )[]
+                day_of_week?: number
+                hour_utc?: number
+                minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_assigned?: {
+                allow_copilot_triggers?: boolean
+                assignees?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_closed?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_comment?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_labeled?: {
+                allow_copilot_triggers?: boolean
+                labels?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_opened?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              issue_reopened?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_assigned?: {
+                allow_copilot_triggers?: boolean
+                assignees?: string[]
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_closed?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_comment?: {
+                allow_copilot_triggers?: boolean
+                body_substring?: string
+                comment_types: (
+                  | "timeline_comment"
+                  | "review_comment"
+                  | UnknownEnumStringValue
+                )[]
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_converted_to_draft?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_labeled?: {
+                allow_copilot_triggers?: boolean
+                labels?: string[]
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_merge_conflict?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_merged?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_opened?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_ready_for_review?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_reopened?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_dismissed?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_requested?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_submitted?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                states: (
+                  | "approved"
+                  | "changes_requested"
+                  | "commented"
+                  | UnknownEnumStringValue
+                )[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_thread_resolved?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_review_thread_unresolved?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              pull_request_synchronize?: {
+                allow_copilot_triggers?: boolean
+                paths?: string[]
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              secret_scanning_alert?: {
+                allow_copilot_triggers?: boolean
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              sub_issue_added?: {
+                allow_copilot_triggers?: boolean
+                query?: string
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+              workflow_run?: {
+                allow_copilot_triggers?: boolean
+                conclusions: "failure"[]
+                query?: string
+                workflows: string[]
+                write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+              }
+            }
+            type?: "personal" | "shared" | UnknownEnumStringValue
+            updated_at: string
+          }
+        }[]
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({cursor: p["cursor"], per_page: p["perPage"]})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/revisions`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsGetAutomationRevision(p: {
+    owner: string
+    repo: string
+    automationId: string
+    revisionId: string
+  }): Observable<
+    | (HttpResponse<{
+        automation_id: string
+        change_type:
+          | "created"
+          | "edited"
+          | "enabled"
+          | "disabled"
+          | "deleted"
+          | "rolled_back"
+          | "unknown"
+          | UnknownEnumStringValue
+        changed_at: string
+        creator?: {
+          id?: number
+        }
+        editor?: {
+          id?: number
+        }
+        editor_type?: "user" | "system" | "unknown" | UnknownEnumStringValue
+        id: string
+        restored_from_revision_id?: string
+        revision_number: number
+        snapshot?: {
+          created_at: string
+          created_by: {
+            id?: number
+          }
+          enabled?: boolean
+          id: string
+          model?: string
+          name: string
+          prompt: string
+          reasoning_effort?: string
+          require_actor_write_permission?: boolean
+          tools?: string[]
+          triggers?: {
+            automation_completed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            automation_failed?: {
+              allow_copilot_triggers?: boolean
+              automation_ids: string[]
+              reasons?: (
+                | "reported"
+                | "crashed"
+                | "timed_out"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            code_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            dependabot_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              comment_types?: ("comment" | "reply" | UnknownEnumStringValue)[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_opened?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            discussion_updated?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              categories?: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            interval?: {
+              allow_copilot_triggers?: boolean
+              cadence: (
+                | "hourly"
+                | "daily"
+                | "weekly"
+                | UnknownEnumStringValue
+              )[]
+              day_of_week?: number
+              hour_utc?: number
+              minute_utc?: 0 | 15 | 30 | 45 | UnknownEnumNumberValue
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_closed?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_opened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            issue_reopened?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_assigned?: {
+              allow_copilot_triggers?: boolean
+              assignees?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_closed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_comment?: {
+              allow_copilot_triggers?: boolean
+              body_substring?: string
+              comment_types: (
+                | "timeline_comment"
+                | "review_comment"
+                | UnknownEnumStringValue
+              )[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_converted_to_draft?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_labeled?: {
+              allow_copilot_triggers?: boolean
+              labels?: string[]
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merge_conflict?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_merged?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_opened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_ready_for_review?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_reopened?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_dismissed?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_requested?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_submitted?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              states: (
+                | "approved"
+                | "changes_requested"
+                | "commented"
+                | UnknownEnumStringValue
+              )[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_resolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_review_thread_unresolved?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            pull_request_synchronize?: {
+              allow_copilot_triggers?: boolean
+              paths?: string[]
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            secret_scanning_alert?: {
+              allow_copilot_triggers?: boolean
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            sub_issue_added?: {
+              allow_copilot_triggers?: boolean
+              query?: string
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+            workflow_run?: {
+              allow_copilot_triggers?: boolean
+              conclusions: "failure"[]
+              query?: string
+              workflows: string[]
+              write_scope?: "trigger" | "repository" | UnknownEnumStringValue
+            }
+          }
+          type?: "personal" | "shared" | UnknownEnumStringValue
+          updated_at: string
+        }
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/revisions/${p["revisionId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsAttachAutomationTag(p: {
+    owner: string
+    repo: string
+    automationId: string
+    tagId: string
+    requestBody: t_AgentAutomationsAttachAutomationTagRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        automation_id: string
+        tag_ids: string[]
+        unavailable_tag_ids: string[]
+        version: string
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 408})
+    | (HttpResponse<{
+        code: string
+        documentation_url: string
+        message: string
+      }> & {status: 409})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tags/${p["tagId"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsDetachAutomationTag(p: {
+    owner: string
+    repo: string
+    automationId: string
+    tagId: string
+    expectedTagMembershipVersion: string
+  }): Observable<
+    | (HttpResponse<{
+        automation_id: string
+        tag_ids: string[]
+        unavailable_tag_ids: string[]
+        version: string
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 408})
+    | (HttpResponse<{
+        code: string
+        documentation_url: string
+        message: string
+      }> & {status: 409})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({
+      expected_tag_membership_version: p["expectedTagMembershipVersion"],
+    })
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tags/${p["tagId"]}`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsListRepoAutomationTasks(p: {
+    owner: string
+    repo: string
+    automationId: string
+    perPage?: number
+    page?: number
+    sort?: "updated_at" | "created_at" | UnknownEnumStringValue
+    direction?: "asc" | "desc" | UnknownEnumStringValue
+    state?: string
+    isArchived?: boolean
+  }): Observable<
+    | (HttpResponse<{
+        tasks: {
+          archived_at?: string | null
+          artifacts?: {
+            data:
+              | {
+                  global_id?: string
+                  id: number
+                }
+              | {
+                  base_ref: string
+                  head_ref: string
+                }
+            provider: "github"
+            type: "pull" | "branch" | UnknownEnumStringValue
+          }[]
+          clients?: {
+            creator: boolean
+            integration_id: string
+            slug: string
+          }[]
+          created_at: string
+          creator?: {
+            id?: number
+          }
+          creator_type?: "user" | "organization" | UnknownEnumStringValue
+          custom_agent?: {
+            id?: string
+          }
+          html_url?: string
+          id: string
+          name?: string
+          owner?: {
+            id?: number
+          }
+          repository?: {
+            id?: number
+          }
+          session_count?: number
+          state:
+            | "queued"
+            | "in_progress"
+            | "completed"
+            | "failed"
+            | "idle"
+            | "waiting_for_user"
+            | "timed_out"
+            | "cancelled"
+            | UnknownEnumStringValue
+          updated_at?: string
+          url?: string
+          user_collaborators?: {
+            id?: number
+          }[]
+        }[]
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({
+      per_page: p["perPage"],
+      page: p["page"],
+      sort: p["sort"],
+      direction: p["direction"],
+      state: p["state"],
+      is_archived: p["isArchived"],
+    })
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tasks`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentAutomationsCreateRepoAutomationTask(p: {
+    owner: string
+    repo: string
+    automationId: string
+    requestBody: t_AgentAutomationsCreateRepoAutomationTaskRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        automation_id: string
+        event: "manual"
+        task_id: string
+      }> & {status: 202})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 409})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tasks`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentMergeGetAgentMergeEnrollment(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+  }): Observable<
+    | (HttpResponse<{
+        allowed_actions: (
+          | "fix_ci"
+          | "resolve_merge_conflicts"
+          | UnknownEnumStringValue
+        )[]
+        created_at: string
+        updated_at: string
+        user: {
+          id: number
+        }
+      }> & {status: 200})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/agent-merge`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentMergePutAgentMergeEnrollment(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+    requestBody: t_AgentMergePutAgentMergeEnrollmentRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        allowed_actions: (
+          | "fix_ci"
+          | "resolve_merge_conflicts"
+          | UnknownEnumStringValue
+        )[]
+        created_at: string
+        updated_at: string
+        user: {
+          id: number
+        }
+      }> & {status: 200})
+    | (HttpResponse<{
+        allowed_actions: (
+          | "fix_ci"
+          | "resolve_merge_conflicts"
+          | UnknownEnumStringValue
+        )[]
+        created_at: string
+        updated_at: string
+        user: {
+          id: number
+        }
+      }> & {status: 201})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 400})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 409})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/agent-merge`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  agentMergeDeleteAgentMergeEnrollment(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 401})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 403})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 409})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 422})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 429})
+    | (HttpResponse<{
+        documentation_url: string
+        error_code?: string
+        errors?: {
+          code:
+            | "missing"
+            | "missing_field"
+            | "invalid"
+            | "already_exists"
+            | "unprocessable"
+            | "custom"
+            | UnknownEnumStringValue
+          message?: string
+        }[]
+        limited_resource?: string
+        message: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/agents/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/agent-merge`,
       {
         headers,
         observe: "response",
@@ -2205,19 +7021,17 @@ export class GitHubV3RestApiService {
   classroomGetAnAssignment(p: {
     assignmentId: number
   }): Observable<
-    | (HttpResponse<t_classroom_assignment> & {status: 200})
-    | (HttpResponse<t_basic_error> & {status: 404})
-    | (HttpResponse<t_basic_error> & {status: 410})
-    | HttpResponse<unknown>
+    (HttpResponse<t_basic_error> & {status: 410}) | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
 
-    return this.httpClient.request<any>(
+    return this.httpClient.request(
       "GET",
       this.config.basePath + `/assignments/${p["assignmentId"]}`,
       {
         headers,
         observe: "response",
+        responseType: "blob",
         reportProgress: false,
       },
     )
@@ -2225,24 +7039,19 @@ export class GitHubV3RestApiService {
 
   classroomListAcceptedAssignmentsForAnAssignment(p: {
     assignmentId: number
-    page?: number
-    perPage?: number
   }): Observable<
-    | (HttpResponse<t_classroom_accepted_assignment[]> & {status: 200})
-    | (HttpResponse<t_basic_error> & {status: 410})
-    | HttpResponse<unknown>
+    (HttpResponse<t_basic_error> & {status: 410}) | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
-    const params = this._query({page: p["page"], per_page: p["perPage"]})
 
-    return this.httpClient.request<any>(
+    return this.httpClient.request(
       "GET",
       this.config.basePath +
         `/assignments/${p["assignmentId"]}/accepted_assignments`,
       {
-        params,
         headers,
         observe: "response",
+        responseType: "blob",
         reportProgress: false,
       },
     )
@@ -2251,41 +7060,34 @@ export class GitHubV3RestApiService {
   classroomGetAssignmentGrades(p: {
     assignmentId: number
   }): Observable<
-    | (HttpResponse<t_classroom_assignment_grade[]> & {status: 200})
-    | (HttpResponse<t_basic_error> & {status: 404})
-    | (HttpResponse<t_basic_error> & {status: 410})
-    | HttpResponse<unknown>
+    (HttpResponse<t_basic_error> & {status: 410}) | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
 
-    return this.httpClient.request<any>(
+    return this.httpClient.request(
       "GET",
       this.config.basePath + `/assignments/${p["assignmentId"]}/grades`,
       {
         headers,
         observe: "response",
+        responseType: "blob",
         reportProgress: false,
       },
     )
   }
 
-  classroomListClassrooms(
-    p: {page?: number; perPage?: number} = {},
-  ): Observable<
-    | (HttpResponse<t_simple_classroom[]> & {status: 200})
-    | (HttpResponse<t_basic_error> & {status: 410})
-    | HttpResponse<unknown>
+  classroomListClassrooms(): Observable<
+    (HttpResponse<t_basic_error> & {status: 410}) | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
-    const params = this._query({page: p["page"], per_page: p["perPage"]})
 
-    return this.httpClient.request<any>(
+    return this.httpClient.request(
       "GET",
       this.config.basePath + `/classrooms`,
       {
-        params,
         headers,
         observe: "response",
+        responseType: "blob",
         reportProgress: false,
       },
     )
@@ -2294,19 +7096,17 @@ export class GitHubV3RestApiService {
   classroomGetAClassroom(p: {
     classroomId: number
   }): Observable<
-    | (HttpResponse<t_classroom> & {status: 200})
-    | (HttpResponse<t_basic_error> & {status: 404})
-    | (HttpResponse<t_basic_error> & {status: 410})
-    | HttpResponse<unknown>
+    (HttpResponse<t_basic_error> & {status: 410}) | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
 
-    return this.httpClient.request<any>(
+    return this.httpClient.request(
       "GET",
       this.config.basePath + `/classrooms/${p["classroomId"]}`,
       {
         headers,
         observe: "response",
+        responseType: "blob",
         reportProgress: false,
       },
     )
@@ -2314,23 +7114,18 @@ export class GitHubV3RestApiService {
 
   classroomListAssignmentsForAClassroom(p: {
     classroomId: number
-    page?: number
-    perPage?: number
   }): Observable<
-    | (HttpResponse<t_simple_classroom_assignment[]> & {status: 200})
-    | (HttpResponse<t_basic_error> & {status: 410})
-    | HttpResponse<unknown>
+    (HttpResponse<t_basic_error> & {status: 410}) | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
-    const params = this._query({page: p["page"], per_page: p["perPage"]})
 
-    return this.httpClient.request<any>(
+    return this.httpClient.request(
       "GET",
       this.config.basePath + `/classrooms/${p["classroomId"]}/assignments`,
       {
-        params,
         headers,
         observe: "response",
+        responseType: "blob",
         reportProgress: false,
       },
     )
@@ -2639,6 +7434,7 @@ export class GitHubV3RestApiService {
     | (HttpResponse<t_scim_error> & {status: 400})
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -2711,9 +7507,11 @@ export class GitHubV3RestApiService {
   }): Observable<
     | (HttpResponse<t_code_security_configuration> & {status: 200})
     | (HttpResponse<void> & {status: 304})
+    | (HttpResponse<t_basic_error> & {status: 400})
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
     | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -2769,6 +7567,7 @@ export class GitHubV3RestApiService {
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
     | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -2806,6 +7605,7 @@ export class GitHubV3RestApiService {
       }> & {status: 200})
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -2838,6 +7638,7 @@ export class GitHubV3RestApiService {
     | (HttpResponse<t_code_security_configuration_repositories[]> & {
         status: 200
       })
+    | (HttpResponse<t_basic_error> & {status: 400})
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
     | HttpResponse<unknown>
@@ -3014,6 +7815,60 @@ export class GitHubV3RestApiService {
     )
   }
 
+  copilotGetEnterpriseCodeReviewPolicy(p: {
+    enterprise: string
+  }): Observable<
+    | (HttpResponse<t_enterprise_copilot_code_review_policy> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/enterprises/${p["enterprise"]}/copilot/policies/code-review`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  copilotSetEnterpriseCodeReviewPolicy(p: {
+    enterprise: string
+    requestBody: t_CopilotSetEnterpriseCodeReviewPolicyRequestBody
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath +
+        `/enterprises/${p["enterprise"]}/copilot/policies/code-review`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   copilotSetEnterpriseCodingAgentPolicy(p: {
     enterprise: string
     requestBody: t_CopilotSetEnterpriseCodingAgentPolicyRequestBody
@@ -3106,6 +7961,7 @@ export class GitHubV3RestApiService {
     has?: string | "patch"[]
     assignee?: string
     scope?: "development" | "runtime" | UnknownEnumStringValue
+    relationship?: string
     sort?: "created" | "updated" | "epss_percentage" | UnknownEnumStringValue
     direction?: "asc" | "desc" | UnknownEnumStringValue
     before?: string
@@ -3131,6 +7987,7 @@ export class GitHubV3RestApiService {
         has: p["has"],
         assignee: p["assignee"],
         scope: p["scope"],
+        relationship: p["relationship"],
         sort: p["sort"],
         direction: p["direction"],
         before: p["before"],
@@ -3234,407 +8091,6 @@ export class GitHubV3RestApiService {
       {
         headers,
         body,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamsList(p: {
-    enterprise: string
-    perPage?: number
-    page?: number
-  }): Observable<
-    | (HttpResponse<t_enterprise_team[]> & {status: 200})
-    | (HttpResponse<t_basic_error> & {status: 403})
-    | HttpResponse<unknown>
-  > {
-    const headers = this._headers({Accept: "application/json"})
-    const params = this._query({per_page: p["perPage"], page: p["page"]})
-
-    return this.httpClient.request<any>(
-      "GET",
-      this.config.basePath + `/enterprises/${p["enterprise"]}/teams`,
-      {
-        params,
-        headers,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamsCreate(p: {
-    enterprise: string
-    requestBody: t_EnterpriseTeamsCreateRequestBody
-  }): Observable<
-    (HttpResponse<t_enterprise_team> & {status: 201}) | HttpResponse<unknown>
-  > {
-    const headers = this._headers({
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    })
-    const body = p["requestBody"]
-
-    return this.httpClient.request<any>(
-      "POST",
-      this.config.basePath + `/enterprises/${p["enterprise"]}/teams`,
-      {
-        headers,
-        body,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamMembershipsList(p: {
-    enterprise: string
-    enterpriseTeam: string
-    perPage?: number
-    page?: number
-  }): Observable<
-    (HttpResponse<t_simple_user[]> & {status: 200}) | HttpResponse<unknown>
-  > {
-    const headers = this._headers({Accept: "application/json"})
-    const params = this._query({per_page: p["perPage"], page: p["page"]})
-
-    return this.httpClient.request<any>(
-      "GET",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships`,
-      {
-        params,
-        headers,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamMembershipsBulkAdd(p: {
-    enterprise: string
-    enterpriseTeam: string
-    requestBody: t_EnterpriseTeamMembershipsBulkAddRequestBody
-  }): Observable<
-    (HttpResponse<t_simple_user[]> & {status: 200}) | HttpResponse<unknown>
-  > {
-    const headers = this._headers({
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    })
-    const body = p["requestBody"]
-
-    return this.httpClient.request<any>(
-      "POST",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/add`,
-      {
-        headers,
-        body,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamMembershipsBulkRemove(p: {
-    enterprise: string
-    enterpriseTeam: string
-    requestBody: t_EnterpriseTeamMembershipsBulkRemoveRequestBody
-  }): Observable<
-    (HttpResponse<t_simple_user[]> & {status: 200}) | HttpResponse<unknown>
-  > {
-    const headers = this._headers({
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    })
-    const body = p["requestBody"]
-
-    return this.httpClient.request<any>(
-      "POST",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/remove`,
-      {
-        headers,
-        body,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamMembershipsGet(p: {
-    enterprise: string
-    enterpriseTeam: string
-    username: string
-  }): Observable<
-    (HttpResponse<t_simple_user> & {status: 200}) | HttpResponse<unknown>
-  > {
-    const headers = this._headers({Accept: "application/json"})
-
-    return this.httpClient.request<any>(
-      "GET",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/${p["username"]}`,
-      {
-        headers,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamMembershipsAdd(p: {
-    enterprise: string
-    enterpriseTeam: string
-    username: string
-  }): Observable<
-    (HttpResponse<t_simple_user> & {status: 201}) | HttpResponse<unknown>
-  > {
-    const headers = this._headers({Accept: "application/json"})
-
-    return this.httpClient.request<any>(
-      "PUT",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/${p["username"]}`,
-      {
-        headers,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamMembershipsRemove(p: {
-    enterprise: string
-    enterpriseTeam: string
-    username: string
-  }): Observable<
-    | (HttpResponse<void> & {status: 204})
-    | (HttpResponse<t_basic_error> & {status: 403})
-    | HttpResponse<unknown>
-  > {
-    const headers = this._headers({Accept: "application/json"})
-
-    return this.httpClient.request<any>(
-      "DELETE",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/${p["username"]}`,
-      {
-        headers,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamOrganizationsGetAssignments(p: {
-    enterprise: string
-    enterpriseTeam: string
-    perPage?: number
-    page?: number
-  }): Observable<
-    | (HttpResponse<t_organization_simple[]> & {status: 200})
-    | HttpResponse<unknown>
-  > {
-    const headers = this._headers({Accept: "application/json"})
-    const params = this._query({per_page: p["perPage"], page: p["page"]})
-
-    return this.httpClient.request<any>(
-      "GET",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations`,
-      {
-        params,
-        headers,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamOrganizationsBulkAdd(p: {
-    enterprise: string
-    enterpriseTeam: string
-    requestBody: t_EnterpriseTeamOrganizationsBulkAddRequestBody
-  }): Observable<
-    | (HttpResponse<t_organization_simple[]> & {status: 200})
-    | HttpResponse<unknown>
-  > {
-    const headers = this._headers({
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    })
-    const body = p["requestBody"]
-
-    return this.httpClient.request<any>(
-      "POST",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/add`,
-      {
-        headers,
-        body,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamOrganizationsBulkRemove(p: {
-    enterprise: string
-    enterpriseTeam: string
-    requestBody: t_EnterpriseTeamOrganizationsBulkRemoveRequestBody
-  }): Observable<(HttpResponse<void> & {status: 204}) | HttpResponse<unknown>> {
-    const headers = this._headers({
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    })
-    const body = p["requestBody"]
-
-    return this.httpClient.request<any>(
-      "POST",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/remove`,
-      {
-        headers,
-        body,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamOrganizationsGetAssignment(p: {
-    enterprise: string
-    enterpriseTeam: string
-    org: string
-  }): Observable<
-    | (HttpResponse<t_organization_simple> & {status: 200})
-    | (HttpResponse<void> & {status: 404})
-    | HttpResponse<unknown>
-  > {
-    const headers = this._headers({Accept: "application/json"})
-
-    return this.httpClient.request<any>(
-      "GET",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/${p["org"]}`,
-      {
-        headers,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamOrganizationsAdd(p: {
-    enterprise: string
-    enterpriseTeam: string
-    org: string
-  }): Observable<
-    | (HttpResponse<t_organization_simple> & {status: 201})
-    | HttpResponse<unknown>
-  > {
-    const headers = this._headers({Accept: "application/json"})
-
-    return this.httpClient.request<any>(
-      "PUT",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/${p["org"]}`,
-      {
-        headers,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamOrganizationsDelete(p: {
-    enterprise: string
-    enterpriseTeam: string
-    org: string
-  }): Observable<(HttpResponse<void> & {status: 204}) | HttpResponse<unknown>> {
-    const headers = this._headers({Accept: "application/json"})
-
-    return this.httpClient.request<any>(
-      "DELETE",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/${p["org"]}`,
-      {
-        headers,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamsGet(p: {
-    enterprise: string
-    teamSlug: string
-  }): Observable<
-    | (HttpResponse<t_enterprise_team> & {status: 200})
-    | (HttpResponse<t_basic_error> & {status: 403})
-    | HttpResponse<unknown>
-  > {
-    const headers = this._headers({Accept: "application/json"})
-
-    return this.httpClient.request<any>(
-      "GET",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["teamSlug"]}`,
-      {
-        headers,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamsUpdate(p: {
-    enterprise: string
-    teamSlug: string
-    requestBody: t_EnterpriseTeamsUpdateRequestBody
-  }): Observable<
-    | (HttpResponse<t_enterprise_team> & {status: 200})
-    | (HttpResponse<t_basic_error> & {status: 403})
-    | HttpResponse<unknown>
-  > {
-    const headers = this._headers({
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    })
-    const body = p["requestBody"]
-
-    return this.httpClient.request<any>(
-      "PATCH",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["teamSlug"]}`,
-      {
-        headers,
-        body,
-        observe: "response",
-        reportProgress: false,
-      },
-    )
-  }
-
-  enterpriseTeamsDelete(p: {
-    enterprise: string
-    teamSlug: string
-  }): Observable<
-    | (HttpResponse<void> & {status: 204})
-    | (HttpResponse<t_basic_error> & {status: 403})
-    | HttpResponse<unknown>
-  > {
-    const headers = this._headers({Accept: "application/json"})
-
-    return this.httpClient.request<any>(
-      "DELETE",
-      this.config.basePath +
-        `/enterprises/${p["enterprise"]}/teams/${p["teamSlug"]}`,
-      {
-        headers,
         observe: "response",
         reportProgress: false,
       },
@@ -4220,6 +8676,7 @@ export class GitHubV3RestApiService {
     | (HttpResponse<void> & {status: 304})
     | (HttpResponse<t_basic_error> & {status: 401})
     | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
@@ -4607,6 +9064,7 @@ export class GitHubV3RestApiService {
   activityListNotificationsForAuthenticatedUser(
     p: {
       all?: boolean
+      isDone?: boolean
       participating?: boolean
       since?: string
       before?: string
@@ -4624,6 +9082,7 @@ export class GitHubV3RestApiService {
     const headers = this._headers({Accept: "application/json"})
     const params = this._query({
       all: p["all"],
+      is_done: p["isDone"],
       participating: p["participating"],
       since: p["since"],
       before: p["before"],
@@ -6399,6 +10858,143 @@ export class GitHubV3RestApiService {
     )
   }
 
+  actionsGetOrgActionsPolicies(p: {
+    org: string
+    perPage?: number
+    page?: number
+    hasParents?: boolean
+  }): Observable<
+    | (HttpResponse<{
+        policies: t_actions_policy[]
+        total_count: number
+      }> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({
+      per_page: p["perPage"],
+      page: p["page"],
+      has_parents: p["hasParents"],
+    })
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/orgs/${p["org"]}/actions/policies`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  actionsCreateOrgActionsPolicy(p: {
+    org: string
+    requestBody: t_ActionsCreateOrgActionsPolicyRequestBody
+  }): Observable<
+    | (HttpResponse<t_actions_policy> & {status: 201})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/orgs/${p["org"]}/actions/policies`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  actionsGetOrgActionsPolicy(p: {
+    org: string
+    policyId: number
+  }): Observable<
+    | (HttpResponse<t_actions_policy> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/orgs/${p["org"]}/actions/policies/${p["policyId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  actionsUpdateOrgActionsPolicy(p: {
+    org: string
+    policyId: number
+    requestBody: t_ActionsUpdateOrgActionsPolicyRequestBody
+  }): Observable<
+    | (HttpResponse<t_actions_policy> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath +
+        `/orgs/${p["org"]}/actions/policies/${p["policyId"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  actionsDeleteOrgActionsPolicy(p: {
+    org: string
+    policyId: number
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/orgs/${p["org"]}/actions/policies/${p["policyId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   actionsListSelfHostedRunnerGroupsForOrg(p: {
     org: string
     perPage?: number
@@ -6750,6 +11346,31 @@ export class GitHubV3RestApiService {
       this.config.basePath + `/orgs/${p["org"]}/actions/runners`,
       {
         params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  actionsGetRunnerVersionDeprecationForOrg(p: {
+    org: string
+    version: string
+  }): Observable<
+    | (HttpResponse<{
+        registration_deprecates_at?: string | null
+        runner_version: string
+        runtime_deprecates_at?: string | null
+      }> & {status: 200})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/orgs/${p["org"]}/actions/runners/deprecations/${p["version"]}`,
+      {
         headers,
         observe: "response",
         reportProgress: false,
@@ -7954,6 +12575,74 @@ export class GitHubV3RestApiService {
     )
   }
 
+  orgsCreateClusterDeploymentRecordsJob(p: {
+    org: string
+    cluster: string
+    requestBody: t_OrgsCreateClusterDeploymentRecordsJobRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        errors?: Record<string, unknown>[]
+        job_id: number
+      }> & {status: 202})
+    | (HttpResponse<t_basic_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/orgs/${p["org"]}/artifacts/metadata/deployment-record/cluster/${p["cluster"]}/jobs`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  orgsGetClusterDeploymentRecordsJob(p: {
+    org: string
+    cluster: string
+    jobId: number
+  }): Observable<
+    | (HttpResponse<{
+        errors?: Record<string, unknown>[]
+        job_id: number
+        started_at?: string
+        status:
+          | "pending"
+          | "processing"
+          | "completed"
+          | "failed"
+          | UnknownEnumStringValue
+        total_count?: number
+      }> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/orgs/${p["org"]}/artifacts/metadata/deployment-record/cluster/${p["cluster"]}/jobs/${p["jobId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   orgsCreateArtifactStorageRecord(p: {
     org: string
     requestBody: t_OrgsCreateArtifactStorageRecordRequestBody
@@ -8503,6 +13192,55 @@ export class GitHubV3RestApiService {
     )
   }
 
+  codeScanningGetAiScanEnablementForOrg(p: {
+    org: string
+  }): Observable<
+    | (HttpResponse<t_code_scanning_ai_scan_org_settings> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/orgs/${p["org"]}/code-scanning/ai-scan`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  codeScanningUpdateAiScanEnablementForOrg(p: {
+    org: string
+    requestBody: t_code_scanning_ai_scan_org_enablement_update
+  }): Observable<
+    | (HttpResponse<t_code_scanning_ai_scan_org_settings> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath + `/orgs/${p["org"]}/code-scanning/ai-scan`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   codeScanningListAlertsForOrg(p: {
     org: string
     toolName?: t_code_scanning_analysis_tool_name
@@ -8590,6 +13328,10 @@ export class GitHubV3RestApiService {
     requestBody: t_CodeSecurityCreateConfigurationRequestBody
   }): Observable<
     | (HttpResponse<t_code_security_configuration> & {status: 201})
+    | (HttpResponse<t_basic_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -8694,6 +13436,11 @@ export class GitHubV3RestApiService {
   }): Observable<
     | (HttpResponse<t_code_security_configuration> & {status: 200})
     | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -8746,6 +13493,11 @@ export class GitHubV3RestApiService {
     requestBody: t_CodeSecurityAttachConfigurationRequestBody
   }): Observable<
     | (HttpResponse<Record<string, unknown>> & {status: 202})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -8783,6 +13535,7 @@ export class GitHubV3RestApiService {
       }> & {status: 200})
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -8815,8 +13568,10 @@ export class GitHubV3RestApiService {
     | (HttpResponse<t_code_security_configuration_repositories[]> & {
         status: 200
       })
+    | (HttpResponse<t_basic_error> & {status: 400})
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
@@ -9755,6 +14510,137 @@ export class GitHubV3RestApiService {
     )
   }
 
+  copilotGetOrganizationCodeReviewRunner(p: {org: string}): Observable<
+    | (HttpResponse<t_organization_copilot_code_review_runner> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/orgs/${p["org"]}/copilot/code-review/runner`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  copilotSetOrganizationCodeReviewRunner(p: {
+    org: string
+    requestBody: t_CopilotSetOrganizationCodeReviewRunnerRequestBody
+  }): Observable<
+    | (HttpResponse<t_organization_copilot_code_review_runner> & {status: 200})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath + `/orgs/${p["org"]}/copilot/code-review/runner`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  copilotGetOrganizationCodeReviewSettings(p: {org: string}): Observable<
+    | (HttpResponse<t_organization_copilot_code_review_settings> & {
+        status: 200
+      })
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/orgs/${p["org"]}/copilot/code-review/settings`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  copilotUpdateOrganizationCodeReviewSettings(p: {
+    org: string
+    requestBody: t_CopilotUpdateOrganizationCodeReviewSettingsRequestBody
+  }): Observable<
+    | (HttpResponse<t_organization_copilot_code_review_settings> & {
+        status: 200
+      })
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<{
+        code: "SETTING_NOT_EDITABLE"
+        documentation_url?: string
+        message: string
+        settings: t_organization_copilot_code_review_settings
+        status?: string
+      }> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath + `/orgs/${p["org"]}/copilot/code-review/settings`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   copilotGetCopilotCodingAgentPermissionsOrganization(p: {
     org: string
   }): Observable<
@@ -10146,6 +15032,65 @@ export class GitHubV3RestApiService {
     )
   }
 
+  copilotGetOrganizationCodeReviewPolicy(p: {
+    org: string
+  }): Observable<
+    | (HttpResponse<t_organization_copilot_code_review_policy> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/orgs/${p["org"]}/copilot/policies/code-review`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  copilotSetOrganizationCodeReviewPolicy(p: {
+    org: string
+    requestBody: t_CopilotSetOrganizationCodeReviewPolicyRequestBody
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<{
+        code: "POLICY_MANAGED_BY_ENTERPRISE"
+        documentation_url?: string
+        message: string
+        policy: t_organization_copilot_code_review_policy
+        status?: string
+      }> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath + `/orgs/${p["org"]}/copilot/policies/code-review`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   dependabotListAlertsForOrg(p: {
     org: string
     classification?: string
@@ -10160,6 +15105,7 @@ export class GitHubV3RestApiService {
     assignee?: string
     runtimeRisk?: string
     scope?: "development" | "runtime" | UnknownEnumStringValue
+    relationship?: string
     sort?: "created" | "updated" | "epss_percentage" | UnknownEnumStringValue
     direction?: "asc" | "desc" | UnknownEnumStringValue
     before?: string
@@ -10189,6 +15135,7 @@ export class GitHubV3RestApiService {
         assignee: p["assignee"],
         runtime_risk: p["runtimeRisk"],
         scope: p["scope"],
+        relationship: p["relationship"],
         sort: p["sort"],
         direction: p["direction"],
         before: p["before"],
@@ -11296,6 +16243,65 @@ export class GitHubV3RestApiService {
     )
   }
 
+  interactionsGetPullRequestCreationCapForOrg(p: {org: string}): Observable<
+    | (HttpResponse<{
+        enabled: boolean
+        include_drafts: boolean
+        max_open_pull_requests: number
+      }> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 405})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/orgs/${p["org"]}/interaction-limits/pulls/creation-cap`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  interactionsUpdatePullRequestCreationCapForOrg(p: {
+    org: string
+    requestBody: t_InteractionsUpdatePullRequestCreationCapForOrgRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        enabled: boolean
+        include_drafts: boolean
+        max_open_pull_requests: number
+      }> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 405})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath +
+        `/orgs/${p["org"]}/interaction-limits/pulls/creation-cap`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   orgsListPendingInvitations(p: {
     org: string
     perPage?: number
@@ -11531,7 +16537,7 @@ export class GitHubV3RestApiService {
 
   orgsCreateIssueType(p: {
     org: string
-    requestBody: t_organization_create_issue_type
+    requestBody: t_issue_type_request
   }): Observable<
     | (HttpResponse<t_issue_type> & {status: 200})
     | (HttpResponse<t_basic_error> & {status: 404})
@@ -11559,7 +16565,7 @@ export class GitHubV3RestApiService {
   orgsUpdateIssueType(p: {
     org: string
     issueTypeId: number
-    requestBody: t_organization_update_issue_type
+    requestBody: t_issue_type_request
   }): Observable<
     | (HttpResponse<t_issue_type> & {status: 200})
     | (HttpResponse<t_basic_error> & {status: 404})
@@ -13547,6 +18553,166 @@ export class GitHubV3RestApiService {
     )
   }
 
+  orgsExternalPropertiesForReposGetOrganizationAppInstallations(p: {
+    org: string
+  }): Observable<
+    | (HttpResponse<t_organization_external_property_installation[]> & {
+        status: 200
+      })
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/orgs/${p["org"]}/properties/installations`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  orgsExternalPropertiesForReposRegisterOrganizationAppInstallation(p: {
+    org: string
+    requestBody: t_OrgsExternalPropertiesForReposRegisterOrganizationAppInstallationRequestBody
+  }): Observable<
+    | (HttpResponse<t_organization_external_property_installation> & {
+        status: 201
+      })
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/orgs/${p["org"]}/properties/installations`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  orgsExternalPropertiesForReposGetOrganizationDefinitions(p: {
+    org: string
+  }): Observable<
+    | (HttpResponse<t_external_property[]> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/orgs/${p["org"]}/properties/installations/schema`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  orgsExternalPropertiesForReposCreateOrUpdateOrganizationValues(p: {
+    org: string
+    requestBody: t_OrgsExternalPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath +
+        `/orgs/${p["org"]}/properties/installations/values`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  orgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationProperty(p: {
+    org: string
+    propertyName: string
+    requestBody: t_OrgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationPropertyRequestBody
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath +
+        `/orgs/${p["org"]}/properties/installations/values/${p["propertyName"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  orgsExternalPropertiesForReposDeleteOrganizationValues(p: {
+    org: string
+    propertyName: string
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/orgs/${p["org"]}/properties/installations/values/${p["propertyName"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   orgsCustomPropertiesForReposGetOrganizationDefinitions(p: {
     org: string
   }): Observable<
@@ -13989,6 +19155,7 @@ export class GitHubV3RestApiService {
   reposGetOrgRuleSuite(p: {
     org: string
     ruleSuiteId: number
+    includeMetadata?: boolean
   }): Observable<
     | (HttpResponse<t_rule_suite> & {status: 200})
     | (HttpResponse<t_basic_error> & {status: 404})
@@ -13996,12 +19163,14 @@ export class GitHubV3RestApiService {
     | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
+    const params = this._query({include_metadata: p["includeMetadata"]})
 
     return this.httpClient.request<any>(
       "GET",
       this.config.basePath +
         `/orgs/${p["org"]}/rulesets/rule-suites/${p["ruleSuiteId"]}`,
       {
+        params,
         headers,
         observe: "response",
         reportProgress: false,
@@ -14206,12 +19375,21 @@ export class GitHubV3RestApiService {
     org: string
     state?: "published" | "unpublished" | UnknownEnumStringValue
     pushProtection?: "enabled" | "disabled" | UnknownEnumStringValue
+    dryRunStatus?:
+      | "pending"
+      | "in_progress"
+      | "completed"
+      | "failed"
+      | "cancelled"
+      | UnknownEnumStringValue
     sort?: "created" | "updated" | "name" | UnknownEnumStringValue
     direction?: "asc" | "desc" | UnknownEnumStringValue
-    page?: number
-    perPage?: number
+    before?: string
+    after?: string
   }): Observable<
-    | (HttpResponse<t_secret_scanning_custom_pattern[]> & {status: 200})
+    | (HttpResponse<t_secret_scanning_custom_pattern_with_dry_run[]> & {
+        status: 200
+      })
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
     | HttpResponse<unknown>
@@ -14220,10 +19398,11 @@ export class GitHubV3RestApiService {
     const params = this._query({
       state: p["state"],
       push_protection: p["pushProtection"],
+      dry_run_status: p["dryRunStatus"],
       sort: p["sort"],
       direction: p["direction"],
-      page: p["page"],
-      per_page: p["perPage"],
+      before: p["before"],
+      after: p["after"],
     })
 
     return this.httpClient.request<any>(
@@ -14303,6 +19482,101 @@ export class GitHubV3RestApiService {
       {
         headers,
         body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  secretScanningBulkDryRunOrgCustomPatterns(p: {
+    org: string
+    requestBody: t_SecretScanningBulkDryRunOrgCustomPatternsRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        dry_run_id: number
+      }> & {status: 202})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 412})
+    | (HttpResponse<{
+        message?: string
+        validation_errors?: Record<
+          string,
+          {
+            errors?: t_secret_scanning_custom_pattern_validation_error[]
+          }
+        >
+      }> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/orgs/${p["org"]}/secret-scanning/custom-patterns/dry-runs`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  secretScanningGetBulkDryRunOrgCustomPatterns(p: {
+    org: string
+    dryRunId: number
+  }): Observable<
+    | (HttpResponse<t_secret_scanning_custom_pattern_bulk_dry_run_status> & {
+        status: 200
+      })
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/orgs/${p["org"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  secretScanningCancelBulkDryRunOrgCustomPatterns(p: {
+    org: string
+    dryRunId: number
+  }): Observable<
+    | (HttpResponse<{
+        dry_run_id: number
+        status: "cancelling"
+      }> & {status: 202})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/orgs/${p["org"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`,
+      {
+        headers,
         observe: "response",
         reportProgress: false,
       },
@@ -14873,6 +20147,126 @@ export class GitHubV3RestApiService {
     return this.httpClient.request<any>(
       "DELETE",
       this.config.basePath + `/orgs/${p["org"]}/teams/${p["teamSlug"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  copilotGetCopilotTeamCustomizations(p: {
+    org: string
+    teamSlug: string
+  }): Observable<
+    | (HttpResponse<{
+        extraKnownMarketplaces?: Record<string, Record<string, unknown>>
+        pluginAssignments?: Record<
+          string,
+          {
+            state?: "defaultEnabled"
+          }
+        >
+        [key: string]: unknown | undefined
+      }> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/orgs/${p["org"]}/teams/${p["teamSlug"]}/copilot/customizations`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  copilotSetCopilotTeamCustomizations(p: {
+    org: string
+    teamSlug: string
+    requestBody: t_CopilotSetCopilotTeamCustomizationsRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        extraKnownMarketplaces?: Record<string, Record<string, unknown>>
+        pluginAssignments?: Record<
+          string,
+          {
+            state?: "defaultEnabled"
+          }
+        >
+        [key: string]: unknown | undefined
+      }> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath +
+        `/orgs/${p["org"]}/teams/${p["teamSlug"]}/copilot/customizations`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  copilotDeleteCopilotTeamCustomizations(p: {
+    org: string
+    teamSlug: string
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/orgs/${p["org"]}/teams/${p["teamSlug"]}/copilot/customizations`,
       {
         headers,
         observe: "response",
@@ -15703,6 +21097,27 @@ export class GitHubV3RestApiService {
     )
   }
 
+  actionsDownloadStepLogsForWorkflowRunJob(p: {
+    owner: string
+    repo: string
+    jobId: number
+    stepNumber: number
+  }): Observable<(HttpResponse<void> & {status: 302}) | HttpResponse<unknown>> {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/actions/jobs/${p["jobId"]}/steps/${p["stepNumber"]}/logs`,
+      {
+        headers,
+        observe: "response",
+        responseType: "blob",
+        reportProgress: false,
+      },
+    )
+  }
+
   actionsGetCustomOidcSubClaimForRepo(p: {
     owner: string
     repo: string
@@ -16152,6 +21567,150 @@ export class GitHubV3RestApiService {
     )
   }
 
+  actionsGetRepoActionsPolicies(p: {
+    owner: string
+    repo: string
+    perPage?: number
+    page?: number
+    hasParents?: boolean
+  }): Observable<
+    | (HttpResponse<{
+        policies: t_actions_policy[]
+        total_count: number
+      }> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({
+      per_page: p["perPage"],
+      page: p["page"],
+      has_parents: p["hasParents"],
+    })
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/actions/policies`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  actionsCreateRepoActionsPolicy(p: {
+    owner: string
+    repo: string
+    requestBody: t_ActionsCreateRepoActionsPolicyRequestBody
+  }): Observable<
+    | (HttpResponse<t_actions_policy> & {status: 201})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/actions/policies`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  actionsGetRepoActionsPolicy(p: {
+    owner: string
+    repo: string
+    policyId: number
+  }): Observable<
+    | (HttpResponse<t_actions_policy> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/actions/policies/${p["policyId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  actionsUpdateRepoActionsPolicy(p: {
+    owner: string
+    repo: string
+    policyId: number
+    requestBody: t_ActionsUpdateRepoActionsPolicyRequestBody
+  }): Observable<
+    | (HttpResponse<t_actions_policy> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/actions/policies/${p["policyId"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  actionsDeleteRepoActionsPolicy(p: {
+    owner: string
+    repo: string
+    policyId: number
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/actions/policies/${p["policyId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   actionsListSelfHostedRunnersForRepo(p: {
     name?: string
     owner: string
@@ -16178,6 +21737,32 @@ export class GitHubV3RestApiService {
         `/repos/${p["owner"]}/${p["repo"]}/actions/runners`,
       {
         params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  actionsGetRunnerVersionDeprecationForRepo(p: {
+    owner: string
+    repo: string
+    version: string
+  }): Observable<
+    | (HttpResponse<{
+        registration_deprecates_at?: string | null
+        runner_version: string
+        runtime_deprecates_at?: string | null
+      }> & {status: 200})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/actions/runners/deprecations/${p["version"]}`,
+      {
         headers,
         observe: "response",
         reportProgress: false,
@@ -16504,6 +22089,7 @@ export class GitHubV3RestApiService {
         total_count: number
         workflow_runs: t_workflow_run[]
       }> & {status: 200})
+    | (HttpResponse<void> & {status: 304})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
@@ -19425,6 +25011,95 @@ export class GitHubV3RestApiService {
     )
   }
 
+  codeScanningCreateAgenticAutofix(p: {
+    owner: string
+    repo: string
+    requestBody: t_CodeScanningCreateAgenticAutofixRequestBody
+  }): Observable<
+    | (HttpResponse<void> & {status: 202})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/code-scanning/agentic-autofixes`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  codeScanningGetAiScanEnablement(p: {
+    owner: string
+    repo: string
+  }): Observable<
+    | (HttpResponse<t_code_scanning_ai_scan_enablement> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/code-scanning/ai-scan`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  codeScanningUpdateAiScanEnablement(p: {
+    owner: string
+    repo: string
+    requestBody: t_code_scanning_ai_scan_enablement_update
+  }): Observable<
+    | (HttpResponse<t_code_scanning_ai_scan_enablement> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/code-scanning/ai-scan`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   codeScanningListAlertsForRepo(p: {
     owner: string
     repo: string
@@ -20498,6 +26173,7 @@ export class GitHubV3RestApiService {
     permission?:
       | "pull"
       | "triage"
+      | "moderate"
       | "push"
       | "maintain"
       | "admin"
@@ -20836,6 +26512,8 @@ export class GitHubV3RestApiService {
     | (HttpResponse<t_scim_error> & {status: 400})
     | (HttpResponse<t_basic_error> & {status: 404})
     | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 429})
     | (HttpResponse<t_basic_error> & {status: 500})
     | HttpResponse<unknown>
   > {
@@ -20980,6 +26658,7 @@ export class GitHubV3RestApiService {
     | (HttpResponse<t_basic_error> & {status: 404})
     | (HttpResponse<t_basic_error> & {status: 409})
     | (HttpResponse<t_validation_error> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 429})
     | (HttpResponse<t_basic_error> & {status: 500})
     | (HttpResponse<{
         code?: string
@@ -21163,6 +26842,7 @@ export class GitHubV3RestApiService {
   }): Observable<
     | (HttpResponse<string> & {status: 200})
     | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
     | (HttpResponse<t_basic_error> & {status: 500})
     | (HttpResponse<{
         code?: string
@@ -21362,6 +27042,62 @@ export class GitHubV3RestApiService {
     )
   }
 
+  copilotGetRepositoryCodeReviewSettings(p: {
+    owner: string
+    repo: string
+  }): Observable<
+    | (HttpResponse<t_repository_copilot_code_review_settings> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/copilot/code-review/settings`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  copilotUpdateRepositoryCodeReviewSettings(p: {
+    owner: string
+    repo: string
+    requestBody: t_CopilotUpdateRepositoryCodeReviewSettingsRequestBody
+  }): Observable<
+    | (HttpResponse<t_repository_copilot_code_review_settings> & {status: 200})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/copilot/code-review/settings`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   dependabotListAlertsForRepo(p: {
     owner: string
     repo: string
@@ -21375,6 +27111,7 @@ export class GitHubV3RestApiService {
     has?: string | "patch"[]
     assignee?: string
     scope?: "development" | "runtime" | UnknownEnumStringValue
+    relationship?: string
     sort?: "created" | "updated" | "epss_percentage" | UnknownEnumStringValue
     direction?: "asc" | "desc" | UnknownEnumStringValue
     before?: string
@@ -21402,6 +27139,7 @@ export class GitHubV3RestApiService {
         has: p["has"],
         assignee: p["assignee"],
         scope: p["scope"],
+        relationship: p["relationship"],
         sort: p["sort"],
         direction: p["direction"],
         before: p["before"],
@@ -21438,6 +27176,7 @@ export class GitHubV3RestApiService {
     | (HttpResponse<void> & {status: 304})
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 410})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
@@ -21465,7 +27204,13 @@ export class GitHubV3RestApiService {
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
     | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_basic_error> & {status: 410})
     | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -21478,6 +27223,62 @@ export class GitHubV3RestApiService {
       "PATCH",
       this.config.basePath +
         `/repos/${p["owner"]}/${p["repo"]}/dependabot/alerts/${p["alertNumber"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  dependabotGetRepositoryRunnerSettings(p: {
+    owner: string
+    repo: string
+  }): Observable<
+    | (HttpResponse<t_dependabot_runner_settings> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/dependabot/runner-settings`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  dependabotSetRepositoryRunnerSettings(p: {
+    owner: string
+    repo: string
+    requestBody: t_dependabot_runner_settings_update
+  }): Observable<
+    | (HttpResponse<t_dependabot_runner_settings> & {status: 200})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/dependabot/runner-settings`,
       {
         headers,
         body,
@@ -21597,6 +27398,109 @@ export class GitHubV3RestApiService {
       "DELETE",
       this.config.basePath +
         `/repos/${p["owner"]}/${p["repo"]}/dependabot/secrets/${p["secretName"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  dependabotTriggerVersionUpdate(p: {
+    owner: string
+    repo: string
+    requestBody: t_DependabotTriggerVersionUpdateRequestBody
+  }): Observable<
+    | (HttpResponse<t_dependabot_update_job> & {status: 200})
+    | (HttpResponse<t_dependabot_update_job> & {status: 201})
+    | (HttpResponse<t_dependabot_update_job> & {status: 202})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 429})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/dependabot/updates`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  dependabotTriggerMultiEcosystemGroupUpdate(p: {
+    owner: string
+    repo: string
+    groupName: string
+  }): Observable<
+    | (HttpResponse<t_dependabot_multi_ecosystem_group_update> & {status: 200})
+    | (HttpResponse<t_dependabot_multi_ecosystem_group_update> & {status: 201})
+    | (HttpResponse<t_dependabot_multi_ecosystem_group_update> & {status: 202})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 429})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/dependabot/updates/multi-ecosystem-groups/${p["groupName"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  dependabotGetUpdateJob(p: {
+    owner: string
+    repo: string
+    updateJobId: number
+  }): Observable<
+    | (HttpResponse<t_dependabot_update_job> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/dependabot/updates/${p["updateJobId"]}`,
       {
         headers,
         observe: "response",
@@ -23790,6 +29694,7 @@ export class GitHubV3RestApiService {
   }): Observable<
     | (HttpResponse<{
         enabled: boolean
+        include_drafts: boolean
         max_open_pull_requests: number
       }> & {status: 200})
     | (HttpResponse<t_basic_error> & {status: 403})
@@ -23818,6 +29723,7 @@ export class GitHubV3RestApiService {
   }): Observable<
     | (HttpResponse<{
         enabled: boolean
+        include_drafts: boolean
         max_open_pull_requests: number
       }> & {status: 200})
     | (HttpResponse<t_basic_error> & {status: 403})
@@ -24368,39 +30274,59 @@ export class GitHubV3RestApiService {
         t_issue & {
           suggestions?: {
             assignees?: {
-              already_applied?: boolean
               confidence?: "low" | "medium" | "high" | UnknownEnumStringValue
+              ignored?: boolean
+              ignored_reason?:
+                | "already_applied"
+                | "issue_already_closed"
+                | UnknownEnumStringValue
               login?: string
               rationale?: string
               suggest?: boolean
             }[]
             issue_field_values?: {
-              already_applied?: boolean
               confidence?: "low" | "medium" | "high" | UnknownEnumStringValue
               field_id?: number
+              ignored?: boolean
+              ignored_reason?:
+                | "already_applied"
+                | "issue_already_closed"
+                | UnknownEnumStringValue
               rationale?: string
               suggest?: boolean
               value?: string | number | string[]
             }[]
             labels?: {
-              already_applied?: boolean
               confidence?: "low" | "medium" | "high" | UnknownEnumStringValue
+              ignored?: boolean
+              ignored_reason?:
+                | "already_applied"
+                | "issue_already_closed"
+                | UnknownEnumStringValue
               name?: string
               rationale?: string
               suggest?: boolean
             }[]
             state?: {
-              already_applied?: boolean
               confidence?: "low" | "medium" | "high" | UnknownEnumStringValue
               duplicate_issue_id?: number
+              ignored?: boolean
+              ignored_reason?:
+                | "already_applied"
+                | "issue_already_closed"
+                | UnknownEnumStringValue
               rationale?: string
               state_reason?: string
               suggest?: boolean
               value?: string
             }[]
             type?: {
-              already_applied?: boolean
               confidence?: "low" | "medium" | "high" | UnknownEnumStringValue
+              ignored?: boolean
+              ignored_reason?:
+                | "already_applied"
+                | "issue_already_closed"
+                | UnknownEnumStringValue
               rationale?: string
               suggest?: boolean
               value?: string
@@ -24434,6 +30360,212 @@ export class GitHubV3RestApiService {
       {
         headers,
         body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  issuesListIssueArtifacts(p: {
+    owner: string
+    repo: string
+    issueNumber: number
+    type?:
+      | "generic"
+      | "link"
+      | "plan"
+      | "embedded_html"
+      | UnknownEnumStringValue
+    perPage?: number
+    page?: number
+  }): Observable<
+    | (HttpResponse<t_issue_artifact[]> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 410})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({
+      type: p["type"],
+      per_page: p["perPage"],
+      page: p["page"],
+    })
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  issuesCreateIssueArtifact(p: {
+    owner: string
+    repo: string
+    issueNumber: number
+    requestBody: t_IssuesCreateIssueArtifactRequestBody
+  }): Observable<
+    | (HttpResponse<t_issue_artifact> & {status: 201})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 410})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 429})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  issuesGetIssueArtifact(p: {
+    owner: string
+    repo: string
+    issueNumber: number
+    artifactNumber: number
+    perPage?: number
+    page?: number
+  }): Observable<
+    | (HttpResponse<
+        | t_issue_artifact
+        | {
+            artifact: t_issue_artifact
+            has_next_page: boolean
+            total_count: number
+            versions: {
+              actor: {
+                id: number
+                login: string
+              } | null
+              body: string
+              body_html: string | null
+              created_at: string | null
+              name: string
+              version: number
+            }[]
+          }
+      > & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 301})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 410})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({per_page: p["perPage"], page: p["page"]})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts/${p["artifactNumber"]}`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  issuesUpdateIssueArtifact(p: {
+    owner: string
+    repo: string
+    issueNumber: number
+    artifactNumber: number
+    requestBody: t_IssuesUpdateIssueArtifactRequestBody
+  }): Observable<
+    | (HttpResponse<t_issue_artifact> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 410})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 429})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts/${p["artifactNumber"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  issuesDeleteIssueArtifact(p: {
+    owner: string
+    repo: string
+    issueNumber: number
+    artifactNumber: number
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 410})
+    | (HttpResponse<t_basic_error> & {status: 429})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts/${p["artifactNumber"]}`,
+      {
+        headers,
         observe: "response",
         reportProgress: false,
       },
@@ -25185,6 +31317,96 @@ export class GitHubV3RestApiService {
     )
   }
 
+  issuesListRelatesTo(p: {
+    owner: string
+    repo: string
+    issueNumber: number
+    perPage?: number
+    page?: number
+  }): Observable<
+    | (HttpResponse<t_issue[]> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 301})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 410})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({per_page: p["perPage"], page: p["page"]})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/relates_to`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  issuesAddRelatesTo(p: {
+    owner: string
+    repo: string
+    issueNumber: number
+    requestBody: t_IssuesAddRelatesToRequestBody
+  }): Observable<
+    | (HttpResponse<t_issue> & {status: 201})
+    | (HttpResponse<t_basic_error> & {status: 301})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 410})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/relates_to`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  issuesRemoveRelatesTo(p: {
+    owner: string
+    repo: string
+    issueNumber: number
+    issueId: number
+  }): Observable<
+    | (HttpResponse<t_issue> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 301})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 410})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/relates_to/${p["issueId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   issuesRemoveSubIssue(p: {
     owner: string
     repo: string
@@ -25193,6 +31415,7 @@ export class GitHubV3RestApiService {
   }): Observable<
     | (HttpResponse<t_issue> & {status: 200})
     | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
     | HttpResponse<unknown>
   > {
@@ -25321,6 +31544,7 @@ export class GitHubV3RestApiService {
       | "approved"
       | "dismissed"
       | "replaced"
+      | "invalidated"
       | "all"
       | UnknownEnumStringValue
     action?:
@@ -25927,6 +32151,7 @@ export class GitHubV3RestApiService {
     owner: string
     repo: string
     all?: boolean
+    isDone?: boolean
     participating?: boolean
     since?: string
     before?: string
@@ -25938,6 +32163,7 @@ export class GitHubV3RestApiService {
     const headers = this._headers({Accept: "application/json"})
     const params = this._query({
       all: p["all"],
+      is_done: p["isDone"],
       participating: p["participating"],
       since: p["since"],
       before: p["before"],
@@ -26116,7 +32342,9 @@ export class GitHubV3RestApiService {
     owner: string
     repo: string
   }): Observable<
-    (HttpResponse<t_page_build_status> & {status: 201}) | HttpResponse<unknown>
+    | (HttpResponse<t_page_build_status> & {status: 201})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
 
@@ -26264,6 +32492,28 @@ export class GitHubV3RestApiService {
     return this.httpClient.request<any>(
       "GET",
       this.config.basePath + `/repos/${p["owner"]}/${p["repo"]}/pages/health`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  reposListPlanningStatuses(p: {
+    owner: string
+    repo: string
+  }): Observable<
+    | (HttpResponse<t_planning_status[]> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/planning-statuses`,
       {
         headers,
         observe: "response",
@@ -26504,6 +32754,7 @@ export class GitHubV3RestApiService {
     commentId: number
   }): Observable<
     | (HttpResponse<t_pull_request_review_comment> & {status: 200})
+    | (HttpResponse<void> & {status: 304})
     | (HttpResponse<t_basic_error> & {status: 404})
     | HttpResponse<unknown>
   > {
@@ -26668,6 +32919,7 @@ export class GitHubV3RestApiService {
     | (HttpResponse<void> & {status: 304})
     | (HttpResponse<t_basic_error> & {status: 404})
     | (HttpResponse<t_basic_error> & {status: 406})
+    | (HttpResponse<t_validation_error> & {status: 422})
     | (HttpResponse<t_basic_error> & {status: 500})
     | (HttpResponse<{
         code?: string
@@ -26715,6 +32967,194 @@ export class GitHubV3RestApiService {
       {
         headers,
         body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  pullsListPullRequestArtifacts(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+    commitOid?: string
+    page?: number
+    perPage?: number
+  }): Observable<
+    | (HttpResponse<t_pull_request_artifact[]> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({
+      commit_oid: p["commitOid"],
+      page: p["page"],
+      per_page: p["perPage"],
+    })
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  pullsGetPullRequestArtifact(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+    identifier: string
+    page?: number
+    perPage?: number
+  }): Observable<
+    | (HttpResponse<{
+        artifact: t_pull_request_artifact
+        has_next_page: boolean
+        versions: t_pull_request_artifact_version[]
+      }> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({page: p["page"], per_page: p["perPage"]})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  pullsCreateOrUpdatePullRequestArtifact(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+    identifier: string
+    requestBody: t_PullsCreateOrUpdatePullRequestArtifactRequestBody
+  }): Observable<
+    | (HttpResponse<t_pull_request_artifact> & {status: 200})
+    | (HttpResponse<t_pull_request_artifact> & {status: 201})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 429})
+    | (HttpResponse<t_basic_error> & {status: 500})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  pullsUpdatePullRequestArtifact(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+    identifier: string
+    requestBody: t_PullsUpdatePullRequestArtifactRequestBody
+  }): Observable<
+    | (HttpResponse<t_pull_request_artifact> & {status: 200})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 429})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  pullsDeletePullRequestArtifact(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+    identifier: string
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | (HttpResponse<t_basic_error> & {status: 429})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`,
+      {
+        headers,
         observe: "response",
         reportProgress: false,
       },
@@ -26878,6 +33318,42 @@ export class GitHubV3RestApiService {
     )
   }
 
+  pullsRequestCopilotCodeReview(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+    requestBody?: t_PullsRequestCopilotCodeReviewRequestBody
+  }): Observable<
+    | (HttpResponse<t_copilot_code_review_request> & {status: 201})
+    | (HttpResponse<t_basic_error> & {status: 401})
+    | (HttpResponse<t_copilot_code_review_request_denied> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_copilot_code_review_request_denied> & {status: 409})
+    | (HttpResponse<t_copilot_code_review_request_denied> & {status: 422})
+    | (HttpResponse<t_copilot_code_review_request_denied> & {status: 429})
+    | (HttpResponse<t_copilot_code_review_request_denied> & {status: 503})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type":
+        p.requestBody !== undefined ? "application/json" : undefined,
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/copilot-code-review`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   pullsListFiles(p: {
     owner: string
     repo: string
@@ -26974,6 +33450,66 @@ export class GitHubV3RestApiService {
     )
   }
 
+  pullsMergeAsync(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+    requestBody?: t_PullsMergeAsyncRequestBody
+  }): Observable<
+    | (HttpResponse<t_pull_request_merge_async_result> & {status: 200})
+    | (HttpResponse<t_pull_request_merge_async_result> & {status: 202})
+    | (HttpResponse<t_pull_request_merge_async_result> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_pull_request_merge_async_result> & {status: 409})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type":
+        p.requestBody !== undefined ? "application/json" : undefined,
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/merge-async`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  pullsGetMergeAsyncResult(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+    uuid: string
+  }): Observable<
+    | (HttpResponse<t_pull_request_merge_async_result> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/merge-async/${p["uuid"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   pullsListRequestedReviewers(p: {
     owner: string
     repo: string
@@ -27005,6 +33541,11 @@ export class GitHubV3RestApiService {
     | (HttpResponse<t_pull_request_simple> & {status: 201})
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<void> & {status: 422})
+    | (HttpResponse<{
+        code?: string
+        documentation_url?: string
+        message?: string
+      }> & {status: 503})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -27047,6 +33588,37 @@ export class GitHubV3RestApiService {
       "DELETE",
       this.config.basePath +
         `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/requested_reviewers`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  pullsRerequestReviewers(p: {
+    owner: string
+    repo: string
+    pullNumber: number
+    requestBody?: t_PullsRerequestReviewersRequestBody
+  }): Observable<
+    | (HttpResponse<t_pull_request_simple> & {status: 201})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<void> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type":
+        p.requestBody !== undefined ? "application/json" : undefined,
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/requested_reviewers/rerequest`,
       {
         headers,
         body,
@@ -27939,6 +34511,7 @@ export class GitHubV3RestApiService {
     owner: string
     repo: string
     ruleSuiteId: number
+    includeMetadata?: boolean
   }): Observable<
     | (HttpResponse<t_rule_suite> & {status: 200})
     | (HttpResponse<t_basic_error> & {status: 404})
@@ -27946,12 +34519,14 @@ export class GitHubV3RestApiService {
     | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
+    const params = this._query({include_metadata: p["includeMetadata"]})
 
     return this.httpClient.request<any>(
       "GET",
       this.config.basePath +
         `/repos/${p["owner"]}/${p["repo"]}/rulesets/rule-suites/${p["ruleSuiteId"]}`,
       {
+        params,
         headers,
         observe: "response",
         reportProgress: false,
@@ -28271,12 +34846,21 @@ export class GitHubV3RestApiService {
     repo: string
     state?: "published" | "unpublished" | UnknownEnumStringValue
     pushProtection?: "enabled" | "disabled" | UnknownEnumStringValue
+    dryRunStatus?:
+      | "pending"
+      | "in_progress"
+      | "completed"
+      | "failed"
+      | "cancelled"
+      | UnknownEnumStringValue
     sort?: "created" | "updated" | "name" | UnknownEnumStringValue
     direction?: "asc" | "desc" | UnknownEnumStringValue
-    page?: number
-    perPage?: number
+    before?: string
+    after?: string
   }): Observable<
-    | (HttpResponse<t_secret_scanning_custom_pattern[]> & {status: 200})
+    | (HttpResponse<t_secret_scanning_custom_pattern_with_dry_run[]> & {
+        status: 200
+      })
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
     | HttpResponse<unknown>
@@ -28285,10 +34869,11 @@ export class GitHubV3RestApiService {
     const params = this._query({
       state: p["state"],
       push_protection: p["pushProtection"],
+      dry_run_status: p["dryRunStatus"],
       sort: p["sort"],
       direction: p["direction"],
-      page: p["page"],
-      per_page: p["perPage"],
+      before: p["before"],
+      after: p["after"],
     })
 
     return this.httpClient.request<any>(
@@ -28370,6 +34955,103 @@ export class GitHubV3RestApiService {
       {
         headers,
         body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  secretScanningBulkDryRunRepoCustomPatterns(p: {
+    owner: string
+    repo: string
+    requestBody: t_SecretScanningBulkDryRunRepoCustomPatternsRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        dry_run_id: number
+      }> & {status: 202})
+    | (HttpResponse<t_scim_error> & {status: 400})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<{
+        message?: string
+        validation_errors?: Record<
+          string,
+          {
+            errors?: t_secret_scanning_custom_pattern_validation_error[]
+          }
+        >
+      }> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns/dry-runs`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  secretScanningGetBulkDryRunRepoCustomPatterns(p: {
+    owner: string
+    repo: string
+    dryRunId: number
+  }): Observable<
+    | (HttpResponse<t_secret_scanning_custom_pattern_bulk_dry_run_status> & {
+        status: 200
+      })
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  secretScanningCancelBulkDryRunRepoCustomPatterns(p: {
+    owner: string
+    repo: string
+    dryRunId: number
+  }): Observable<
+    | (HttpResponse<{
+        dry_run_id: number
+        status: "cancelling"
+      }> & {status: 202})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`,
+      {
+        headers,
         observe: "response",
         reportProgress: false,
       },
@@ -28514,7 +35196,9 @@ export class GitHubV3RestApiService {
     | (HttpResponse<t_repository_advisory> & {status: 201})
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
-    | (HttpResponse<t_validation_error> & {status: 422})
+    | (HttpResponse<t_repository_advisory_description_validation_error> & {
+        status: 422
+      })
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -28544,7 +35228,9 @@ export class GitHubV3RestApiService {
     | (HttpResponse<t_repository_advisory> & {status: 201})
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
-    | (HttpResponse<t_validation_error> & {status: 422})
+    | (HttpResponse<t_repository_advisory_description_validation_error> & {
+        status: 422
+      })
     | HttpResponse<unknown>
   > {
     const headers = this._headers({
@@ -28621,6 +35307,127 @@ export class GitHubV3RestApiService {
     )
   }
 
+  securityAdvisoriesListRepositoryAdvisoryComments(p: {
+    owner: string
+    repo: string
+    ghsaId: string
+    since?: string
+    perPage?: number
+    page?: number
+  }): Observable<
+    | (HttpResponse<t_repository_advisory_comment[]> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({
+      since: p["since"],
+      per_page: p["perPage"],
+      page: p["page"],
+    })
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  securityAdvisoriesCreateRepositoryAdvisoryComment(p: {
+    owner: string
+    repo: string
+    ghsaId: string
+    requestBody: t_SecurityAdvisoriesCreateRepositoryAdvisoryCommentRequestBody
+  }): Observable<
+    | (HttpResponse<t_repository_advisory_comment> & {status: 201})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  securityAdvisoriesGetRepositoryAdvisoryComment(p: {
+    owner: string
+    repo: string
+    ghsaId: string
+    commentId: number
+  }): Observable<
+    | (HttpResponse<t_repository_advisory_comment> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments/${p["commentId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  securityAdvisoriesUpdateRepositoryAdvisoryComment(p: {
+    owner: string
+    repo: string
+    ghsaId: string
+    commentId: number
+    requestBody: t_SecurityAdvisoriesUpdateRepositoryAdvisoryCommentRequestBody
+  }): Observable<
+    | (HttpResponse<t_repository_advisory_comment> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments/${p["commentId"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   securityAdvisoriesCreateRepositoryAdvisoryCveRequest(p: {
     owner: string
     repo: string
@@ -28673,6 +35480,211 @@ export class GitHubV3RestApiService {
     )
   }
 
+  pullRequestStacksList(p: {
+    owner: string
+    repo: string
+    pullRequest?: number
+    perPage?: number
+    page?: number
+  }): Observable<
+    | (HttpResponse<t_pull_request_stack_minimal[]> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({
+      pull_request: p["pullRequest"],
+      per_page: p["perPage"],
+      page: p["page"],
+    })
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/repos/${p["owner"]}/${p["repo"]}/stacks`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  pullRequestStacksCreate(p: {
+    owner: string
+    repo: string
+    requestBody: t_PullRequestStacksCreateRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        base: {
+          ref: string
+        }
+        created_at: string
+        id: number
+        node_id: string
+        number: number
+        open: boolean
+        pull_requests: t_pull_request_stack_pull_request[]
+        url: string
+      }> & {status: 201})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<{
+        documentation_url: string
+        errors?: {
+          code: string
+          field?: string
+          index?: number
+          message?: string
+          resource?: string
+          value?: string | null | number | (string | number)[]
+        }[]
+        message: string
+      }> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/repos/${p["owner"]}/${p["repo"]}/stacks`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  pullRequestStacksGet(p: {
+    owner: string
+    repo: string
+    stackNumber: number
+  }): Observable<
+    | (HttpResponse<{
+        base: {
+          ref: string
+        }
+        created_at: string
+        id: number
+        node_id: string
+        number: number
+        open: boolean
+        pull_requests: t_pull_request_stack_pull_request[]
+        url: string
+      }> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/stacks/${p["stackNumber"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  pullRequestStacksAdd(p: {
+    owner: string
+    repo: string
+    stackNumber: number
+    requestBody: t_PullRequestStacksAddRequestBody
+  }): Observable<
+    | (HttpResponse<{
+        base: {
+          ref: string
+        }
+        created_at: string
+        id: number
+        node_id: string
+        number: number
+        open: boolean
+        pull_requests: t_pull_request_stack_pull_request[]
+        url: string
+      }> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<{
+        documentation_url: string
+        errors?: {
+          code: string
+          field?: string
+          index?: number
+          message?: string
+          resource?: string
+          value?: string | null | number | (string | number)[]
+        }[]
+        message: string
+      }> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/stacks/${p["stackNumber"]}/add`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  pullRequestStacksUnstack(p: {
+    owner: string
+    repo: string
+    stackNumber: number
+  }): Observable<
+    | (HttpResponse<{
+        base: {
+          ref: string
+        }
+        created_at: string
+        id: number
+        node_id: string
+        number: number
+        open: boolean
+        pull_requests: t_pull_request_stack_pull_request[]
+        url: string
+      }> & {status: 200})
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/stacks/${p["stackNumber"]}/unstack`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
   activityListStargazersForRepo(p: {
     owner: string
     repo: string
@@ -28689,6 +35701,56 @@ export class GitHubV3RestApiService {
     return this.httpClient.request<any>(
       "GET",
       this.config.basePath + `/repos/${p["owner"]}/${p["repo"]}/stargazers`,
+      {
+        params,
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  activityGetStargazerCountForRepo(p: {
+    owner: string
+    repo: string
+  }): Observable<
+    | (HttpResponse<{
+        count: number
+      }> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/stargazers/count`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  activityGetStargazerHistoryForRepo(p: {
+    owner: string
+    repo: string
+    perPage?: number
+    page?: number
+  }): Observable<
+    | (HttpResponse<t_stargazer_history[]> & {status: 200})
+    | (HttpResponse<t_validation_error> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+    const params = this._query({per_page: p["perPage"], page: p["page"]})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath +
+        `/repos/${p["owner"]}/${p["repo"]}/stargazers/history`,
       {
         params,
         headers,
@@ -29191,7 +36253,11 @@ export class GitHubV3RestApiService {
   reposEnableVulnerabilityAlerts(p: {
     owner: string
     repo: string
-  }): Observable<(HttpResponse<void> & {status: 204}) | HttpResponse<unknown>> {
+  }): Observable<
+    | (HttpResponse<void> & {status: 202})
+    | (HttpResponse<void> & {status: 204})
+    | HttpResponse<unknown>
+  > {
     const headers = this._headers({Accept: "application/json"})
 
     return this.httpClient.request<any>(
@@ -31152,6 +38218,190 @@ export class GitHubV3RestApiService {
     return this.httpClient.request<any>(
       "DELETE",
       this.config.basePath + `/user/interaction-limits`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  usersListIssueFieldsForAuthenticatedUser(): Observable<
+    | (HttpResponse<t_user_issue_field[]> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/user/issue-fields`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  usersCreateIssueFieldForAuthenticatedUser(p: {
+    requestBody: t_user_create_issue_field
+  }): Observable<
+    | (HttpResponse<t_user_issue_field> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/user/issue-fields`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  usersUpdateIssueFieldForAuthenticatedUser(p: {
+    issueFieldId: number
+    requestBody: t_user_update_issue_field
+  }): Observable<
+    | (HttpResponse<t_user_issue_field> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PATCH",
+      this.config.basePath + `/user/issue-fields/${p["issueFieldId"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  usersDeleteIssueFieldForAuthenticatedUser(p: {
+    issueFieldId: number
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath + `/user/issue-fields/${p["issueFieldId"]}`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  usersListIssueTypesForAuthenticatedUser(): Observable<
+    | (HttpResponse<t_issue_type[]> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "GET",
+      this.config.basePath + `/user/issue-types`,
+      {
+        headers,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  usersCreateIssueTypeForAuthenticatedUser(p: {
+    requestBody: t_issue_type_request
+  }): Observable<
+    | (HttpResponse<t_issue_type> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "POST",
+      this.config.basePath + `/user/issue-types`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  usersUpdateIssueTypeForAuthenticatedUser(p: {
+    issueTypeId: number
+    requestBody: t_issue_type_request
+  }): Observable<
+    | (HttpResponse<t_issue_type> & {status: 200})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    })
+    const body = p["requestBody"]
+
+    return this.httpClient.request<any>(
+      "PUT",
+      this.config.basePath + `/user/issue-types/${p["issueTypeId"]}`,
+      {
+        headers,
+        body,
+        observe: "response",
+        reportProgress: false,
+      },
+    )
+  }
+
+  usersDeleteIssueTypeForAuthenticatedUser(p: {
+    issueTypeId: number
+  }): Observable<
+    | (HttpResponse<void> & {status: 204})
+    | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_validation_error_simple> & {status: 422})
+    | HttpResponse<unknown>
+  > {
+    const headers = this._headers({Accept: "application/json"})
+
+    return this.httpClient.request<any>(
+      "DELETE",
+      this.config.basePath + `/user/issue-types/${p["issueTypeId"]}`,
       {
         headers,
         observe: "response",
