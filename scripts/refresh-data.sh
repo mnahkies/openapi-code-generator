@@ -2,12 +2,8 @@
 
 set -e
 
-# Openapi v3.1 schema definitions
-curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://spec.openapis.org/oas/3.1/schema/2025-02-13 -o ./schemas/openapi-3.1-specification.json
-curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://spec.openapis.org/oas/3.0/schema/2024-10-18 -o ./schemas/openapi-3.0-specification.json
-
 # Example API Definitions
-curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.yaml -o ./integration-tests-definitions/api.github.com.yaml
+curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://raw.githubusercontent.com/github/rest-api-description/main/descriptions-next/api.github.com/api.github.com.yaml -o ./integration-tests-definitions/api.github.com.yaml
 curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://github.com/OAI/learn.openapis.org/raw/refs/heads/main/examples/v3.0/petstore-expanded.yaml -o ./integration-tests-definitions/petstore-expanded.yaml
 
 curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.yaml -o ./integration-tests-definitions/stripe.yaml
