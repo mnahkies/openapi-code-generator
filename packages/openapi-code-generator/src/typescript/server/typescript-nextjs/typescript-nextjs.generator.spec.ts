@@ -1,3 +1,4 @@
+import path from "node:path"
 import {expect, it} from "vitest"
 import {testFsAdaptor} from "../../../core/file-system/test-fs-adaptor.ts"
 import {createTestInputFromYamlString} from "../../../test/input.test-utils.ts"
@@ -26,7 +27,8 @@ paths:
         "200": {description: Search results}`,
     false,
   )
-  const fs = testFsAdaptor({})
+  const fs = testFsAdaptor({}, path.sep)
+  const output = (filename: string) => fs.pathJoin("/out", filename)
   const emitter = new TypescriptEmitter(
     fs,
     {format: async (_, result) => ({result})},
@@ -48,12 +50,12 @@ paths:
     filenameConvention: "kebab-case",
   })
 
-  expect(await fs.exists("/out/app/search/route.ts")).toBe(false)
-  expect(await fs.exists("/out/generated/search/route.ts")).toBe(false)
-  expect(await fs.exists("/out/app/health/route.ts")).toBe(true)
-  const route = await fs.readFile("/out/generated/health/route.ts")
+  expect(await fs.exists(output("app/search/route.ts"))).toBe(false)
+  expect(await fs.exists(output("generated/search/route.ts"))).toBe(false)
+  expect(await fs.exists(output("app/health/route.ts"))).toBe(true)
+  const route = await fs.readFile(output("generated/health/route.ts"))
   expect(route).toContain("z.undefined()")
   expect(route).toMatch(/import.*from ["']zod\/v4["']/)
-  const client = await fs.readFile("/out/generated/client.ts")
+  const client = await fs.readFile(output("generated/client.ts"))
   expect(client).toMatch(/method:\s*"QUERY",\s*body\b/)
 })
