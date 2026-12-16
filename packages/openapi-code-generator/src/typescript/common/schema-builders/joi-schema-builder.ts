@@ -190,6 +190,10 @@ export class JoiBuilder extends AbstractSchemaBuilder<
       .join(".")
   }
 
+  protected null(): string {
+    return [joi, "valid(null)"].join(".")
+  }
+
   protected nullable(schema: string): string {
     return [schema, "allow(null)"].join(".")
   }

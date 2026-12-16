@@ -606,10 +606,9 @@ describe("typescript/common/type-builder - unit tests", () => {
     })
   })
 
-  it("throws if accidentally passed a 'null' type", async () => {
-    await expect(getActual(ir.null())).rejects.toThrow(
-      "unreachable - 'null' types should be normalized out by SchemaNormalizer",
-    )
+  it("emits the null literal type", async () => {
+    const {code} = await getActual(ir.null())
+    expect(code).toBe("declare const x: null")
   })
 
   it("throws if passed a garbage type", async () => {

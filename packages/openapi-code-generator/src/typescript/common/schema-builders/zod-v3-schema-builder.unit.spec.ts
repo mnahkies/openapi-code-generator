@@ -39,6 +39,13 @@ describe("typescript/common/schema-builders/zod-v3-schema-builder - unit tests",
     schemaProvider = new FakeSchemaProvider()
   })
 
+  it("accepts only null", async () => {
+    const {execute} = await getActual(ir.null())
+    await expect(execute(null)).resolves.toBeNull()
+    await expect(execute({foo: 1})).rejects.toThrow()
+    await expect(execute("null")).rejects.toThrow()
+  })
+
   describe("numbers", () => {
     it("supports plain number", async () => {
       const {code, execute} = await getActual(ir.number())

@@ -33,6 +33,11 @@ describe("core/input - SchemaNormalizer", () => {
   })
 
   describe("primitives", () => {
+    it("preserves standalone null schemas", () => {
+      expect(schemaNormalizer.normalize({type: "null"})).toEqual(ir.null())
+      expect(schemaNormalizer.normalize({type: ["null"]})).toEqual(ir.null())
+    })
+
     describe("strings", () => {
       it("handles a basic string", () => {
         const actual = schemaNormalizer.normalize({type: "string"})

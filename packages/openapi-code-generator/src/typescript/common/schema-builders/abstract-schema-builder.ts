@@ -330,7 +330,8 @@ export abstract class AbstractSchemaBuilder<
       }
 
       case "null": {
-        throw new Error("unreachable - input should normalize this out")
+        result = this.null()
+        break
       }
 
       case "record": {
@@ -388,6 +389,8 @@ export abstract class AbstractSchemaBuilder<
     schema: string,
     transformation: string | ((it: unknown) => unknown),
   ): string
+
+  protected abstract null(): string
 
   protected abstract nullable(schema: string): string
 
