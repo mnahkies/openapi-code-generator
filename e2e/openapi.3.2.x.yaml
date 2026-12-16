@@ -1,0 +1,37 @@
+openapi: "3.2.0"
+info:
+  version: "3.2.0"
+paths:
+  /search:
+    query:
+      tags: [search]
+      operationId: search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [term]
+              properties:
+                term:
+                  type: string
+      responses:
+        200:
+          description: Received method and search term
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [method, term]
+                properties:
+                  method:
+                    type: string
+                  term:
+                    type: string
+components:
+  schemas:
+    Cat:
+      properties:
+        name:
+          type: [string, "null"]

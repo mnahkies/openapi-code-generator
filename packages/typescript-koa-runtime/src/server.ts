@@ -147,11 +147,23 @@ export async function startServer({
   const app = new Koa()
 
   if (cors !== "disabled") {
-    app.use(Cors(cors))
+    app.use(
+      Cors({allowMethods: "GET,HEAD,PUT,POST,DELETE,PATCH,QUERY", ...cors}),
+    )
   }
 
   if (body !== "disabled") {
-    app.use(koaBody(body))
+    const parseBody = koaBody(body)
+    app.use((ctx, next) => {
+      // koa-body only accepts a fixed enum of methods. Share the request
+      // with the parser while keeping QUERY visible to downstream middleware.
+      // see also: https://github.com/koajs/koa-body/issues/269
+      const parserContext =
+        ctx.method === "QUERY"
+          ? Object.create(ctx, {method: {value: "POST"}})
+          : ctx
+      return parseBody(parserContext, next)
+    })
   }
 
   for (const it of middleware) {

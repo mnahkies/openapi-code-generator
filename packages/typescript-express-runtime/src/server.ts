@@ -179,8 +179,13 @@ export async function startServer({
   const app = express()
 
   if (cors !== "disabled") {
-    app.use(Cors(cors))
-    app.options("*route", Cors(cors))
+    const middleware = Cors(
+      typeof cors === "function"
+        ? cors
+        : {methods: "GET,HEAD,PUT,PATCH,POST,DELETE,QUERY", ...cors},
+    )
+    app.use(middleware)
+    app.options("*route", middleware)
   }
 
   if (body !== "disabled") {
