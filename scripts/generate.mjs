@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 
 import {exec, execSync} from "node:child_process"
+import {existsSync} from "node:fs"
 import path from "node:path"
 import {Command, Option} from "@commander-js/extra-typings"
+import {integrationConcurrency} from "./integration-concurrency.mjs"
 
 const program = new Command()
   .addOption(new Option("-t --template <value>", "filter to a single template"))
@@ -24,7 +26,7 @@ const templates = execSync(
   .toString("utf-8")
   .split("\n")
   .map((it) => it.trim())
-  .filter(Boolean)
+  .filter((it) => it && existsSync(path.join(it, "package.json")))
 
 const definitions = execSync("find ./integration-tests-definitions -type f")
   .toString("utf-8")
@@ -40,17 +42,24 @@ const filteredTemplate = config.template
 const filteredSpec = config.spec ? path.normalize(config.spec) : undefined
 
 console.info("filters", {filteredTemplate, filteredSpec})
-Promise.all(
-  templates
-    .filter((it) => !filteredTemplate || it.includes(filteredTemplate))
-    .flatMap((templatePath) =>
-      definitions
-        .filter(
-          (it) => !filteredSpec || path.normalize(it).includes(filteredSpec),
-        )
-        .map((definition) => runSingle(templatePath, definition)),
-    ),
-)
+const jobs = templates
+  .filter((it) => !filteredTemplate || it.includes(filteredTemplate))
+  .flatMap((templatePath) =>
+    definitions
+      .filter(
+        (it) => !filteredSpec || path.normalize(it).includes(filteredSpec),
+      )
+      .map((input) => ({templatePath, input})),
+  )
+  .values()
+
+async function worker() {
+  for (const {templatePath, input} of jobs) {
+    await runSingle(templatePath, input)
+  }
+}
+
+Promise.all(Array.from({length: integrationConcurrency}, worker))
   .then(() => {
     console.log("success!")
     process.exit(0)
