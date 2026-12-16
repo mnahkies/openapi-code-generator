@@ -380,7 +380,10 @@ export const s_JsonWebKey = z.object({
 })
 
 export const s_JsonWebKeyEC = z.intersection(
-  s_JsonSigningWebKey,
+  s_JsonWebKeyBase.extend({
+    alg: s_SigningAlgorithm.optional(),
+    use: z.literal("sig").optional(),
+  }),
   z.object({
     kty: z.literal("EC").optional(),
     x: z.string().optional(),
@@ -389,7 +392,10 @@ export const s_JsonWebKeyEC = z.intersection(
 )
 
 export const s_JsonWebKeyRsa = z.intersection(
-  s_JsonSigningWebKey,
+  s_JsonWebKeyBase.extend({
+    alg: s_SigningAlgorithm.optional(),
+    use: z.literal("sig").optional(),
+  }),
   z.object({
     e: z.string().optional(),
     kty: z.literal("RSA").optional(),

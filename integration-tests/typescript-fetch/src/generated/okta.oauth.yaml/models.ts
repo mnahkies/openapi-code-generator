@@ -243,13 +243,19 @@ export type t_JsonWebKeyBase = {
   kid?: string
 }
 
-export type t_JsonWebKeyEC = t_JsonSigningWebKey & {
+export type t_JsonWebKeyEC = t_JsonWebKeyBase & {
+  alg?: t_SigningAlgorithm
+  use?: "sig"
+} & {
   kty?: "EC"
   x?: string
   y?: string
 }
 
-export type t_JsonWebKeyRsa = t_JsonSigningWebKey & {
+export type t_JsonWebKeyRsa = t_JsonWebKeyBase & {
+  alg?: t_SigningAlgorithm
+  use?: "sig"
+} & {
   e?: string
   kty?: "RSA"
   n?: string
