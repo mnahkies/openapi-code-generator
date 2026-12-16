@@ -1233,6 +1233,7 @@ export type t_check_run = {
     | "skipped"
     | "timed_out"
     | "action_required"
+    | "stale"
     | null
   deployment?: t_deployment_simple | undefined
   details_url: string | null
@@ -1435,11 +1436,13 @@ export type t_code_quality_setup_update_response = {
 export type t_code_scanning_ai_scan_enablement = {
   pr_scan: "enabled" | "disabled"
   repository_scan?: ("enabled" | "disabled") | undefined
+  scheduled_repository_scan?: ("enabled" | "disabled") | undefined
 }
 
 export type t_code_scanning_ai_scan_enablement_update = {
   pr_scan?: ("enabled" | "disabled") | undefined
   repository_scan?: ("enabled" | "disabled") | undefined
+  scheduled_repository_scan?: ("enabled" | "disabled") | undefined
 }
 
 export type t_code_scanning_ai_scan_org_enablement_update = {
@@ -6474,7 +6477,7 @@ export type t_organization_secret_scanning_alert = {
   push_protection_bypassed_at?: (string | null) | undefined
   push_protection_bypassed_by?: t_nullable_simple_user | undefined
   repository?: t_simple_repository | undefined
-  resolution?: t_secret_scanning_alert_resolution | undefined
+  resolution?: t_secret_scanning_alert_resolution_response | undefined
   resolution_comment?: (string | null) | undefined
   resolved_at?: (string | null) | undefined
   resolved_by?: t_nullable_simple_user | undefined
@@ -9116,7 +9119,7 @@ export type t_secret_scanning_alert = {
   push_protection_bypassed?: (boolean | null) | undefined
   push_protection_bypassed_at?: (string | null) | undefined
   push_protection_bypassed_by?: t_nullable_simple_user | undefined
-  resolution?: t_secret_scanning_alert_resolution | undefined
+  resolution?: t_secret_scanning_alert_resolution_response | undefined
   resolution_comment?: (string | null) | undefined
   resolved_at?: (string | null) | undefined
   resolved_by?: t_nullable_simple_user | undefined
@@ -9144,6 +9147,16 @@ export type t_secret_scanning_alert_resolution =
   | null
 
 export type t_secret_scanning_alert_resolution_comment = string | null
+
+export type t_secret_scanning_alert_resolution_response =
+  | "false_positive"
+  | "wont_fix"
+  | "revoked"
+  | "used_in_tests"
+  | "pattern_edited"
+  | "pattern_deleted"
+  | "hidden_by_config"
+  | null
 
 export type t_secret_scanning_alert_state = "open" | "resolved"
 
@@ -9173,7 +9186,7 @@ export type t_secret_scanning_alert_with_metadata = {
   push_protection_bypassed?: (boolean | null) | undefined
   push_protection_bypassed_at?: (string | null) | undefined
   push_protection_bypassed_by?: t_nullable_simple_user | undefined
-  resolution?: t_secret_scanning_alert_resolution | undefined
+  resolution?: t_secret_scanning_alert_resolution_response | undefined
   resolution_comment?: (string | null) | undefined
   resolved_at?: (string | null) | undefined
   resolved_by?: t_nullable_simple_user | undefined
@@ -9446,7 +9459,7 @@ export type t_secret_scanning_pattern_override = {
   alert_total_percentage?: number | undefined
   bypass_rate?: number | undefined
   custom_pattern_version?: (string | null) | undefined
-  default_setting?: ("disabled" | "enabled") | undefined
+  default_setting?: ("not-set" | "disabled" | "enabled") | undefined
   display_name?: string | undefined
   enterprise_setting?: ("not-set" | "disabled" | "enabled" | null) | undefined
   false_positive_rate?: number | undefined

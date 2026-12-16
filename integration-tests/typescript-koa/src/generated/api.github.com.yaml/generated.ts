@@ -22237,6 +22237,7 @@ export type OrgsCheckMembershipForUser = (
 export type OrgsRemoveMemberResponder = {
   with204(): KoaRuntimeResponse<void>
   with403(): KoaRuntimeResponse<t_basic_error>
+  with409(): KoaRuntimeResponse<t_basic_error>
 } & KoaRuntimeResponder
 
 export type OrgsRemoveMember = (
@@ -22247,6 +22248,7 @@ export type OrgsRemoveMember = (
   | KoaRuntimeResponse<unknown>
   | Res<204, void>
   | Res<403, t_basic_error>
+  | Res<409, t_basic_error>
   | typeof SkipResponse
 >
 
@@ -22415,6 +22417,7 @@ export type OrgsRemoveMembershipForUserResponder = {
   with204(): KoaRuntimeResponse<void>
   with403(): KoaRuntimeResponse<t_basic_error>
   with404(): KoaRuntimeResponse<t_basic_error>
+  with409(): KoaRuntimeResponse<t_basic_error>
 } & KoaRuntimeResponder
 
 export type OrgsRemoveMembershipForUser = (
@@ -22426,6 +22429,7 @@ export type OrgsRemoveMembershipForUser = (
   | Res<204, void>
   | Res<403, t_basic_error>
   | Res<404, t_basic_error>
+  | Res<409, t_basic_error>
   | typeof SkipResponse
 >
 
@@ -24306,7 +24310,9 @@ export type OrgsGetOrgRulesetVersion = (
 
 export type SecretScanningListAlertsForOrgResponder = {
   with200(): KoaRuntimeResponse<t_organization_secret_scanning_alert[]>
+  with400(): KoaRuntimeResponse<void>
   with404(): KoaRuntimeResponse<t_basic_error>
+  with422(): KoaRuntimeResponse<void>
   with503(): KoaRuntimeResponse<{
     code?: string
     documentation_url?: string
@@ -24326,7 +24332,9 @@ export type SecretScanningListAlertsForOrg = (
 ) => Promise<
   | KoaRuntimeResponse<unknown>
   | Res<200, t_organization_secret_scanning_alert[]>
+  | Res<400, void>
   | Res<404, t_basic_error>
+  | Res<422, void>
   | Res<
       503,
       {
@@ -36920,7 +36928,9 @@ export type ReposGetRepoRulesetVersion = (
 
 export type SecretScanningListAlertsForRepoResponder = {
   with200(): KoaRuntimeResponse<t_secret_scanning_alert[]>
+  with400(): KoaRuntimeResponse<void>
   with404(): KoaRuntimeResponse<void>
+  with422(): KoaRuntimeResponse<void>
   with503(): KoaRuntimeResponse<{
     code?: string
     documentation_url?: string
@@ -36940,7 +36950,9 @@ export type SecretScanningListAlertsForRepo = (
 ) => Promise<
   | KoaRuntimeResponse<unknown>
   | Res<200, t_secret_scanning_alert[]>
+  | Res<400, void>
   | Res<404, void>
+  | Res<422, void>
   | Res<
       503,
       {
@@ -36955,6 +36967,7 @@ export type SecretScanningListAlertsForRepo = (
 export type SecretScanningGetAlertResponder = {
   with200(): KoaRuntimeResponse<t_secret_scanning_alert_with_metadata>
   with304(): KoaRuntimeResponse<void>
+  with400(): KoaRuntimeResponse<void>
   with404(): KoaRuntimeResponse<void>
   with503(): KoaRuntimeResponse<{
     code?: string
@@ -36976,6 +36989,7 @@ export type SecretScanningGetAlert = (
   | KoaRuntimeResponse<unknown>
   | Res<200, t_secret_scanning_alert_with_metadata>
   | Res<304, void>
+  | Res<400, void>
   | Res<404, void>
   | Res<
       503,
@@ -37030,6 +37044,7 @@ export type SecretScanningUpdateAlert = (
 
 export type SecretScanningListLocationsForAlertResponder = {
   with200(): KoaRuntimeResponse<t_secret_scanning_location[]>
+  with400(): KoaRuntimeResponse<void>
   with404(): KoaRuntimeResponse<void>
   with503(): KoaRuntimeResponse<{
     code?: string
@@ -37050,6 +37065,7 @@ export type SecretScanningListLocationsForAlert = (
 ) => Promise<
   | KoaRuntimeResponse<unknown>
   | Res<200, t_secret_scanning_location[]>
+  | Res<400, void>
   | Res<404, void>
   | Res<
       503,
@@ -80855,6 +80871,7 @@ export function createRouter(
     [
       ["204", z.undefined()],
       ["403", s_basic_error],
+      ["409", s_basic_error],
     ],
     undefined,
   )
@@ -80880,6 +80897,9 @@ export function createRouter(
         },
         with403() {
           return new KoaRuntimeResponse<t_basic_error>(403)
+        },
+        with409() {
+          return new KoaRuntimeResponse<t_basic_error>(409)
         },
         withStatus(status: StatusCode) {
           return new KoaRuntimeResponse(status)
@@ -81303,6 +81323,7 @@ export function createRouter(
         ["204", z.undefined()],
         ["403", s_basic_error],
         ["404", s_basic_error],
+        ["409", s_basic_error],
       ],
       undefined,
     )
@@ -81331,6 +81352,9 @@ export function createRouter(
         },
         with404() {
           return new KoaRuntimeResponse<t_basic_error>(404)
+        },
+        with409() {
+          return new KoaRuntimeResponse<t_basic_error>(409)
         },
         withStatus(status: StatusCode) {
           return new KoaRuntimeResponse(status)
@@ -86337,7 +86361,9 @@ export function createRouter(
     responseValidationFactory(
       [
         ["200", z.array(s_organization_secret_scanning_alert)],
+        ["400", z.undefined()],
         ["404", s_basic_error],
+        ["422", z.undefined()],
         [
           "503",
           z.object({
@@ -86375,8 +86401,14 @@ export function createRouter(
             200,
           )
         },
+        with400() {
+          return new KoaRuntimeResponse<void>(400)
+        },
         with404() {
           return new KoaRuntimeResponse<t_basic_error>(404)
+        },
+        with422() {
+          return new KoaRuntimeResponse<void>(422)
         },
         with503() {
           return new KoaRuntimeResponse<{
@@ -118440,7 +118472,9 @@ export function createRouter(
     responseValidationFactory(
       [
         ["200", z.array(s_secret_scanning_alert)],
+        ["400", z.undefined()],
         ["404", z.undefined()],
+        ["422", z.undefined()],
         [
           "503",
           z.object({
@@ -118476,8 +118510,14 @@ export function createRouter(
         with200() {
           return new KoaRuntimeResponse<t_secret_scanning_alert[]>(200)
         },
+        with400() {
+          return new KoaRuntimeResponse<void>(400)
+        },
         with404() {
           return new KoaRuntimeResponse<void>(404)
+        },
+        with422() {
+          return new KoaRuntimeResponse<void>(422)
         },
         with503() {
           return new KoaRuntimeResponse<{
@@ -118514,6 +118554,7 @@ export function createRouter(
     [
       ["200", s_secret_scanning_alert_with_metadata],
       ["304", z.undefined()],
+      ["400", z.undefined()],
       ["404", z.undefined()],
       [
         "503",
@@ -118554,6 +118595,9 @@ export function createRouter(
         },
         with304() {
           return new KoaRuntimeResponse<void>(304)
+        },
+        with400() {
+          return new KoaRuntimeResponse<void>(400)
         },
         with404() {
           return new KoaRuntimeResponse<void>(404)
@@ -118673,6 +118717,7 @@ export function createRouter(
     responseValidationFactory(
       [
         ["200", z.array(s_secret_scanning_location)],
+        ["400", z.undefined()],
         ["404", z.undefined()],
         [
           "503",
@@ -118708,6 +118753,9 @@ export function createRouter(
       const responder = {
         with200() {
           return new KoaRuntimeResponse<t_secret_scanning_location[]>(200)
+        },
+        with400() {
+          return new KoaRuntimeResponse<void>(400)
         },
         with404() {
           return new KoaRuntimeResponse<void>(404)

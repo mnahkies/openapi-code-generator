@@ -1301,6 +1301,7 @@ export type t_check_run = {
     | "skipped"
     | "timed_out"
     | "action_required"
+    | "stale"
     | UnknownEnumStringValue
     | null
   deployment?: t_deployment_simple | undefined
@@ -1518,11 +1519,17 @@ export type t_code_scanning_ai_scan_enablement = {
   repository_scan?:
     | ("enabled" | "disabled" | UnknownEnumStringValue)
     | undefined
+  scheduled_repository_scan?:
+    | ("enabled" | "disabled" | UnknownEnumStringValue)
+    | undefined
 }
 
 export type t_code_scanning_ai_scan_enablement_update = {
   pr_scan?: ("enabled" | "disabled" | UnknownEnumStringValue) | undefined
   repository_scan?:
+    | ("enabled" | "disabled" | UnknownEnumStringValue)
+    | undefined
+  scheduled_repository_scan?:
     | ("enabled" | "disabled" | UnknownEnumStringValue)
     | undefined
 }
@@ -6923,7 +6930,7 @@ export type t_organization_secret_scanning_alert = {
   push_protection_bypassed_at?: (string | null) | undefined
   push_protection_bypassed_by?: t_nullable_simple_user | undefined
   repository?: t_simple_repository | undefined
-  resolution?: t_secret_scanning_alert_resolution | undefined
+  resolution?: t_secret_scanning_alert_resolution_response | undefined
   resolution_comment?: (string | null) | undefined
   resolved_at?: (string | null) | undefined
   resolved_by?: t_nullable_simple_user | undefined
@@ -9737,7 +9744,7 @@ export type t_secret_scanning_alert = {
   push_protection_bypassed?: (boolean | null) | undefined
   push_protection_bypassed_at?: (string | null) | undefined
   push_protection_bypassed_by?: t_nullable_simple_user | undefined
-  resolution?: t_secret_scanning_alert_resolution | undefined
+  resolution?: t_secret_scanning_alert_resolution_response | undefined
   resolution_comment?: (string | null) | undefined
   resolved_at?: (string | null) | undefined
   resolved_by?: t_nullable_simple_user | undefined
@@ -9768,6 +9775,17 @@ export type t_secret_scanning_alert_resolution =
   | null
 
 export type t_secret_scanning_alert_resolution_comment = string | null
+
+export type t_secret_scanning_alert_resolution_response =
+  | "false_positive"
+  | "wont_fix"
+  | "revoked"
+  | "used_in_tests"
+  | "pattern_edited"
+  | "pattern_deleted"
+  | "hidden_by_config"
+  | UnknownEnumStringValue
+  | null
 
 export type t_secret_scanning_alert_state =
   | "open"
@@ -9800,7 +9818,7 @@ export type t_secret_scanning_alert_with_metadata = {
   push_protection_bypassed?: (boolean | null) | undefined
   push_protection_bypassed_at?: (string | null) | undefined
   push_protection_bypassed_by?: t_nullable_simple_user | undefined
-  resolution?: t_secret_scanning_alert_resolution | undefined
+  resolution?: t_secret_scanning_alert_resolution_response | undefined
   resolution_comment?: (string | null) | undefined
   resolved_at?: (string | null) | undefined
   resolved_by?: t_nullable_simple_user | undefined
@@ -10096,7 +10114,7 @@ export type t_secret_scanning_pattern_override = {
   bypass_rate?: number | undefined
   custom_pattern_version?: (string | null) | undefined
   default_setting?:
-    | ("disabled" | "enabled" | UnknownEnumStringValue)
+    | ("not-set" | "disabled" | "enabled" | UnknownEnumStringValue)
     | undefined
   display_name?: string | undefined
   enterprise_setting?:

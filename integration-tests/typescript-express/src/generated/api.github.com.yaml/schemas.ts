@@ -899,11 +899,13 @@ export const s_code_quality_setup_update_response = z.object({
 export const s_code_scanning_ai_scan_enablement = z.object({
   pr_scan: z.enum(["enabled", "disabled"]),
   repository_scan: z.enum(["enabled", "disabled"]).optional(),
+  scheduled_repository_scan: z.enum(["enabled", "disabled"]).optional(),
 })
 
 export const s_code_scanning_ai_scan_enablement_update = z.object({
   pr_scan: z.enum(["enabled", "disabled"]).optional(),
   repository_scan: z.enum(["enabled", "disabled"]).optional(),
+  scheduled_repository_scan: z.enum(["enabled", "disabled"]).optional(),
 })
 
 export const s_code_scanning_ai_scan_org_enablement_update = z.object({
@@ -4297,6 +4299,18 @@ export const s_secret_scanning_alert_resolution = z
 
 export const s_secret_scanning_alert_resolution_comment = z.string().nullable()
 
+export const s_secret_scanning_alert_resolution_response = z
+  .enum([
+    "false_positive",
+    "wont_fix",
+    "revoked",
+    "used_in_tests",
+    "pattern_edited",
+    "pattern_deleted",
+    "hidden_by_config",
+  ])
+  .nullable()
+
 export const s_secret_scanning_alert_state = z.enum(["open", "resolved"])
 
 export const s_secret_scanning_custom_pattern_to_create = z.object({
@@ -4425,7 +4439,7 @@ export const s_secret_scanning_pattern_override = z.object({
   false_positives: z.coerce.number().optional(),
   false_positive_rate: z.coerce.number().optional(),
   bypass_rate: z.coerce.number().optional(),
-  default_setting: z.enum(["disabled", "enabled"]).optional(),
+  default_setting: z.enum(["not-set", "disabled", "enabled"]).optional(),
   enterprise_setting: z
     .enum(["not-set", "disabled", "enabled"])
     .nullable()
@@ -9254,7 +9268,7 @@ export const s_organization_secret_scanning_alert = z.object({
   html_url: s_alert_html_url.optional(),
   locations_url: z.string().optional(),
   state: s_secret_scanning_alert_state.optional(),
-  resolution: s_secret_scanning_alert_resolution.optional(),
+  resolution: s_secret_scanning_alert_resolution_response.optional(),
   resolved_at: z.iso.datetime({offset: true}).nullable().optional(),
   resolved_by: s_nullable_simple_user.optional(),
   secret_type: z.string().optional(),
@@ -9764,7 +9778,7 @@ export const s_secret_scanning_alert = z.object({
   html_url: s_alert_html_url.optional(),
   locations_url: z.string().optional(),
   state: s_secret_scanning_alert_state.optional(),
-  resolution: s_secret_scanning_alert_resolution.optional(),
+  resolution: s_secret_scanning_alert_resolution_response.optional(),
   resolved_at: z.iso.datetime({offset: true}).nullable().optional(),
   resolved_by: s_nullable_simple_user.optional(),
   resolution_comment: z.string().nullable().optional(),
@@ -9807,7 +9821,7 @@ export const s_secret_scanning_alert_with_metadata = z.object({
   html_url: s_alert_html_url.optional(),
   locations_url: z.string().optional(),
   state: s_secret_scanning_alert_state.optional(),
-  resolution: s_secret_scanning_alert_resolution.optional(),
+  resolution: s_secret_scanning_alert_resolution_response.optional(),
   resolved_at: z.iso.datetime({offset: true}).nullable().optional(),
   resolved_by: s_nullable_simple_user.optional(),
   resolution_comment: z.string().nullable().optional(),
@@ -10182,6 +10196,7 @@ export const s_check_run = z.object({
       "skipped",
       "timed_out",
       "action_required",
+      "stale",
     ])
     .nullable(),
   started_at: z.iso.datetime({offset: true}).nullable(),
