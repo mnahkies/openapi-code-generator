@@ -3,6 +3,7 @@ import path from "path"
 import {Project, type SourceFile} from "ts-morph"
 import type {IFsAdaptor} from "../../../core/file-system/fs-adaptor.ts"
 import type {CompilerOptions} from "../../../core/loaders/tsconfig.loader.ts"
+import {logger} from "../../../core/logger.ts"
 import {isTruthy} from "../../../core/utils.ts"
 import type {OpenapiTypescriptGeneratorConfig} from "../../../templates.types.ts"
 import {TypescriptFetchClientBuilder} from "../../client/typescript-fetch/typescript-fetch-client-builder.ts"
@@ -69,6 +70,19 @@ export async function generateTypescriptNextJS(
   const serverRouters = (
     await Promise.all(
       input.groupedOperations("route").map(async (group) => {
+        const operations = group.operations.filter(({method, route}) => {
+          if (method === "QUERY") {
+            logger.warn(
+              `Next.js 16 App Router does not support QUERY ${route}. Generating the client method only.`,
+            )
+            return false
+          }
+          return true
+        })
+        if (!operations.length) {
+          return []
+        }
+
         const filename = path.join(
           generatedDirectory,
           routeToNextJSFilepath(group.name),
@@ -118,7 +132,7 @@ export async function generateTypescriptNextJS(
           sourceFile,
         )
 
-        for (const operation of group.operations) {
+        for (const operation of operations) {
           routerBuilder.add(operation)
           nextJSAppRouterBuilder.add(operation)
         }

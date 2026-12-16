@@ -6,9 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "biome check src",
     "clean": "rm -rf ./.next && rm -rf ./src/generated && rm -rf -- ./src/app/*/",
-    "validate": "tsc -p ./tsconfig.json"
+    "validate": "next typegen && tsc -p ./tsconfig.json"
   },
   "dependencies": {
     "@nahkies/typescript-fetch-runtime": "workspace:*",

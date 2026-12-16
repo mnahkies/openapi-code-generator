@@ -13,7 +13,7 @@ import {Tabs} from 'nextra/components'
 
 The `typescript-nextjs` template outputs scaffolding code that handles the following:
 
-- Generates route handlers in the Next.js App Router (app/api/.../route.ts) for every operation in your OpenAPI spec
+- Generates Next.js 16 App Router handlers in `app/.../route.ts` for GET, HEAD, POST, PUT, PATCH, DELETE and OPTIONS. OpenAPI 3.2 QUERY operations generate a client method only, with a warning during generation.
 - Parses and validates request input (query, params, headers, and body) using `zod`, or `joi`
 - Validates response types at runtime before sending them, ensuring they conform to your OpenAPI spec
 - Enforces full type safety for each handler’s inputs and outputs
@@ -25,7 +25,7 @@ See [integration-tests/typescript-nextjs](https://github.com/mnahkies/openapi-co
 First install the CLI and the required runtime packages to your project:
 ```sh npm2yarn
 npm i --dev @nahkies/openapi-code-generator
-npm i @nahkies/typescript-nextjs-runtime next zod
+npm i @nahkies/typescript-nextjs-runtime @nahkies/typescript-fetch-runtime next@16 zod
 ```
 
 See also [quick start](../../getting-started/quick-start) guide

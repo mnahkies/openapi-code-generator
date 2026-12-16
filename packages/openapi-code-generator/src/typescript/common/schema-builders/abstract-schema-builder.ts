@@ -424,7 +424,14 @@ export abstract class AbstractSchemaBuilder<
 
   protected abstract default(schema: string, model: IRModelBase): string
 
-  public abstract void(): string
+  public void(): string {
+    if (this.imports) {
+      this.importHelpers(this.imports)
+    }
+    return this.voidSchema()
+  }
+
+  protected abstract voidSchema(): string
 
   public abstract never(): string
 

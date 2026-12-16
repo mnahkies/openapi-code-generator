@@ -425,7 +425,7 @@ export class JoiBuilder extends AbstractSchemaBuilder<
       .join(".")
   }
 
-  public void(): string {
+  protected voidSchema(): string {
     return [joi, "any()", "forbidden()"].filter(isDefined).join(".")
   }
 }
