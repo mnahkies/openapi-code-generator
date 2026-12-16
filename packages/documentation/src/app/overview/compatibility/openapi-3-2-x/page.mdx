@@ -1,0 +1,60 @@
+---
+title: OpenAPI 3.2.x Compatibility
+description: Detailed compatibility tables showing which changes from OpenAPI 3.2.x specification are supported by the code generator, with notes on implementation status and limitations.
+---
+
+# OpenAPI v3.2.x. Compatibility
+
+The OpenAPI v3.2.1 is the most recent version of the OpenAPI specification at the time of writing.
+This page aims to document the state of support for OpenAPI v3.2.1 in the code generator.
+
+## ✅ HTTP `Query` Method
+
+- Supported, requires a recent patch release of nodejs v20 or higher
+
+## 🚫 `additionalOperations` (custom http methods)
+
+- Not supported. Needs investigation.
+
+## 🚫 Parameters `in: querystring`
+
+- Not yet supported
+- High priority to support
+
+## 🚫 Discriminator improvements
+
+- `defaultMapping` and optional-discriminator properties
+- Not yet supported
+
+## 🚫 Sequential and Streaming Data
+
+Reference: [Sequential Media Types](https://learn.openapis.org/specification/media-types)
+
+- Not yet supported
+
+## 🚫 Security Enhancements
+
+As documented on [../](compatibility tables), we don't currently support the `security` object. For most
+use-cases you can either do this out of band, or emulate using `header` parameters. We'll aim to better
+support this soon.
+
+## Out of scope / Not applicable
+
+### Enhanced Tag System
+
+Reference: [Enhanced Tags](https://learn.openapis.org/specification/tags)
+
+- Not yet supported, neither are `x-displayName` / `x-tagGroups` extension properties it supersedes
+- Likely be supported in future for better organization of output code, but largely irrelevant to code-gen
+
+### Better Examples and Documentation
+
+Reference: [Providing Documentation and Examples](https://learn.openapis.org/specification/docs)
+
+- Largely out of scope for code-generation
+- Likely start supporting the server `name` field in the future, when typed server configuration is enabled.
+
+## References
+
+- [OpenAPI 3.2.1 Specification](https://spec.openapis.org/oas/v3.2.1.html)
+- [OpenAPI 3.1.x -> 3.2.x Upgrade Guide](https://learn.openapis.org/upgrading/v3.1-to-v3.2.html)
