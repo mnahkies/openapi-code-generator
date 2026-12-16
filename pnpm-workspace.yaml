@@ -58,6 +58,7 @@ catalog:
   react: 19.3.1
   react-dom: 19.3.1
   react-hook-form: ^7.93.0
+  ts-morph: ^28.0.0
   tsdown: ^0.23.9
   tsx: ^4.23.12
   vitest: ^5.1.2
