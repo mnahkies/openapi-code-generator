@@ -9,6 +9,7 @@ import type {
   SchemaNumber,
   SchemaObject,
   SchemaString,
+  SchemaType,
 } from "../openapi-types.ts"
 import type {
   IRModel,
@@ -29,9 +30,12 @@ import type {
 import {getRawNameFromRef, isRef} from "../openapi-utils.ts"
 
 export class SchemaNormalizer {
+  private readonly warnedUnions = new WeakSet<Schema>()
+
   constructor(
     private readonly config: InputConfig,
     private readonly schemaProvider: ISchemaProvider,
+    private readonly loader?: {schema(ref: Reference): Schema},
   ) {}
 
   public isNormalized(schema: Schema | IRModel): schema is IRModel {
@@ -88,6 +92,60 @@ export class SchemaNormalizer {
     )
   }
 
+  // HACK: Some 3.1 descriptions list alternatives (especially null) only
+  // in the sibling type array. Keep the more specific union branches intact.
+  // https://github.com/github/rest-api-description/issues/7670
+  private includeMissingTypes(
+    schema: Schema,
+    types: SchemaType[],
+  ): SchemaObject {
+    const represented = new Set<SchemaType>()
+    const seen = new Set<string>()
+    const visit = (branch: Schema | Reference): void => {
+      if (isRef(branch)) {
+        if (seen.has(branch.$ref)) return
+        seen.add(branch.$ref)
+        if (this.loader) visit(this.loader.schema(branch))
+        else represented.add("object")
+        return
+      }
+      if (branch.nullable) represented.add("null")
+      if (Array.isArray(branch.type)) {
+        for (const type of branch.type) represented.add(type)
+      } else if (branch.type) {
+        represented.add(branch.type)
+      } else if (branch.oneOf || branch.anyOf) {
+        branch.oneOf?.forEach(visit)
+        branch.anyOf?.forEach(visit)
+      } else {
+        const value = branch.const ?? branch.enum?.[0]
+        const kind = typeof value
+        represented.add(
+          kind === "string" || kind === "number" || kind === "boolean"
+            ? kind
+            : "object",
+        )
+      }
+    }
+    schema.oneOf?.forEach(visit)
+    schema.anyOf?.forEach(visit)
+    const missing = [...new Set(types)].filter(
+      (type) => type && !represented.has(type),
+    )
+    const key = schema.oneOf?.length ? "oneOf" : "anyOf"
+    if (missing.length && !this.warnedUnions.has(schema)) {
+      this.warnedUnions.add(schema)
+      logger.warn(`Adding missing types to ${key}: ${missing.join(", ")}`, {
+        schema,
+      })
+    }
+    return {
+      ...schema,
+      type: "object",
+      [key]: [...(schema[key] ?? []), ...missing.map((type) => ({type}))],
+    }
+  }
+
   public normalize(schemaObject: Schema): IRModel
   public normalize(schemaObject: Reference): IRRef
   public normalize(schemaObject: Schema | Reference): IRModel | IRRef
@@ -100,6 +158,24 @@ export class SchemaNormalizer {
 
     if (this.isNormalized(schemaObject)) {
       throw new Error("double normalization!")
+    }
+
+    // Route unions through the composition logic before expanding type arrays.
+    if (schemaObject.oneOf?.length || schemaObject.anyOf?.length) {
+      if (Array.isArray(schemaObject.type)) {
+        return self.normalize(
+          this.includeMissingTypes(schemaObject, schemaObject.type),
+        )
+      }
+      if (schemaObject.type !== "object") {
+        return self.normalize({...schemaObject, type: "object"})
+      }
+    }
+
+    // HACK: GitHub emits type: null beside allOf for nullable objects.
+    // https://github.com/github/rest-api-description/issues/2534
+    if (schemaObject.type === "null" && schemaObject.allOf?.length) {
+      return self.normalize({...schemaObject, type: "object", nullable: true})
     }
 
     // TODO: HACK: translates a type array into a a oneOf - unsure if this makes sense,
@@ -234,6 +310,13 @@ export class SchemaNormalizer {
         )
 
         if (!isPartOfComposition) {
+          if (
+            hasNull &&
+            !Object.keys(properties).length &&
+            !additionalProperties
+          ) {
+            return {...base, type: "null"}
+          }
           return result
         }
 
