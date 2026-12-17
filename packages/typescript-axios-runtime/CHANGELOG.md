@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.27.0](https://github.com/mnahkies/openapi-code-generator/compare/v0.26.0...v0.27.0) (2026-12-17)
+
+### Bug Fixes
+
+- update dependencies and resolve axios 1.19 type regression ([#530](https://github.com/mnahkies/openapi-code-generator/issues/530)) ([61c95e4](https://github.com/mnahkies/openapi-code-generator/commit/61c95e44cc41a0115b5f46cf79251fdec59cac27))
+
 # [0.26.0](https://github.com/mnahkies/openapi-code-generator/compare/v0.25.0...v0.26.0) (2026-06-13)
 
 **Note:** Version bump only for package @nahkies/typescript-axios-runtime

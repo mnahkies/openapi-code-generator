@@ -3,6 +3,32 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.27.0](https://github.com/mnahkies/openapi-code-generator/compare/v0.26.0...v0.27.0) (2026-12-17)
+
+### ⚠ BREAKING CHANGES
+
+- protocol now required in remote spec request headers,
+  as it is now a strict string prefix match.
+
+### Features
+
+- generate Fetch requests for OpenAPI 3.2 QUERY operations ([05ac3ee](https://github.com/mnahkies/openapi-code-generator/commit/05ac3eee13f25516b80a5f6baf8d53fc0bf6e32e))
+- server templates support http QUERY method ([#606](https://github.com/mnahkies/openapi-code-generator/issues/606)) ([1ae72ab](https://github.com/mnahkies/openapi-code-generator/commit/1ae72ab71e6b19fcae7d0bb91ec02e8b53f565dc))
+- use hyperjump/json-schema for validating input documents ([#514](https://github.com/mnahkies/openapi-code-generator/issues/514)) ([d473cf4](https://github.com/mnahkies/openapi-code-generator/commit/d473cf4480b21596e77695d1f91c5ab427a4075a))
+
+### Bug Fixes
+
+- better handling of null schemas ([#611](https://github.com/mnahkies/openapi-code-generator/issues/611)) ([a58da4f](https://github.com/mnahkies/openapi-code-generator/commit/a58da4f4cc5a2aef15a46b1d29f8c499f73fe8c5)), references [#579](https://github.com/mnahkies/openapi-code-generator/issues/579)
+- documentation site playground ([#601](https://github.com/mnahkies/openapi-code-generator/issues/601)) ([764b713](https://github.com/mnahkies/openapi-code-generator/commit/764b713fb805031c64d508723363fde13d6e5d56))
+- normalize const/single-value enums to IRModelConst ([#531](https://github.com/mnahkies/openapi-code-generator/issues/531)) ([9dd3485](https://github.com/mnahkies/openapi-code-generator/commit/9dd3485d0b1d3cb5a51815b45778ea65297b3183)), closes [#529](https://github.com/mnahkies/openapi-code-generator/issues/529)
+- recursive allOf oneOf ([#608](https://github.com/mnahkies/openapi-code-generator/issues/608)) ([7a73dee](https://github.com/mnahkies/openapi-code-generator/commit/7a73dee08cf70411ce802e17c1e61ebacc22aa88))
+- reject unsupported OpenAPI additionalOperations before generation ([8e20c9f](https://github.com/mnahkies/openapi-code-generator/commit/8e20c9ff3b0a9272663c4d52a9631b59ce8c3fd5))
+- require substring uri match for --remote-spec-request-headers ([#613](https://github.com/mnahkies/openapi-code-generator/issues/613)) ([733fa32](https://github.com/mnahkies/openapi-code-generator/commit/733fa329f2978124459c38f599b59cf7244f1e8e))
+- stop package discovery at Windows filesystem roots ([2b7701d](https://github.com/mnahkies/openapi-code-generator/commit/2b7701da76388f8b4daa682fe87d31479d07f6ba))
+- test suite compatible with windows hosts ([089b41a](https://github.com/mnahkies/openapi-code-generator/commit/089b41a213d25cb36bd8e1a1674fa38606128978))
+- update dependencies and resolve axios 1.19 type regression ([#530](https://github.com/mnahkies/openapi-code-generator/issues/530)) ([61c95e4](https://github.com/mnahkies/openapi-code-generator/commit/61c95e44cc41a0115b5f46cf79251fdec59cac27))
+- use github api openapi 3.1, hackaround issues with it ([#614](https://github.com/mnahkies/openapi-code-generator/issues/614)) ([d293ad2](https://github.com/mnahkies/openapi-code-generator/commit/d293ad2ada7b2eaba067c0777d187c8f64b8001d))
+
 # [0.26.0](https://github.com/mnahkies/openapi-code-generator/compare/v0.25.0...v0.26.0) (2026-06-13)
 
 ### Bug Fixes
