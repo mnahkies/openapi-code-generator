@@ -115388,7 +115388,7 @@ export function createRouter(
             RequestInputType.QueryString,
           ),
           body: parseRequestInput(
-            z.any().optional(),
+            z.instanceof(Blob).optional(),
             await parseOctetStream(req, "10mb"),
             RequestInputType.RequestBody,
           ),

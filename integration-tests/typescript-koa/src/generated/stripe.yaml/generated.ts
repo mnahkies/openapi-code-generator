@@ -42472,7 +42472,7 @@ export function createRouter(
   })
 
   const getQuotesQuotePdfResponseValidator = responseValidationFactory(
-    [["200", z.any()]],
+    [["200", z.instanceof(Blob)]],
     s_error,
   )
 

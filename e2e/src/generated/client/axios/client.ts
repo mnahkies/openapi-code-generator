@@ -561,7 +561,10 @@ export class E2ETestClient extends AbstractAxiosClient {
       headers,
     })
 
-    return {...res, data: z.any().parse(this._parseBlobResponse(res))}
+    return {
+      ...res,
+      data: z.instanceof(Blob).parse(this._parseBlobResponse(res)),
+    }
   }
 
   async getEscapeHatchesPlainText(

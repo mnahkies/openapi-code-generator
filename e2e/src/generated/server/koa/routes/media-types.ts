@@ -145,7 +145,7 @@ export function createMediaTypesRouter(
   )
 
   const postMediaTypesOctetStreamResponseValidator = responseValidationFactory(
-    [["200", z.any()]],
+    [["200", z.instanceof(Blob)]],
     undefined,
   )
 
@@ -157,7 +157,7 @@ export function createMediaTypesRouter(
         params: undefined,
         query: undefined,
         body: parseRequestInput(
-          z.any(),
+          z.instanceof(Blob),
           await parseOctetStream(ctx, "20mb"),
           RequestInputType.RequestBody,
         ),

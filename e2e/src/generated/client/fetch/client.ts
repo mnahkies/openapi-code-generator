@@ -530,7 +530,10 @@ export class E2ETestClient extends AbstractFetchClient {
       timeout,
     )
 
-    return responseValidationFactory([["200", z.any()]], undefined)(res)
+    return responseValidationFactory(
+      [["200", z.instanceof(Blob)]],
+      undefined,
+    )(res)
   }
 
   async getEscapeHatchesPlainText(
