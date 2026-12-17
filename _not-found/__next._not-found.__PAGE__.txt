@@ -1,6 +1,33 @@
-1:"$Sreact.fragment"
-2:I[19825,["/_next/static/chunks/07o9serc080h7.js","/_next/static/chunks/0t_hh_13owy-h.js","/_next/static/chunks/0o3pqi.v0_z00.js","/_next/static/chunks/0ptbfq.4zdgj_.js","/_next/static/chunks/0rdfjn6v~jb01.js","/_next/static/chunks/058u~juf7ffg8.js","/_next/static/chunks/0ns24s0pjv6fc.js","/_next/static/chunks/0hwhclxkrngsj.js"],"default"]
-3:I[74443,["/_next/static/chunks/07o9serc080h7.js","/_next/static/chunks/0t_hh_13owy-h.js","/_next/static/chunks/0o3pqi.v0_z00.js","/_next/static/chunks/0ptbfq.4zdgj_.js","/_next/static/chunks/0rdfjn6v~jb01.js","/_next/static/chunks/058u~juf7ffg8.js","/_next/static/chunks/0ns24s0pjv6fc.js"],"OutletBoundary"]
-4:"$Sreact.suspense"
-0:{"rsc":["$","$1","c",{"children":[[["$","h1",null,{"className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-bold x:mt-2 x:text-4xl","children":["Page not found","$undefined"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Sorry this page doesn’t exist 😞"}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Please use the navigation on your left, or the search box at the top to get back on track."}],"\n",["$","$L2",null,{}]],[["$","script","script-0",{"src":"/_next/static/chunks/0hwhclxkrngsj.js","async":true}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"zXogAbex5tekut6a9Vunb"}
-5:null
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/21__z_p34uw9h.js"
+4:"/_next/static/chunks/2-cp-nn8wmkl3.js"
+5:"/_next/static/chunks/221xqek4rkvd7.js"
+6:"/_next/static/chunks/07nweaqq98-5k.js"
+7:"/_next/static/chunks/1mx-8txl_94bo.js"
+8:"/_next/static/chunks/2x_p8989pu4ni.js"
+9:"/_next/static/chunks/2xvmus47i6x20.js"
+a:"/_next/static/chunks/1gwltc487ohwi.js"
+b:"/_next/static/chunks/06_9n82o1snmu.js"
+c:I[6963,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"default"]
+d:I[74898,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"default"]
+12:"/_next/static/chunks/45907hs21ualp.js"
+13:I[19825,["$3","$4","$5","$6","$7","$8","$9","$a","$b","$12"],"default"]
+14:I[49395,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"OutletBoundary"]
+15:"$Sreact.suspense"
+18:"ViewportBoundary"
+19:I[49395,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"$18"]
+1a:"MetadataBoundary"
+1b:I[49395,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"$1a"]
+f:X
+f:C
+10:X
+11:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[[["$","h1",null,{"className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-bold x:mt-2 x:text-4xl","children":["Page not found","$undefined"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Sorry this page doesn’t exist 😞"}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Please use the navigation on your left, or the search box at the top to get back on track."}],"\n",["$","$L13",null,{}]],[["$","script","script-0",{"src":"/_next/static/chunks/45907hs21ualp.js","async":true}]],["$","$L14",null,{"children":["$","$15",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]]}],"p":"$@17","v":null,"s":"$10"}}]]
+1:[["children",{"s":"/_not-found","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Ld",null,{}]}]]}],"p":"$@e","v":"$f","s":"$10"},"c":"$Q11"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L19",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$15",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Page not found - OpenAPI Code Generator"}],["$","meta","1",{"name":"description","content":"This page doesn't exist"}],["$","meta","2",{"name":"keywords","content":"openapi,openapi3,typespec,typescript,zod,api,sdk,generator,codegen,koa,express,fetch,axios,angular"}],["$","meta","3",{"name":"robots","content":"index, follow"}],["$","meta","4",{"property":"og:title","content":"Page not found - OpenAPI Code Generator"}],["$","meta","5",{"property":"og:description","content":"This page doesn't exist"}],["$","meta","6",{"property":"og:url","content":"https://openapi-code-generator.nahkies.co.nz/"}],["$","meta","7",{"property":"og:site_name","content":"OpenAPI Code Generator"}],["$","meta","8",{"property":"og:locale","content":"en_US"}],["$","meta","9",{"property":"og:image","content":"https://openapi-code-generator.nahkies.co.nz/opengraph_image.jpeg"}],["$","meta","10",{"property":"og:type","content":"website"}],["$","meta","11",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","12",{"name":"twitter:title","content":"Page not found - OpenAPI Code Generator"}],["$","meta","13",{"name":"twitter:description","content":"This page doesn't exist"}],["$","meta","14",{"name":"twitter:image","content":"https://openapi-code-generator.nahkies.co.nz/opengraph_image.jpeg"}]]}]}],null]}],null]}],"p":"$@1c","v":null,"s":"$10"}},"u":"$@1d","b":"KXdI9OMAop29DGlcvTZMK"}
+16:null
+1d:true
+10:300
+10:C
+e:"$undefined"
+1c:"$undefined"
+17:"$undefined"

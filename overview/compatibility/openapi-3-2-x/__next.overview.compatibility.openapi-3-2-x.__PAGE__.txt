@@ -1,0 +1,118 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/21__z_p34uw9h.js"
+4:"/_next/static/chunks/2-cp-nn8wmkl3.js"
+5:"/_next/static/chunks/221xqek4rkvd7.js"
+6:"/_next/static/chunks/07nweaqq98-5k.js"
+7:"/_next/static/chunks/1mx-8txl_94bo.js"
+8:"/_next/static/chunks/2x_p8989pu4ni.js"
+9:"/_next/static/chunks/2xvmus47i6x20.js"
+a:"/_next/static/chunks/1gwltc487ohwi.js"
+b:"/_next/static/chunks/06_9n82o1snmu.js"
+c:I[6963,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"default"]
+d:I[74898,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"default"]
+16:I[36441,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"TOCProvider"]
+17:I[18232,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"Sidebar"]
+18:I[457,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"ClientWrapper"]
+1e:"ViewportBoundary"
+1f:I[49395,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"$1e"]
+20:"MetadataBoundary"
+21:I[49395,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"$20"]
+22:"$Sreact.suspense"
+f:X
+f:C
+10:X
+19:T81a,---
+title: OpenAPI v3.2.x Compatibility
+description: Detailed compatibility tables showing which changes from OpenAPI 3.2.x specification are supported by the code generator, with notes on implementation status and limitations.
+---
+
+# OpenAPI v3.2.x Compatibility
+
+The CLI accepts OpenAPI v3.2.x documents. This page covers features introduced in v3.2.x.
+See the [compatibility tables](/overview/compatibility) for features shared with earlier versions.
+
+## ✅ HTTP `QUERY` Method
+
+Generated clients can send `QUERY` requests. Generated Express and Koa servers require
+Node.js 22.2.0 or later to handle them.
+
+## 🚫 `additionalOperations` (custom HTTP methods)
+
+- Not yet supported
+
+## 🚫 Parameters `in: querystring`
+
+- Not yet supported
+- High priority to support
+
+## 🚫 Discriminator improvements
+
+- `defaultMapping` and optional-discriminator properties
+- Not yet supported
+
+## 🚫 Sequential and Streaming Data
+
+Reference: [Sequential Media Types](https://learn.openapis.org/specification/media-types)
+
+- Not yet supported
+
+## 🚫 Security Enhancements
+
+As documented in the [compatibility tables](/overview/compatibility), the generator doesn't yet
+support the `security` object.
+
+In most cases, you can handle authentication outside the generated code or use `header` parameters.
+
+## Out of scope / Not applicable
+
+### Enhanced Tag System
+
+Reference: [Enhanced Tags](https://learn.openapis.org/specification/tags)
+
+- Not yet supported, neither are `x-displayName` / `x-tagGroups` extension properties it supersedes
+- Future support will likely focus on using tags to organize generated code.
+
+### Better Examples and Documentation
+
+Reference: [Providing Documentation and Examples](https://learn.openapis.org/specification/docs)
+
+- Largely out of scope for code-generation
+- We'll likely later support the server `name` field, when typed server configuration is enabled.
+
+## References
+
+- [OpenAPI 3.2.1 Specification](https://spec.openapis.org/oas/v3.2.1.html)
+- [OpenAPI 3.1.x -> 3.2.x Upgrade Guide](https://learn.openapis.org/upgrading/v3.1-to-v3.2.html)15:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L16",null,{"value":[{"value":[["$","$2",".0",{"children":["✅ HTTP ",["$","code",".1",{"className":"nextra-code","dir":"ltr","children":"QUERY"}]," Method"]}]],"id":"-http-query-method","depth":2},{"value":[["$","$2",".0",{"children":["🚫 ",["$","code",".1",{"className":"nextra-code","dir":"ltr","children":"additionalOperations"}]," (custom HTTP methods)"]}]],"id":"-additionaloperations-custom-http-methods","depth":2},{"value":[["$","$2",".0",{"children":["🚫 Parameters ",["$","code",".1",{"className":"nextra-code","dir":"ltr","children":"in: querystring"}]]}]],"id":"-parameters-in-querystring","depth":2},{"value":"🚫 Discriminator improvements","id":"-discriminator-improvements","depth":2},{"value":"🚫 Sequential and Streaming Data","id":"-sequential-and-streaming-data","depth":2},{"value":"🚫 Security Enhancements","id":"-security-enhancements","depth":2},{"value":"Out of scope / Not applicable","id":"out-of-scope--not-applicable","depth":2},{"value":"Enhanced Tag System","id":"enhanced-tag-system","depth":3},{"value":"Better Examples and Documentation","id":"better-examples-and-documentation","depth":3},{"value":"References","id":"references","depth":2}],"children":[["$","$L17",null,{}],["$","$L18",null,{"metadata":{"title":"OpenAPI v3.2.x Compatibility","description":"Detailed compatibility tables showing which changes from OpenAPI 3.2.x specification are supported by the code generator, with notes on implementation status and limitations.","filePath":"src/app/overview/compatibility/openapi-3-2-x/page.mdx","timestamp":1797462221000},"sourceCode":"$19","children":["$L1a","$L1b"]}]]}]}],null,"$L1c"]}],"p":"$@1d","v":null,"s":"$10"}}]]
+13:[["children",{"s":"openapi-3-2-x","h":96,"d":{"r":["$","$2","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Ld",null,{}]}]]}],"p":"$@14","v":"$f","s":"$10"},"c":"$Q15"}]]
+11:[["children",{"s":"compatibility","h":96,"d":{"r":["$","$2","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Ld",null,{}]}]]}],"p":"$@12","v":"$f","s":"$10"},"c":"$Q13"}]]
+1:[["children",{"s":"overview","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Ld",null,{}]}]]}],"p":"$@e","v":"$f","s":"$10"},"c":"$Q11"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L1f",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L21",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$22",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"OpenAPI v3.2.x Compatibility - OpenAPI Code Generator"}],["$","meta","1",{"name":"description","content":"Detailed compatibility tables showing which changes from OpenAPI 3.2.x specification are supported by the code generator, with notes on implementation status and limitations."}],["$","meta","2",{"name":"keywords","content":"openapi,openapi3,typespec,typescript,zod,api,sdk,generator,codegen,koa,express,fetch,axios,angular"}],["$","meta","3",{"name":"robots","content":"index, follow"}],["$","meta","4",{"property":"og:title","content":"OpenAPI v3.2.x Compatibility - OpenAPI Code Generator"}],["$","meta","5",{"property":"og:description","content":"Detailed compatibility tables showing which changes from OpenAPI 3.2.x specification are supported by the code generator, with notes on implementation status and limitations."}],["$","meta","6",{"property":"og:url","content":"https://openapi-code-generator.nahkies.co.nz/"}],["$","meta","7",{"property":"og:site_name","content":"OpenAPI Code Generator"}],["$","meta","8",{"property":"og:locale","content":"en_US"}],["$","meta","9",{"property":"og:image","content":"https://openapi-code-generator.nahkies.co.nz/opengraph_image.jpeg"}],["$","meta","10",{"property":"og:type","content":"website"}],["$","meta","11",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","12",{"name":"twitter:title","content":"OpenAPI v3.2.x Compatibility - OpenAPI Code Generator"}],["$","meta","13",{"name":"twitter:description","content":"Detailed compatibility tables showing which changes from OpenAPI 3.2.x specification are supported by the code generator, with notes on implementation status and limitations."}],["$","meta","14",{"name":"twitter:image","content":"https://openapi-code-generator.nahkies.co.nz/opengraph_image.jpeg"}]]}]}],null]}],null]}],"p":"$@23","v":null,"s":"$10"}},"u":"$@24","b":"KXdI9OMAop29DGlcvTZMK"}
+25:I[73976,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],""]
+26:I[82078,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"HeadingAnchor"]
+35:I[49395,["$3","$4","$5","$6","$7","$8","$9","$a","$b"],"OutletBoundary"]
+1a:["$","div",null,{"id":"nextra-skip-nav"}]
+1b:["$","main",null,{"data-pagefind-body":true,"children":[["$","h1",null,{"className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-bold x:mt-2 x:text-4xl","children":["OpenAPI v3.2.x Compatibility","$undefined"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["The CLI accepts OpenAPI v3.2.x documents. This page covers features introduced in v3.2.x.\nSee the ",["$","$L25",null,{"href":"/overview/compatibility","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"compatibility tables"}]," for features shared with earlier versions."]}],"\n",["$","h2",null,{"id":"-http-query-method","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":[["✅ HTTP ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"QUERY"}]," Method"],["$","$L26",null,{"id":"-http-query-method"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Generated clients can send ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"QUERY"}]," requests. Generated Express and Koa servers require\nNode.js 22.2.0 or later to handle them."]}],"\n",["$","h2",null,{"id":"-additionaloperations-custom-http-methods","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":[["🚫 ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"additionalOperations"}]," (custom HTTP methods)"],["$","$L26",null,{"id":"-additionaloperations-custom-http-methods"}]]}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Not yet supported"}],"\n"]}],"\n",["$","h2",null,{"id":"-parameters-in-querystring","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":[["🚫 Parameters ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"in: querystring"}]],["$","$L26",null,{"id":"-parameters-in-querystring"}]]}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Not yet supported"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"High priority to support"}],"\n"]}],"\n",["$","h2",null,{"id":"-discriminator-improvements","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["🚫 Discriminator improvements",["$","$L26",null,{"id":"-discriminator-improvements"}]]}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","code",null,{"className":"nextra-code","dir":"ltr","children":"defaultMapping"}]," and optional-discriminator properties"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Not yet supported"}],"\n"]}],"\n",["$","h2",null,{"id":"-sequential-and-streaming-data","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["🚫 Sequential and Streaming Data",["$","$L26",null,{"id":"-sequential-and-streaming-data"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Reference: ",["$","a",null,{"href":"https://learn.openapis.org/specification/media-types","target":"_blank","rel":"noreferrer","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":["Sequential Media Types","$L27"]}]]}],"\n","$L28","\n","$L29","\n","$L2a","\n","$L2b","\n","$L2c","\n","$L2d","\n","$L2e","\n","$L2f","\n","$L30","\n","$L31","\n","$L32","\n","$L33","\n","$L34"]}]
+1c:["$","$L35",null,{"children":["$","$22",null,{"name":"Next.MetadataOutlet","children":"$@36"}]}]
+24:true
+10:300
+27:[" ",["$","svg",null,{"fill":"none","stroke":"currentColor","strokeLinecap":"round","strokeLinejoin":"round","strokeWidth":1.7,"viewBox":"0 0 24 24","height":"1em","className":"x:inline x:align-baseline x:shrink-0","children":[["$","path",null,{"d":"M7 17L17 7"}],["$","path",null,{"d":"M7 7h10v10"}]]}]]
+28:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Not yet supported"}],"\n"]}]
+29:["$","h2",null,{"id":"-security-enhancements","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["🚫 Security Enhancements",["$","$L26",null,{"id":"-security-enhancements"}]]}]
+2a:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["As documented in the ",["$","$L25",null,{"href":"/overview/compatibility","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"compatibility tables"}],", the generator doesn’t yet\nsupport the ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"security"}]," object."]}]
+2b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["In most cases, you can handle authentication outside the generated code or use ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"header"}]," parameters."]}]
+2c:["$","h2",null,{"id":"out-of-scope--not-applicable","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Out of scope / Not applicable",["$","$L26",null,{"id":"out-of-scope--not-applicable"}]]}]
+2d:["$","h3",null,{"id":"enhanced-tag-system","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Enhanced Tag System",["$","$L26",null,{"id":"enhanced-tag-system"}]]}]
+2e:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Reference: ",["$","a",null,{"href":"https://learn.openapis.org/specification/tags","target":"_blank","rel":"noreferrer","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":["Enhanced Tags",[" ",["$","svg",null,{"fill":"none","stroke":"currentColor","strokeLinecap":"round","strokeLinejoin":"round","strokeWidth":1.7,"viewBox":"0 0 24 24","height":"1em","className":"x:inline x:align-baseline x:shrink-0","children":[["$","path",null,{"d":"M7 17L17 7"}],["$","path",null,{"d":"M7 7h10v10"}]]}]]]}]]}]
+2f:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":["Not yet supported, neither are ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"x-displayName"}]," / ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"x-tagGroups"}]," extension properties it supersedes"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Future support will likely focus on using tags to organize generated code."}],"\n"]}]
+30:["$","h3",null,{"id":"better-examples-and-documentation","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Better Examples and Documentation",["$","$L26",null,{"id":"better-examples-and-documentation"}]]}]
+31:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Reference: ",["$","a",null,{"href":"https://learn.openapis.org/specification/docs","target":"_blank","rel":"noreferrer","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":["Providing Documentation and Examples",[" ",["$","svg",null,{"fill":"none","stroke":"currentColor","strokeLinecap":"round","strokeLinejoin":"round","strokeWidth":1.7,"viewBox":"0 0 24 24","height":"1em","className":"x:inline x:align-baseline x:shrink-0","children":[["$","path",null,{"d":"M7 17L17 7"}],["$","path",null,{"d":"M7 7h10v10"}]]}]]]}]]}]
+32:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Largely out of scope for code-generation"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":["We’ll likely later support the server ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"name"}]," field, when typed server configuration is enabled."]}],"\n"]}]
+33:["$","h2",null,{"id":"references","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["References",["$","$L26",null,{"id":"references"}]]}]
+34:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":["$","a",null,{"href":"https://spec.openapis.org/oas/v3.2.1.html","target":"_blank","rel":"noreferrer","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":["OpenAPI 3.2.1 Specification",[" ",["$","svg",null,{"fill":"none","stroke":"currentColor","strokeLinecap":"round","strokeLinejoin":"round","strokeWidth":1.7,"viewBox":"0 0 24 24","height":"1em","className":"x:inline x:align-baseline x:shrink-0","children":[["$","path",null,{"d":"M7 17L17 7"}],["$","path",null,{"d":"M7 7h10v10"}]]}]]]}]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":["$","a",null,{"href":"https://learn.openapis.org/upgrading/v3.1-to-v3.2.html","target":"_blank","rel":"noreferrer","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":["OpenAPI 3.1.x -> 3.2.x Upgrade Guide",[" ",["$","svg",null,{"fill":"none","stroke":"currentColor","strokeLinecap":"round","strokeLinejoin":"round","strokeWidth":1.7,"viewBox":"0 0 24 24","height":"1em","className":"x:inline x:align-baseline x:shrink-0","children":[["$","path",null,{"d":"M7 17L17 7"}],["$","path",null,{"d":"M7 7h10v10"}]]}]]]}]}],"\n"]}]
+36:null
+10:C
+14:"$undefined"
+12:"$undefined"
+e:"$undefined"
+23:"$undefined"
+1d:"$undefined"
