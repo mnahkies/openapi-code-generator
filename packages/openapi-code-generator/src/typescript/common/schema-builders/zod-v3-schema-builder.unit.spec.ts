@@ -549,7 +549,7 @@ describe("typescript/common/schema-builders/zod-v3-schema-builder - unit tests",
       it("supports binary", async () => {
         const {code} = await getActual(ir.string({format: "binary"}))
 
-        expect(code).toMatchInlineSnapshot(`"const x = z.any()"`)
+        expect(code).toMatchInlineSnapshot(`"const x = z.instanceof(Blob)"`)
         // todo: JSON.stringify doesn't work for passing a Blob into the VM, so can't execute
       })
     })

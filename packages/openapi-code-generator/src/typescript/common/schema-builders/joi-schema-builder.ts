@@ -397,6 +397,10 @@ export class JoiBuilder extends AbstractSchemaBuilder<
     return [joi, "boolean()", truthy, falsy].filter(isDefined).join(".")
   }
 
+  protected override binary(): string {
+    return "joi.object().instance(Blob)"
+  }
+
   public any(): string {
     return [joi, "any()"].filter(isDefined).join(".")
   }

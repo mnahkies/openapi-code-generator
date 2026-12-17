@@ -535,7 +535,9 @@ describe("typescript/common/schema-builders/joi-schema-builder - unit tests", ()
       it("supports binary", async () => {
         const {code} = await getActual(ir.string({format: "binary"}))
 
-        expect(code).toMatchInlineSnapshot(`"const x = joi.any().required()"`)
+        expect(code).toMatchInlineSnapshot(
+          `"const x = joi.object().instance(Blob).required()"`,
+        )
         // todo: JSON.stringify doesn't work for passing a Blob into the VM, so can't execute
       })
     })
