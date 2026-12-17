@@ -418,6 +418,10 @@ export class ZodV3Builder extends AbstractSchemaBuilder<
     return this.addStaticSchema("PermissiveBoolean")
   }
 
+  protected override binary(): string {
+    return "z.instanceof(Blob)"
+  }
+
   public any(): string {
     return [zod, "any()"].filter(isDefined).join(".")
   }

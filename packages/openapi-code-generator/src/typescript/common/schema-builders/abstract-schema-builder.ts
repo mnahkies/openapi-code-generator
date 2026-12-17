@@ -221,8 +221,7 @@ export abstract class AbstractSchemaBuilder<
         // todo: byte is base64 encoded string, https://spec.openapis.org/registry/format/byte.html
         // model.format === "byte"
         if (model.format === "binary") {
-          // todo: check instanceof Blob?
-          result = this.any()
+          result = this.binary()
         } else {
           result = this.string(model)
         }
@@ -420,6 +419,8 @@ export abstract class AbstractSchemaBuilder<
   protected abstract string(model: IRModelString): string
 
   protected abstract boolean(mode: IRModelBoolean): string
+
+  protected abstract binary(): string
 
   public abstract any(): string
 
