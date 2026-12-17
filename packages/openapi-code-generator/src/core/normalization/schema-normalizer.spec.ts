@@ -18,6 +18,7 @@ describe("core/input - SchemaNormalizer", () => {
         enumExtensibility: "open",
       },
       schemaProvider,
+      {schema: () => ({type: "object"})},
     )
   })
 

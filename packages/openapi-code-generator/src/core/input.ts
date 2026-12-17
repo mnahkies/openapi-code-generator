@@ -83,7 +83,7 @@ export class Input implements ISchemaProvider {
 
     return Object.fromEntries(
       Object.entries(schemas).map(([name, maybeSchema]) => {
-        const schema = this.normalizeComponent(this.loader.schema(maybeSchema))
+        const schema = this.schemaNormalizer.normalizeComponent(maybeSchema)
         return [name, schema]
       }),
     )
@@ -236,52 +236,10 @@ export class Input implements ISchemaProvider {
     ).map(([name, operations]) => ({name, operations}))
   }
 
-  private readonly warnedRecursiveUnions = new WeakSet<Schema>()
-
-  private normalizeComponent(schema: Schema): IRModel {
-    if (!("allOf" in schema && schema.allOf)) {
-      return this.schemaNormalizer.normalize(schema)
-    }
-
-    // HACK: Some specs (e.g. Okta `JsonSigningWebKey`) use `allOf` to inherit from a `oneOf` that
-    // includes itself. Ignore the `oneOf` branch on the parent in this case.
-    const allOf = schema.allOf.map((item) => {
-      if (!isRef(item)) {
-        return item
-      }
-
-      const parent = this.loader.schema(item)
-
-      if (
-        "oneOf" in parent &&
-        parent.oneOf?.some(
-          (branch) => isRef(branch) && this.loader.schema(branch) === schema,
-        )
-      ) {
-        if (!this.warnedRecursiveUnions.has(parent)) {
-          this.warnedRecursiveUnions.add(parent)
-          logger.warn(
-            "Ignoring recursive oneOf when inheriting shared constraints via allOf",
-            {parent: item.$ref},
-          )
-        }
-        return {...parent, oneOf: undefined, discriminator: undefined}
-      }
-      return item
-    })
-
-    return this.schemaNormalizer.normalize({...schema, allOf})
-  }
-
   schema(maybeRef: MaybeIRModel): IRModel {
-    if (isRef(maybeRef)) {
-      const schema = this.loader.schema(maybeRef)
-      return this.schemaNormalizer.isNormalized(schema)
-        ? schema
-        : this.normalizeComponent(schema)
-    }
-
-    return maybeRef
+    return isRef(maybeRef)
+      ? this.schemaNormalizer.normalizeComponent(maybeRef)
+      : maybeRef
   }
 
   isRecordNever(schemaObject: MaybeIRModel): boolean {
