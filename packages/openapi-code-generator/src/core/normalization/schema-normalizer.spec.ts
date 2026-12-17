@@ -1395,13 +1395,28 @@ describe("core/input - SchemaNormalizer", () => {
     ).toStrictEqual(schemaNormalizer.normalize({type: "null"}))
   })
 
-  it("treats allOf beside a null type as a nullable object", () => {
-    const ref = {$ref: "#/components/schemas/User"}
-    for (const type of ["null" as const, ["null" as const]]) {
-      expect(schemaNormalizer.normalize({type, allOf: [ref]})).toStrictEqual(
-        ir.intersection({nullable: true, schemas: [ref]}),
-      )
-    }
+  describe("HACK: fixNullableAllOf", () => {
+    it("treats allOf beside a null type as a nullable object", () => {
+      const ref = {$ref: "#/components/schemas/User"}
+      for (const type of ["null" as const, ["null" as const]]) {
+        expect(schemaNormalizer.normalize({type, allOf: [ref]})).toStrictEqual(
+          ir.intersection({nullable: true, schemas: [ref]}),
+        )
+      }
+    })
+
+    it("applies a sibling null type to the entire allOf intersection", () => {
+      const user = {$ref: "#/components/schemas/User"}
+      const privateUser = {$ref: "#/components/schemas/PrivateUser"}
+
+      for (const type of ["null" as const, ["null" as const]]) {
+        expect(
+          schemaNormalizer.normalize({type, allOf: [user, privateUser]}),
+        ).toStrictEqual(
+          ir.intersection({nullable: true, schemas: [user, privateUser]}),
+        )
+      }
+    })
   })
 
   describe("openapi 3.2", () => {
