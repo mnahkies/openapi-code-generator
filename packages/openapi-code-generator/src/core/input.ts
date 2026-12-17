@@ -83,7 +83,9 @@ export class Input implements ISchemaProvider {
 
     return Object.fromEntries(
       Object.entries(schemas).map(([name, maybeSchema]) => {
-        const schema = this.schemaNormalizer.normalizeComponent(maybeSchema)
+        const schema = this.schemaNormalizer.normalize(
+          this.loader.schema(maybeSchema),
+        )
         return [name, schema]
       }),
     )
@@ -238,7 +240,7 @@ export class Input implements ISchemaProvider {
 
   schema(maybeRef: MaybeIRModel): IRModel {
     return isRef(maybeRef)
-      ? this.schemaNormalizer.normalizeComponent(maybeRef)
+      ? this.schemaNormalizer.normalize(this.loader.schema(maybeRef))
       : maybeRef
   }
 

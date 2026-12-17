@@ -39,19 +39,14 @@ export class SchemaNormalizer {
     private readonly loader: {schema(ref: Reference): Schema},
   ) {}
 
-  public normalizeComponent(component: Schema | Reference): IRModel {
-    const schema = isRef(component) ? this.loader.schema(component) : component
-    if (this.isNormalized(schema)) {
+  // TODO: HACK: Some specs (e.g. Okta `JsonSigningWebKey`) use `allOf` to inherit from a `oneOf` that
+  //             includes itself. Ignore the `oneOf` branch on the parent in this case.
+  private fixRecursiveUnions(schema: Schema): Schema {
+    if (!("allOf" in schema && schema.allOf?.length)) {
       return schema
     }
-
-    if (!("allOf" in schema && schema.allOf)) {
-      return this.normalize(schema)
-    }
-
-    // TODO: HACK: Some specs (e.g. Okta `JsonSigningWebKey`) use `allOf` to inherit from a `oneOf` that
-    //             includes itself. Ignore the `oneOf` branch on the parent in this case.
-    const allOf = schema.allOf.map((item) => {
+    const branches = schema.allOf
+    const allOf = branches.map((item) => {
       if (!isRef(item)) {
         return item
       }
@@ -75,7 +70,18 @@ export class SchemaNormalizer {
       return item
     })
 
-    return this.normalize({...schema, allOf})
+    return allOf.some((item, index) => item !== branches[index])
+      ? {...schema, allOf}
+      : schema
+  }
+
+  // TODO: HACK: GitHub emits type: null beside allOf for nullable objects.
+  //             https://github.com/github/rest-api-description/issues/2534
+  private fixNullableAllOf(schema: Schema): Schema {
+    if (schema.type === "null" && schema.allOf?.length) {
+      return {...schema, type: "object", nullable: true}
+    }
+    return schema
   }
 
   private isNormalized(schema: Schema | IRModel): schema is IRModel {
@@ -144,7 +150,6 @@ export class SchemaNormalizer {
 
     const visit = (branch: Schema | Reference): void => {
       if (isRef(branch)) {
-
         if (seen.has(branch.$ref)) {
           return
         }
@@ -205,16 +210,20 @@ export class SchemaNormalizer {
   public normalize(schemaObject: Schema): IRModel
   public normalize(schemaObject: Reference): IRRef
   public normalize(schemaObject: Schema | Reference): IRModel | IRRef
-  public normalize(schemaObject: Schema | Reference): IRModel | IRRef {
+  public normalize(input: Schema | Reference): IRModel | IRRef {
     const self = this
 
-    if (isRef(schemaObject)) {
-      return schemaObject satisfies IRRef
+    if (isRef(input)) {
+      return input satisfies IRRef
     }
 
-    if (this.isNormalized(schemaObject)) {
-      throw new Error("double normalization!")
+    if (this.isNormalized(input)) {
+      return input
     }
+
+    // Check before copying the schema: recursive references rely on object identity.
+    const schema = this.fixRecursiveUnions(input)
+    const schemaObject = this.fixNullableAllOf(schema)
 
     // Route unions through the composition logic before expanding type arrays.
     if (schemaObject.oneOf?.length || schemaObject.anyOf?.length) {
@@ -228,23 +237,19 @@ export class SchemaNormalizer {
       }
     }
 
-    // TODO: HACK: GitHub emits type: null beside allOf for nullable objects.
-    //             https://github.com/github/rest-api-description/issues/2534
-    if (schemaObject.type === "null" && schemaObject.allOf?.length) {
-      return self.normalize({...schemaObject, type: "object", nullable: true})
-    }
-
-    // TODO: HACK: translates a type array into a a oneOf - unsure if this makes sense,
+    // TODO: HACK: translates a type array into a a anyOf - unsure if this makes sense,
     //             or is the cleanest way to do it. I'm fairly sure this will work fine
     //             for most things though.
     if (Array.isArray(schemaObject.type)) {
       if (schemaObject.type.length === 1 && schemaObject.type[0] === "null") {
         return self.normalize({...schemaObject, type: "null"})
       }
+
       const nullable = Boolean(schemaObject.type.find((it) => it === "null"))
+
       return self.normalize({
         type: "object",
-        oneOf: schemaObject.type
+        anyOf: schemaObject.type
           .filter((it) => it !== "null")
           .map((it) => ({
             ...schemaObject,
