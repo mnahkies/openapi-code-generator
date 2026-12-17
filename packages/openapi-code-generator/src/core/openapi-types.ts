@@ -248,6 +248,8 @@ export interface SchemaBase {
   default?: unknown | undefined
 
   type?: SchemaType | SchemaType[]
+  oneOf?: (Schema | Reference)[] | undefined
+  anyOf?: (Schema | Reference)[] | undefined
   enum?: (string | number | boolean | null)[] | undefined
   /**
    * JSON Schema `const` (OpenAPI 3.1). Functionally equivalent to an enum with
@@ -324,8 +326,6 @@ export interface SchemaObject extends SchemaBase {
   required?: string[] /* [] */ | undefined
   not?: Schema | Reference | undefined
   allOf?: (Schema | Reference)[] | undefined
-  oneOf?: (Schema | Reference)[] | undefined
-  anyOf?: (Schema | Reference)[] | undefined
 
   properties?: {[propertyName: string]: Schema | Reference} | undefined
   additionalProperties?: boolean | Schema | Reference | undefined

@@ -16721,6 +16721,7 @@ export class GitHubV3RestApiService {
   }): Observable<
     | (HttpResponse<void> & {status: 204})
     | (HttpResponse<t_basic_error> & {status: 403})
+    | (HttpResponse<t_basic_error> & {status: 409})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
@@ -16907,6 +16908,7 @@ export class GitHubV3RestApiService {
     | (HttpResponse<void> & {status: 204})
     | (HttpResponse<t_basic_error> & {status: 403})
     | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<t_basic_error> & {status: 409})
     | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
@@ -19327,7 +19329,9 @@ export class GitHubV3RestApiService {
     ownerEmailHash?: string
   }): Observable<
     | (HttpResponse<t_organization_secret_scanning_alert[]> & {status: 200})
+    | (HttpResponse<void> & {status: 400})
     | (HttpResponse<t_basic_error> & {status: 404})
+    | (HttpResponse<void> & {status: 422})
     | (HttpResponse<{
         code?: string
         documentation_url?: string
@@ -34695,7 +34699,9 @@ export class GitHubV3RestApiService {
     ownerEmailHash?: string
   }): Observable<
     | (HttpResponse<t_secret_scanning_alert[]> & {status: 200})
+    | (HttpResponse<void> & {status: 400})
     | (HttpResponse<void> & {status: 404})
+    | (HttpResponse<void> & {status: 422})
     | (HttpResponse<{
         code?: string
         documentation_url?: string
@@ -34748,6 +34754,7 @@ export class GitHubV3RestApiService {
   }): Observable<
     | (HttpResponse<t_secret_scanning_alert_with_metadata> & {status: 200})
     | (HttpResponse<void> & {status: 304})
+    | (HttpResponse<void> & {status: 400})
     | (HttpResponse<void> & {status: 404})
     | (HttpResponse<{
         code?: string
@@ -34817,6 +34824,7 @@ export class GitHubV3RestApiService {
     perPage?: number
   }): Observable<
     | (HttpResponse<t_secret_scanning_location[]> & {status: 200})
+    | (HttpResponse<void> & {status: 400})
     | (HttpResponse<void> & {status: 404})
     | (HttpResponse<{
         code?: string

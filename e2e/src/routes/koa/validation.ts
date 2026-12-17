@@ -7,9 +7,14 @@ import {
   type PostValidationEnums,
   type PostValidationObjectsDiscriminatedUnion,
   type PostValidationOptionalBody,
+  type PostValidationTags,
 } from "../../generated/server/koa/routes/validation.ts"
 
 const postValidationEnums: PostValidationEnums = async ({body}, respond) => {
+  return respond.with200().body(body)
+}
+
+const postValidationTags: PostValidationTags = async ({body}, respond) => {
   return respond.with200().body(body)
 }
 
@@ -94,6 +99,7 @@ export function createValidationRouter() {
   return createRouter({
     postValidationEnums,
     postValidationOptionalBody,
+    postValidationTags,
     postValidationObjectsDiscriminatedUnion,
     getValidationNumbersRandomNumber,
     getResponsesEmpty,

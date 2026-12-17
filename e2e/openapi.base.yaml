@@ -288,6 +288,24 @@ paths:
                     type: string
         204:
           description: ok
+  /validation/tags:
+    post:
+      tags:
+        - validation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Tag"
+      responses:
+        200:
+          description: The submitted tag hierarchy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+
   /validation/objects/discriminated-union:
     post:
       tags:
@@ -485,6 +503,16 @@ components:
               typedHeaders: {}
 
   schemas:
+    Tag:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
     Cat:
       type: object
       required:

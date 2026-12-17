@@ -28,6 +28,7 @@ describe("ParameterNormalizer", () => {
         enumExtensibility: "open",
       },
       fakeSchemaProvider,
+      loader,
     )
 
     parameterNormalizer = new ParameterNormalizer(

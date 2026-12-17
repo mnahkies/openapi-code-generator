@@ -16,7 +16,7 @@ import {
 } from "./generated/client/fetch/client.ts"
 import type {t_ProductOrder} from "./generated/client/fetch/models.ts"
 import {startServerFunctions} from "./index.ts"
-import {numberBetween} from "./test-utils.ts"
+import {numberBetween, tagTree, tagTreeWithMissingName} from "./test-utils.ts"
 
 describe.each(startServerFunctions)(
   "e2e - typescript-fetch client against $name server",
@@ -377,6 +377,26 @@ describe.each(startServerFunctions)(
 
         await expect(res.text()).resolves.toBe("")
         expect(res.status).toBe(204)
+      })
+    })
+
+    describe("POST /validation/tags", () => {
+      it("round-trips a branching tag hierarchy", async () => {
+        const res = await client.postValidationTags({requestBody: tagTree})
+        expect(res.status).toBe(200)
+        await expect(res.json()).resolves.toStrictEqual(tagTree)
+      })
+
+      it("rejects a grandchild missing its required name", async () => {
+        const result = client.postValidationTags({
+          // @ts-expect-error: exercise runtime validation of a nested tag
+          requestBody: tagTreeWithMissingName,
+        })
+        const res = await result
+        expect(res.status).toBe(400)
+        await expect(res.json()).resolves.toMatchObject({
+          phase: "request_validation",
+        })
       })
     })
 

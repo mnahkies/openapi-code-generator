@@ -1,7 +1,9 @@
-import {beforeEach, describe, expect, it} from "vitest"
+import {beforeEach, describe, expect, it, vi} from "vitest"
 import {FakeSchemaProvider} from "../../test/fake-schema-provider.ts"
 import {irFixture as ir} from "../../test/ir-model.fixtures.test-utils.ts"
 import {generationLib} from "../generation-lib.ts"
+import {logger} from "../logger.ts"
+import type {Schema} from "../openapi-types.ts"
 import {SchemaNormalizer} from "./schema-normalizer.ts"
 
 describe("core/input - SchemaNormalizer", () => {
@@ -16,6 +18,7 @@ describe("core/input - SchemaNormalizer", () => {
         enumExtensibility: "open",
       },
       schemaProvider,
+      {schema: () => ({type: "object"})},
     )
   })
 
@@ -1301,6 +1304,118 @@ describe("core/input - SchemaNormalizer", () => {
           properties: {name: ir.string()},
         }),
       )
+    })
+  })
+
+  describe.each(["oneOf", "anyOf"] as const)(
+    "%s with a sibling type",
+    (key) => {
+      it("preserves alternatives even with a scalar type", () => {
+        expect(
+          schemaNormalizer.normalize({
+            type: "string",
+            [key]: [
+              {type: "string", const: "a"},
+              {type: "string", const: "b"},
+            ],
+          }),
+        ).toStrictEqual(
+          ir.union({schemas: [ir.const({value: "a"}), ir.const({value: "b"})]}),
+        )
+      })
+
+      it("preserves array items and recognizes a nullable type array", () => {
+        const warn = vi.spyOn(logger, "warn")
+        try {
+          expect(
+            schemaNormalizer.normalize({
+              type: ["null", "array", "string"],
+              [key]: [
+                {type: ["string", "null"]},
+                {type: "array", items: {type: "string"}},
+              ],
+            }),
+          ).toStrictEqual(
+            ir.union({
+              schemas: [
+                ir.string({nullable: true}),
+                ir.array({items: ir.string()}),
+              ],
+            }),
+          )
+          expect(warn).not.toHaveBeenCalled()
+        } finally {
+          warn.mockRestore()
+        }
+      })
+
+      it("adds missing alternatives and warns once without mutating the input", () => {
+        const warn = vi.spyOn(logger, "warn").mockImplementation(() => {})
+        try {
+          const schema: Schema = {
+            type: ["object", "null", "number"],
+            [key]: [{$ref: "#/components/schemas/User"}],
+          }
+          const expected = ir.union({
+            nullable: true,
+            schemas: [{$ref: "#/components/schemas/User"}, ir.number()],
+          })
+          expect(schemaNormalizer.normalize(schema)).toStrictEqual(expected)
+          expect(schemaNormalizer.normalize(schema)).toStrictEqual(expected)
+          expect(schema[key]).toHaveLength(1)
+          expect(warn).toHaveBeenCalledExactlyOnceWith(
+            `Adding missing types to ${key}: null, number`,
+            {schema},
+          )
+        } finally {
+          warn.mockRestore()
+        }
+      })
+    },
+  )
+
+  it("preserves a referenced string constraint without adding an unrestricted string", () => {
+    const ref = {$ref: "#/components/schemas/Name"}
+    const normalizer = new SchemaNormalizer(
+      {extractInlineSchemas: true, enumExtensibility: "open"},
+      schemaProvider,
+      {schema: () => ({type: "string", minLength: 1})},
+    )
+    expect(
+      normalizer.normalize({
+        type: ["string", "number"],
+        oneOf: [ref, {type: "number"}],
+      }),
+    ).toStrictEqual(ir.union({schemas: [ref, ir.number()]}))
+  })
+
+  it("preserves a union containing only null", () => {
+    expect(
+      schemaNormalizer.normalize({type: ["null"], oneOf: [{type: "null"}]}),
+    ).toStrictEqual(schemaNormalizer.normalize({type: "null"}))
+  })
+
+  describe("HACK: fixNullableAllOf", () => {
+    it("treats allOf beside a null type as a nullable object", () => {
+      const ref = {$ref: "#/components/schemas/User"}
+      for (const type of ["null" as const, ["null" as const]]) {
+        expect(schemaNormalizer.normalize({type, allOf: [ref]})).toStrictEqual(
+          ir.intersection({nullable: true, schemas: [ref]}),
+        )
+      }
+    })
+
+    it("applies a sibling null type to the entire allOf intersection", () => {
+      const user = {$ref: "#/components/schemas/User"}
+      const privateUser = {$ref: "#/components/schemas/PrivateUser"}
+
+      for (const type of ["null" as const, ["null" as const]]) {
+        expect(
+          schemaNormalizer.normalize({type, allOf: [user, privateUser]}),
+        ).toStrictEqual(
+          ir.intersection({nullable: true, schemas: [user, privateUser]}),
+        )
+      }
     })
   })
 

@@ -34,6 +34,7 @@ import type {
   t_PostValidationOptionalBody200Response,
   t_PostValidationOptionalBodyRequestBody,
   t_RandomNumber,
+  t_Tag,
 } from "../models.ts"
 import {
   s_Animal,
@@ -43,6 +44,7 @@ import {
   s_PostValidationOptionalBody200Response,
   s_PostValidationOptionalBodyRequestBody,
   s_RandomNumber,
+  s_Tag,
 } from "../schemas.ts"
 
 export type GetValidationNumbersRandomNumberResponder = {
@@ -87,6 +89,18 @@ export type PostValidationOptionalBody = (
     void
   >,
   respond: PostValidationOptionalBodyResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostValidationTagsResponder = {
+  with200(): ExpressRuntimeResponse<t_Tag>
+} & ExpressRuntimeResponder
+
+export type PostValidationTags = (
+  params: Params<void, void, t_Tag, void>,
+  respond: PostValidationTagsResponder,
   req: Request,
   res: Response,
   next: NextFunction,
@@ -147,6 +161,7 @@ export type ValidationImplementation = {
   getValidationNumbersRandomNumber: GetValidationNumbersRandomNumber
   postValidationEnums: PostValidationEnums
   postValidationOptionalBody: PostValidationOptionalBody
+  postValidationTags: PostValidationTags
   postValidationObjectsDiscriminatedUnion: PostValidationObjectsDiscriminatedUnion
   getResponses500: GetResponses500
   getResponsesDefault: GetResponsesDefault
@@ -305,6 +320,46 @@ export function createValidationRouter(
               postValidationOptionalBodyResponseBodyValidator,
             ),
           )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postValidationTagsResponseBodyValidator = responseValidationFactory(
+    [["200", s_Tag]],
+    undefined,
+  )
+
+  // postValidationTags
+  router.post(
+    `/validation/tags`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: undefined,
+          body: parseRequestInput(
+            s_Tag,
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_Tag>(200)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postValidationTags(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(handleResponse(res, postValidationTagsResponseBodyValidator))
       } catch (error) {
         next(error)
       }

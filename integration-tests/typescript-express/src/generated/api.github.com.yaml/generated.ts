@@ -16084,6 +16084,7 @@ export type OrgsCheckMembershipForUser = (
 export type OrgsRemoveMemberResponder = {
   with204(): ExpressRuntimeResponse<void>
   with403(): ExpressRuntimeResponse<t_basic_error>
+  with409(): ExpressRuntimeResponse<t_basic_error>
 } & ExpressRuntimeResponder
 
 export type OrgsRemoveMember = (
@@ -16217,6 +16218,7 @@ export type OrgsRemoveMembershipForUserResponder = {
   with204(): ExpressRuntimeResponse<void>
   with403(): ExpressRuntimeResponse<t_basic_error>
   with404(): ExpressRuntimeResponse<t_basic_error>
+  with409(): ExpressRuntimeResponse<t_basic_error>
 } & ExpressRuntimeResponder
 
 export type OrgsRemoveMembershipForUser = (
@@ -17760,7 +17762,9 @@ export type OrgsGetOrgRulesetVersion = (
 
 export type SecretScanningListAlertsForOrgResponder = {
   with200(): ExpressRuntimeResponse<t_organization_secret_scanning_alert[]>
+  with400(): ExpressRuntimeResponse<void>
   with404(): ExpressRuntimeResponse<t_basic_error>
+  with422(): ExpressRuntimeResponse<void>
   with503(): ExpressRuntimeResponse<{
     code?: string | undefined
     documentation_url?: string | undefined
@@ -27762,7 +27766,9 @@ export type ReposGetRepoRulesetVersion = (
 
 export type SecretScanningListAlertsForRepoResponder = {
   with200(): ExpressRuntimeResponse<t_secret_scanning_alert[]>
+  with400(): ExpressRuntimeResponse<void>
   with404(): ExpressRuntimeResponse<void>
+  with422(): ExpressRuntimeResponse<void>
   with503(): ExpressRuntimeResponse<{
     code?: string | undefined
     documentation_url?: string | undefined
@@ -27786,6 +27792,7 @@ export type SecretScanningListAlertsForRepo = (
 export type SecretScanningGetAlertResponder = {
   with200(): ExpressRuntimeResponse<t_secret_scanning_alert_with_metadata>
   with304(): ExpressRuntimeResponse<void>
+  with400(): ExpressRuntimeResponse<void>
   with404(): ExpressRuntimeResponse<void>
   with503(): ExpressRuntimeResponse<{
     code?: string | undefined
@@ -27835,6 +27842,7 @@ export type SecretScanningUpdateAlert = (
 
 export type SecretScanningListLocationsForAlertResponder = {
   with200(): ExpressRuntimeResponse<t_secret_scanning_location[]>
+  with400(): ExpressRuntimeResponse<void>
   with404(): ExpressRuntimeResponse<void>
   with503(): ExpressRuntimeResponse<{
     code?: string | undefined
@@ -74488,6 +74496,7 @@ export function createRouter(
     [
       ["204", z.undefined()],
       ["403", s_basic_error],
+      ["409", s_basic_error],
     ],
     undefined,
   )
@@ -74514,6 +74523,9 @@ export function createRouter(
           },
           with403() {
             return new ExpressRuntimeResponse<t_basic_error>(403)
+          },
+          with409() {
+            return new ExpressRuntimeResponse<t_basic_error>(409)
           },
           withStatus(status: StatusCode) {
             return new ExpressRuntimeResponse(status)
@@ -74973,6 +74985,7 @@ export function createRouter(
         ["204", z.undefined()],
         ["403", s_basic_error],
         ["404", s_basic_error],
+        ["409", s_basic_error],
       ],
       undefined,
     )
@@ -75002,6 +75015,9 @@ export function createRouter(
           },
           with404() {
             return new ExpressRuntimeResponse<t_basic_error>(404)
+          },
+          with409() {
+            return new ExpressRuntimeResponse<t_basic_error>(409)
           },
           withStatus(status: StatusCode) {
             return new ExpressRuntimeResponse(status)
@@ -80546,7 +80562,9 @@ export function createRouter(
     responseValidationFactory(
       [
         ["200", z.array(s_organization_secret_scanning_alert)],
+        ["400", z.undefined()],
         ["404", s_basic_error],
+        ["422", z.undefined()],
         [
           "503",
           z.object({
@@ -80585,8 +80603,14 @@ export function createRouter(
               t_organization_secret_scanning_alert[]
             >(200)
           },
+          with400() {
+            return new ExpressRuntimeResponse<void>(400)
+          },
           with404() {
             return new ExpressRuntimeResponse<t_basic_error>(404)
+          },
+          with422() {
+            return new ExpressRuntimeResponse<void>(422)
           },
           with503() {
             return new ExpressRuntimeResponse<{
@@ -116256,7 +116280,9 @@ export function createRouter(
     responseValidationFactory(
       [
         ["200", z.array(s_secret_scanning_alert)],
+        ["400", z.undefined()],
         ["404", z.undefined()],
+        ["422", z.undefined()],
         [
           "503",
           z.object({
@@ -116293,8 +116319,14 @@ export function createRouter(
           with200() {
             return new ExpressRuntimeResponse<t_secret_scanning_alert[]>(200)
           },
+          with400() {
+            return new ExpressRuntimeResponse<void>(400)
+          },
           with404() {
             return new ExpressRuntimeResponse<void>(404)
+          },
+          with422() {
+            return new ExpressRuntimeResponse<void>(422)
           },
           with503() {
             return new ExpressRuntimeResponse<{
@@ -116337,6 +116369,7 @@ export function createRouter(
     [
       ["200", s_secret_scanning_alert_with_metadata],
       ["304", z.undefined()],
+      ["400", z.undefined()],
       ["404", z.undefined()],
       [
         "503",
@@ -116378,6 +116411,9 @@ export function createRouter(
           },
           with304() {
             return new ExpressRuntimeResponse<void>(304)
+          },
+          with400() {
+            return new ExpressRuntimeResponse<void>(400)
           },
           with404() {
             return new ExpressRuntimeResponse<void>(404)
@@ -116509,6 +116545,7 @@ export function createRouter(
     responseValidationFactory(
       [
         ["200", z.array(s_secret_scanning_location)],
+        ["400", z.undefined()],
         ["404", z.undefined()],
         [
           "503",
@@ -116545,6 +116582,9 @@ export function createRouter(
         const responder = {
           with200() {
             return new ExpressRuntimeResponse<t_secret_scanning_location[]>(200)
+          },
+          with400() {
+            return new ExpressRuntimeResponse<void>(400)
           },
           with404() {
             return new ExpressRuntimeResponse<void>(404)

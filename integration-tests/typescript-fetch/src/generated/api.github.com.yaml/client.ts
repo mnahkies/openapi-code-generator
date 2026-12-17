@@ -15638,7 +15638,9 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<Res<204, void> | Res<403, t_basic_error>> {
+  ): Promise<
+    Res<204, void> | Res<403, t_basic_error> | Res<409, t_basic_error>
+  > {
     const url = this.basePath + `/orgs/${p["org"]}/members/${p["username"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
@@ -15800,7 +15802,10 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     timeout?: number,
     opts: RequestInit = {},
   ): Promise<
-    Res<204, void> | Res<403, t_basic_error> | Res<404, t_basic_error>
+    | Res<204, void>
+    | Res<403, t_basic_error>
+    | Res<404, t_basic_error>
+    | Res<409, t_basic_error>
   > {
     const url = this.basePath + `/orgs/${p["org"]}/memberships/${p["username"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
@@ -17844,7 +17849,9 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     opts: RequestInit = {},
   ): Promise<
     | Res<200, t_organization_secret_scanning_alert[]>
+    | Res<400, void>
     | Res<404, t_basic_error>
+    | Res<422, void>
     | Res<
         503,
         {
@@ -31135,7 +31142,9 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     opts: RequestInit = {},
   ): Promise<
     | Res<200, t_secret_scanning_alert[]>
+    | Res<400, void>
     | Res<404, void>
+    | Res<422, void>
     | Res<
         503,
         {
@@ -31186,6 +31195,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
   ): Promise<
     | Res<200, t_secret_scanning_alert_with_metadata>
     | Res<304, void>
+    | Res<400, void>
     | Res<404, void>
     | Res<
         503,
@@ -31253,6 +31263,7 @@ export class GitHubV3RestApi extends AbstractFetchClient {
     opts: RequestInit = {},
   ): Promise<
     | Res<200, t_secret_scanning_location[]>
+    | Res<400, void>
     | Res<404, void>
     | Res<
         503,

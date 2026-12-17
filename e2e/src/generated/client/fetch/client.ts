@@ -27,6 +27,7 @@ import type {
   t_PostValidationOptionalBodyRequestBody,
   t_ProductOrder,
   t_RandomNumber,
+  t_Tag,
   UnknownEnumStringValue,
 } from "./models.ts"
 import {
@@ -44,6 +45,7 @@ import {
   s_PostValidationOptionalBody200Response,
   s_ProductOrder,
   s_RandomNumber,
+  s_Tag,
 } from "./schemas.ts"
 
 export class E2ETestClientServers {
@@ -359,6 +361,29 @@ export class E2ETestClient extends AbstractFetchClient {
       ],
       undefined,
     )(res)
+  }
+
+  async postValidationTags(
+    p: {
+      requestBody: t_Tag
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<Res<200, t_Tag>> {
+    const url = this.basePath + `/validation/tags`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    const res = this._fetch(
+      url,
+      {method: "POST", body, ...opts, headers},
+      timeout,
+    )
+
+    return responseValidationFactory([["200", s_Tag]], undefined)(res)
   }
 
   async postValidationObjectsDiscriminatedUnion(

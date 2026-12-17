@@ -29,6 +29,7 @@ import type {
   t_PostValidationOptionalBody200Response,
   t_PostValidationOptionalBodyRequestBody,
   t_RandomNumber,
+  t_Tag,
 } from "../models.ts"
 import {
   s_Animal,
@@ -38,6 +39,7 @@ import {
   s_PostValidationOptionalBody200Response,
   s_PostValidationOptionalBodyRequestBody,
   s_RandomNumber,
+  s_Tag,
 } from "../schemas.ts"
 
 export type GetValidationNumbersRandomNumberResponder = {
@@ -88,6 +90,18 @@ export type PostValidationOptionalBody = (
   | Res<200, t_PostValidationOptionalBody200Response>
   | Res<204, void>
   | typeof SkipResponse
+>
+
+export type PostValidationTagsResponder = {
+  with200(): KoaRuntimeResponse<t_Tag>
+} & KoaRuntimeResponder
+
+export type PostValidationTags = (
+  params: Params<void, void, t_Tag, void>,
+  respond: PostValidationTagsResponder,
+  ctx: RouterContext,
+) => Promise<
+  KoaRuntimeResponse<unknown> | Res<200, t_Tag> | typeof SkipResponse
 >
 
 export type PostValidationObjectsDiscriminatedUnionResponder = {
@@ -144,6 +158,7 @@ export type ValidationImplementation = {
   getValidationNumbersRandomNumber: GetValidationNumbersRandomNumber
   postValidationEnums: PostValidationEnums
   postValidationOptionalBody: PostValidationOptionalBody
+  postValidationTags: PostValidationTags
   postValidationObjectsDiscriminatedUnion: PostValidationObjectsDiscriminatedUnion
   getResponses500: GetResponses500
   getResponsesDefault: GetResponsesDefault
@@ -285,6 +300,38 @@ export function createValidationRouter(
         .then(handleResponse(ctx, postValidationOptionalBodyResponseValidator))
     },
   )
+
+  const postValidationTagsResponseValidator = responseValidationFactory(
+    [["200", s_Tag]],
+    undefined,
+  )
+
+  router.post("postValidationTags", "/validation/tags", async (ctx) => {
+    const input = {
+      params: undefined,
+      query: undefined,
+      body: parseRequestInput(
+        s_Tag,
+        Reflect.get(ctx.request, "body"),
+        RequestInputType.RequestBody,
+      ),
+      headers: undefined,
+    }
+
+    const responder = {
+      with200() {
+        return new KoaRuntimeResponse<t_Tag>(200)
+      },
+      withStatus(status: StatusCode) {
+        return new KoaRuntimeResponse(status)
+      },
+    }
+
+    await implementation
+      .postValidationTags(input, responder, ctx)
+      .catch(handleImplementationError)
+      .then(handleResponse(ctx, postValidationTagsResponseValidator))
+  })
 
   const postValidationObjectsDiscriminatedUnionResponseValidator =
     responseValidationFactory([["200", s_Animal]], undefined)

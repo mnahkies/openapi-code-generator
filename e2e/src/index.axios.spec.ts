@@ -7,7 +7,7 @@ import {
 } from "./generated/client/axios/client.ts"
 import type {t_ProductOrder} from "./generated/client/axios/models.ts"
 import {startServerFunctions} from "./index.ts"
-import {numberBetween} from "./test-utils.ts"
+import {numberBetween, tagTree, tagTreeWithMissingName} from "./test-utils.ts"
 
 describe.each(startServerFunctions)(
   "e2e - typescript-axios client against $name server",
@@ -359,6 +359,24 @@ describe.each(startServerFunctions)(
 
         expect(res.data).toEqual(undefined)
         expect(res.status).toBe(204)
+      })
+    })
+
+    describe("POST /validation/tags", () => {
+      it("round-trips a branching tag hierarchy", async () => {
+        const res = await client.postValidationTags({requestBody: tagTree})
+        expect(res.status).toBe(200)
+        expect(res.data).toStrictEqual(tagTree)
+      })
+
+      it("rejects a grandchild missing its required name", async () => {
+        const result = client.postValidationTags({
+          // @ts-expect-error: exercise runtime validation of a nested tag
+          requestBody: tagTreeWithMissingName,
+        })
+        await expect(result).rejects.toMatchObject({
+          response: {status: 400, data: {phase: "request_validation"}},
+        })
       })
     })
 
