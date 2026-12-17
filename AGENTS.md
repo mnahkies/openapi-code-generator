@@ -9,10 +9,9 @@ This is a monorepo managed with `pnpm`. It produces a CLI tool for generating hi
 ## Critical Constraints
 
 - **Execution**: NEVER use `npx`. ALWAYS use `pnpm run <script>` or `pnpm exec <command>`.
-- **Read-Only Directories**:
-  - `integration-tests-definitions/`: Contains source specifications.
-  - `integration-tests/*/src/generated/`: Contains generated code.
-  - `tsconfig.tsbuildinfo`: Compiler state files.
+- Treat the source specifications in `integration-tests-definitions/` as read-only.
+- Regenerate files in `integration-tests/*/src/generated/` with `pnpm run integration:generate`. Changes produced by the generator are expected. Never edit these files by hand.
+- Let TypeScript manage `tsconfig.tsbuildinfo` files. Never edit them by hand.
 
 ## Development Workflow
 
@@ -21,18 +20,24 @@ This is a monorepo managed with `pnpm`. It produces a CLI tool for generating hi
 - **Node.js**: >= 22.x (CI tests on 22.x and 24.x).
 - **Package Manager**: `pnpm` (Corepack enabled).
 
-### Common Commands
+### Verifying generator and runtime changes
+
+After changing the generator or runtimes, run these commands in order from the repository root.
+
+1. `pnpm run build` builds the CLI and runtimes so generation uses your latest changes.
+2. `pnpm run test` runs the unit test suite, fastest validation check
+3. `pnpm run integration:generate` regenerates the integration tests using the rebuilt CLI.
+4. `pnpm run integration:validate` type-checks the regenerated integration tests.
+5. `pnpm run e2e` generates, builds, and runs the end-to-end tests for each configured OpenAPI version.
+6. `pnpm run lint` formats and lints the code.
+
+Review the generated diff. If the output is wrong, fix the generator and repeat the workflow.
+
+### Other common commands
 
 - **Install**: `pnpm install`
-- **Build**: `pnpm run build` (generates validators, bundles packages, and runs `tsc -b`).
 - **Lint/Format**: `pnpm run lint` (uses Biome). For CI-style checks, use `pnpm run ci-lint`.
 - **Unit Tests**: `pnpm run test` (uses Vitest). For coverage, use `pnpm run ci-test`.
-- **Integration Tests**:
-  - Generate: `pnpm run integration:generate`
-  - Validate/Build: `pnpm run integration:validate`
-- **E2E Tests**:
-  - Generate: `pnpm run e2e:generate`
-  - Validate: `pnpm run e2e:validate`
 - **Full Pipeline**: `pnpm run ci-pipeline` (runs all checks locally).
 
 ## Testing Standards
@@ -43,7 +48,6 @@ This is a monorepo managed with `pnpm`. It produces a CLI tool for generating hi
   ```typescript
   import {describe, expect, it} from "vitest"
   ```
-- **Regression**: Always ensure `pnpm run integration:validate` passes after changes to generation logic.
 
 ## Project Structure
 

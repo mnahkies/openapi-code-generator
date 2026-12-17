@@ -15,6 +15,7 @@ export default defineConfig({
     projects: [
       packageFactory("openapi-code-generator"),
       packageFactory("typescript-axios-runtime"),
+      packageFactory("typescript-common-runtime"),
       packageFactory("typescript-express-runtime"),
       packageFactory("typescript-fetch-runtime"),
       packageFactory("typescript-koa-runtime"),
