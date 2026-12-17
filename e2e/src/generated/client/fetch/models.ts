@@ -51,6 +51,11 @@ export type t_RandomNumber = {
   result?: number | undefined
 }
 
+export type t_Tag = {
+  children?: t_Tag[] | undefined
+  name: string
+}
+
 export type t_GetHeadersRequest200Response = {
   rawHeaders?: Record<string, unknown> | undefined
   typedHeaders?: unknown | undefined

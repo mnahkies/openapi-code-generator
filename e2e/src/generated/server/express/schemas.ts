@@ -3,6 +3,7 @@
 /* eslint-disable */
 
 import {z} from "zod/v4"
+import type {t_Tag} from "./models.ts"
 
 export const PermissiveBoolean = z.preprocess((value) => {
   if (typeof value === "string" && (value === "true" || value === "false")) {
@@ -90,6 +91,11 @@ export const s_PostValidationOptionalBodyRequestBody = z.object({
 
 export const s_PostValidationOptionalBody200Response = z.object({
   id: z.string().optional(),
+})
+
+export const s_Tag: z.ZodType<t_Tag> = z.object({
+  name: z.string(),
+  children: z.array(z.lazy(() => s_Tag)).optional(),
 })
 
 export const s_GetResponsesDefault200Response = z.object({

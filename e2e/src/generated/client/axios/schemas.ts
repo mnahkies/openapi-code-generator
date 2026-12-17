@@ -3,7 +3,11 @@
 /* eslint-disable */
 
 import {z} from "zod/v4"
-import type {UnknownEnumNumberValue, UnknownEnumStringValue} from "./models.ts"
+import type {
+  t_Tag,
+  UnknownEnumNumberValue,
+  UnknownEnumStringValue,
+} from "./models.ts"
 
 export const s_Cat = z.object({
   name: z.string().nullable().optional(),
@@ -86,6 +90,11 @@ export const s_GetParamsMixedQuery200Response = z.object({
 
 export const s_PostValidationOptionalBody200Response = z.object({
   id: z.string().optional(),
+})
+
+export const s_Tag: z.ZodType<t_Tag> = z.object({
+  name: z.string(),
+  children: z.array(z.lazy(() => s_Tag)).optional(),
 })
 
 export const s_GetResponsesDefault200Response = z.object({

@@ -2,6 +2,19 @@ import {Blob} from "node:buffer"
 import {AsymmetricMatcher} from "expect"
 import {expect} from "vitest"
 
+export const tagTree = {
+  name: "Work",
+  children: [
+    {name: "Engineering", children: [{name: "Reviews"}]},
+    {name: "Planning", children: []},
+  ],
+}
+
+export const tagTreeWithMissingName = {
+  name: "Work",
+  children: [{name: "Engineering", children: [{}]}],
+}
+
 class NumberInRange extends AsymmetricMatcher<number> {
   constructor(
     private readonly min: number,
