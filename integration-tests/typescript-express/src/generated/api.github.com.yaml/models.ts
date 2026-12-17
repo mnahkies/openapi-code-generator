@@ -183,6 +183,7 @@ export type t_actions_policy = {
         | t_actions_policy_repo_conditions
         | t_actions_policy_org_conditions
         | t_actions_policy_enterprise_conditions
+        | null
       )
     | undefined
   created_at?: string | undefined
@@ -2273,7 +2274,7 @@ export type t_combined_commit_status = {
 }
 
 export type t_commit = {
-  author: t_simple_user | t_empty_object
+  author: t_simple_user | t_empty_object | null
   comments_url: string
   commit: {
     author: t_git_user | null
@@ -2287,7 +2288,7 @@ export type t_commit = {
     url: string
     verification?: t_verification | undefined
   }
-  committer: t_simple_user | t_empty_object
+  committer: t_simple_user | t_empty_object | null
   files?: t_diff_entry[] | undefined
   html_url: string
   node_id: string
@@ -2647,7 +2648,7 @@ export type t_copilot_organization_seat_breakdown = {
 
 export type t_copilot_seat_details = {
   assignee?: (t_simple_user | null) | undefined
-  assigning_team?: (t_team | t_enterprise_team) | undefined
+  assigning_team?: (t_team | t_enterprise_team | null) | undefined
   created_at: string
   last_activity_at?: (string | null) | undefined
   last_activity_editor?: (string | null) | undefined
@@ -2807,7 +2808,7 @@ export type t_custom_deployment_rule_app = {
 
 export type t_custom_property = {
   allowed_values?: (string[] | null) | undefined
-  default_value?: (string | null | t_UnknownObject[]) | undefined
+  default_value?: (string | string[] | null) | undefined
   description?: (string | null) | undefined
   property_name: string
   regex?: (string | null) | undefined
@@ -2821,7 +2822,7 @@ export type t_custom_property = {
 
 export type t_custom_property_batch_item_payload = {
   allowed_values?: (string[] | null) | undefined
-  default_value?: (string | null | t_UnknownObject[]) | undefined
+  default_value?: (string | null | string[]) | undefined
   description?: (string | null) | undefined
   property_name: string
   regex?: (string | null) | undefined
@@ -2833,7 +2834,7 @@ export type t_custom_property_batch_item_payload = {
 
 export type t_custom_property_set_payload = {
   allowed_values?: (string[] | null) | undefined
-  default_value?: (string | null | t_UnknownObject[]) | undefined
+  default_value?: (string | null | string[]) | undefined
   description?: (string | null) | undefined
   regex?: (string | null) | undefined
   require_explicit_values?: boolean | undefined
@@ -2844,7 +2845,7 @@ export type t_custom_property_set_payload = {
 
 export type t_custom_property_value = {
   property_name: string
-  value: string | null | t_UnknownObject[]
+  value: string | null | string[]
 }
 
 export type t_cvss_severities = {
@@ -4365,7 +4366,7 @@ export type t_import = {
 
 export type t_installation = {
   access_tokens_url: string
-  account: t_simple_user | t_enterprise
+  account: t_simple_user | t_enterprise | null
   app_id: number
   app_slug: string
   client_id?: string | undefined
@@ -4479,7 +4480,7 @@ export type t_issue = {
   labels: (
     | string
     | {
-        archived_by?: null | undefined
+        archived_by?: (t_simple_user | null) | undefined
         color?: (string | null) | undefined
         default?: boolean | undefined
         description?: (string | null) | undefined
@@ -4740,7 +4741,7 @@ export type t_issue_field_value = {
         name: string
       } | null)
     | undefined
-  value: string | null | number
+  value: string | number | null
 }
 
 export type t_issue_reference = {
@@ -4777,7 +4778,7 @@ export type t_issue_search_result_item = {
   issue_field_values?: t_issue_field_value[] | undefined
   labels: {
     archived_at?: (string | null) | undefined
-    archived_by?: null | undefined
+    archived_by?: (t_simple_user | null) | undefined
     color?: string | undefined
     default?: boolean | undefined
     description?: (string | null) | undefined
@@ -4849,7 +4850,7 @@ export type t_issue_suggestion = {
     | "replaced"
     | "invalidated"
   target_id: number | null
-  target_value: string | null | number | boolean | t_UnknownObject[]
+  target_value: string | number | boolean | string[] | null
   updated_at: string
 }
 
@@ -5034,7 +5035,7 @@ export type t_key_simple = {
 
 export type t_label = {
   archived_at: string | null
-  archived_by: null
+  archived_by: t_simple_user | null
   color: string
   default: boolean
   description: string | null
@@ -5046,7 +5047,7 @@ export type t_label = {
 
 export type t_label_search_result_item = {
   archived_at: string | null
-  archived_by: null
+  archived_by: t_simple_user | null
   color: string
   default: boolean
   description: string | null
@@ -5222,7 +5223,7 @@ export type t_merged_upstream = {
   message?: string | undefined
 }
 
-export type t_metadata = Record<string, string | null | number | boolean>
+export type t_metadata = Record<string, string | number | boolean | null>
 
 export type t_migration = {
   archive_url?: string | undefined
@@ -6698,7 +6699,7 @@ export type t_pull_request = {
   id: number
   issue_url: string
   labels: {
-    archived_by: null
+    archived_by: t_simple_user | null
     color: string
     default: boolean
     description: string | null
@@ -7050,7 +7051,7 @@ export type t_pull_request_simple = {
   id: number
   issue_url: string
   labels: {
-    archived_by: null
+    archived_by: t_simple_user | null
     color: string
     default: boolean
     description: string
@@ -7529,7 +7530,7 @@ export type t_repository = {
 }
 
 export type t_repository_advisory = {
-  author: null
+  author: t_simple_user | null
   closed_at: string | null
   collaborating_teams: t_team[] | null
   collaborating_users: t_simple_user[] | null
@@ -7561,9 +7562,9 @@ export type t_repository_advisory = {
     type: "CVE" | "GHSA"
     value: string
   }[]
-  private_fork: null
+  private_fork: t_simple_repository | null
   published_at: string | null
-  publisher: null
+  publisher: t_simple_user | null
   severity: "critical" | "high" | "medium" | "low" | null
   state: "published" | "closed" | "withdrawn" | "draft" | "triage"
   submission: {
@@ -8105,7 +8106,7 @@ export type t_repository_ruleset = {
     | undefined
   bypass_actors?: t_repository_ruleset_bypass_actor[] | undefined
   conditions?:
-    | (t_repository_ruleset_conditions | t_org_ruleset_conditions)
+    | (t_repository_ruleset_conditions | t_org_ruleset_conditions | null)
     | undefined
   created_at?: string | undefined
   current_user_can_bypass?:
@@ -8345,7 +8346,11 @@ export type t_rule_suite = {
         details?: (string | null) | undefined
         enforcement?: ("active" | "evaluate" | "deleted ruleset") | undefined
         metadata?:
-          | (t_rule_suite_pull_request | t_rule_suite_required_status_checks)
+          | (
+              | t_rule_suite_pull_request
+              | t_rule_suite_required_status_checks
+              | null
+            )
           | undefined
         result?: ("pass" | "fail") | undefined
         rule_source?:
@@ -16105,8 +16110,6 @@ export type t_DependencyGraphGenerateSbomReportParamSchema = {
   repo: string
 }
 
-export type t_UnknownObject = Record<string, unknown>
-
 export type t_GistsCheckIsStarredParamSchema = {
   gist_id: string
 }
@@ -16649,7 +16652,7 @@ export type t_IssuesCreateRequestBody = {
           }
       )[]
     | undefined
-  milestone?: (string | null | number) | undefined
+  milestone?: (string | number | null) | undefined
   parent_issue_id?: number | undefined
   status?: string | undefined
   title: string | number
@@ -17231,23 +17234,23 @@ export type t_IssuesUpdateRequestBody = {
           }
       )[]
     | undefined
-  milestone?: (string | null | number) | undefined
+  milestone?: (string | number | null) | undefined
   state?: ("open" | "closed") | undefined
   state_reason?:
     | ("completed" | "not_planned" | "duplicate" | "reopened" | null)
     | undefined
   status?: string | undefined
-  title?: (string | null | number) | undefined
+  title?: (string | number | null) | undefined
   type?:
     | (
         | string
-        | null
         | {
             confidence?: ("low" | "medium" | "high") | undefined
             rationale?: string | undefined
             suggest?: boolean | undefined
             value?: (string | null) | undefined
           }
+        | null
       )
     | undefined
 }
@@ -19108,7 +19111,7 @@ export type t_ProjectsUpdateItemForOrgParamSchema = {
 export type t_ProjectsUpdateItemForOrgRequestBody = {
   fields: {
     id: number
-    value: string | null | number
+    value: string | number | null
   }[]
 }
 
@@ -19121,7 +19124,7 @@ export type t_ProjectsUpdateItemForUserParamSchema = {
 export type t_ProjectsUpdateItemForUserRequestBody = {
   fields: {
     id: number
-    value: string | null | number
+    value: string | number | null
   }[]
 }
 
@@ -21510,9 +21513,7 @@ export type t_ReposTransferParamSchema = {
 }
 
 export type t_ReposTransferRequestBody = {
-  custom_properties?:
-    | Record<string, string | null | t_UnknownObject[]>
-    | undefined
+  custom_properties?: Record<string, string | null | string[]> | undefined
   new_name?: string | undefined
   new_owner: string
   team_ids?: number[] | undefined

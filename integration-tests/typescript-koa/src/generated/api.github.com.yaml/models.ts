@@ -176,6 +176,7 @@ export type t_actions_policy = {
     | t_actions_policy_repo_conditions
     | t_actions_policy_org_conditions
     | t_actions_policy_enterprise_conditions
+    | null
   created_at?: string
   enforcement: t_repository_rule_enforcement
   id: number
@@ -2146,7 +2147,7 @@ export type t_combined_commit_status = {
 }
 
 export type t_commit = {
-  author: t_simple_user | t_empty_object
+  author: t_simple_user | t_empty_object | null
   comments_url: string
   commit: {
     author: t_git_user | null
@@ -2160,7 +2161,7 @@ export type t_commit = {
     url: string
     verification?: t_verification
   }
-  committer: t_simple_user | t_empty_object
+  committer: t_simple_user | t_empty_object | null
   files?: t_diff_entry[]
   html_url: string
   node_id: string
@@ -2513,7 +2514,7 @@ export type t_copilot_organization_seat_breakdown = {
 
 export type t_copilot_seat_details = {
   assignee?: t_simple_user | null
-  assigning_team?: t_team | t_enterprise_team
+  assigning_team?: t_team | t_enterprise_team | null
   created_at: string
   last_activity_at?: string | null
   last_activity_editor?: string | null
@@ -2661,7 +2662,7 @@ export type t_custom_deployment_rule_app = {
 
 export type t_custom_property = {
   allowed_values?: string[] | null
-  default_value?: string | null | t_UnknownObject[]
+  default_value?: string | string[] | null
   description?: string | null
   property_name: string
   regex?: string | null
@@ -2675,7 +2676,7 @@ export type t_custom_property = {
 
 export type t_custom_property_batch_item_payload = {
   allowed_values?: string[] | null
-  default_value?: string | null | t_UnknownObject[]
+  default_value?: string | null | string[]
   description?: string | null
   property_name: string
   regex?: string | null
@@ -2687,7 +2688,7 @@ export type t_custom_property_batch_item_payload = {
 
 export type t_custom_property_set_payload = {
   allowed_values?: string[] | null
-  default_value?: string | null | t_UnknownObject[]
+  default_value?: string | null | string[]
   description?: string | null
   regex?: string | null
   require_explicit_values?: boolean
@@ -2698,7 +2699,7 @@ export type t_custom_property_set_payload = {
 
 export type t_custom_property_value = {
   property_name: string
-  value: string | null | t_UnknownObject[]
+  value: string | null | string[]
 }
 
 export type t_cvss_severities = {
@@ -4149,7 +4150,7 @@ export type t_import = {
 
 export type t_installation = {
   access_tokens_url: string
-  account: t_simple_user | t_enterprise
+  account: t_simple_user | t_enterprise | null
   app_id: number
   app_slug: string
   client_id?: string
@@ -4263,7 +4264,7 @@ export type t_issue = {
   labels: (
     | string
     | {
-        archived_by?: null
+        archived_by?: t_simple_user | null
         color?: string | null
         default?: boolean
         description?: string | null
@@ -4507,7 +4508,7 @@ export type t_issue_field_value = {
     id: number
     name: string
   } | null
-  value: string | null | number
+  value: string | number | null
 }
 
 export type t_issue_reference = {
@@ -4544,7 +4545,7 @@ export type t_issue_search_result_item = {
   issue_field_values?: t_issue_field_value[]
   labels: {
     archived_at?: string | null
-    archived_by?: null
+    archived_by?: t_simple_user | null
     color?: string
     default?: boolean
     description?: string | null
@@ -4612,7 +4613,7 @@ export type t_issue_suggestion = {
     | "replaced"
     | "invalidated"
   target_id: number | null
-  target_value: string | null | number | boolean | t_UnknownObject[]
+  target_value: string | number | boolean | string[] | null
   updated_at: string
 }
 
@@ -4786,7 +4787,7 @@ export type t_key_simple = {
 
 export type t_label = {
   archived_at: string | null
-  archived_by: null
+  archived_by: t_simple_user | null
   color: string
   default: boolean
   description: string | null
@@ -4798,7 +4799,7 @@ export type t_label = {
 
 export type t_label_search_result_item = {
   archived_at: string | null
-  archived_by: null
+  archived_by: t_simple_user | null
   color: string
   default: boolean
   description: string | null
@@ -4970,7 +4971,7 @@ export type t_merged_upstream = {
   message?: string
 }
 
-export type t_metadata = Record<string, string | null | number | boolean>
+export type t_metadata = Record<string, string | number | boolean | null>
 
 export type t_migration = {
   archive_url?: string
@@ -6365,7 +6366,7 @@ export type t_pull_request = {
   id: number
   issue_url: string
   labels: {
-    archived_by: null
+    archived_by: t_simple_user | null
     color: string
     default: boolean
     description: string | null
@@ -6711,7 +6712,7 @@ export type t_pull_request_simple = {
   id: number
   issue_url: string
   labels: {
-    archived_by: null
+    archived_by: t_simple_user | null
     color: string
     default: boolean
     description: string
@@ -7180,7 +7181,7 @@ export type t_repository = {
 }
 
 export type t_repository_advisory = {
-  author: null
+  author: t_simple_user | null
   closed_at: string | null
   collaborating_teams: t_team[] | null
   collaborating_users: t_simple_user[] | null
@@ -7212,9 +7213,9 @@ export type t_repository_advisory = {
     type: "CVE" | "GHSA"
     value: string
   }[]
-  private_fork: null
+  private_fork: t_simple_repository | null
   published_at: string | null
-  publisher: null
+  publisher: t_simple_user | null
   severity: "critical" | "high" | "medium" | "low" | null
   state: "published" | "closed" | "withdrawn" | "draft" | "triage"
   submission: {
@@ -7689,7 +7690,7 @@ export type t_repository_ruleset = {
     }
   }
   bypass_actors?: t_repository_ruleset_bypass_actor[]
-  conditions?: t_repository_ruleset_conditions | t_org_ruleset_conditions
+  conditions?: t_repository_ruleset_conditions | t_org_ruleset_conditions | null
   created_at?: string
   current_user_can_bypass?: "always" | "pull_requests_only" | "never" | "exempt"
   enforcement: t_repository_rule_enforcement
@@ -7914,7 +7915,10 @@ export type t_rule_suite = {
   rule_evaluations?: {
     details?: string | null
     enforcement?: "active" | "evaluate" | "deleted ruleset"
-    metadata?: t_rule_suite_pull_request | t_rule_suite_required_status_checks
+    metadata?:
+      | t_rule_suite_pull_request
+      | t_rule_suite_required_status_checks
+      | null
     result?: "pass" | "fail"
     rule_source?: {
       id?: number | null
@@ -15242,8 +15246,6 @@ export type t_DependencyGraphGenerateSbomReportParamSchema = {
   repo: string
 }
 
-export type t_UnknownObject = Record<string, unknown>
-
 export type t_GistsCheckIsStarredParamSchema = {
   gist_id: string
 }
@@ -15768,7 +15770,7 @@ export type t_IssuesCreateRequestBody = {
         name?: string
       }
   )[]
-  milestone?: string | null | number
+  milestone?: string | number | null
   parent_issue_id?: number
   status?: string
   title: string | number
@@ -16334,20 +16336,20 @@ export type t_IssuesUpdateRequestBody = {
         suggest?: boolean
       }
   )[]
-  milestone?: string | null | number
+  milestone?: string | number | null
   state?: "open" | "closed"
   state_reason?: "completed" | "not_planned" | "duplicate" | "reopened" | null
   status?: string
-  title?: string | null | number
+  title?: string | number | null
   type?:
     | string
-    | null
     | {
         confidence?: "low" | "medium" | "high"
         rationale?: string
         suggest?: boolean
         value?: string | null
       }
+    | null
 }
 
 export type t_IssuesUpdateCommentParamSchema = {
@@ -18184,7 +18186,7 @@ export type t_ProjectsUpdateItemForOrgParamSchema = {
 export type t_ProjectsUpdateItemForOrgRequestBody = {
   fields: {
     id: number
-    value: string | null | number
+    value: string | number | null
   }[]
 }
 
@@ -18197,7 +18199,7 @@ export type t_ProjectsUpdateItemForUserParamSchema = {
 export type t_ProjectsUpdateItemForUserRequestBody = {
   fields: {
     id: number
-    value: string | null | number
+    value: string | number | null
   }[]
 }
 
@@ -20544,7 +20546,7 @@ export type t_ReposTransferParamSchema = {
 }
 
 export type t_ReposTransferRequestBody = {
-  custom_properties?: Record<string, string | null | t_UnknownObject[]>
+  custom_properties?: Record<string, string | null | string[]>
   new_name?: string
   new_owner: string
   team_ids?: number[]
