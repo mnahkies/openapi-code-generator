@@ -1,0 +1,267 @@
+---
+title: Schema normalization
+description: How the generator infers intent from ambiguous/invalid OpenAPI schemas, with examples from GitHub and Okta, suggested fixes, and limits of each heuristic.
+---
+
+# Schema normalization
+
+What should happen when an API describes as response as both `User` and `null`?
+A human reader might guess “a user **or** `null`”. A validator applying both constraints will reject every value.
+
+When you generate code from a third-party specification, you may have little control over when the provider ships
+a correction. The generator recognizes a few recurring patterns and tries to express the author's likely intent
+in the generated types and runtime schemas. It applies these rules automatically during a normalization pass,
+before rendering a template. Your source files stay unchanged.
+
+The examples below use OpenAPI 3.1. Some inputs contradict themselves. Others are valid shorthand that can
+lose information during code generation.
+
+Each example shows how to make the intended contract explicit if you maintain the specification.
+If you're consuming the API, compare the inferred contract with real payloads,
+especially where a rule accepts extra values or drops a constraint.
+
+## A nullable object described with `allOf`
+
+Example: GitHub's [repository advisory schema](https://github.com/github/rest-api-description/issues/2534) describes
+properties that are `User & null`, where they should be `User | null`
+
+**As encountered**
+
+```yaml
+allOf:
+  - $ref: '#/components/schemas/User'
+type: ['null']
+```
+
+**Combine using anyOf**
+
+```yaml
+anyOf:
+  - allOf:
+      - $ref: '#/components/schemas/User'
+  - type: 'null'
+```
+
+When a non-empty `allOf` appears alongside `type: 'null'` or `type: ['null']`, the generator treats
+the composition as nullable. The result here is `User | null`.
+
+With multiple `allOf` branches, a non-null value must still satisfy all of them.
+
+## A type missing from a union
+
+In [another GitHub example](https://github.com/github/rest-api-description/issues/7670), the outer
+`type` allows `null`, but none of the alternatives do. A value must satisfy both keywords, so the
+original schema excludes `null`.
+
+**As encountered**
+
+```yaml
+type: [string, array, 'null']
+oneOf:
+  - type: string
+  - type: array
+    items: {type: string}
+```
+
+**Give each alternative its own branch**
+
+```yaml
+oneOf:
+  - type: string
+  - type: array
+    items: {type: string}
+  - type: 'null'
+```
+
+The generator processes `oneOf` and `anyOf` even when a sibling `type` is present. For a **type array**,
+it checks which types the branches cover, following references and recognizing nullable branches.
+
+It adds a branch for each missing type and logs a warning. Here that produces `string | string[] | null`.
+The existing array branch keeps its item constraint, so an array of objects still fails validation.
+
+This heuristic can widen a deliberately narrow schema. For example, adding a missing `string` branch
+accepts arbitrary strings. A scalar sibling such as `type: string` does not trigger this repair.
+
+## A variant that inherits its own union
+
+In Okta's OAuth specification, `JsonSigningWebKey` lists the variants of a signing key. Each variant
+inherits from `JsonSigningWebKey`, leading straight back to the same choice. Here's a simplified
+`components.schemas` excerpt.
+
+**As encountered**
+
+```yaml
+Key:
+  type: object
+  properties:
+    id: {type: string}
+  oneOf:
+    - $ref: '#/components/schemas/EcKey'
+    - $ref: '#/components/schemas/RsaKey'
+EcKey:
+  allOf:
+    - $ref: '#/components/schemas/Key'
+  properties:
+    kind: {const: EC}
+  required: [kind]
+RsaKey:
+  allOf:
+    - $ref: '#/components/schemas/Key'
+  properties:
+    kind: {const: RSA}
+  required: [kind]
+```
+
+**Extract the shared fields into a base schema**
+
+```yaml
+Key:
+  oneOf:
+    - $ref: '#/components/schemas/EcKey'
+    - $ref: '#/components/schemas/RsaKey'
+KeyBase:
+  type: object
+  properties:
+    id: {type: string}
+EcKey:
+  allOf:
+    - $ref: '#/components/schemas/KeyBase'
+  properties:
+    kind: {const: EC}
+  required: [kind]
+RsaKey:
+  allOf:
+    - $ref: '#/components/schemas/KeyBase'
+  properties:
+    kind: {const: RSA}
+  required: [kind]
+```
+
+For each reference in a variant's `allOf`, the generator checks whether the referenced parent's
+`oneOf` points directly back to that variant. If so, it warns and omits the parent's `oneOf` and
+`discriminator` **only while inheriting from it**. Shared properties and other constraints survive.
+Using `Key` directly still gives you the union. Ordinary recursive properties, such as a tree node's
+children, don't trigger this rule.
+
+## Required fields declared on the parent
+
+A common way to require exactly one of two fields is to define both on the parent and list only
+their names in the branches. This is valid, but a generator reading each branch in isolation would
+have no type for either field.
+
+**As encountered**
+
+```yaml
+type: object
+properties:
+  email: {type: string}
+  phone: {type: string}
+oneOf:
+  - required: [email]
+  - required: [phone]
+```
+
+**Make each branch self-contained**
+
+```yaml
+type: object
+oneOf:
+  - properties:
+      email: {type: string}
+    required: [email]
+  - properties:
+      phone: {type: string}
+    required: [phone]
+```
+
+For inline object branches of `oneOf`, `anyOf` and `allOf`, the generator copies missing definitions
+for required fields from the immediate parent's `properties`. A branch's own definition takes precedence.
+The lookup doesn't search through references or inherited properties.
+
+If a required field still has no definition, the generator warns and skips that requirement.
+
+## A missing type on an enum or constant
+
+**As encountered**
+
+```yaml
+properties:
+  status: {enum: [queued, sent]}
+  version: {const: 2}
+```
+
+**Declare the primitive types**
+
+```yaml
+type: object
+properties:
+  status: {type: string, enum: [queued, sent]}
+  version: {type: number, const: 2}
+```
+
+Both `enum` and `const` can constrain values without a declared type. The generator infers a
+string, number or boolean from a primitive `const`. For a non-empty `enum`, it infers `number`
+if every value is numeric and `boolean` if every value is boolean. Otherwise it assumes `string`.
+
+Watch out for mixed values. For example, `enum: [1, 2, null]` falls back to strings because
+`null` isn't a number. Use `type: [number, 'null']` with that enum to preserve numeric values.
+See [Enums](/guides/concepts/enums) for how the generated code handles unfamiliar values.
+
+## A discriminator that cannot select a branch
+
+A discriminator needs a reliable tag on every variant. In this abbreviated `components.schemas`
+example, a cat can omit its tag or provide any string.
+
+**As encountered**
+
+```yaml
+Pet:
+  discriminator: {propertyName: kind}
+  oneOf:
+    - $ref: '#/components/schemas/Cat'
+    - $ref: '#/components/schemas/Dog'
+Cat:
+  type: object
+  properties:
+    kind: {type: string}
+Dog:
+  type: object
+  required: [kind]
+  properties:
+    kind: {const: Dog}
+```
+
+**Give each variant a required, distinct tag**
+
+```yaml
+Cat:
+  type: object
+  required: [kind]
+  properties:
+    kind: {const: Cat}
+```
+
+The generator falls back to an ordinary union if any branch is inline or resolves to a
+non-object. It also warns and drops the discriminator if a variant lacks the tag, makes it
+optional, or doesn't constrain it with `const` or `enum`.
+
+An explicit mapping to a schema outside the union can still cause generation to fail.
+
+## An array with no item schema
+
+**As encountered**
+
+```yaml
+type: array
+```
+
+**Describe the elements you expect**
+
+```yaml
+type: array
+items: {type: string}
+```
+
+When `items` is absent, the generator warns and uses its `UnknownObject` schema for each element.
+OpenAPI 3.1 allows an unconstrained array, so this fallback can be too restrictive. If the API
+returns strings, as in the corrected example, the generator has no way to infer that from the array alone.
