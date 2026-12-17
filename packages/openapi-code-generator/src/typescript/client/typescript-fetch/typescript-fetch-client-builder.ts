@@ -32,6 +32,7 @@ export class TypescriptFetchClientBuilder extends AbstractClientBuilder {
         "AbstractFetchClientConfig",
         "Server",
         "Res",
+        "BlobRes",
         "StatusCode2xx",
         "StatusCode3xx",
         "StatusCode4xx",
@@ -87,9 +88,15 @@ export class TypescriptFetchClientBuilder extends AbstractClientBuilder {
 
     const returnType = union(
       builderReturnType.map(({statusType, responseType, isDefault}) => {
-        return isDefault
-          ? `Res<Exclude<StatusCode, ${union(nonDefaultStatusTypes)}>,${responseType}>`
-          : `Res<${statusType},${responseType}>`
+        const statusCodeType = isDefault
+          ? `Exclude<StatusCode, ${union(nonDefaultStatusTypes)}>`
+          : statusType
+
+        if (responseType === "Blob") {
+          return `BlobRes<${statusCodeType}>`
+        }
+
+        return `Res<${statusCodeType},${responseType}>`
       }),
     )
 

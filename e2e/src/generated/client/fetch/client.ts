@@ -5,6 +5,7 @@
 import {
   AbstractFetchClient,
   type AbstractFetchClientConfig,
+  type BlobRes,
   type Res,
   type Server,
   type StatusCode,
@@ -516,7 +517,7 @@ export class E2ETestClient extends AbstractFetchClient {
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<Res<200, Blob>> {
+  ): Promise<BlobRes<200>> {
     const url = this.basePath + `/media-types/octet-stream`
     const headers = this._headers(
       {Accept: "application/json", "Content-Type": "application/octet-stream"},

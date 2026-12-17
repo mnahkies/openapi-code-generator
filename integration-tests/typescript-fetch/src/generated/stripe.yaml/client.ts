@@ -5,6 +5,7 @@
 import {
   AbstractFetchClient,
   type AbstractFetchClientConfig,
+  type BlobRes,
   type Res,
   type Server,
   type StatusCode,
@@ -14459,7 +14460,7 @@ export class StripeApi extends AbstractFetchClient {
       | string = StripeApiServers.operations.getQuotesQuotePdf().build(),
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<Res<200, Blob> | Res<Exclude<StatusCode, 200>, t_error>> {
+  ): Promise<BlobRes<200> | Res<Exclude<StatusCode, 200>, t_error>> {
     const url = basePath + `/v1/quotes/${p["quote"]}/pdf`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
     const query = this._query(
