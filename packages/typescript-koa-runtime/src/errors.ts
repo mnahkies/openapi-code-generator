@@ -14,12 +14,17 @@ export class KoaRuntimeError extends AbstractRuntimeError {
     super(message, cause, phase)
   }
 
+  /**
+   * @param details a readable description of the validation failure, appended
+   *                to the message
+   */
   static RequestError(
     cause: unknown,
     inputType: RequestInputType,
+    details?: string,
   ): KoaRuntimeError {
     return new KoaRuntimeError(
-      `Request validation failed parsing ${inputType}`,
+      withDetails(`Request validation failed parsing ${inputType}`, details),
       cause,
       "request_validation",
     )
@@ -33,9 +38,13 @@ export class KoaRuntimeError extends AbstractRuntimeError {
     )
   }
 
-  static ResponseError(cause: unknown) {
+  /**
+   * @param details a readable description of the validation failure, appended
+   *                to the message
+   */
+  static ResponseError(cause: unknown, details?: string) {
     return new KoaRuntimeError(
-      "Response body failed validation",
+      withDetails("Response body failed validation", details),
       cause,
       "response_validation",
     )
@@ -44,4 +53,8 @@ export class KoaRuntimeError extends AbstractRuntimeError {
   static isKoaError(err: unknown): err is KoaRuntimeError {
     return err instanceof KoaRuntimeError
   }
+}
+
+function withDetails(message: string, details: string | undefined): string {
+  return details ? `${message}\n${details}` : message
 }

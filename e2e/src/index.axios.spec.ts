@@ -233,7 +233,9 @@ describe.each(startServerFunctions)(
         expect(err.message).toMatch("Request failed with status code 400")
         expect(err.status).toBe(400)
         expect(err.response?.data).toMatchObject({
-          message: "Request validation failed parsing request header",
+          message: expect.stringMatching(
+            /^Request validation failed parsing request header(\n|$)/,
+          ),
           phase: "request_validation",
           cause: expect.stringMatching(
             /Expected number, received nan|Invalid input: expected number, received NaN/,
@@ -257,7 +259,9 @@ describe.each(startServerFunctions)(
         expect(err.message).toMatch("Request failed with status code 400")
         expect(err.status).toBe(400)
         expect(err.response?.data).toMatchObject({
-          message: "Request validation failed parsing request header",
+          message: expect.stringMatching(
+            /^Request validation failed parsing request header(\n|$)/,
+          ),
           phase: "request_validation",
           cause: expect.stringMatching(
             /Expected boolean, received string|Invalid input: expected boolean, received string/,
@@ -298,7 +302,9 @@ describe.each(startServerFunctions)(
         expect(err.message).toMatch("Request failed with status code 400")
         expect(err.status).toBe(400)
         expect(err.response?.data).toMatchObject({
-          message: "Request validation failed parsing querystring",
+          message: expect.stringMatching(
+            /^Request validation failed parsing querystring(\n|$)/,
+          ),
           phase: "request_validation",
           cause: expect.stringMatching(
             /Expected number, received nan|Invalid input: expected number, received NaN/,

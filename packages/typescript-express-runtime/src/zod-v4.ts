@@ -1,5 +1,5 @@
 import {findMatchingSchema} from "@nahkies/typescript-common-runtime/validation"
-import type {z} from "zod/v4"
+import {prettifyError, ZodError, type z} from "zod/v4"
 import {ExpressRuntimeError, type RequestInputType} from "./errors.ts"
 
 export function parseRequestInput<Schema extends z.ZodTypeAny>(
@@ -20,7 +20,11 @@ export function parseRequestInput<Schema extends z.ZodTypeAny>(
   try {
     return schema?.parse(input)
   } catch (err) {
-    throw ExpressRuntimeError.RequestError(err, type)
+    throw ExpressRuntimeError.RequestError(
+      err,
+      type,
+      describeValidationError(err),
+    )
   }
 }
 
@@ -47,7 +51,11 @@ export function responseValidationFactory(
       // TODO: throw on unmatched response
       return value
     } catch (err) {
-      throw ExpressRuntimeError.ResponseError(err)
+      throw ExpressRuntimeError.ResponseError(err, describeValidationError(err))
     }
   }
+}
+
+function describeValidationError(err: unknown): string | undefined {
+  return err instanceof ZodError ? prettifyError(err) : undefined
 }
