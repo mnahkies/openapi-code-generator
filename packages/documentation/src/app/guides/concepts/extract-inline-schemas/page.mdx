@@ -183,12 +183,13 @@ router.get("getTodoListById", "/list/:listId", async (ctx, next) => {
 })
 ```
 
-### With `--extract-inline-schemas` enabled
-Notice how this:
+The inline version has two drawbacks:
 - Creates a lot of duplication, we have to repeat the definition anytime it is used
-- Makes it inconvenient, or impossible to reference the type/schema in our implementation code
+- Makes it inconvenient, or sometimes impossible to reference the type/schema in our implementation code
 
-With `--extract-inline-schemas` enabled, the code generator will synthesis a name for each inline schema based on
+### With `--extract-inline-schemas` enabled
+
+The code generator will synthesize a name for each inline schema based on
 its usage, and emit exported types/schemas, eg:
 
 ```typescript
@@ -209,6 +210,6 @@ export const s_getTodoListByIdJson200Response = z.object({
 })
 ```
 
-This can be a handy trick to make the code generated from schemas you don't own/control easier to work with. In general
+This can be a handy trick to make the code generated from schemas you don't own/control easier to work with. In general,
 you should prefer to improve the specifications to be more suitable for code generation, which generally also improves
-the result of documentation tools like [Redoc](https://github.com/Redocly/redoc)
+the output of documentation tools like [Redoc](https://github.com/Redocly/redoc)

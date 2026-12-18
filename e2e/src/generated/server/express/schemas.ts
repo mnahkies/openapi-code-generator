@@ -3,6 +3,7 @@
 /* eslint-disable */
 
 import {z} from "zod/v4"
+import type {t_Tag} from "./models.ts"
 
 export const PermissiveBoolean = z.preprocess((value) => {
   if (typeof value === "string" && (value === "true" || value === "false")) {
@@ -14,7 +15,7 @@ export const PermissiveBoolean = z.preprocess((value) => {
 }, z.boolean())
 
 export const s_Cat = z.object({
-  name: z.string().optional(),
+  name: z.string().nullable().optional(),
   type: z.literal("cat"),
   lives: z.coerce.number().optional(),
 })
@@ -27,7 +28,10 @@ export const s_Dog = z.object({
 
 export const s_Enumerations = z.object({
   colors: z.enum(["red", "green", "blue"]),
-  starRatings: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  starRatings: z.preprocess(
+    (it) => z.coerce.number().parse(it),
+    z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  ),
 })
 
 export const s_ProductOrder = z.object({
@@ -87,6 +91,11 @@ export const s_PostValidationOptionalBodyRequestBody = z.object({
 
 export const s_PostValidationOptionalBody200Response = z.object({
   id: z.string().optional(),
+})
+
+export const s_Tag: z.ZodType<t_Tag> = z.object({
+  name: z.string(),
+  children: z.array(z.lazy(() => s_Tag)).optional(),
 })
 
 export const s_GetResponsesDefault200Response = z.object({

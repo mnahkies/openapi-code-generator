@@ -21,16 +21,17 @@
     "docs:generate": "node ./scripts/generate-toc.mjs",
     "refresh": "./scripts/refresh-data.sh",
     "lint": "biome check --fix .",
-    "build": "node ./scripts/generate-ajv-validator.js && pnpm run -r --workspace-concurrency=4 bundle && tsc -b tsconfig.json",
+    "build": "pnpm run -r --workspace-concurrency=4 bundle && tsc -b tsconfig.json",
     "build:docs": "pnpm --filter @nahkies/openapi-code-generator-documentation run build",
     "build:watch": "tsc -b tsconfig.json -w",
     "test": "vitest run",
     "integration:clean": "pnpm --filter @integration/* run clean",
     "integration:generate": "node ./scripts/generate.mjs",
-    "integration:validate": "pnpm run -r --filter @integration/* --workspace-concurrency=2 validate",
+    "integration:validate": "node ./scripts/validate-integration.mjs",
+    "e2e": "bash ./scripts/e2e.sh",
     "e2e:generate": "pnpm --filter e2e run clean && pnpm --filter e2e run generate",
     "e2e:validate": "pnpm --filter e2e run build && pnpm --filter e2e run test",
-    "ci-test": "vitest run --coverage",
+    "ci-test": "vitest run --coverage --testTimeout 10000",
     "ci-lint": "biome ci .",
     "ci-pipeline": "./scripts/ci-pipeline.sh",
     "ci-pipeline:fast": "FAST=1 ./scripts/ci-pipeline.sh",
@@ -39,46 +40,36 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@arethetypeswrong/core": "^0.18.2",
-    "@biomejs/biome": "2.4.15",
-    "@biomejs/js-api": "4.0.0",
-    "@biomejs/wasm-nodejs": "2.4.15",
-    "@commander-js/extra-typings": "^14.0.0",
-    "@tsconfig/node24": "^24.0.4",
-    "@tsconfig/strictest": "^2.0.8",
-    "@types/node": "^22.19.17",
-    "@vitest/coverage-v8": "4.1.7",
-    "ajv": "^8.20.0",
-    "ajv-draft-04": "^1.0.0",
-    "ajv-formats": "^3.0.1",
-    "commander": "^14.0.3",
+    "@arethetypeswrong/core": "catalog:",
+    "@biomejs/biome": "catalog:",
+    "@biomejs/js-api": "catalog:",
+    "@biomejs/wasm-nodejs": "catalog:",
+    "@commander-js/extra-typings": "catalog:",
+    "@lerna-lite/cli": "catalog:",
+    "@lerna-lite/publish": "catalog:",
+    "@lerna-lite/version": "catalog:",
+    "@tsconfig/node24": "catalog:",
+    "@tsconfig/strictest": "catalog:",
+    "@types/node": "^26.0.0",
+    "@vitest/coverage-v8": "catalog:",
+    "commander": "catalog:",
+    "conventional-changelog-conventionalcommits": "catalog:",
     "husky": "^9.1.7",
     "json5": "^2.2.3",
-    "lerna": "^9.0.7",
-    "lint-staged": "^17.0.5",
-    "prettier": "^3.8.3",
-    "publint": "^0.3.21",
+    "prettier": "catalog:",
+    "publint": "catalog:",
     "remark": "^15.0.1",
     "remark-toc": "^9.0.0",
-    "typescript": "^6.0.3",
-    "vitest": "^4.0.11"
+    "typescript": "catalog:typescript7",
+    "vitest": "catalog:"
   },
   "workspaces": [
     "packages/*",
     "integration-tests/*",
     "e2e"
   ],
-  "lint-staged": {
-    "*.{ts,js,tsx,jsx,mts,mjs,cts,cjs}": [
-      "pnpm exec biome lint --write --no-errors-on-unmatched",
-      "pnpm exec biome check --write --no-errors-on-unmatched"
-    ],
-    "*.md": [
-      "sh -c 'pnpm run docs:generate'"
-    ]
-  },
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@11.5.0+sha512.dbfcc4f81cf48597afd4bc391ffdf12c11f1a9fb83a395bfa6b0a2d9cc2fd8ffebafdb1ccbd529632153f793904c2615b7f09fe1a345473fd1c35845172a8eb1"
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871"
 }

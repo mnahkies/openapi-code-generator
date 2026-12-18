@@ -1,7 +1,9 @@
-import {beforeEach, describe, expect, it} from "vitest"
+import {beforeEach, describe, expect, it, vi} from "vitest"
 import {FakeSchemaProvider} from "../../test/fake-schema-provider.ts"
 import {irFixture as ir} from "../../test/ir-model.fixtures.test-utils.ts"
 import {generationLib} from "../generation-lib.ts"
+import {logger} from "../logger.ts"
+import type {Schema} from "../openapi-types.ts"
 import {SchemaNormalizer} from "./schema-normalizer.ts"
 
 describe("core/input - SchemaNormalizer", () => {
@@ -16,6 +18,7 @@ describe("core/input - SchemaNormalizer", () => {
         enumExtensibility: "open",
       },
       schemaProvider,
+      {schema: () => ({type: "object"})},
     )
   })
 
@@ -84,17 +87,12 @@ describe("core/input - SchemaNormalizer", () => {
         expect(actual).toStrictEqual(ir.string())
       })
 
-      it("defaults to closed for single element enums", () => {
+      it("normalizes single element enums to a const", () => {
         const actual = schemaNormalizer.normalize({
           type: "string",
           enum: ["a"],
         })
-        expect(actual).toStrictEqual(
-          ir.string({
-            enum: ["a"],
-            "x-enum-extensibility": "closed",
-          }),
-        )
+        expect(actual).toStrictEqual(ir.const({value: "a"}))
       })
 
       it("respects explicit open extensibility for single element enums", () => {
@@ -109,6 +107,32 @@ describe("core/input - SchemaNormalizer", () => {
             "x-enum-extensibility": "open",
           }),
         )
+      })
+
+      it("normalizes a const string to a const", () => {
+        const actual = schemaNormalizer.normalize({
+          type: "string",
+          const: "task",
+        })
+        expect(actual).toStrictEqual(ir.const({value: "task"}))
+      })
+
+      it("normalizes a nullable const string to a nullable const", () => {
+        const actual = schemaNormalizer.normalize({
+          type: "string",
+          nullable: true,
+          const: "task",
+        })
+        expect(actual).toStrictEqual(ir.const({value: "task", nullable: true}))
+      })
+
+      it("keeps a const closed even with explicit open extensibility", () => {
+        const actual = schemaNormalizer.normalize({
+          type: "string",
+          const: "task",
+          "x-enum-extensibility": "open",
+        })
+        expect(actual).toStrictEqual(ir.const({value: "task"}))
       })
 
       it("passes through string specific modifiers", () => {
@@ -153,6 +177,22 @@ describe("core/input - SchemaNormalizer", () => {
             "x-enum-extensibility": "open",
           }),
         )
+      })
+
+      it("normalizes a single element number enum to a const", () => {
+        const actual = schemaNormalizer.normalize({
+          type: "number",
+          enum: [5],
+        })
+        expect(actual).toStrictEqual(ir.const({value: 5}))
+      })
+
+      it("normalizes a const number to a const", () => {
+        const actual = schemaNormalizer.normalize({
+          type: "number",
+          const: 5,
+        })
+        expect(actual).toStrictEqual(ir.const({value: 5}))
       })
 
       it("handles an nullable enum number", () => {
@@ -278,6 +318,52 @@ describe("core/input - SchemaNormalizer", () => {
         const actual = schemaNormalizer.normalize({type: "boolean", enum: []})
         expect(actual).toStrictEqual(ir.boolean())
       })
+
+      it("normalizes a const boolean to a const", () => {
+        const actual = schemaNormalizer.normalize({
+          type: "boolean",
+          const: true,
+        })
+        expect(actual).toStrictEqual(ir.const({value: true}))
+      })
+
+      it("normalizes a single element boolean enum to a const", () => {
+        const actual = schemaNormalizer.normalize({
+          type: "boolean",
+          enum: [false],
+        })
+        expect(actual).toStrictEqual(ir.const({value: false}))
+      })
+    })
+
+    describe("null", () => {
+      it("handles a null schema", () => {
+        expect(schemaNormalizer.normalize({type: "null"})).toEqual(ir.null())
+        expect(schemaNormalizer.normalize({type: ["null"]})).toEqual(ir.null())
+      })
+    })
+  })
+
+  describe("const", () => {
+    it("normalizes a const with a string value", () => {
+      const actual = schemaNormalizer.normalize({
+        const: "foo",
+      })
+      expect(actual).toStrictEqual(ir.const({value: "foo"}))
+    })
+
+    it("normalizes a const with a number value", () => {
+      const actual = schemaNormalizer.normalize({
+        const: 123,
+      })
+      expect(actual).toStrictEqual(ir.const({value: 123}))
+    })
+
+    it("normalizes a const with a boolean value", () => {
+      const actual = schemaNormalizer.normalize({
+        const: true,
+      })
+      expect(actual).toStrictEqual(ir.const({value: true}))
     })
   })
 
@@ -542,18 +628,12 @@ describe("core/input - SchemaNormalizer", () => {
               schemas: [
                 ir.object({
                   properties: {
-                    type: ir.string({
-                      enum: ["foo"],
-                      "x-enum-extensibility": "closed",
-                    }),
+                    type: ir.const({value: "foo"}),
                   },
                 }),
                 ir.object({
                   properties: {
-                    type: ir.string({
-                      enum: ["bar"],
-                      "x-enum-extensibility": "closed",
-                    }),
+                    type: ir.const({value: "bar"}),
                   },
                 }),
               ],
@@ -583,18 +663,12 @@ describe("core/input - SchemaNormalizer", () => {
               schemas: [
                 ir.object({
                   properties: {
-                    type: ir.string({
-                      enum: ["foo"],
-                      "x-enum-extensibility": "closed",
-                    }),
+                    type: ir.const({value: "foo"}),
                   },
                 }),
                 ir.object({
                   properties: {
-                    type: ir.string({
-                      enum: ["bar"],
-                      "x-enum-extensibility": "closed",
-                    }),
+                    type: ir.const({value: "bar"}),
                   },
                 }),
               ],
@@ -1012,6 +1086,50 @@ describe("core/input - SchemaNormalizer", () => {
       )
     })
 
+    it("supports a const discriminator property", () => {
+      schemaProvider.registerTestRef(
+        ir.ref("/components/schemas/Foo"),
+        ir.object({
+          required: ["type"],
+          properties: {type: ir.const({value: "foo"})},
+        }),
+      )
+      schemaProvider.registerTestRef(
+        ir.ref("/components/schemas/Bar"),
+        ir.object({
+          required: ["type"],
+          properties: {type: ir.const({value: "bar"})},
+        }),
+      )
+
+      const actual = schemaNormalizer.normalize({
+        type: "object",
+        discriminator: {
+          propertyName: "type",
+        },
+        oneOf: [
+          {$ref: "#/components/schemas/Foo"},
+          {$ref: "#/components/schemas/Bar"},
+        ],
+      })
+
+      expect(actual).toStrictEqual(
+        ir.union({
+          discriminator: {
+            propertyName: "type",
+            mapping: {
+              Foo: ir.ref("/components/schemas/Foo"),
+              Bar: ir.ref("/components/schemas/Bar"),
+            },
+          },
+          schemas: [
+            ir.ref("/components/schemas/Foo"),
+            ir.ref("/components/schemas/Bar"),
+          ],
+        }),
+      )
+    })
+
     it("ignores the discriminator property when the discriminator property is not required in all alternatives", () => {
       schemaProvider.registerTestRef(
         ir.ref("/components/schemas/Foo"),
@@ -1145,15 +1263,15 @@ describe("core/input - SchemaNormalizer", () => {
       )
     })
 
-    it("detects a boolean enum", () => {
+    it("detects a boolean const", () => {
       const actual = schemaNormalizer.normalize({
         type: undefined,
         enum: [true],
       })
 
       expect(actual).toStrictEqual(
-        ir.boolean({
-          enum: ["true"],
+        ir.const({
+          value: true,
         }),
       )
     })
@@ -1186,6 +1304,118 @@ describe("core/input - SchemaNormalizer", () => {
           properties: {name: ir.string()},
         }),
       )
+    })
+  })
+
+  describe.each(["oneOf", "anyOf"] as const)(
+    "%s with a sibling type",
+    (key) => {
+      it("preserves alternatives even with a scalar type", () => {
+        expect(
+          schemaNormalizer.normalize({
+            type: "string",
+            [key]: [
+              {type: "string", const: "a"},
+              {type: "string", const: "b"},
+            ],
+          }),
+        ).toStrictEqual(
+          ir.union({schemas: [ir.const({value: "a"}), ir.const({value: "b"})]}),
+        )
+      })
+
+      it("preserves array items and recognizes a nullable type array", () => {
+        const warn = vi.spyOn(logger, "warn")
+        try {
+          expect(
+            schemaNormalizer.normalize({
+              type: ["null", "array", "string"],
+              [key]: [
+                {type: ["string", "null"]},
+                {type: "array", items: {type: "string"}},
+              ],
+            }),
+          ).toStrictEqual(
+            ir.union({
+              schemas: [
+                ir.string({nullable: true}),
+                ir.array({items: ir.string()}),
+              ],
+            }),
+          )
+          expect(warn).not.toHaveBeenCalled()
+        } finally {
+          warn.mockRestore()
+        }
+      })
+
+      it("adds missing alternatives and warns once without mutating the input", () => {
+        const warn = vi.spyOn(logger, "warn").mockImplementation(() => {})
+        try {
+          const schema: Schema = {
+            type: ["object", "null", "number"],
+            [key]: [{$ref: "#/components/schemas/User"}],
+          }
+          const expected = ir.union({
+            nullable: true,
+            schemas: [{$ref: "#/components/schemas/User"}, ir.number()],
+          })
+          expect(schemaNormalizer.normalize(schema)).toStrictEqual(expected)
+          expect(schemaNormalizer.normalize(schema)).toStrictEqual(expected)
+          expect(schema[key]).toHaveLength(1)
+          expect(warn).toHaveBeenCalledExactlyOnceWith(
+            `Adding missing types to ${key}: null, number`,
+            {schema},
+          )
+        } finally {
+          warn.mockRestore()
+        }
+      })
+    },
+  )
+
+  it("preserves a referenced string constraint without adding an unrestricted string", () => {
+    const ref = {$ref: "#/components/schemas/Name"}
+    const normalizer = new SchemaNormalizer(
+      {extractInlineSchemas: true, enumExtensibility: "open"},
+      schemaProvider,
+      {schema: () => ({type: "string", minLength: 1})},
+    )
+    expect(
+      normalizer.normalize({
+        type: ["string", "number"],
+        oneOf: [ref, {type: "number"}],
+      }),
+    ).toStrictEqual(ir.union({schemas: [ref, ir.number()]}))
+  })
+
+  it("preserves a union containing only null", () => {
+    expect(
+      schemaNormalizer.normalize({type: ["null"], oneOf: [{type: "null"}]}),
+    ).toStrictEqual(schemaNormalizer.normalize({type: "null"}))
+  })
+
+  describe("HACK: fixNullableAllOf", () => {
+    it("treats allOf beside a null type as a nullable object", () => {
+      const ref = {$ref: "#/components/schemas/User"}
+      for (const type of ["null" as const, ["null" as const]]) {
+        expect(schemaNormalizer.normalize({type, allOf: [ref]})).toStrictEqual(
+          ir.intersection({nullable: true, schemas: [ref]}),
+        )
+      }
+    })
+
+    it("applies a sibling null type to the entire allOf intersection", () => {
+      const user = {$ref: "#/components/schemas/User"}
+      const privateUser = {$ref: "#/components/schemas/PrivateUser"}
+
+      for (const type of ["null" as const, ["null" as const]]) {
+        expect(
+          schemaNormalizer.normalize({type, allOf: [user, privateUser]}),
+        ).toStrictEqual(
+          ir.intersection({nullable: true, schemas: [user, privateUser]}),
+        )
+      }
     })
   })
 

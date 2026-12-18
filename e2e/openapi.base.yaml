@@ -1,4 +1,3 @@
-openapi: "3.0.0"
 info:
   title: E2E Tests for @nahkies/openapi-code-generator
   version: "0.0.1"
@@ -9,15 +8,15 @@ tags:
   - name: media types
   - name: route matching
 servers:
-  - url: '{protocol}://{host}:{port}'
+  - url: "{protocol}://{host}:{port}"
     variables:
       host:
         default: localhost
       protocol:
-        enum: [ http, https ]
+        enum: [http, https]
         default: http
       port:
-        default: '8080'
+        default: "8080"
 paths:
   /headers/undeclared:
     get:
@@ -25,7 +24,7 @@ paths:
         - request headers
       responses:
         200:
-          $ref: '#/components/responses/GetHeaders'
+          $ref: "#/components/responses/GetHeaders"
   /headers/request:
     get:
       tags:
@@ -53,7 +52,7 @@ paths:
             type: string
       responses:
         200:
-          $ref: '#/components/responses/GetHeaders'
+          $ref: "#/components/responses/GetHeaders"
 
   /params/simple-query:
     get:
@@ -65,7 +64,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [ asc, desc ]
+            enum: [asc, desc]
         - name: limit
           in: query
           required: true
@@ -246,7 +245,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RandomNumber'
+                $ref: "#/components/schemas/RandomNumber"
   /validation/enums:
     post:
       tags:
@@ -256,18 +255,18 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Enumerations'
+              $ref: "#/components/schemas/Enumerations"
       responses:
         200:
           description: ok
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Enumerations'
+                $ref: "#/components/schemas/Enumerations"
   /validation/optional-body:
     post:
       tags:
-       - validation
+        - validation
       requestBody:
         required: false
         content:
@@ -289,27 +288,45 @@ paths:
                     type: string
         204:
           description: ok
+  /validation/tags:
+    post:
+      tags:
+        - validation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Tag"
+      responses:
+        200:
+          description: The submitted tag hierarchy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+
   /validation/objects/discriminated-union:
     post:
       tags:
-       - validation
+        - validation
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Animal'
+              $ref: "#/components/schemas/Animal"
       responses:
         200:
           description: ok
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Animal'
+                $ref: "#/components/schemas/Animal"
 
   /responses/500:
     get:
       tags:
-      - validation
+        - validation
       responses:
         500:
           description: Internal Server Error
@@ -322,7 +339,7 @@ paths:
           in: query
           schema:
             type: string
-            enum: [200,500]
+            enum: [200, 500]
       responses:
         200:
           description: ok
@@ -375,7 +392,7 @@ paths:
         content:
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ProductOrder'
+              $ref: "#/components/schemas/ProductOrder"
             encoding:
               address:
                 style: deepObject
@@ -387,7 +404,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProductOrder'
+                $ref: "#/components/schemas/ProductOrder"
   /media-types/octet-stream:
     post:
       tags:
@@ -414,7 +431,7 @@ paths:
         - escape hatches
       responses:
         200:
-          description: 'ok'
+          description: "ok"
           content:
             text/plain:
               schema:
@@ -427,7 +444,7 @@ paths:
         - route matching
       responses:
         200:
-          description: 'ok'
+          description: "ok"
           content:
             application/json:
               schema: {}
@@ -445,7 +462,7 @@ paths:
             type: string
       responses:
         200:
-          description: 'ok'
+          description: "ok"
           content:
             application/json:
               schema: {}
@@ -486,6 +503,16 @@ components:
               typedHeaders: {}
 
   schemas:
+    Tag:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
     Cat:
       type: object
       required:
@@ -495,7 +522,7 @@ components:
           type: string
         type:
           type: string
-          enum: ['cat']
+          enum: ["cat"]
         lives:
           type: number
     Dog:
@@ -507,19 +534,19 @@ components:
           type: string
         type:
           type: string
-          enum: ['dog']
+          enum: ["dog"]
         sticks:
           type: number
     Animal:
       type: object
       oneOf:
-        - $ref: '#/components/schemas/Cat'
-        - $ref: '#/components/schemas/Dog'
+        - $ref: "#/components/schemas/Cat"
+        - $ref: "#/components/schemas/Dog"
       discriminator:
         propertyName: type
         mapping:
-          cat: '#/components/schemas/Cat'
-          dog: '#/components/schemas/Dog'
+          cat: "#/components/schemas/Cat"
+          dog: "#/components/schemas/Dog"
     Enumerations:
       type: object
       required:

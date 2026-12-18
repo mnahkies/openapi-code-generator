@@ -8,7 +8,9 @@ import {
 } from "nextra/components"
 
 ## CLI Configuration Reference
-All CLI options can be provided as command-line parameters, or environment variables as you prefer.
+All CLI options can be provided as command-line parameters, or environment variables.
+
+Boolean flags accept `true` / `false` as strings, Eg: `--enable-typed-base-paths=false` would disable typed base paths.
 
 ## Generate
 
@@ -22,10 +24,9 @@ As environment variable `OPENAPI_INPUT`
 Path to the input specification to generate from. Either a local path, or a url may be provided, though not all
 specifications will build correctly from a url.
 
-By default, this must be a [OpenAPI 3.0.x](https://spec.openapis.org/oas/v3.0.4.html) or [OpenAPI 3.1.x](https://spec.openapis.org/oas/v3.1.1.html)
-specification, in either `YAML` or `JSON` format.
+By default, this must be a OpenAPI 3.x document in either `YAML` or `JSON` format.
 
-When used in conjunction with `--input-type typespec` then a [TypeSpec](https://typespec.io/) specification can be
+In conjunction with `--input-type typespec`, a [TypeSpec](https://typespec.io/) specification can be
 supplied instead.
 
 #### `-o --output <value>`
@@ -67,18 +68,24 @@ Which runtime schema parsing library to use, one of:
 - `zod-v3` (deprecated)
 - `joi`
 
-#### `--grouping-strategy <value>` (experimental)
+Install `zod@^4.4.3` as project dependency for either Zod builder.
+
+The deprecated `zod-v3` builder imports the compatibility API from `zod/v3`.
+
+For Joi, install `joi` and pass `--schema-builder joi`.
+
+#### `--grouping-strategy <value>` (experimental, server-only)
 As environment variable `OPENAPI_GROUPING_STRATEGY`
 
-Strategy to use for splitting output into separate files. Set to none for a single `generated.ts` file, one of:
+Strategy to use for splitting server routers into separate files. Set to none for a single `generated.ts` file, one of:
 - `none` don't split output, yield single `generated.ts` (default)
 - `first-tag` group operations based on their first `tag`
 - `first-slug` group operations based on their first route slug/segment
 
-#### `--enable-runtime-response-validation` (experimental)
+#### `--enable-runtime-response-validation` (experimental, client-only)
 As environment variable `OPENAPI_ENABLE_RUNTIME_RESPONSE_VALIDATION`
 
-Controls whether to validate response bodies using the chosen runtime schema library.
+Controls whether to validate client response bodies using the chosen runtime schema library.
 
 Default: `false`
 
@@ -158,7 +165,7 @@ Default: `false` (use `unknown` rather than `any`)
 | `{type: "object",  additionalProperties: true}` | `{[key: string]: any}`     | `{[key: string]: unknown}` |
 | `{type: "array", items: {}}`                    | `any[]`                    | `unknown[]`                |
 
-#### `--ts-server-implementation-method` (experimental) (server sdks only)
+#### `--ts-server-implementation-method <value>` (experimental) (server-only)
 As environment variable `OPENAPI_TS_SERVER_IMPLEMENTATION_METHOD`
 
 Determines whether to represent server stubs / interfaces as `type`, `interface`, or `abstract class` entities.
@@ -192,7 +199,7 @@ Default: `kebab-case`
 
 ### Misc
 
-#### `--remote-spec-request-headers` (authenticated remote specifications)
+#### `--remote-spec-request-headers <value>` (authenticated remote specifications)
 As environment variable `OPENAPI_REMOTE_SPEC_REQUEST_HEADERS`
 
 Allows providing request headers to use when fetching remote specifications. This allows for running

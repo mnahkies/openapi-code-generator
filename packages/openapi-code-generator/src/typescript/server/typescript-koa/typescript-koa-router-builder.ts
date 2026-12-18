@@ -260,7 +260,7 @@ ${this.operationTypes.flatMap((it) => it.statements).join("\n\n")}
 ${this.implementationExport(implementationExportName)}
 
 export function ${createRouterExportName}(implementation: ${implementationExportName}, options: {middleware?: RouterMiddleware[]} = {}): KoaRouter {
-  const router = new KoaRouter()
+  const router = new KoaRouter(${this.routerUsesQueryOperation ? '{methods: ["HEAD", "OPTIONS", "GET", "PUT", "PATCH", "POST", "DELETE", "QUERY"] as const}' : ""})
 
   if(options.middleware?.length) {
     router.use(...options.middleware)

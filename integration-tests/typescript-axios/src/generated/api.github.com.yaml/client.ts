@@ -13,10 +13,12 @@ import type {
   t_ActionsAddCustomLabelsToSelfHostedRunnerForRepoRequestBody,
   t_ActionsCreateEnvironmentVariableRequestBody,
   t_ActionsCreateHostedRunnerForOrgRequestBody,
+  t_ActionsCreateOrgActionsPolicyRequestBody,
   t_ActionsCreateOrgVariableRequestBody,
   t_ActionsCreateOrUpdateEnvironmentSecretRequestBody,
   t_ActionsCreateOrUpdateOrgSecretRequestBody,
   t_ActionsCreateOrUpdateRepoSecretRequestBody,
+  t_ActionsCreateRepoActionsPolicyRequestBody,
   t_ActionsCreateRepoVariableRequestBody,
   t_ActionsCreateSelfHostedRunnerGroupForOrgRequestBody,
   t_ActionsCreateWorkflowDispatchRequestBody,
@@ -40,13 +42,22 @@ import type {
   t_ActionsSetSelfHostedRunnersPermissionsOrganizationRequestBody,
   t_ActionsUpdateEnvironmentVariableRequestBody,
   t_ActionsUpdateHostedRunnerForOrgRequestBody,
+  t_ActionsUpdateOrgActionsPolicyRequestBody,
   t_ActionsUpdateOrgVariableRequestBody,
+  t_ActionsUpdateRepoActionsPolicyRequestBody,
   t_ActionsUpdateRepoVariableRequestBody,
   t_ActionsUpdateSelfHostedRunnerGroupForOrgRequestBody,
   t_ActivityMarkNotificationsAsReadRequestBody,
   t_ActivityMarkRepoNotificationsAsReadRequestBody,
   t_ActivitySetRepoSubscriptionRequestBody,
   t_ActivitySetThreadSubscriptionRequestBody,
+  t_AgentAutomationsAttachAutomationTagRequestBody,
+  t_AgentAutomationsCreateRepoAutomationRequestBody,
+  t_AgentAutomationsCreateRepoAutomationTagRequestBody,
+  t_AgentAutomationsCreateRepoAutomationTaskRequestBody,
+  t_AgentAutomationsEditRepoAutomationRequestBody,
+  t_AgentAutomationsUpdateRepoAutomationTagRequestBody,
+  t_AgentMergePutAgentMergeEnrollmentRequestBody,
   t_AgentsCreateOrgVariableRequestBody,
   t_AgentsCreateOrUpdateOrgSecretRequestBody,
   t_AgentsCreateOrUpdateRepoSecretRequestBody,
@@ -85,6 +96,7 @@ import type {
   t_actions_hosted_runner_limits,
   t_actions_hosted_runner_machine_spec,
   t_actions_organization_permissions,
+  t_actions_policy,
   t_actions_public_key,
   t_actions_repository_permissions,
   t_actions_secret,
@@ -104,8 +116,11 @@ import type {
   t_authentication_token,
   t_authorization,
   t_autolink,
+  t_BillingCreateOrganizationBudgetRequestBody,
   t_BillingUpdateBudgetOrgRequestBody,
   t_base_gist,
+  t_billing_ai_credit_usage_report_org,
+  t_billing_ai_credit_usage_report_user,
   t_billing_premium_request_usage_report_org,
   t_billing_premium_request_usage_report_user,
   t_billing_usage_report,
@@ -123,6 +138,7 @@ import type {
   t_ChecksCreateSuiteRequestBody,
   t_ChecksSetSuitesPreferencesRequestBody,
   t_ChecksUpdateRequestBody,
+  t_CodeScanningCreateAgenticAutofixRequestBody,
   t_CodeScanningCreateVariantAnalysisRequestBody,
   t_CodeScanningUpdateAlertRequestBody,
   t_CodeScanningUploadSarifRequestBody,
@@ -157,7 +173,11 @@ import type {
   t_CopilotSetCopilotCodingAgentPermissionsOrganizationRequestBody,
   t_CopilotSetCopilotCodingAgentSelectedRepositoriesForOrganizationRequestBody,
   t_CopilotSetCopilotContentExclusionForOrganizationRequestBody,
+  t_CopilotSetCopilotTeamCustomizationsRequestBody,
+  t_CopilotSetEnterpriseCodeReviewPolicyRequestBody,
   t_CopilotSetEnterpriseCodingAgentPolicyRequestBody,
+  t_CopilotSetOrganizationCodeReviewPolicyRequestBody,
+  t_CopilotSetOrganizationCodeReviewRunnerRequestBody,
   t_CopilotSpacesAddCollaboratorForOrgRequestBody,
   t_CopilotSpacesAddCollaboratorForUserRequestBody,
   t_CopilotSpacesCreateForOrgRequestBody,
@@ -170,6 +190,8 @@ import type {
   t_CopilotSpacesUpdateForUserRequestBody,
   t_CopilotSpacesUpdateResourceForOrgRequestBody,
   t_CopilotSpacesUpdateResourceForUserRequestBody,
+  t_CopilotUpdateOrganizationCodeReviewSettingsRequestBody,
+  t_CopilotUpdateRepositoryCodeReviewSettingsRequestBody,
   t_CredentialsRevokeRequestBody,
   t_campaign_state,
   t_campaign_summary,
@@ -179,16 +201,17 @@ import type {
   t_check_run,
   t_check_suite,
   t_check_suite_preference,
-  t_classroom,
-  t_classroom_accepted_assignment,
-  t_classroom_assignment,
-  t_classroom_assignment_grade,
   t_clone_traffic,
   t_code_frequency_stat,
   t_code_of_conduct,
+  t_code_quality_finding,
   t_code_quality_setup,
   t_code_quality_setup_update,
   t_code_quality_setup_update_response,
+  t_code_scanning_ai_scan_enablement,
+  t_code_scanning_ai_scan_enablement_update,
+  t_code_scanning_ai_scan_org_enablement_update,
+  t_code_scanning_ai_scan_org_settings,
   t_code_scanning_alert,
   t_code_scanning_alert_instance_list,
   t_code_scanning_alert_items,
@@ -244,6 +267,7 @@ import type {
   t_content_traffic,
   t_contributor,
   t_contributor_activity,
+  t_copilot_code_review_request,
   t_copilot_organization_content_exclusion_details,
   t_copilot_organization_details,
   t_copilot_seat_details,
@@ -252,7 +276,7 @@ import type {
   t_copilot_space_resource,
   t_copilot_usage_metrics_1_day_report,
   t_copilot_usage_metrics_28_day_report,
-  t_copilot_usage_metrics_day,
+  t_create_budget,
   t_custom_deployment_rule_app,
   t_custom_property,
   t_custom_property_set_payload,
@@ -262,15 +286,20 @@ import type {
   t_DependabotSetRepositoryAccessDefaultLevelForEnterpriseRequestBody,
   t_DependabotSetRepositoryAccessDefaultLevelRequestBody,
   t_DependabotSetSelectedReposForOrgSecretRequestBody,
+  t_DependabotTriggerVersionUpdateRequestBody,
   t_DependabotUpdateAlertRequestBody,
   t_DependabotUpdateRepositoryAccessForEnterpriseRequestBody,
   t_DependabotUpdateRepositoryAccessForOrgRequestBody,
   t_delete_budget,
   t_dependabot_alert,
   t_dependabot_alert_with_repository,
+  t_dependabot_multi_ecosystem_group_update,
   t_dependabot_public_key,
   t_dependabot_repository_access_details,
+  t_dependabot_runner_settings,
+  t_dependabot_runner_settings_update,
   t_dependabot_secret,
+  t_dependabot_update_job,
   t_dependency_graph_diff,
   t_dependency_graph_spdx_sbom,
   t_deploy_key,
@@ -281,18 +310,13 @@ import type {
   t_deployment_protection_rule,
   t_deployment_status,
   t_diff_entry,
-  t_EnterpriseTeamMembershipsBulkAddRequestBody,
-  t_EnterpriseTeamMembershipsBulkRemoveRequestBody,
-  t_EnterpriseTeamOrganizationsBulkAddRequestBody,
-  t_EnterpriseTeamOrganizationsBulkRemoveRequestBody,
-  t_EnterpriseTeamsCreateRequestBody,
-  t_EnterpriseTeamsUpdateRequestBody,
   t_email,
   t_empty_object,
-  t_enterprise_team,
+  t_enterprise_copilot_code_review_policy,
   t_environment,
   t_environment_approvals,
   t_event,
+  t_external_property,
   t_feed,
   t_file_commit,
   t_full_repository,
@@ -324,12 +348,16 @@ import type {
   t_hook_delivery,
   t_hook_delivery_item,
   t_hovercard,
+  t_InteractionsUpdatePullRequestCreationCapForOrgRequestBody,
+  t_InteractionsUpdatePullRequestCreationCapForRepoRequestBody,
   t_IssuesAddAssigneesRequestBody,
   t_IssuesAddBlockedByDependencyRequestBody,
   t_IssuesAddIssueFieldValuesRequestBody,
   t_IssuesAddLabelsRequestBody,
+  t_IssuesAddRelatesToRequestBody,
   t_IssuesAddSubIssueRequestBody,
   t_IssuesCreateCommentRequestBody,
+  t_IssuesCreateIssueArtifactRequestBody,
   t_IssuesCreateLabelRequestBody,
   t_IssuesCreateMilestoneRequestBody,
   t_IssuesCreateRequestBody,
@@ -340,6 +368,7 @@ import type {
   t_IssuesSetIssueFieldValuesRequestBody,
   t_IssuesSetLabelsRequestBody,
   t_IssuesUpdateCommentRequestBody,
+  t_IssuesUpdateIssueArtifactRequestBody,
   t_IssuesUpdateLabelRequestBody,
   t_IssuesUpdateMilestoneRequestBody,
   t_IssuesUpdateRequestBody,
@@ -350,15 +379,19 @@ import type {
   t_integration,
   t_integration_installation_request,
   t_interaction_limit,
+  t_interaction_limit_pull_request_bypass_list,
   t_interaction_limit_response,
   t_issue,
+  t_issue_artifact,
   t_issue_comment,
   t_issue_event,
   t_issue_event_for_issue,
   t_issue_field,
   t_issue_field_value,
   t_issue_search_result_item,
+  t_issue_suggestion,
   t_issue_type,
+  t_issue_type_request,
   t_job,
   t_key,
   t_key_simple,
@@ -387,12 +420,16 @@ import type {
   t_OrgsConvertMemberToOutsideCollaboratorRequestBody,
   t_OrgsCreateArtifactDeploymentRecordRequestBody,
   t_OrgsCreateArtifactStorageRecordRequestBody,
+  t_OrgsCreateClusterDeploymentRecordsJobRequestBody,
   t_OrgsCreateInvitationRequestBody,
   t_OrgsCreateWebhookRequestBody,
   t_OrgsCustomPropertiesForReposCreateOrUpdateOrganizationDefinitionsRequestBody,
   t_OrgsCustomPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody,
   t_OrgsDeleteAttestationsBulkRequestBody,
   t_OrgsEnableOrDisableSecurityProductOnAllOrgReposRequestBody,
+  t_OrgsExternalPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody,
+  t_OrgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationPropertyRequestBody,
+  t_OrgsExternalPropertiesForReposRegisterOrganizationAppInstallationRequestBody,
   t_OrgsListAttestationsBulkRequestBody,
   t_OrgsReviewPatGrantRequestRequestBody,
   t_OrgsReviewPatGrantRequestsInBulkRequestBody,
@@ -417,9 +454,12 @@ import type {
   t_org_repo_custom_property_values,
   t_organization_actions_secret,
   t_organization_actions_variable,
+  t_organization_copilot_code_review_policy,
+  t_organization_copilot_code_review_runner,
+  t_organization_copilot_code_review_settings,
   t_organization_create_issue_field,
-  t_organization_create_issue_type,
   t_organization_dependabot_secret,
+  t_organization_external_property_installation,
   t_organization_full,
   t_organization_invitation,
   t_organization_programmatic_access_grant,
@@ -428,7 +468,6 @@ import type {
   t_organization_secret_scanning_alert,
   t_organization_simple,
   t_organization_update_issue_field,
-  t_organization_update_issue_type,
   t_PrivateRegistriesCreateOrgPrivateRegistryRequestBody,
   t_PrivateRegistriesUpdateOrgPrivateRegistryRequestBody,
   t_ProjectsAddFieldForOrgRequestBody,
@@ -441,16 +480,23 @@ import type {
   t_ProjectsCreateViewForUserRequestBody,
   t_ProjectsUpdateItemForOrgRequestBody,
   t_ProjectsUpdateItemForUserRequestBody,
+  t_PullRequestStacksAddRequestBody,
+  t_PullRequestStacksCreateRequestBody,
+  t_PullsCreateOrUpdatePullRequestArtifactRequestBody,
   t_PullsCreateReplyForReviewCommentRequestBody,
   t_PullsCreateRequestBody,
   t_PullsCreateReviewCommentRequestBody,
   t_PullsCreateReviewRequestBody,
   t_PullsDismissReviewRequestBody,
+  t_PullsMergeAsyncRequestBody,
   t_PullsMergeRequestBody,
   t_PullsRemoveRequestedReviewersRequestBody,
+  t_PullsRequestCopilotCodeReviewRequestBody,
   t_PullsRequestReviewersRequestBody,
+  t_PullsRerequestReviewersRequestBody,
   t_PullsSubmitReviewRequestBody,
   t_PullsUpdateBranchRequestBody,
+  t_PullsUpdatePullRequestArtifactRequestBody,
   t_PullsUpdateRequestBody,
   t_PullsUpdateReviewCommentRequestBody,
   t_PullsUpdateReviewRequestBody,
@@ -464,6 +510,7 @@ import type {
   t_pages_health_check,
   t_participation_stats,
   t_pending_deployment,
+  t_planning_status,
   t_porter_author,
   t_porter_large_file,
   t_private_user,
@@ -478,11 +525,16 @@ import type {
   t_protected_branch_pull_request_review,
   t_public_user,
   t_pull_request,
+  t_pull_request_artifact,
+  t_pull_request_artifact_version,
+  t_pull_request_merge_async_result,
   t_pull_request_merge_result,
   t_pull_request_review,
   t_pull_request_review_comment,
   t_pull_request_review_request,
   t_pull_request_simple,
+  t_pull_request_stack_minimal,
+  t_pull_request_stack_pull_request,
   t_ReactionsCreateForCommitCommentRequestBody,
   t_ReactionsCreateForIssueCommentRequestBody,
   t_ReactionsCreateForIssueRequestBody,
@@ -553,9 +605,12 @@ import type {
   t_repo_search_result_item,
   t_repository,
   t_repository_advisory,
+  t_repository_advisory_comment,
   t_repository_advisory_create,
   t_repository_advisory_update,
   t_repository_collaborator_permission,
+  t_repository_copilot_code_review_settings,
+  t_repository_hash_algorithm,
   t_repository_invitation,
   t_repository_rule_detailed,
   t_repository_ruleset,
@@ -572,10 +627,23 @@ import type {
   t_runner_application,
   t_runner_groups_org,
   t_runner_label,
+  t_SecretScanningBulkCreateOrgCustomPatternsRequestBody,
+  t_SecretScanningBulkCreateRepoCustomPatternsRequestBody,
+  t_SecretScanningBulkDeleteOrgCustomPatternsRequestBody,
+  t_SecretScanningBulkDeleteRepoCustomPatternsRequestBody,
+  t_SecretScanningBulkDryRunOrgCustomPatternsRequestBody,
+  t_SecretScanningBulkDryRunRepoCustomPatternsRequestBody,
   t_SecretScanningCreatePushProtectionBypassRequestBody,
   t_SecretScanningUpdateAlertRequestBody,
   t_SecretScanningUpdateOrgPatternConfigsRequestBody,
+  t_SecurityAdvisoriesCreateRepositoryAdvisoryCommentRequestBody,
+  t_SecurityAdvisoriesUpdateRepositoryAdvisoryCommentRequestBody,
   t_secret_scanning_alert,
+  t_secret_scanning_alert_with_metadata,
+  t_secret_scanning_custom_pattern,
+  t_secret_scanning_custom_pattern_bulk_dry_run_status,
+  t_secret_scanning_custom_pattern_to_update,
+  t_secret_scanning_custom_pattern_with_dry_run,
   t_secret_scanning_location,
   t_secret_scanning_pattern_configuration,
   t_secret_scanning_push_protection_bypass,
@@ -585,13 +653,12 @@ import type {
   t_self_hosted_runners_settings,
   t_short_blob,
   t_short_branch,
-  t_simple_classroom,
-  t_simple_classroom_assignment,
   t_simple_user,
   t_snapshot,
   t_social_account,
   t_ssh_signing_key,
   t_stargazer,
+  t_stargazer_history,
   t_starred_repository,
   t_status,
   t_status_check_policy,
@@ -605,6 +672,7 @@ import type {
   t_tag,
   t_team,
   t_team_full,
+  t_team_member,
   t_team_membership,
   t_team_repository,
   t_team_role_assignment,
@@ -625,9 +693,13 @@ import type {
   t_UsersListAttestationsBulkRequestBody,
   t_UsersSetPrimaryEmailVisibilityForAuthenticatedUserRequestBody,
   t_UsersUpdateAuthenticatedRequestBody,
+  t_update_budget,
+  t_user_create_issue_field,
+  t_user_issue_field,
   t_user_marketplace_purchase,
   t_user_role_assignment,
   t_user_search_result_item,
+  t_user_update_issue_field,
   t_view_traffic,
   t_webhook_config,
   t_workflow,
@@ -635,6 +707,7 @@ import type {
   t_workflow_run,
   t_workflow_run_usage,
   t_workflow_usage,
+  UnknownEnumNumberValue,
   UnknownEnumStringValue,
 } from "./models"
 
@@ -803,6 +876,3635 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async agentAutomationsListAutomations(
+    p: {
+      page?: number
+      perPage?: number
+      type?: "personal" | "shared" | UnknownEnumStringValue
+    } = {},
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<
+      {
+        created_at: string
+        created_by: {
+          id?: number | undefined
+        }
+        enabled?: boolean | undefined
+        id: string
+        model?: string | undefined
+        name: string
+        reasoning_effort?: string | undefined
+        repository: {
+          id: number
+          name: string
+          owner: string
+        }
+        require_actor_write_permission?: boolean | undefined
+        tools?: string[] | undefined
+        triggers?:
+          | {
+              automation_completed?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    automation_ids: string[]
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              automation_failed?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    automation_ids: string[]
+                    reasons?:
+                      | (
+                          | "reported"
+                          | "crashed"
+                          | "timed_out"
+                          | UnknownEnumStringValue
+                        )[]
+                      | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              code_scanning_alert?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              dependabot_alert?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              discussion_comment?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    body_substring?: string | undefined
+                    categories?: string[] | undefined
+                    comment_types?:
+                      | ("comment" | "reply" | UnknownEnumStringValue)[]
+                      | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              discussion_opened?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    body_substring?: string | undefined
+                    categories?: string[] | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              discussion_updated?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    body_substring?: string | undefined
+                    categories?: string[] | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              interval?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    cadence: (
+                      | "hourly"
+                      | "daily"
+                      | "weekly"
+                      | UnknownEnumStringValue
+                    )[]
+                    day_of_week?: number | undefined
+                    hour_utc?: number | undefined
+                    minute_utc?:
+                      | (0 | 15 | 30 | 45 | UnknownEnumNumberValue)
+                      | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_assigned?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    assignees?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_closed?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_comment?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    body_substring?: string | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_labeled?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    labels?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_opened?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_reopened?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_assigned?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    assignees?: string[] | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_closed?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_comment?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    body_substring?: string | undefined
+                    comment_types: (
+                      | "timeline_comment"
+                      | "review_comment"
+                      | UnknownEnumStringValue
+                    )[]
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_converted_to_draft?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_labeled?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    labels?: string[] | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_merge_conflict?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_merged?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_opened?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_ready_for_review?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_reopened?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_review_dismissed?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_review_requested?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_review_submitted?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    states: (
+                      | "approved"
+                      | "changes_requested"
+                      | "commented"
+                      | UnknownEnumStringValue
+                    )[]
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_review_thread_resolved?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_review_thread_unresolved?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_synchronize?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              secret_scanning_alert?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              sub_issue_added?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              workflow_run?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    conclusions: "failure"[]
+                    query?: string | undefined
+                    workflows: string[]
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+            }
+          | undefined
+        type?: ("personal" | "shared" | UnknownEnumStringValue) | undefined
+        updated_at: string
+      }[]
+    >
+  > {
+    const url = `/agents/automations`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      page: p["page"],
+      per_page: p["perPage"],
+      type: p["type"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsListRepoAutomationTags(
+    p: {
+      owner: string
+      repo: string
+      page?: number
+      perPage?: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      tags: {
+        created_at: string
+        description: string
+        id: string
+        name: string
+        updated_at: string
+        version: string
+      }[]
+      total_count: number
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({page: p["page"], per_page: p["perPage"]})
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsCreateRepoAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_AgentAutomationsCreateRepoAutomationTagRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      created_at: string
+      description: string
+      id: string
+      name: string
+      updated_at: string
+      version: string
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsGetRepoAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      tagId: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      created_at: string
+      description: string
+      id: string
+      name: string
+      updated_at: string
+      version: string
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags/${p["tagId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsUpdateRepoAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      tagId: string
+      requestBody: t_AgentAutomationsUpdateRepoAutomationTagRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      created_at: string
+      description: string
+      id: string
+      name: string
+      updated_at: string
+      version: string
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags/${p["tagId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsDeleteRepoAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      tagId: string
+      expectedTagVersion: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automation-tags/${p["tagId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({expected_tag_version: p["expectedTagVersion"]})
+
+    return this._request({
+      url: url + query,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsListRepoAutomations(
+    p: {
+      owner: string
+      repo: string
+      page?: number
+      perPage?: number
+      type?: "personal" | "shared" | UnknownEnumStringValue
+      tagId?: string
+      isTagMembershipIncluded?: boolean
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      automations: {
+        created_at: string
+        created_by: {
+          id?: number | undefined
+        }
+        enabled?: boolean | undefined
+        id: string
+        model?: string | undefined
+        name: string
+        reasoning_effort?: string | undefined
+        require_actor_write_permission?: boolean | undefined
+        tag_ids?: string[] | undefined
+        tag_membership_version?: string | undefined
+        tools?: string[] | undefined
+        triggers?:
+          | {
+              automation_completed?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    automation_ids: string[]
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              automation_failed?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    automation_ids: string[]
+                    reasons?:
+                      | (
+                          | "reported"
+                          | "crashed"
+                          | "timed_out"
+                          | UnknownEnumStringValue
+                        )[]
+                      | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              code_scanning_alert?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              dependabot_alert?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              discussion_comment?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    body_substring?: string | undefined
+                    categories?: string[] | undefined
+                    comment_types?:
+                      | ("comment" | "reply" | UnknownEnumStringValue)[]
+                      | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              discussion_opened?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    body_substring?: string | undefined
+                    categories?: string[] | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              discussion_updated?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    body_substring?: string | undefined
+                    categories?: string[] | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              interval?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    cadence: (
+                      | "hourly"
+                      | "daily"
+                      | "weekly"
+                      | UnknownEnumStringValue
+                    )[]
+                    day_of_week?: number | undefined
+                    hour_utc?: number | undefined
+                    minute_utc?:
+                      | (0 | 15 | 30 | 45 | UnknownEnumNumberValue)
+                      | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_assigned?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    assignees?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_closed?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_comment?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    body_substring?: string | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_labeled?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    labels?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_opened?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              issue_reopened?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_assigned?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    assignees?: string[] | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_closed?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_comment?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    body_substring?: string | undefined
+                    comment_types: (
+                      | "timeline_comment"
+                      | "review_comment"
+                      | UnknownEnumStringValue
+                    )[]
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_converted_to_draft?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_labeled?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    labels?: string[] | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_merge_conflict?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_merged?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_opened?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_ready_for_review?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_reopened?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_review_dismissed?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_review_requested?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_review_submitted?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    states: (
+                      | "approved"
+                      | "changes_requested"
+                      | "commented"
+                      | UnknownEnumStringValue
+                    )[]
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_review_thread_resolved?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_review_thread_unresolved?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              pull_request_synchronize?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    paths?: string[] | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              secret_scanning_alert?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              sub_issue_added?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    query?: string | undefined
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+              workflow_run?:
+                | {
+                    allow_copilot_triggers?: boolean | undefined
+                    conclusions: "failure"[]
+                    query?: string | undefined
+                    workflows: string[]
+                    write_scope?:
+                      | ("trigger" | "repository" | UnknownEnumStringValue)
+                      | undefined
+                  }
+                | undefined
+            }
+          | undefined
+        type?: ("personal" | "shared" | UnknownEnumStringValue) | undefined
+        unavailable_tag_ids?: string[] | undefined
+        updated_at: string
+      }[]
+      total_count: number
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      page: p["page"],
+      per_page: p["perPage"],
+      type: p["type"],
+      tag_id: p["tagId"],
+      is_tag_membership_included: p["isTagMembershipIncluded"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsCreateRepoAutomation(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_AgentAutomationsCreateRepoAutomationRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      continuous_history?: boolean | undefined
+      created_at: string
+      created_by: {
+        id?: number | undefined
+      }
+      enabled?: boolean | undefined
+      id: string
+      model?: string | undefined
+      name: string
+      prompt: string
+      reasoning_effort?: string | undefined
+      require_actor_write_permission?: boolean | undefined
+      tag_ids?: string[] | undefined
+      tag_membership_version?: string | undefined
+      tools?: string[] | undefined
+      triggers?:
+        | {
+            automation_completed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  automation_ids: string[]
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            automation_failed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  automation_ids: string[]
+                  reasons?:
+                    | (
+                        | "reported"
+                        | "crashed"
+                        | "timed_out"
+                        | UnknownEnumStringValue
+                      )[]
+                    | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            code_scanning_alert?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            dependabot_alert?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            discussion_comment?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  categories?: string[] | undefined
+                  comment_types?:
+                    | ("comment" | "reply" | UnknownEnumStringValue)[]
+                    | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            discussion_opened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  categories?: string[] | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            discussion_updated?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  categories?: string[] | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            interval?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  cadence: (
+                    | "hourly"
+                    | "daily"
+                    | "weekly"
+                    | UnknownEnumStringValue
+                  )[]
+                  day_of_week?: number | undefined
+                  hour_utc?: number | undefined
+                  minute_utc?:
+                    | (0 | 15 | 30 | 45 | UnknownEnumNumberValue)
+                    | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_assigned?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  assignees?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_closed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_comment?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_labeled?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  labels?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_opened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_reopened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_assigned?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  assignees?: string[] | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_closed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_comment?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  comment_types: (
+                    | "timeline_comment"
+                    | "review_comment"
+                    | UnknownEnumStringValue
+                  )[]
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_converted_to_draft?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_labeled?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  labels?: string[] | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_merge_conflict?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_merged?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_opened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_ready_for_review?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_reopened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_dismissed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_requested?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_submitted?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  states: (
+                    | "approved"
+                    | "changes_requested"
+                    | "commented"
+                    | UnknownEnumStringValue
+                  )[]
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_thread_resolved?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_thread_unresolved?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_synchronize?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            secret_scanning_alert?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            sub_issue_added?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            workflow_run?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  conclusions: "failure"[]
+                  query?: string | undefined
+                  workflows: string[]
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+          }
+        | undefined
+      type?: ("personal" | "shared" | UnknownEnumStringValue) | undefined
+      unavailable_tag_ids?: string[] | undefined
+      updated_at: string
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsListAvailableRepoAutomationTools(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      mcp_servers: {
+        name: string
+        supports_wildcard: boolean
+        tools: {
+          id: string
+        }[]
+      }[]
+      tool_groups: {
+        id: string
+        title: string
+        tools: {
+          description: string
+          id: string
+          scope?: ("read" | "write" | UnknownEnumStringValue) | undefined
+          title: string
+        }[]
+      }[]
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/available-tools`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsListAvailableRepoAutomationTriggers(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<
+      {
+        description: string
+        fields: {
+          description?: string | undefined
+          id: string
+          label: string
+          required: boolean
+          schema:
+            | {
+                enum?: string[] | undefined
+                minLength?: number | undefined
+                type: "string"
+              }
+            | {
+                items: {
+                  enum?: string[] | undefined
+                  minLength?: number | undefined
+                  type: "string"
+                }
+                maxItems?: number | undefined
+                minItems?: number | undefined
+                type: "array"
+                uniqueItems?: boolean | undefined
+              }
+            | {
+                enum?: number[] | undefined
+                maximum?: number | undefined
+                minimum?: number | undefined
+                type: "integer"
+              }
+        }[]
+        id: string
+        title: string
+      }[]
+    >
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/available-triggers`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsGetRepoAutomationConfiguration(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      allow_read_access_triggers: boolean
+      automations_enabled: boolean
+      can_manage_automations: boolean
+      require_trigger_scoped_writes: boolean
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/configuration`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsGetRepoAutomation(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      isTagMembershipIncluded?: boolean
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      continuous_history?: boolean | undefined
+      created_at: string
+      created_by: {
+        id?: number | undefined
+      }
+      enabled?: boolean | undefined
+      id: string
+      model?: string | undefined
+      name: string
+      prompt: string
+      reasoning_effort?: string | undefined
+      require_actor_write_permission?: boolean | undefined
+      tag_ids?: string[] | undefined
+      tag_membership_version?: string | undefined
+      tools?: string[] | undefined
+      triggers?:
+        | {
+            automation_completed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  automation_ids: string[]
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            automation_failed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  automation_ids: string[]
+                  reasons?:
+                    | (
+                        | "reported"
+                        | "crashed"
+                        | "timed_out"
+                        | UnknownEnumStringValue
+                      )[]
+                    | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            code_scanning_alert?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            dependabot_alert?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            discussion_comment?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  categories?: string[] | undefined
+                  comment_types?:
+                    | ("comment" | "reply" | UnknownEnumStringValue)[]
+                    | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            discussion_opened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  categories?: string[] | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            discussion_updated?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  categories?: string[] | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            interval?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  cadence: (
+                    | "hourly"
+                    | "daily"
+                    | "weekly"
+                    | UnknownEnumStringValue
+                  )[]
+                  day_of_week?: number | undefined
+                  hour_utc?: number | undefined
+                  minute_utc?:
+                    | (0 | 15 | 30 | 45 | UnknownEnumNumberValue)
+                    | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_assigned?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  assignees?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_closed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_comment?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_labeled?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  labels?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_opened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_reopened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_assigned?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  assignees?: string[] | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_closed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_comment?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  comment_types: (
+                    | "timeline_comment"
+                    | "review_comment"
+                    | UnknownEnumStringValue
+                  )[]
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_converted_to_draft?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_labeled?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  labels?: string[] | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_merge_conflict?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_merged?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_opened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_ready_for_review?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_reopened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_dismissed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_requested?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_submitted?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  states: (
+                    | "approved"
+                    | "changes_requested"
+                    | "commented"
+                    | UnknownEnumStringValue
+                  )[]
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_thread_resolved?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_thread_unresolved?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_synchronize?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            secret_scanning_alert?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            sub_issue_added?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            workflow_run?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  conclusions: "failure"[]
+                  query?: string | undefined
+                  workflows: string[]
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+          }
+        | undefined
+      type?: ("personal" | "shared" | UnknownEnumStringValue) | undefined
+      unavailable_tag_ids?: string[] | undefined
+      updated_at: string
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      is_tag_membership_included: p["isTagMembershipIncluded"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsEditRepoAutomation(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      requestBody: t_AgentAutomationsEditRepoAutomationRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      continuous_history?: boolean | undefined
+      created_at: string
+      created_by: {
+        id?: number | undefined
+      }
+      enabled?: boolean | undefined
+      id: string
+      model?: string | undefined
+      name: string
+      prompt: string
+      reasoning_effort?: string | undefined
+      require_actor_write_permission?: boolean | undefined
+      tag_ids?: string[] | undefined
+      tag_membership_version?: string | undefined
+      tools?: string[] | undefined
+      triggers?:
+        | {
+            automation_completed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  automation_ids: string[]
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            automation_failed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  automation_ids: string[]
+                  reasons?:
+                    | (
+                        | "reported"
+                        | "crashed"
+                        | "timed_out"
+                        | UnknownEnumStringValue
+                      )[]
+                    | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            code_scanning_alert?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            dependabot_alert?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            discussion_comment?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  categories?: string[] | undefined
+                  comment_types?:
+                    | ("comment" | "reply" | UnknownEnumStringValue)[]
+                    | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            discussion_opened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  categories?: string[] | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            discussion_updated?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  categories?: string[] | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            interval?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  cadence: (
+                    | "hourly"
+                    | "daily"
+                    | "weekly"
+                    | UnknownEnumStringValue
+                  )[]
+                  day_of_week?: number | undefined
+                  hour_utc?: number | undefined
+                  minute_utc?:
+                    | (0 | 15 | 30 | 45 | UnknownEnumNumberValue)
+                    | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_assigned?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  assignees?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_closed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_comment?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_labeled?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  labels?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_opened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            issue_reopened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_assigned?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  assignees?: string[] | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_closed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_comment?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  body_substring?: string | undefined
+                  comment_types: (
+                    | "timeline_comment"
+                    | "review_comment"
+                    | UnknownEnumStringValue
+                  )[]
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_converted_to_draft?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_labeled?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  labels?: string[] | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_merge_conflict?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_merged?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_opened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_ready_for_review?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_reopened?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_dismissed?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_requested?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_submitted?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  states: (
+                    | "approved"
+                    | "changes_requested"
+                    | "commented"
+                    | UnknownEnumStringValue
+                  )[]
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_thread_resolved?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_review_thread_unresolved?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            pull_request_synchronize?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  paths?: string[] | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            secret_scanning_alert?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            sub_issue_added?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  query?: string | undefined
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+            workflow_run?:
+              | {
+                  allow_copilot_triggers?: boolean | undefined
+                  conclusions: "failure"[]
+                  query?: string | undefined
+                  workflows: string[]
+                  write_scope?:
+                    | ("trigger" | "repository" | UnknownEnumStringValue)
+                    | undefined
+                }
+              | undefined
+          }
+        | undefined
+      type?: ("personal" | "shared" | UnknownEnumStringValue) | undefined
+      unavailable_tag_ids?: string[] | undefined
+      updated_at: string
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsDeleteRepoAutomation(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsListAutomationRevisions(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      cursor?: string
+      perPage?: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      revisions: {
+        automation_id: string
+        change_type:
+          | "created"
+          | "edited"
+          | "enabled"
+          | "disabled"
+          | "deleted"
+          | "rolled_back"
+          | "unknown"
+          | UnknownEnumStringValue
+        changed_at: string
+        creator?:
+          | {
+              id?: number | undefined
+            }
+          | undefined
+        editor?:
+          | {
+              id?: number | undefined
+            }
+          | undefined
+        editor_type?:
+          | ("user" | "system" | "unknown" | UnknownEnumStringValue)
+          | undefined
+        id: string
+        restored_from_revision_id?: string | undefined
+        revision_number: number
+        snapshot?:
+          | {
+              created_at: string
+              created_by: {
+                id?: number | undefined
+              }
+              enabled?: boolean | undefined
+              id: string
+              model?: string | undefined
+              name: string
+              prompt: string
+              reasoning_effort?: string | undefined
+              require_actor_write_permission?: boolean | undefined
+              tools?: string[] | undefined
+              triggers?:
+                | {
+                    automation_completed?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          automation_ids: string[]
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    automation_failed?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          automation_ids: string[]
+                          reasons?:
+                            | (
+                                | "reported"
+                                | "crashed"
+                                | "timed_out"
+                                | UnknownEnumStringValue
+                              )[]
+                            | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    code_scanning_alert?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    dependabot_alert?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    discussion_comment?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          body_substring?: string | undefined
+                          categories?: string[] | undefined
+                          comment_types?:
+                            | ("comment" | "reply" | UnknownEnumStringValue)[]
+                            | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    discussion_opened?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          body_substring?: string | undefined
+                          categories?: string[] | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    discussion_updated?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          body_substring?: string | undefined
+                          categories?: string[] | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    interval?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          cadence: (
+                            | "hourly"
+                            | "daily"
+                            | "weekly"
+                            | UnknownEnumStringValue
+                          )[]
+                          day_of_week?: number | undefined
+                          hour_utc?: number | undefined
+                          minute_utc?:
+                            | (0 | 15 | 30 | 45 | UnknownEnumNumberValue)
+                            | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    issue_assigned?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          assignees?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    issue_closed?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    issue_comment?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          body_substring?: string | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    issue_labeled?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          labels?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    issue_opened?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    issue_reopened?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_assigned?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          assignees?: string[] | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_closed?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_comment?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          body_substring?: string | undefined
+                          comment_types: (
+                            | "timeline_comment"
+                            | "review_comment"
+                            | UnknownEnumStringValue
+                          )[]
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_converted_to_draft?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_labeled?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          labels?: string[] | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_merge_conflict?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_merged?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_opened?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_ready_for_review?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_reopened?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_review_dismissed?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_review_requested?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_review_submitted?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          states: (
+                            | "approved"
+                            | "changes_requested"
+                            | "commented"
+                            | UnknownEnumStringValue
+                          )[]
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_review_thread_resolved?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_review_thread_unresolved?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    pull_request_synchronize?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          paths?: string[] | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    secret_scanning_alert?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    sub_issue_added?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          query?: string | undefined
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                    workflow_run?:
+                      | {
+                          allow_copilot_triggers?: boolean | undefined
+                          conclusions: "failure"[]
+                          query?: string | undefined
+                          workflows: string[]
+                          write_scope?:
+                            | (
+                                | "trigger"
+                                | "repository"
+                                | UnknownEnumStringValue
+                              )
+                            | undefined
+                        }
+                      | undefined
+                  }
+                | undefined
+              type?:
+                | ("personal" | "shared" | UnknownEnumStringValue)
+                | undefined
+              updated_at: string
+            }
+          | undefined
+      }[]
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/revisions`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({cursor: p["cursor"], per_page: p["perPage"]})
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsGetAutomationRevision(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      revisionId: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      automation_id: string
+      change_type:
+        | "created"
+        | "edited"
+        | "enabled"
+        | "disabled"
+        | "deleted"
+        | "rolled_back"
+        | "unknown"
+        | UnknownEnumStringValue
+      changed_at: string
+      creator?:
+        | {
+            id?: number | undefined
+          }
+        | undefined
+      editor?:
+        | {
+            id?: number | undefined
+          }
+        | undefined
+      editor_type?:
+        | ("user" | "system" | "unknown" | UnknownEnumStringValue)
+        | undefined
+      id: string
+      restored_from_revision_id?: string | undefined
+      revision_number: number
+      snapshot?:
+        | {
+            created_at: string
+            created_by: {
+              id?: number | undefined
+            }
+            enabled?: boolean | undefined
+            id: string
+            model?: string | undefined
+            name: string
+            prompt: string
+            reasoning_effort?: string | undefined
+            require_actor_write_permission?: boolean | undefined
+            tools?: string[] | undefined
+            triggers?:
+              | {
+                  automation_completed?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        automation_ids: string[]
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  automation_failed?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        automation_ids: string[]
+                        reasons?:
+                          | (
+                              | "reported"
+                              | "crashed"
+                              | "timed_out"
+                              | UnknownEnumStringValue
+                            )[]
+                          | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  code_scanning_alert?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  dependabot_alert?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  discussion_comment?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        body_substring?: string | undefined
+                        categories?: string[] | undefined
+                        comment_types?:
+                          | ("comment" | "reply" | UnknownEnumStringValue)[]
+                          | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  discussion_opened?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        body_substring?: string | undefined
+                        categories?: string[] | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  discussion_updated?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        body_substring?: string | undefined
+                        categories?: string[] | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  interval?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        cadence: (
+                          | "hourly"
+                          | "daily"
+                          | "weekly"
+                          | UnknownEnumStringValue
+                        )[]
+                        day_of_week?: number | undefined
+                        hour_utc?: number | undefined
+                        minute_utc?:
+                          | (0 | 15 | 30 | 45 | UnknownEnumNumberValue)
+                          | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  issue_assigned?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        assignees?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  issue_closed?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  issue_comment?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        body_substring?: string | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  issue_labeled?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        labels?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  issue_opened?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  issue_reopened?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_assigned?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        assignees?: string[] | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_closed?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_comment?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        body_substring?: string | undefined
+                        comment_types: (
+                          | "timeline_comment"
+                          | "review_comment"
+                          | UnknownEnumStringValue
+                        )[]
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_converted_to_draft?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_labeled?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        labels?: string[] | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_merge_conflict?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_merged?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_opened?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_ready_for_review?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_reopened?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_review_dismissed?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_review_requested?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_review_submitted?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        states: (
+                          | "approved"
+                          | "changes_requested"
+                          | "commented"
+                          | UnknownEnumStringValue
+                        )[]
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_review_thread_resolved?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_review_thread_unresolved?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  pull_request_synchronize?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        paths?: string[] | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  secret_scanning_alert?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  sub_issue_added?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        query?: string | undefined
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                  workflow_run?:
+                    | {
+                        allow_copilot_triggers?: boolean | undefined
+                        conclusions: "failure"[]
+                        query?: string | undefined
+                        workflows: string[]
+                        write_scope?:
+                          | ("trigger" | "repository" | UnknownEnumStringValue)
+                          | undefined
+                      }
+                    | undefined
+                }
+              | undefined
+            type?: ("personal" | "shared" | UnknownEnumStringValue) | undefined
+            updated_at: string
+          }
+        | undefined
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/revisions/${p["revisionId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsAttachAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      tagId: string
+      requestBody: t_AgentAutomationsAttachAutomationTagRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      automation_id: string
+      tag_ids: string[]
+      unavailable_tag_ids: string[]
+      version: string
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tags/${p["tagId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsDetachAutomationTag(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      tagId: string
+      expectedTagMembershipVersion: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      automation_id: string
+      tag_ids: string[]
+      unavailable_tag_ids: string[]
+      version: string
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tags/${p["tagId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      expected_tag_membership_version: p["expectedTagMembershipVersion"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsListRepoAutomationTasks(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      perPage?: number
+      page?: number
+      sort?: "updated_at" | "created_at" | UnknownEnumStringValue
+      direction?: "asc" | "desc" | UnknownEnumStringValue
+      state?: string
+      isArchived?: boolean
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      tasks: {
+        archived_at?: (string | null) | undefined
+        artifacts?:
+          | {
+              data:
+                | {
+                    global_id?: string | undefined
+                    id: number
+                  }
+                | {
+                    base_ref: string
+                    head_ref: string
+                  }
+              provider: "github"
+              type: "pull" | "branch" | UnknownEnumStringValue
+            }[]
+          | undefined
+        clients?:
+          | {
+              creator: boolean
+              integration_id: string
+              slug: string
+            }[]
+          | undefined
+        created_at: string
+        creator?:
+          | {
+              id?: number | undefined
+            }
+          | undefined
+        creator_type?:
+          | ("user" | "organization" | UnknownEnumStringValue)
+          | undefined
+        custom_agent?:
+          | {
+              id?: string | undefined
+            }
+          | undefined
+        html_url?: string | undefined
+        id: string
+        name?: string | undefined
+        owner?:
+          | {
+              id?: number | undefined
+            }
+          | undefined
+        repository?:
+          | {
+              id?: number | undefined
+            }
+          | undefined
+        session_count?: number | undefined
+        state:
+          | "queued"
+          | "in_progress"
+          | "completed"
+          | "failed"
+          | "idle"
+          | "waiting_for_user"
+          | "timed_out"
+          | "cancelled"
+          | UnknownEnumStringValue
+        updated_at?: string | undefined
+        url?: string | undefined
+        user_collaborators?:
+          | {
+              id?: number | undefined
+            }[]
+          | undefined
+      }[]
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tasks`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      per_page: p["perPage"],
+      page: p["page"],
+      sort: p["sort"],
+      direction: p["direction"],
+      state: p["state"],
+      is_archived: p["isArchived"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentAutomationsCreateRepoAutomationTask(
+    p: {
+      owner: string
+      repo: string
+      automationId: string
+      requestBody: t_AgentAutomationsCreateRepoAutomationTaskRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      automation_id: string
+      event: "manual"
+      task_id: string
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/automations/${p["automationId"]}/tasks`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentMergeGetAgentMergeEnrollment(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      allowed_actions: (
+        | "fix_ci"
+        | "resolve_merge_conflicts"
+        | UnknownEnumStringValue
+      )[]
+      created_at: string
+      updated_at: string
+      user: {
+        id: number
+      }
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/agent-merge`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentMergePutAgentMergeEnrollment(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      requestBody: t_AgentMergePutAgentMergeEnrollmentRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      allowed_actions: (
+        | "fix_ci"
+        | "resolve_merge_conflicts"
+        | UnknownEnumStringValue
+      )[]
+      created_at: string
+      updated_at: string
+      user: {
+        id: number
+      }
+    }>
+  > {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/agent-merge`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async agentMergeDeleteAgentMergeEnrollment(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/agents/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/agent-merge`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async agentTasksListTasksForRepo(
     p: {
       owner: string
@@ -845,6 +4547,11 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
           | undefined
         creator_type?:
           | ("user" | "organization" | UnknownEnumStringValue)
+          | undefined
+        custom_agent?:
+          | {
+              id?: string | undefined
+            }
           | undefined
         html_url?: string | undefined
         id: string
@@ -947,6 +4654,11 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       creator_type?:
         | ("user" | "organization" | UnknownEnumStringValue)
         | undefined
+      custom_agent?:
+        | {
+            id?: string | undefined
+          }
+        | undefined
       html_url?: string | undefined
       id: string
       name?: string | undefined
@@ -1032,6 +4744,11 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       creator_type?:
         | ("user" | "organization" | UnknownEnumStringValue)
         | undefined
+      custom_agent?:
+        | {
+            id?: string | undefined
+          }
+        | undefined
       html_url?: string | undefined
       id: string
       name?: string | undefined
@@ -1083,6 +4800,15 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
               | UnknownEnumStringValue
             task_id?: string | undefined
             updated_at?: string | undefined
+            usage?:
+              | {
+                  amount: number
+                  type:
+                    | "ai_credits"
+                    | "premium_requests"
+                    | UnknownEnumStringValue
+                }
+              | undefined
             user?:
               | {
                   id?: number | undefined
@@ -1160,6 +4886,11 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
           | undefined
         creator_type?:
           | ("user" | "organization" | UnknownEnumStringValue)
+          | undefined
+        custom_agent?:
+          | {
+              id?: string | undefined
+            }
           | undefined
         html_url?: string | undefined
         id: string
@@ -1251,6 +4982,11 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       creator_type?:
         | ("user" | "organization" | UnknownEnumStringValue)
         | undefined
+      custom_agent?:
+        | {
+            id?: string | undefined
+          }
+        | undefined
       html_url?: string | undefined
       id: string
       name?: string | undefined
@@ -1302,6 +5038,15 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
               | UnknownEnumStringValue
             task_id?: string | undefined
             updated_at?: string | undefined
+            usage?:
+              | {
+                  amount: number
+                  type:
+                    | "ai_credits"
+                    | "premium_requests"
+                    | UnknownEnumStringValue
+                }
+              | undefined
             user?:
               | {
                   id?: number | undefined
@@ -1794,7 +5539,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_classroom_assignment>> {
+  ): Promise<AxiosResponse<void>> {
     const url = `/assignments/${p["assignmentId"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
@@ -1810,18 +5555,15 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
   async classroomListAcceptedAssignmentsForAnAssignment(
     p: {
       assignmentId: number
-      page?: number
-      perPage?: number
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_classroom_accepted_assignment[]>> {
+  ): Promise<AxiosResponse<void>> {
     const url = `/assignments/${p["assignmentId"]}/accepted_assignments`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({page: p["page"], per_page: p["perPage"]})
 
     return this._request({
-      url: url + query,
+      url: url,
       method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
@@ -1835,7 +5577,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_classroom_assignment_grade[]>> {
+  ): Promise<AxiosResponse<void>> {
     const url = `/assignments/${p["assignmentId"]}/grades`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
@@ -1849,19 +5591,14 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
   }
 
   async classroomListClassrooms(
-    p: {
-      page?: number
-      perPage?: number
-    } = {},
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_simple_classroom[]>> {
+  ): Promise<AxiosResponse<void>> {
     const url = `/classrooms`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({page: p["page"], per_page: p["perPage"]})
 
     return this._request({
-      url: url + query,
+      url: url,
       method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
@@ -1875,7 +5612,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_classroom>> {
+  ): Promise<AxiosResponse<void>> {
     const url = `/classrooms/${p["classroomId"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
@@ -1891,18 +5628,15 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
   async classroomListAssignmentsForAClassroom(
     p: {
       classroomId: number
-      page?: number
-      perPage?: number
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_simple_classroom_assignment[]>> {
+  ): Promise<AxiosResponse<void>> {
     const url = `/classrooms/${p["classroomId"]}/assignments`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({page: p["page"], per_page: p["perPage"]})
 
     return this._request({
-      url: url + query,
+      url: url,
       method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
@@ -2409,6 +6143,29 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async copilotCopilotEnterpriseReposOneDayReport(
+    p: {
+      enterprise: string
+      day: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<t_copilot_usage_metrics_1_day_report> | AxiosResponse<void>
+  > {
+    const url = `/enterprises/${p["enterprise"]}/copilot/metrics/reports/repos-1-day`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({day: p["day"]})
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async copilotCopilotEnterpriseUserTeamsOneDayReport(
     p: {
       enterprise: string
@@ -2464,6 +6221,50 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     return this._request({
       url: url,
       method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async copilotGetEnterpriseCodeReviewPolicy(
+    p: {
+      enterprise: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_enterprise_copilot_code_review_policy>> {
+    const url = `/enterprises/${p["enterprise"]}/copilot/policies/code-review`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async copilotSetEnterpriseCodeReviewPolicy(
+    p: {
+      enterprise: string
+      requestBody: t_CopilotSetEnterpriseCodeReviewPolicyRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/enterprises/${p["enterprise"]}/copilot/policies/code-review`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -2557,6 +6358,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       has?: string | "patch"[]
       assignee?: string
       scope?: "development" | "runtime" | UnknownEnumStringValue
+      relationship?: string
       sort?: "created" | "updated" | "epss_percentage" | UnknownEnumStringValue
       direction?: "asc" | "desc" | UnknownEnumStringValue
       before?: string
@@ -2579,6 +6381,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
         has: p["has"],
         assignee: p["assignee"],
         scope: p["scope"],
+        relationship: p["relationship"],
         sort: p["sort"],
         direction: p["direction"],
         before: p["before"],
@@ -2668,395 +6471,6 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       url: url,
       method: "PUT",
       data: body,
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamsList(
-    p: {
-      enterprise: string
-      perPage?: number
-      page?: number
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_enterprise_team[]>> {
-    const url = `/enterprises/${p["enterprise"]}/teams`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({per_page: p["perPage"], page: p["page"]})
-
-    return this._request({
-      url: url + query,
-      method: "GET",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamsCreate(
-    p: {
-      enterprise: string
-      requestBody: t_EnterpriseTeamsCreateRequestBody
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_enterprise_team>> {
-    const url = `/enterprises/${p["enterprise"]}/teams`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._request({
-      url: url,
-      method: "POST",
-      data: body,
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamMembershipsList(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      perPage?: number
-      page?: number
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_simple_user[]>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({per_page: p["perPage"], page: p["page"]})
-
-    return this._request({
-      url: url + query,
-      method: "GET",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamMembershipsBulkAdd(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      requestBody: t_EnterpriseTeamMembershipsBulkAddRequestBody
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_simple_user[]>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/add`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._request({
-      url: url,
-      method: "POST",
-      data: body,
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamMembershipsBulkRemove(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      requestBody: t_EnterpriseTeamMembershipsBulkRemoveRequestBody
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_simple_user[]>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/remove`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._request({
-      url: url,
-      method: "POST",
-      data: body,
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamMembershipsGet(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      username: string
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_simple_user>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/${p["username"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._request({
-      url: url,
-      method: "GET",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamMembershipsAdd(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      username: string
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_simple_user>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/${p["username"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._request({
-      url: url,
-      method: "PUT",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamMembershipsRemove(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      username: string
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<void>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/memberships/${p["username"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._request({
-      url: url,
-      method: "DELETE",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamOrganizationsGetAssignments(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      perPage?: number
-      page?: number
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_organization_simple[]>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({per_page: p["perPage"], page: p["page"]})
-
-    return this._request({
-      url: url + query,
-      method: "GET",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamOrganizationsBulkAdd(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      requestBody: t_EnterpriseTeamOrganizationsBulkAddRequestBody
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_organization_simple[]>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/add`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._request({
-      url: url,
-      method: "POST",
-      data: body,
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamOrganizationsBulkRemove(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      requestBody: t_EnterpriseTeamOrganizationsBulkRemoveRequestBody
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<void>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/remove`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._request({
-      url: url,
-      method: "POST",
-      data: body,
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamOrganizationsGetAssignment(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      org: string
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_organization_simple>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/${p["org"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._request({
-      url: url,
-      method: "GET",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamOrganizationsAdd(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      org: string
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_organization_simple>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/${p["org"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._request({
-      url: url,
-      method: "PUT",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamOrganizationsDelete(
-    p: {
-      enterprise: string
-      enterpriseTeam: string
-      org: string
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<void>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["enterpriseTeam"]}/organizations/${p["org"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._request({
-      url: url,
-      method: "DELETE",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamsGet(
-    p: {
-      enterprise: string
-      teamSlug: string
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_enterprise_team>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["teamSlug"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._request({
-      url: url,
-      method: "GET",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamsUpdate(
-    p: {
-      enterprise: string
-      teamSlug: string
-      requestBody: t_EnterpriseTeamsUpdateRequestBody
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_enterprise_team>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["teamSlug"]}`
-    const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
-      opts.headers,
-    )
-    const body = JSON.stringify(p.requestBody)
-
-    return this._request({
-      url: url,
-      method: "PATCH",
-      data: body,
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
-  async enterpriseTeamsDelete(
-    p: {
-      enterprise: string
-      teamSlug: string
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<void>> {
-    const url = `/enterprises/${p["enterprise"]}/teams/${p["teamSlug"]}`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-
-    return this._request({
-      url: url,
-      method: "DELETE",
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -3925,6 +7339,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
   async activityListNotificationsForAuthenticatedUser(
     p: {
       all?: boolean
+      isDone?: boolean
       participating?: boolean
       since?: string
       before?: string
@@ -3938,6 +7353,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     const headers = this._headers({Accept: "application/json"}, opts.headers)
     const query = this._query({
       all: p["all"],
+      is_done: p["isDone"],
       participating: p["participating"],
       since: p["since"],
       before: p["before"],
@@ -4242,6 +7658,39 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async billingGetGithubBillingAiCreditUsageReportOrg(
+    p: {
+      org: string
+      year?: number
+      month?: number
+      day?: number
+      user?: string
+      model?: string
+      product?: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_billing_ai_credit_usage_report_org>> {
+    const url = `/organizations/${p["org"]}/settings/billing/ai_credit/usage`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      year: p["year"],
+      month: p["month"],
+      day: p["day"],
+      user: p["user"],
+      model: p["model"],
+      product: p["product"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async billingGetAllBudgetsOrg(
     p: {
       org: string
@@ -4252,7 +7701,10 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
         | "organization"
         | "repository"
         | "cost_center"
+        | "multi_user_customer"
+        | "user"
         | UnknownEnumStringValue
+      user?: string
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
@@ -4263,11 +7715,42 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       page: p["page"],
       per_page: p["perPage"],
       scope: p["scope"],
+      user: p["user"],
     })
 
     return this._request({
       url: url + query,
       method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async billingCreateOrganizationBudget(
+    p: {
+      org: string
+      requestBody?: t_BillingCreateOrganizationBudgetRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_create_budget>> {
+    const url = `/organizations/${p["org"]}/settings/billing/budgets`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined ? "application/json" : false,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined ? JSON.stringify(p.requestBody) : null
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -4302,36 +7785,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<
-    AxiosResponse<{
-      budget?:
-        | {
-            budget_alerting?:
-              | {
-                  alert_recipients: string[]
-                  will_alert: boolean
-                }
-              | undefined
-            budget_amount?: number | undefined
-            budget_entity_name?: string | undefined
-            budget_product_sku?: string | undefined
-            budget_scope?:
-              | (
-                  | "enterprise"
-                  | "organization"
-                  | "repository"
-                  | "cost_center"
-                  | UnknownEnumStringValue
-                )
-              | undefined
-            budget_type?: ("ProductPricing" | "SkuPricing") | undefined
-            id?: string | undefined
-            prevent_further_usage?: boolean | undefined
-          }
-        | undefined
-      message?: string | undefined
-    }>
-  > {
+  ): Promise<AxiosResponse<t_update_budget>> {
     const url = `/organizations/${p["org"]}/settings/billing/budgets/${p["budgetId"]}`
     const headers = this._headers(
       {Accept: "application/json", "Content-Type": "application/json"},
@@ -5550,6 +9004,129 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async actionsGetOrgActionsPolicies(
+    p: {
+      org: string
+      perPage?: number
+      page?: number
+      hasParents?: boolean
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      policies: t_actions_policy[]
+      total_count: number
+    }>
+  > {
+    const url = `/orgs/${p["org"]}/actions/policies`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      per_page: p["perPage"],
+      page: p["page"],
+      has_parents: p["hasParents"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async actionsCreateOrgActionsPolicy(
+    p: {
+      org: string
+      requestBody: t_ActionsCreateOrgActionsPolicyRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_actions_policy>> {
+    const url = `/orgs/${p["org"]}/actions/policies`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async actionsGetOrgActionsPolicy(
+    p: {
+      org: string
+      policyId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_actions_policy>> {
+    const url = `/orgs/${p["org"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async actionsUpdateOrgActionsPolicy(
+    p: {
+      org: string
+      policyId: number
+      requestBody: t_ActionsUpdateOrgActionsPolicyRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_actions_policy>> {
+    const url = `/orgs/${p["org"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async actionsDeleteOrgActionsPolicy(
+    p: {
+      org: string
+      policyId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/orgs/${p["org"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async actionsListSelfHostedRunnerGroupsForOrg(
     p: {
       org: string
@@ -5918,6 +9495,32 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
 
     return this._request({
       url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async actionsGetRunnerVersionDeprecationForOrg(
+    p: {
+      org: string
+      version: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      registration_deprecates_at?: (string | null) | undefined
+      runner_version: string
+      runtime_deprecates_at?: (string | null) | undefined
+    }>
+  > {
+    const url = `/orgs/${p["org"]}/actions/runners/deprecations/${p["version"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
       method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
@@ -7073,10 +10676,33 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     timeout?: number,
     opts: AxiosRequestConfig = {},
   ): Promise<
-    AxiosResponse<{
-      deployment_records?: t_artifact_deployment_record[] | undefined
-      total_count: number
-    }>
+    | AxiosResponse<{
+        deployment_records?: t_artifact_deployment_record[] | undefined
+        total_count: number
+      }>
+    | AxiosResponse<{
+        deployment_records?: t_artifact_deployment_record[] | undefined
+        errors?:
+          | {
+              cause?:
+                | ("unauthorized" | "not_found" | UnknownEnumStringValue)
+                | undefined
+              deployment?:
+                | {
+                    deployment_name?: string | undefined
+                    digest?: string | undefined
+                    github_repository?: (string | null) | undefined
+                    name?: string | undefined
+                    runtime_risks?: string[] | undefined
+                    status?: string | undefined
+                    tags?: Record<string, string> | undefined
+                    version?: (string | null) | undefined
+                  }
+                | undefined
+            }[]
+          | undefined
+        total_count: number
+      }>
   > {
     const url = `/orgs/${p["org"]}/artifacts/metadata/deployment-record/cluster/${p["cluster"]}`
     const headers = this._headers(
@@ -7089,6 +10715,71 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       url: url,
       method: "POST",
       data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async orgsCreateClusterDeploymentRecordsJob(
+    p: {
+      org: string
+      cluster: string
+      requestBody: t_OrgsCreateClusterDeploymentRecordsJobRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      errors?: Record<string, unknown>[] | undefined
+      job_id: number
+    }>
+  > {
+    const url = `/orgs/${p["org"]}/artifacts/metadata/deployment-record/cluster/${p["cluster"]}/jobs`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async orgsGetClusterDeploymentRecordsJob(
+    p: {
+      org: string
+      cluster: string
+      jobId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      errors?: Record<string, unknown>[] | undefined
+      job_id: number
+      started_at?: string | undefined
+      status:
+        | "pending"
+        | "processing"
+        | "completed"
+        | "failed"
+        | UnknownEnumStringValue
+      total_count?: number | undefined
+    }>
+  > {
+    const url = `/orgs/${p["org"]}/artifacts/metadata/deployment-record/cluster/${p["cluster"]}/jobs/${p["jobId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -7611,6 +11302,50 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     return this._request({
       url: url,
       method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async codeScanningGetAiScanEnablementForOrg(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_code_scanning_ai_scan_org_settings>> {
+    const url = `/orgs/${p["org"]}/code-scanning/ai-scan`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async codeScanningUpdateAiScanEnablementForOrg(
+    p: {
+      org: string
+      requestBody: t_code_scanning_ai_scan_org_enablement_update
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_code_scanning_ai_scan_org_settings>> {
+    const url = `/orgs/${p["org"]}/code-scanning/ai-scan`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -8736,6 +12471,94 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async copilotGetOrganizationCodeReviewRunner(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_organization_copilot_code_review_runner>> {
+    const url = `/orgs/${p["org"]}/copilot/code-review/runner`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async copilotSetOrganizationCodeReviewRunner(
+    p: {
+      org: string
+      requestBody: t_CopilotSetOrganizationCodeReviewRunnerRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_organization_copilot_code_review_runner>> {
+    const url = `/orgs/${p["org"]}/copilot/code-review/runner`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async copilotGetOrganizationCodeReviewSettings(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_organization_copilot_code_review_settings>> {
+    const url = `/orgs/${p["org"]}/copilot/code-review/settings`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async copilotUpdateOrganizationCodeReviewSettings(
+    p: {
+      org: string
+      requestBody: t_CopilotUpdateOrganizationCodeReviewSettingsRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_organization_copilot_code_review_settings>> {
+    const url = `/orgs/${p["org"]}/copilot/code-review/settings`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async copilotGetCopilotCodingAgentPermissionsOrganization(
     p: {
       org: string
@@ -8925,35 +12748,6 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
-  async copilotCopilotMetricsForOrganization(
-    p: {
-      org: string
-      since?: string
-      until?: string
-      page?: number
-      perPage?: number
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_copilot_usage_metrics_day[]>> {
-    const url = `/orgs/${p["org"]}/copilot/metrics`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({
-      since: p["since"],
-      until: p["until"],
-      page: p["page"],
-      per_page: p["perPage"],
-    })
-
-    return this._request({
-      url: url + query,
-      method: "GET",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
   async copilotCopilotOrganizationOneDayUsageMetrics(
     p: {
       org: string
@@ -8989,6 +12783,29 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
 
     return this._request({
       url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async copilotCopilotOrganizationReposOneDayReport(
+    p: {
+      org: string
+      day: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<t_copilot_usage_metrics_1_day_report> | AxiosResponse<void>
+  > {
+    const url = `/orgs/${p["org"]}/copilot/metrics/reports/repos-1-day`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({day: p["day"]})
+
+    return this._request({
+      url: url + query,
       method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
@@ -9061,6 +12878,50 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async copilotGetOrganizationCodeReviewPolicy(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_organization_copilot_code_review_policy>> {
+    const url = `/orgs/${p["org"]}/copilot/policies/code-review`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async copilotSetOrganizationCodeReviewPolicy(
+    p: {
+      org: string
+      requestBody: t_CopilotSetOrganizationCodeReviewPolicyRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/orgs/${p["org"]}/copilot/policies/code-review`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async dependabotListAlertsForOrg(
     p: {
       org: string
@@ -9076,6 +12937,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       assignee?: string
       runtimeRisk?: string
       scope?: "development" | "runtime" | UnknownEnumStringValue
+      relationship?: string
       sort?: "created" | "updated" | "epss_percentage" | UnknownEnumStringValue
       direction?: "asc" | "desc" | UnknownEnumStringValue
       before?: string
@@ -9101,6 +12963,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
         assignee: p["assignee"],
         runtime_risk: p["runtimeRisk"],
         scope: p["scope"],
+        relationship: p["relationship"],
         sort: p["sort"],
         direction: p["direction"],
         before: p["before"],
@@ -10171,6 +14034,62 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async interactionsGetPullRequestCreationCapForOrg(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      enabled: boolean
+      include_drafts: boolean
+      max_open_pull_requests: number
+    }>
+  > {
+    const url = `/orgs/${p["org"]}/interaction-limits/pulls/creation-cap`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async interactionsUpdatePullRequestCreationCapForOrg(
+    p: {
+      org: string
+      requestBody: t_InteractionsUpdatePullRequestCreationCapForOrgRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      enabled: boolean
+      include_drafts: boolean
+      max_open_pull_requests: number
+    }>
+  > {
+    const url = `/orgs/${p["org"]}/interaction-limits/pulls/creation-cap`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async orgsListPendingInvitations(
     p: {
       org: string
@@ -10391,7 +14310,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
   async orgsCreateIssueType(
     p: {
       org: string
-      requestBody: t_organization_create_issue_type
+      requestBody: t_issue_type_request
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
@@ -10417,7 +14336,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     p: {
       org: string
       issueTypeId: number
-      requestBody: t_organization_update_issue_type
+      requestBody: t_issue_type_request
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
@@ -11477,6 +15396,10 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
         token_id: p["tokenId"],
       },
       {
+        sort: {
+          style: "form",
+          explode: true,
+        },
         owner: {
           style: "form",
           explode: true,
@@ -11604,6 +15527,10 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
         token_id: p["tokenId"],
       },
       {
+        sort: {
+          style: "form",
+          explode: true,
+        },
         owner: {
           style: "form",
           explode: true,
@@ -12202,6 +16129,140 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async orgsExternalPropertiesForReposGetOrganizationAppInstallations(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_organization_external_property_installation[]>> {
+    const url = `/orgs/${p["org"]}/properties/installations`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async orgsExternalPropertiesForReposRegisterOrganizationAppInstallation(
+    p: {
+      org: string
+      requestBody: t_OrgsExternalPropertiesForReposRegisterOrganizationAppInstallationRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_organization_external_property_installation>> {
+    const url = `/orgs/${p["org"]}/properties/installations`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async orgsExternalPropertiesForReposGetOrganizationDefinitions(
+    p: {
+      org: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_external_property[]>> {
+    const url = `/orgs/${p["org"]}/properties/installations/schema`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async orgsExternalPropertiesForReposCreateOrUpdateOrganizationValues(
+    p: {
+      org: string
+      requestBody: t_OrgsExternalPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/orgs/${p["org"]}/properties/installations/values`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async orgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationProperty(
+    p: {
+      org: string
+      propertyName: string
+      requestBody: t_OrgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationPropertyRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/orgs/${p["org"]}/properties/installations/values/${p["propertyName"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async orgsExternalPropertiesForReposDeleteOrganizationValues(
+    p: {
+      org: string
+      propertyName: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/orgs/${p["org"]}/properties/installations/values/${p["propertyName"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async orgsCustomPropertiesForReposGetOrganizationDefinitions(
     p: {
       org: string
@@ -12579,6 +16640,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
         | "bypass"
         | "all"
         | UnknownEnumStringValue
+      evaluateStatus?: "all" | "active" | "evaluate" | UnknownEnumStringValue
       perPage?: number
       page?: number
     },
@@ -12593,6 +16655,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       time_period: p["timePeriod"],
       actor_name: p["actorName"],
       rule_suite_result: p["ruleSuiteResult"],
+      evaluate_status: p["evaluateStatus"],
       per_page: p["perPage"],
       page: p["page"],
     })
@@ -12610,15 +16673,17 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     p: {
       org: string
       ruleSuiteId: number
+      includeMetadata?: boolean
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
   ): Promise<AxiosResponse<t_rule_suite>> {
     const url = `/orgs/${p["org"]}/rulesets/rule-suites/${p["ruleSuiteId"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({include_metadata: p["includeMetadata"]})
 
     return this._request({
-      url: url,
+      url: url + query,
       method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
@@ -12762,6 +16827,8 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       isMultiRepo?: boolean
       hideSecret?: boolean
       isBypassed?: boolean
+      includedMetadata?: string
+      ownerEmailHash?: string
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
@@ -12787,11 +16854,210 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       is_multi_repo: p["isMultiRepo"],
       hide_secret: p["hideSecret"],
       is_bypassed: p["isBypassed"],
+      included_metadata: p["includedMetadata"],
+      owner_email_hash: p["ownerEmailHash"],
     })
 
     return this._request({
       url: url + query,
       method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningListOrgCustomPatterns(
+    p: {
+      org: string
+      state?: "published" | "unpublished" | UnknownEnumStringValue
+      pushProtection?: "enabled" | "disabled" | UnknownEnumStringValue
+      dryRunStatus?:
+        | "pending"
+        | "in_progress"
+        | "completed"
+        | "failed"
+        | "cancelled"
+        | UnknownEnumStringValue
+      sort?: "created" | "updated" | "name" | UnknownEnumStringValue
+      direction?: "asc" | "desc" | UnknownEnumStringValue
+      before?: string
+      after?: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_secret_scanning_custom_pattern_with_dry_run[]>> {
+    const url = `/orgs/${p["org"]}/secret-scanning/custom-patterns`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      state: p["state"],
+      push_protection: p["pushProtection"],
+      dry_run_status: p["dryRunStatus"],
+      sort: p["sort"],
+      direction: p["direction"],
+      before: p["before"],
+      after: p["after"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningBulkCreateOrgCustomPatterns(
+    p: {
+      org: string
+      requestBody: t_SecretScanningBulkCreateOrgCustomPatternsRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      created_patterns?: t_secret_scanning_custom_pattern[] | undefined
+    }>
+  > {
+    const url = `/orgs/${p["org"]}/secret-scanning/custom-patterns`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningBulkDeleteOrgCustomPatterns(
+    p: {
+      org: string
+      requestBody: t_SecretScanningBulkDeleteOrgCustomPatternsRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/orgs/${p["org"]}/secret-scanning/custom-patterns`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningBulkDryRunOrgCustomPatterns(
+    p: {
+      org: string
+      requestBody: t_SecretScanningBulkDryRunOrgCustomPatternsRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      dry_run_id: number
+    }>
+  > {
+    const url = `/orgs/${p["org"]}/secret-scanning/custom-patterns/dry-runs`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningGetBulkDryRunOrgCustomPatterns(
+    p: {
+      org: string
+      dryRunId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<t_secret_scanning_custom_pattern_bulk_dry_run_status>
+  > {
+    const url = `/orgs/${p["org"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningCancelBulkDryRunOrgCustomPatterns(
+    p: {
+      org: string
+      dryRunId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      dry_run_id: number
+      status: "cancelling"
+    }>
+  > {
+    const url = `/orgs/${p["org"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningUpdateOrgCustomPattern(
+    p: {
+      org: string
+      patternId: number
+      requestBody: t_secret_scanning_custom_pattern_to_update
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_secret_scanning_custom_pattern>> {
+    const url = `/orgs/${p["org"]}/secret-scanning/custom-patterns/${p["patternId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -13217,36 +17483,6 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
-  async copilotCopilotMetricsForTeam(
-    p: {
-      org: string
-      teamSlug: string
-      since?: string
-      until?: string
-      page?: number
-      perPage?: number
-    },
-    timeout?: number,
-    opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_copilot_usage_metrics_day[]>> {
-    const url = `/orgs/${p["org"]}/team/${p["teamSlug"]}/copilot/metrics`
-    const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({
-      since: p["since"],
-      until: p["until"],
-      page: p["page"],
-      per_page: p["perPage"],
-    })
-
-    return this._request({
-      url: url + query,
-      method: "GET",
-      ...(timeout ? {timeout} : {}),
-      ...opts,
-      headers,
-    })
-  }
-
   async teamsList(
     p: {
       org: string
@@ -13370,6 +17606,102 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async copilotGetCopilotTeamCustomizations(
+    p: {
+      org: string
+      teamSlug: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      extraKnownMarketplaces?:
+        | Record<string, Record<string, unknown>>
+        | undefined
+      pluginAssignments?:
+        | Record<
+            string,
+            {
+              state?: "defaultEnabled" | undefined
+            }
+          >
+        | undefined
+      [key: string]: unknown | undefined
+    }>
+  > {
+    const url = `/orgs/${p["org"]}/teams/${p["teamSlug"]}/copilot/customizations`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async copilotSetCopilotTeamCustomizations(
+    p: {
+      org: string
+      teamSlug: string
+      requestBody: t_CopilotSetCopilotTeamCustomizationsRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      extraKnownMarketplaces?:
+        | Record<string, Record<string, unknown>>
+        | undefined
+      pluginAssignments?:
+        | Record<
+            string,
+            {
+              state?: "defaultEnabled" | undefined
+            }
+          >
+        | undefined
+      [key: string]: unknown | undefined
+    }>
+  > {
+    const url = `/orgs/${p["org"]}/teams/${p["teamSlug"]}/copilot/customizations`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async copilotDeleteCopilotTeamCustomizations(
+    p: {
+      org: string
+      teamSlug: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/orgs/${p["org"]}/teams/${p["teamSlug"]}/copilot/customizations`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async teamsListPendingInvitationsInOrg(
     p: {
       org: string
@@ -13403,7 +17735,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_simple_user[]>> {
+  ): Promise<AxiosResponse<t_team_member[]>> {
     const url = `/orgs/${p["org"]}/teams/${p["teamSlug"]}/members`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
     const query = this._query({
@@ -14160,6 +18492,28 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async actionsDownloadStepLogsForWorkflowRunJob(
+    p: {
+      owner: string
+      repo: string
+      jobId: number
+      stepNumber: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/actions/jobs/${p["jobId"]}/steps/${p["stepNumber"]}/logs`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async actionsGetCustomOidcSubClaimForRepo(
     p: {
       owner: string
@@ -14589,6 +18943,134 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async actionsGetRepoActionsPolicies(
+    p: {
+      owner: string
+      repo: string
+      perPage?: number
+      page?: number
+      hasParents?: boolean
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      policies: t_actions_policy[]
+      total_count: number
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/actions/policies`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      per_page: p["perPage"],
+      page: p["page"],
+      has_parents: p["hasParents"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async actionsCreateRepoActionsPolicy(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_ActionsCreateRepoActionsPolicyRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_actions_policy>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/actions/policies`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async actionsGetRepoActionsPolicy(
+    p: {
+      owner: string
+      repo: string
+      policyId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_actions_policy>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async actionsUpdateRepoActionsPolicy(
+    p: {
+      owner: string
+      repo: string
+      policyId: number
+      requestBody: t_ActionsUpdateRepoActionsPolicyRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_actions_policy>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async actionsDeleteRepoActionsPolicy(
+    p: {
+      owner: string
+      repo: string
+      policyId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/actions/policies/${p["policyId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async actionsListSelfHostedRunnersForRepo(
     p: {
       name?: string
@@ -14615,6 +19097,33 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
 
     return this._request({
       url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async actionsGetRunnerVersionDeprecationForRepo(
+    p: {
+      owner: string
+      repo: string
+      version: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      registration_deprecates_at?: (string | null) | undefined
+      runner_version: string
+      runtime_deprecates_at?: (string | null) | undefined
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/actions/runners/deprecations/${p["version"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
       method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
@@ -17668,6 +22177,59 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async codeQualityListFindingsForRepo(
+    p: {
+      owner: string
+      repo: string
+      perPage?: number
+      direction?: "asc" | "desc" | UnknownEnumStringValue
+      before?: string
+      after?: string
+      state?: "open" | "dismissed" | UnknownEnumStringValue
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_code_quality_finding[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/code-quality/findings`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      per_page: p["perPage"],
+      direction: p["direction"],
+      before: p["before"],
+      after: p["after"],
+      state: p["state"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async codeQualityGetFinding(
+    p: {
+      owner: string
+      repo: string
+      findingNumber: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_code_quality_finding>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/code-quality/findings/${p["findingNumber"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async codeQualityGetSetup(
     p: {
       owner: string
@@ -17701,6 +22263,78 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     | AxiosResponse<t_code_quality_setup_update_response>
   > {
     const url = `/repos/${p["owner"]}/${p["repo"]}/code-quality/setup`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async codeScanningCreateAgenticAutofix(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_CodeScanningCreateAgenticAutofixRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/code-scanning/agentic-autofixes`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async codeScanningGetAiScanEnablement(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_code_scanning_ai_scan_enablement>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/code-scanning/ai-scan`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async codeScanningUpdateAiScanEnablement(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_code_scanning_ai_scan_enablement_update
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_code_scanning_ai_scan_enablement>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/code-scanning/ai-scan`
     const headers = this._headers(
       {Accept: "application/json", "Content-Type": "application/json"},
       opts.headers,
@@ -17937,17 +22571,25 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
   ): Promise<AxiosResponse<t_code_scanning_analysis[]>> {
     const url = `/repos/${p["owner"]}/${p["repo"]}/code-scanning/analyses`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({
-      tool_name: p["toolName"],
-      tool_guid: p["toolGuid"],
-      page: p["page"],
-      per_page: p["perPage"],
-      pr: p["pr"],
-      ref: p["ref"],
-      sarif_id: p["sarifId"],
-      direction: p["direction"],
-      sort: p["sort"],
-    })
+    const query = this._query(
+      {
+        tool_name: p["toolName"],
+        tool_guid: p["toolGuid"],
+        page: p["page"],
+        per_page: p["perPage"],
+        pr: p["pr"],
+        ref: p["ref"],
+        sarif_id: p["sarifId"],
+        direction: p["direction"],
+        sort: p["sort"],
+      },
+      {
+        sort: {
+          style: "form",
+          explode: true,
+        },
+      },
+    )
 
     return this._request({
       url: url + query,
@@ -18578,6 +23220,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       permission?:
         | "pull"
         | "triage"
+        | "moderate"
         | "push"
         | "maintain"
         | "admin"
@@ -19334,10 +23977,12 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
         dependency_vulnerability_checks: boolean
         secret_scanning: boolean
       }
+      is_automations_enabled: boolean
       is_firewall_enabled: boolean
       is_firewall_recommended_allowlist_enabled: boolean
       mcp_configuration: Record<string, unknown> | null
       require_actions_workflow_approval: boolean
+      require_write_access_for_automation_triggers: boolean
     }>
   > {
     const url = `/repos/${p["owner"]}/${p["repo"]}/copilot/cloud-agent/configuration`
@@ -19346,6 +23991,52 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     return this._request({
       url: url,
       method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async copilotGetRepositoryCodeReviewSettings(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_repository_copilot_code_review_settings>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/copilot/code-review/settings`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async copilotUpdateRepositoryCodeReviewSettings(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_CopilotUpdateRepositoryCodeReviewSettingsRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_repository_copilot_code_review_settings>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/copilot/code-review/settings`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -19366,6 +24057,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       has?: string | "patch"[]
       assignee?: string
       scope?: "development" | "runtime" | UnknownEnumStringValue
+      relationship?: string
       sort?: "created" | "updated" | "epss_percentage" | UnknownEnumStringValue
       direction?: "asc" | "desc" | UnknownEnumStringValue
       before?: string
@@ -19389,6 +24081,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
         has: p["has"],
         assignee: p["assignee"],
         scope: p["scope"],
+        relationship: p["relationship"],
         sort: p["sort"],
         direction: p["direction"],
         before: p["before"],
@@ -19453,6 +24146,52 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     return this._request({
       url: url,
       method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async dependabotGetRepositoryRunnerSettings(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_dependabot_runner_settings>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/dependabot/runner-settings`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async dependabotSetRepositoryRunnerSettings(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_dependabot_runner_settings_update
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_dependabot_runner_settings>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/dependabot/runner-settings`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
       data: body,
       ...(timeout ? {timeout} : {}),
       ...opts,
@@ -19571,6 +24310,74 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     return this._request({
       url: url,
       method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async dependabotTriggerVersionUpdate(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_DependabotTriggerVersionUpdateRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_dependabot_update_job>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/dependabot/updates`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async dependabotTriggerMultiEcosystemGroupUpdate(
+    p: {
+      owner: string
+      repo: string
+      groupName: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_dependabot_multi_ecosystem_group_update>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/dependabot/updates/multi-ecosystem-groups/${p["groupName"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async dependabotGetUpdateJob(
+    p: {
+      owner: string
+      repo: string
+      updateJobId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_dependabot_update_job>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/dependabot/updates/${p["updateJobId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -20907,6 +25714,26 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async reposGetHashAlgorithm(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_repository_hash_algorithm>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/hash-algorithm`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async reposListWebhooks(
     p: {
       owner: string
@@ -21543,6 +26370,136 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async interactionsGetPullRequestBypassListForRepo(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_simple_user[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/interaction-limits/pulls/bypass-list`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async interactionsSetPullRequestBypassListForRepo(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_interaction_limit_pull_request_bypass_list
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/interaction-limits/pulls/bypass-list`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async interactionsRemovePullRequestBypassListForRepo(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_interaction_limit_pull_request_bypass_list
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/interaction-limits/pulls/bypass-list`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async interactionsGetPullRequestCreationCapForRepo(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      enabled: boolean
+      include_drafts: boolean
+      max_open_pull_requests: number
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/interaction-limits/pulls/creation-cap`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async interactionsUpdatePullRequestCreationCapForRepo(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_InteractionsUpdatePullRequestCreationCapForRepoRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      enabled: boolean
+      include_drafts: boolean
+      max_open_pull_requests: number
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/interaction-limits/pulls/creation-cap`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async reposListInvitations(
     p: {
       owner: string
@@ -21613,6 +26570,26 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     return this._request({
       url: url,
       method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async reposListIssueTypes(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue_type[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issue-types`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -21997,7 +26974,109 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_issue>> {
+  ): Promise<
+    AxiosResponse<
+      t_issue & {
+        suggestions?:
+          | {
+              assignees?:
+                | {
+                    confidence?:
+                      | ("low" | "medium" | "high" | UnknownEnumStringValue)
+                      | undefined
+                    ignored?: boolean | undefined
+                    ignored_reason?:
+                      | (
+                          | "already_applied"
+                          | "issue_already_closed"
+                          | UnknownEnumStringValue
+                        )
+                      | undefined
+                    login?: string | undefined
+                    rationale?: string | undefined
+                    suggest?: boolean | undefined
+                  }[]
+                | undefined
+              issue_field_values?:
+                | {
+                    confidence?:
+                      | ("low" | "medium" | "high" | UnknownEnumStringValue)
+                      | undefined
+                    field_id?: number | undefined
+                    ignored?: boolean | undefined
+                    ignored_reason?:
+                      | (
+                          | "already_applied"
+                          | "issue_already_closed"
+                          | UnknownEnumStringValue
+                        )
+                      | undefined
+                    rationale?: string | undefined
+                    suggest?: boolean | undefined
+                    value?: (string | number | string[]) | undefined
+                  }[]
+                | undefined
+              labels?:
+                | {
+                    confidence?:
+                      | ("low" | "medium" | "high" | UnknownEnumStringValue)
+                      | undefined
+                    ignored?: boolean | undefined
+                    ignored_reason?:
+                      | (
+                          | "already_applied"
+                          | "issue_already_closed"
+                          | UnknownEnumStringValue
+                        )
+                      | undefined
+                    name?: string | undefined
+                    rationale?: string | undefined
+                    suggest?: boolean | undefined
+                  }[]
+                | undefined
+              state?:
+                | {
+                    confidence?:
+                      | ("low" | "medium" | "high" | UnknownEnumStringValue)
+                      | undefined
+                    duplicate_issue_id?: number | undefined
+                    ignored?: boolean | undefined
+                    ignored_reason?:
+                      | (
+                          | "already_applied"
+                          | "issue_already_closed"
+                          | UnknownEnumStringValue
+                        )
+                      | undefined
+                    rationale?: string | undefined
+                    state_reason?: string | undefined
+                    suggest?: boolean | undefined
+                    value?: string | undefined
+                  }[]
+                | undefined
+              type?:
+                | {
+                    confidence?:
+                      | ("low" | "medium" | "high" | UnknownEnumStringValue)
+                      | undefined
+                    ignored?: boolean | undefined
+                    ignored_reason?:
+                      | (
+                          | "already_applied"
+                          | "issue_already_closed"
+                          | UnknownEnumStringValue
+                        )
+                      | undefined
+                    rationale?: string | undefined
+                    suggest?: boolean | undefined
+                    value?: string | undefined
+                  }[]
+                | undefined
+            }
+          | undefined
+      }
+    >
+  > {
     const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}`
     const headers = this._headers(
       {
@@ -22014,6 +27093,162 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       url: url,
       method: "PATCH",
       data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async issuesListIssueArtifacts(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      type?:
+        | "generic"
+        | "link"
+        | "plan"
+        | "embedded_html"
+        | UnknownEnumStringValue
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue_artifact[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      type: p["type"],
+      per_page: p["perPage"],
+      page: p["page"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async issuesCreateIssueArtifact(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      requestBody: t_IssuesCreateIssueArtifactRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue_artifact>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async issuesGetIssueArtifact(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      artifactNumber: number
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<
+      | t_issue_artifact
+      | {
+          artifact: t_issue_artifact
+          has_next_page: boolean
+          total_count: number
+          versions: {
+            actor: {
+              id: number
+              login: string
+            } | null
+            body: string
+            body_html: string | null
+            created_at: string | null
+            name: string
+            version: number
+          }[]
+        }
+    >
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts/${p["artifactNumber"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({per_page: p["perPage"], page: p["page"]})
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async issuesUpdateIssueArtifact(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      artifactNumber: number
+      requestBody: t_IssuesUpdateIssueArtifactRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue_artifact>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts/${p["artifactNumber"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async issuesDeleteIssueArtifact(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      artifactNumber: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/artifacts/${p["artifactNumber"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -22670,6 +27905,79 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async issuesListRelatesTo(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/relates_to`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({per_page: p["perPage"], page: p["page"]})
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async issuesAddRelatesTo(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      requestBody: t_IssuesAddRelatesToRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/relates_to`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async issuesRemoveRelatesTo(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      issueId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/relates_to/${p["issueId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async issuesRemoveSubIssue(
     p: {
       owner: string
@@ -22775,6 +28083,95 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async issuesListSuggestions(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      state?:
+        | "pending"
+        | "applied"
+        | "approved"
+        | "dismissed"
+        | "replaced"
+        | "invalidated"
+        | "all"
+        | UnknownEnumStringValue
+      action?:
+        | "set_type"
+        | "add_label"
+        | "add_field"
+        | "add_assignee"
+        | "close_issue"
+        | UnknownEnumStringValue
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue_suggestion[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/suggestions`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      state: p["state"],
+      action: p["action"],
+      per_page: p["perPage"],
+      page: p["page"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async issuesApproveSuggestion(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      suggestionId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue_suggestion>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/suggestions/${p["suggestionId"]}/approve`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async issuesDismissSuggestion(
+    p: {
+      owner: string
+      repo: string
+      issueNumber: number
+      suggestionId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue_suggestion>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/suggestions/${p["suggestionId"]}/dismiss`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async issuesListEventsForTimeline(
     p: {
       owner: string
@@ -22782,13 +28179,18 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       issueNumber: number
       perPage?: number
       page?: number
+      exclude?: string
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
   ): Promise<AxiosResponse<t_timeline_issue_events[]>> {
     const url = `/repos/${p["owner"]}/${p["repo"]}/issues/${p["issueNumber"]}/timeline`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({per_page: p["perPage"], page: p["page"]})
+    const query = this._query({
+      per_page: p["perPage"],
+      page: p["page"],
+      exclude: p["exclude"],
+    })
 
     return this._request({
       url: url + query,
@@ -23268,6 +28670,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       owner: string
       repo: string
       all?: boolean
+      isDone?: boolean
       participating?: boolean
       since?: string
       before?: string
@@ -23281,6 +28684,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     const headers = this._headers({Accept: "application/json"}, opts.headers)
     const query = this._query({
       all: p["all"],
+      is_done: p["isDone"],
       participating: p["participating"],
       since: p["since"],
       before: p["before"],
@@ -23589,6 +28993,26 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     AxiosResponse<t_pages_health_check> | AxiosResponse<t_empty_object>
   > {
     const url = `/repos/${p["owner"]}/${p["repo"]}/pages/health`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async reposListPlanningStatuses(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_planning_status[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/planning-statuses`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
     return this._request({
@@ -24018,6 +29442,144 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async pullsListPullRequestArtifacts(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      commitOid?: string
+      page?: number
+      perPage?: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_pull_request_artifact[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      commit_oid: p["commitOid"],
+      page: p["page"],
+      per_page: p["perPage"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async pullsGetPullRequestArtifact(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      identifier: string
+      page?: number
+      perPage?: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      artifact: t_pull_request_artifact
+      has_next_page: boolean
+      versions: t_pull_request_artifact_version[]
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({page: p["page"], per_page: p["perPage"]})
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async pullsCreateOrUpdatePullRequestArtifact(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      identifier: string
+      requestBody: t_PullsCreateOrUpdatePullRequestArtifactRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_pull_request_artifact>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async pullsUpdatePullRequestArtifact(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      identifier: string
+      requestBody: t_PullsUpdatePullRequestArtifactRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_pull_request_artifact>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async pullsDeletePullRequestArtifact(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      identifier: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/artifacts/${p["identifier"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async codespacesCreateWithPrForAuthenticatedUser(
     p: {
       owner: string
@@ -24157,6 +29719,38 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async pullsRequestCopilotCodeReview(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      requestBody?: t_PullsRequestCopilotCodeReviewRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_copilot_code_review_request>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/copilot-code-review`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined ? "application/json" : false,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined ? JSON.stringify(p.requestBody) : null
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async pullsListFiles(
     p: {
       owner: string
@@ -24228,6 +29822,60 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       url: url,
       method: "PUT",
       data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async pullsMergeAsync(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      requestBody?: t_PullsMergeAsyncRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_pull_request_merge_async_result>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/merge-async`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined ? "application/json" : false,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined ? JSON.stringify(p.requestBody) : null
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async pullsGetMergeAsyncResult(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      uuid: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_pull_request_merge_async_result>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/merge-async/${p["uuid"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -24307,6 +29955,38 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     return this._request({
       url: url,
       method: "DELETE",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async pullsRerequestReviewers(
+    p: {
+      owner: string
+      repo: string
+      pullNumber: number
+      requestBody?: t_PullsRerequestReviewersRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_pull_request_simple>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/pulls/${p["pullNumber"]}/requested_reviewers/rerequest`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type":
+          p.requestBody !== undefined ? "application/json" : false,
+      },
+      opts.headers,
+    )
+    const body =
+      p.requestBody !== undefined ? JSON.stringify(p.requestBody) : null
+
+    return this._request({
+      url: url,
+      method: "POST",
       data: body,
       ...(timeout ? {timeout} : {}),
       ...opts,
@@ -25111,6 +30791,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
         | "bypass"
         | "all"
         | UnknownEnumStringValue
+      evaluateStatus?: "all" | "active" | "evaluate" | UnknownEnumStringValue
       perPage?: number
       page?: number
     },
@@ -25124,6 +30805,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       time_period: p["timePeriod"],
       actor_name: p["actorName"],
       rule_suite_result: p["ruleSuiteResult"],
+      evaluate_status: p["evaluateStatus"],
       per_page: p["perPage"],
       page: p["page"],
     })
@@ -25142,15 +30824,17 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       owner: string
       repo: string
       ruleSuiteId: number
+      includeMetadata?: boolean
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
   ): Promise<AxiosResponse<t_rule_suite>> {
     const url = `/repos/${p["owner"]}/${p["repo"]}/rulesets/rule-suites/${p["ruleSuiteId"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({include_metadata: p["includeMetadata"]})
 
     return this._request({
-      url: url,
+      url: url + query,
       method: "GET",
       ...(timeout ? {timeout} : {}),
       ...opts,
@@ -25302,6 +30986,8 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       isMultiRepo?: boolean
       hideSecret?: boolean
       isBypassed?: boolean
+      includedMetadata?: string
+      ownerEmailHash?: string
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
@@ -25327,6 +31013,8 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       is_multi_repo: p["isMultiRepo"],
       hide_secret: p["hideSecret"],
       is_bypassed: p["isBypassed"],
+      included_metadata: p["includedMetadata"],
+      owner_email_hash: p["ownerEmailHash"],
     })
 
     return this._request({
@@ -25347,7 +31035,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_secret_scanning_alert>> {
+  ): Promise<AxiosResponse<t_secret_scanning_alert_with_metadata>> {
     const url = `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/alerts/${p["alertNumber"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
     const query = this._query({hide_secret: p["hideSecret"]})
@@ -25370,7 +31058,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_secret_scanning_alert>> {
+  ): Promise<AxiosResponse<t_secret_scanning_alert_with_metadata>> {
     const url = `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/alerts/${p["alertNumber"]}`
     const headers = this._headers(
       {Accept: "application/json", "Content-Type": "application/json"},
@@ -25406,6 +31094,210 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     return this._request({
       url: url + query,
       method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningListRepoCustomPatterns(
+    p: {
+      owner: string
+      repo: string
+      state?: "published" | "unpublished" | UnknownEnumStringValue
+      pushProtection?: "enabled" | "disabled" | UnknownEnumStringValue
+      dryRunStatus?:
+        | "pending"
+        | "in_progress"
+        | "completed"
+        | "failed"
+        | "cancelled"
+        | UnknownEnumStringValue
+      sort?: "created" | "updated" | "name" | UnknownEnumStringValue
+      direction?: "asc" | "desc" | UnknownEnumStringValue
+      before?: string
+      after?: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_secret_scanning_custom_pattern_with_dry_run[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      state: p["state"],
+      push_protection: p["pushProtection"],
+      dry_run_status: p["dryRunStatus"],
+      sort: p["sort"],
+      direction: p["direction"],
+      before: p["before"],
+      after: p["after"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningBulkCreateRepoCustomPatterns(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_SecretScanningBulkCreateRepoCustomPatternsRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      created_patterns?: t_secret_scanning_custom_pattern[] | undefined
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningBulkDeleteRepoCustomPatterns(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_SecretScanningBulkDeleteRepoCustomPatternsRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningBulkDryRunRepoCustomPatterns(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_SecretScanningBulkDryRunRepoCustomPatternsRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      dry_run_id: number
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns/dry-runs`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningGetBulkDryRunRepoCustomPatterns(
+    p: {
+      owner: string
+      repo: string
+      dryRunId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<t_secret_scanning_custom_pattern_bulk_dry_run_status>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningCancelBulkDryRunRepoCustomPatterns(
+    p: {
+      owner: string
+      repo: string
+      dryRunId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      dry_run_id: number
+      status: "cancelling"
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns/dry-runs/${p["dryRunId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async secretScanningUpdateRepoCustomPattern(
+    p: {
+      owner: string
+      repo: string
+      patternId: number
+      requestBody: t_secret_scanning_custom_pattern_to_update
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_secret_scanning_custom_pattern>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/secret-scanning/custom-patterns/${p["patternId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
       ...(timeout ? {timeout} : {}),
       ...opts,
       headers,
@@ -25597,6 +31489,112 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async securityAdvisoriesListRepositoryAdvisoryComments(
+    p: {
+      owner: string
+      repo: string
+      ghsaId: string
+      since?: string
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_repository_advisory_comment[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      since: p["since"],
+      per_page: p["perPage"],
+      page: p["page"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async securityAdvisoriesCreateRepositoryAdvisoryComment(
+    p: {
+      owner: string
+      repo: string
+      ghsaId: string
+      requestBody: t_SecurityAdvisoriesCreateRepositoryAdvisoryCommentRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_repository_advisory_comment>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async securityAdvisoriesGetRepositoryAdvisoryComment(
+    p: {
+      owner: string
+      repo: string
+      ghsaId: string
+      commentId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_repository_advisory_comment>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments/${p["commentId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async securityAdvisoriesUpdateRepositoryAdvisoryComment(
+    p: {
+      owner: string
+      repo: string
+      ghsaId: string
+      commentId: number
+      requestBody: t_SecurityAdvisoriesUpdateRepositoryAdvisoryCommentRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_repository_advisory_comment>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/security-advisories/${p["ghsaId"]}/comments/${p["commentId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async securityAdvisoriesCreateRepositoryAdvisoryCveRequest(
     p: {
       owner: string
@@ -25639,6 +31637,182 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     })
   }
 
+  async pullRequestStacksList(
+    p: {
+      owner: string
+      repo: string
+      pullRequest?: number
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_pull_request_stack_minimal[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/stacks`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      pull_request: p["pullRequest"],
+      per_page: p["perPage"],
+      page: p["page"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async pullRequestStacksCreate(
+    p: {
+      owner: string
+      repo: string
+      requestBody: t_PullRequestStacksCreateRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      base: {
+        ref: string
+      }
+      created_at: string
+      id: number
+      node_id: string
+      number: number
+      open: boolean
+      pull_requests: t_pull_request_stack_pull_request[]
+      url: string
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/stacks`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async pullRequestStacksGet(
+    p: {
+      owner: string
+      repo: string
+      stackNumber: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      base: {
+        ref: string
+      }
+      created_at: string
+      id: number
+      node_id: string
+      number: number
+      open: boolean
+      pull_requests: t_pull_request_stack_pull_request[]
+      url: string
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/stacks/${p["stackNumber"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async pullRequestStacksAdd(
+    p: {
+      owner: string
+      repo: string
+      stackNumber: number
+      requestBody: t_PullRequestStacksAddRequestBody
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      base: {
+        ref: string
+      }
+      created_at: string
+      id: number
+      node_id: string
+      number: number
+      open: boolean
+      pull_requests: t_pull_request_stack_pull_request[]
+      url: string
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/stacks/${p["stackNumber"]}/add`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async pullRequestStacksUnstack(
+    p: {
+      owner: string
+      repo: string
+      stackNumber: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    | AxiosResponse<{
+        base: {
+          ref: string
+        }
+        created_at: string
+        id: number
+        node_id: string
+        number: number
+        open: boolean
+        pull_requests: t_pull_request_stack_pull_request[]
+        url: string
+      }>
+    | AxiosResponse<void>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/stacks/${p["stackNumber"]}/unstack`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
   async activityListStargazersForRepo(
     p: {
       owner: string
@@ -25650,6 +31824,53 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     opts: AxiosRequestConfig = {},
   ): Promise<AxiosResponse<t_simple_user[] | t_stargazer[]>> {
     const url = `/repos/${p["owner"]}/${p["repo"]}/stargazers`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({per_page: p["perPage"], page: p["page"]})
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async activityGetStargazerCountForRepo(
+    p: {
+      owner: string
+      repo: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<
+    AxiosResponse<{
+      count: number
+    }>
+  > {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/stargazers/count`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async activityGetStargazerHistoryForRepo(
+    p: {
+      owner: string
+      repo: string
+      perPage?: number
+      page?: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_stargazer_history[]>> {
+    const url = `/repos/${p["owner"]}/${p["repo"]}/stargazers/history`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
     const query = this._query({per_page: p["perPage"], page: p["page"]})
 
@@ -26267,13 +32488,21 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
   > {
     const url = `/search/code`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({
-      q: p["q"],
-      sort: p["sort"],
-      order: p["order"],
-      per_page: p["perPage"],
-      page: p["page"],
-    })
+    const query = this._query(
+      {
+        q: p["q"],
+        sort: p["sort"],
+        order: p["order"],
+        per_page: p["perPage"],
+        page: p["page"],
+      },
+      {
+        sort: {
+          style: "form",
+          explode: true,
+        },
+      },
+    )
 
     return this._request({
       url: url + query,
@@ -26627,7 +32856,7 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     },
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_simple_user[]>> {
+  ): Promise<AxiosResponse<t_team_member[]>> {
     const url = `/teams/${p["teamId"]}/members`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
     const query = this._query({
@@ -27900,6 +34129,174 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
     opts: AxiosRequestConfig = {},
   ): Promise<AxiosResponse<void>> {
     const url = `/user/interaction-limits`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async usersListIssueFieldsForAuthenticatedUser(
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_user_issue_field[]>> {
+    const url = `/user/issue-fields`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async usersCreateIssueFieldForAuthenticatedUser(
+    p: {
+      requestBody: t_user_create_issue_field
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_user_issue_field>> {
+    const url = `/user/issue-fields`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async usersUpdateIssueFieldForAuthenticatedUser(
+    p: {
+      issueFieldId: number
+      requestBody: t_user_update_issue_field
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_user_issue_field>> {
+    const url = `/user/issue-fields/${p["issueFieldId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PATCH",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async usersDeleteIssueFieldForAuthenticatedUser(
+    p: {
+      issueFieldId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/user/issue-fields/${p["issueFieldId"]}`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "DELETE",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async usersListIssueTypesForAuthenticatedUser(
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue_type[]>> {
+    const url = `/user/issue-types`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+
+    return this._request({
+      url: url,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async usersCreateIssueTypeForAuthenticatedUser(
+    p: {
+      requestBody: t_issue_type_request
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue_type>> {
+    const url = `/user/issue-types`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async usersUpdateIssueTypeForAuthenticatedUser(
+    p: {
+      issueTypeId: number
+      requestBody: t_issue_type_request
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_issue_type>> {
+    const url = `/user/issue-types/${p["issueTypeId"]}`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    return this._request({
+      url: url,
+      method: "PUT",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async usersDeleteIssueTypeForAuthenticatedUser(
+    p: {
+      issueTypeId: number
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/user/issue-types/${p["issueTypeId"]}`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 
     return this._request({
@@ -30531,6 +36928,37 @@ export class GitHubV3RestApi extends AbstractAxiosClient {
       direction: p["direction"],
       per_page: p["perPage"],
       page: p["page"],
+    })
+
+    return this._request({
+      url: url + query,
+      method: "GET",
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+  }
+
+  async billingGetGithubBillingAiCreditUsageReportUser(
+    p: {
+      username: string
+      year?: number
+      month?: number
+      day?: number
+      model?: string
+      product?: string
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_billing_ai_credit_usage_report_user>> {
+    const url = `/users/${p["username"]}/settings/billing/ai_credit/usage`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    const query = this._query({
+      year: p["year"],
+      month: p["month"],
+      day: p["day"],
+      model: p["model"],
+      product: p["product"],
     })
 
     return this._request({

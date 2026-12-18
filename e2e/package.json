@@ -7,29 +7,30 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "clean": "rm -rf ./dist && rm -rf ./src/generated",
-    "generate": "./scripts/generate.sh",
-    "build": "tsc -p ./tsconfig.json",
+    "clean": "node ./scripts/clean.mjs",
+    "generate": "node ./scripts/compose.mjs && bash ./scripts/generate.sh",
+    "build": "tsc -p ./dist/tsconfig.json",
     "test": "vitest run",
     "start": "node ./dist/index.js"
   },
   "dependencies": {
-    "@koa/router": "^15.5.0",
+    "@koa/router": "catalog:",
     "@nahkies/typescript-axios-runtime": "workspace:*",
     "@nahkies/typescript-express-runtime": "workspace:*",
     "@nahkies/typescript-fetch-runtime": "workspace:*",
     "@nahkies/typescript-koa-runtime": "workspace:*",
-    "axios": "^1.15.2",
+    "axios": "catalog:",
     "express": "^5.2.1",
-    "koa": "^3.2.1",
-    "zod": "^4.3.6"
+    "koa": "catalog:",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@nahkies/openapi-code-generator": "workspace:*",
     "@types/express": "^5.0.6",
-    "@types/koa": "^3.0.3",
+    "@types/koa": "catalog:",
     "expect": "^30.4.1",
-    "typescript": "^6.0.3",
-    "vitest": "^4.0.11"
+    "js-yaml": "catalog:",
+    "typescript": "catalog:typescript7",
+    "vitest": "catalog:"
   }
 }

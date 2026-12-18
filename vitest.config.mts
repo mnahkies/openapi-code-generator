@@ -1,5 +1,5 @@
 import {defineConfig, defineProject} from "vitest/config"
-import {baseTestConfig} from "./vitest.base"
+import {baseTestConfig} from "./vitest.base.mts"
 
 const packageFactory = (name: string) =>
   defineProject({
@@ -15,6 +15,7 @@ export default defineConfig({
     projects: [
       packageFactory("openapi-code-generator"),
       packageFactory("typescript-axios-runtime"),
+      packageFactory("typescript-common-runtime"),
       packageFactory("typescript-express-runtime"),
       packageFactory("typescript-fetch-runtime"),
       packageFactory("typescript-koa-runtime"),

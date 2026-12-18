@@ -5,16 +5,14 @@ description: Learn how to access protected OpenAPI specifications by configuring
 
 # Authenticated input specifications
 
-Sometimes you want to generate using a URL as the input, but the URL requires some kind of authentication
-header to be passed.
+Use `OPENAPI_REMOTE_SPEC_REQUEST_HEADERS` to supply credentials when downloading a specification
+or a referenced file. These headers only apply during generation. Configure authentication for your
+generated client separately.
 
-A good example is [Google cloud platforms IAP proxy](https://cloud.google.com/iap/docs/concepts-overview),
+A good example is [Google Cloud IAP proxy](https://cloud.google.com/iap/docs/concepts-overview),
 which was the original motivation for supporting this, where we must pass a `Proxy-Authorization` header.
-Or from [private github repositories](https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api),
+Or from [private GitHub repositories](https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api),
 where a `Authorization` header should be supplied.
-
-This can be achieved using the environment variable (preferred)) `OPENAPI_REMOTE_SPEC_REQUEST_HEADERS`,
-also available as the `--remote-spec-request-headers` cli flag.
 
 ## Format
 
@@ -32,7 +30,7 @@ For example:
 }
 ```
 
-As a typescript type:
+As a TypeScript type:
 ```typescript
 type OPENAPI_REMOTE_SPEC_REQUEST_HEADERS = {
   [uri: string]: { name: string, value: string }[] | { name: string, value: string }
@@ -40,12 +38,12 @@ type OPENAPI_REMOTE_SPEC_REQUEST_HEADERS = {
 ```
 
 ## Hostname matching
-You should set the uris to the least specific uris you're happy for the header to be sent to -
-a full match on the provided uri is required for the headers to be sent.
+You should set the header URI to the least specific URI you're happy for the header to be sent to -
+a full prefix-match on the provided URI is required for the headers to be sent.
 
-Eg: given a uri of `https://exmaple.com:8080/openapi.yaml` the headers would **not**
+Eg: given a URI of `https://exmaple.com:8080/openapi.yaml` the headers would **not**
 be sent for requests to other ports, resource paths, or protocols, but a less specific
-uri like `https://example.com` will send headers on any (`https`) request to that domain,
+URI like `https://example.com` will send headers on any (`https`) request to that domain,
 such as `https://exmaple.com/some/path/openapi.yaml`
 
 ## Tips for generating the JSON
@@ -82,10 +80,3 @@ Outputs:
 ```json
 {"https://example.com":{"name":"proxy-authorization","value":"some secret value"}}
 ```
-
-## Why JSON
-Why JSON you ask? Simply put it has very well-defined semantics, and is easy to parse without
-fear of jumbling the pieces together.
-
-I started by trying to come up with a more ergonomic format, and then felt like I was re-inventing JSON
-when it came to dealing with all the edge cases correctly.

@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.27.0](https://github.com/mnahkies/openapi-code-generator/compare/v0.26.0...v0.27.0) (2026-12-17)
+
+### Bug Fixes
+
+- adjust headers type for @types/node ^24/^26 compatibility ([#486](https://github.com/mnahkies/openapi-code-generator/issues/486)) ([4cd726d](https://github.com/mnahkies/openapi-code-generator/commit/4cd726d0e8eb96fd344a00614f9b812beaf7cf94)), references [#487](https://github.com/mnahkies/openapi-code-generator/issues/487)
+
+# [0.26.0](https://github.com/mnahkies/openapi-code-generator/compare/v0.25.0...v0.26.0) (2026-06-13)
+
+**Note:** Version bump only for package @nahkies/typescript-fetch-runtime
+
 # [0.25.0](https://github.com/mnahkies/openapi-code-generator/compare/v0.24.0...v0.25.0) (2026-05-31)
 
 **Note:** Version bump only for package @nahkies/typescript-fetch-runtime

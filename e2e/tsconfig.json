@@ -1,13 +1,12 @@
 {
-  "extends": "../tsconfig.base.json",
+  "extends": "../tsconfig.integration.base.json",
+  "include": ["src/**/*"],
+  "exclude": ["src/versions/**/*"],
   "compilerOptions": {
-    "composite": false,
-    "outDir": "./dist",
     "rootDir": "./src",
+    "outDir": "./dist",
     "module": "NodeNext",
     "target": "ESNext",
-    "verbatimModuleSyntax": true,
-    "rewriteRelativeImportExtensions": true
-  },
-  "include": ["src/**/*"]
+    "verbatimModuleSyntax": true
+  }
 }

@@ -1,4 +1,3 @@
-import path from "node:path"
 import json5 from "json5"
 import ts from "typescript"
 import type {IFsAdaptor} from "../file-system/fs-adaptor.ts"
@@ -11,7 +10,7 @@ import {
 
 export type CompilerOptions = Pick<
   TsCompilerOptions,
-  "exactOptionalPropertyTypes" | "rewriteRelativeImportExtensions"
+  "exactOptionalPropertyTypes" | "rewriteRelativeImportExtensions" | "paths"
 >
 
 export async function loadTsConfigCompilerOptions(
@@ -61,7 +60,7 @@ async function loadTsConfig(
       ? [config.extends]
       : (config.extends ?? [])
     )
-      .map((it) => fsAdaptor.resolve(it, path.dirname(configPath)))
+      .map((it) => fsAdaptor.resolve(it, fsAdaptor.dirname(configPath)))
       .map((it) => loadTsConfig(it, fsAdaptor)),
   )
 

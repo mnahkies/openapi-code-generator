@@ -1,8 +1,8 @@
 openapi: "3.0.3"
 info:
   title: unit-test-inputs
-  version: '0.0.1'
-paths: { }
+  version: "0.0.1"
+paths: {}
 components:
   schemas:
     SimpleObject:
@@ -41,7 +41,7 @@ components:
       type: string
       nullable: true
       enum:
-        - ''
+        - ""
         - one
         - two
         - three
@@ -50,9 +50,9 @@ components:
         - requiredObject
       properties:
         optionalObject:
-          $ref: '#/components/schemas/SimpleObject'
+          $ref: "#/components/schemas/SimpleObject"
         requiredObject:
-          $ref: '#/components/schemas/SimpleObject'
+          $ref: "#/components/schemas/SimpleObject"
 
     ObjectWithComplexProperties:
       required:
@@ -64,20 +64,20 @@ components:
             - type: string
             - type: number
         requiredOneOfRef:
-          $ref: '#/components/schemas/OneOf'
+          $ref: "#/components/schemas/OneOf"
         optionalOneOf:
           oneOf:
             - type: string
             - type: number
         optionalOneOfRef:
-          $ref: '#/components/schemas/OneOf'
+          $ref: "#/components/schemas/OneOf"
         nullableSingularOneOf:
           oneOf:
             - type: boolean
           nullable: true
         nullableSingularOneOfRef:
           oneOf:
-            - $ref: '#/components/schemas/AString'
+            - $ref: "#/components/schemas/AString"
           nullable: true
 
     OneOf:
@@ -108,7 +108,7 @@ components:
 
     AllOf:
       allOf:
-        - $ref: '#/components/schemas/Base'
+        - $ref: "#/components/schemas/Base"
         - type: object
           required:
             - id
@@ -155,7 +155,7 @@ components:
     AArrayOrdering:
       type: array
       items:
-        $ref: '#/components/schemas/ZOrdering'
+        $ref: "#/components/schemas/ZOrdering"
 
     AdditionalPropertiesBool:
       type: object
@@ -168,8 +168,7 @@ components:
     AdditionalPropertiesUnknownEmptyObjectSchema:
       type: object
       additionalProperties:
-        type:
-          object
+        type: object
 
     AdditionalPropertiesSchema:
       type: object
@@ -193,7 +192,7 @@ components:
         emptySchemaAdditionalProperties:
           additionalProperties: true
         # record<any, any>
-        anyObject: {type: "object"}
+        anyObject: { type: "object" }
         # empty object
         emptyObject:
           additionalProperties: false
@@ -211,8 +210,8 @@ components:
       type: object
       oneOf:
         - allOf:
-            - $ref: '#/components/schemas/AOrdering'
-            - $ref: '#/components/schemas/ZOrdering'
+            - $ref: "#/components/schemas/AOrdering"
+            - $ref: "#/components/schemas/ZOrdering"
 
     Enums:
       properties:
@@ -233,4 +232,4 @@ components:
     AString:
       type: string
 
-  parameters: { }
+  parameters: {}

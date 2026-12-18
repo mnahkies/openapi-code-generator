@@ -5,6 +5,7 @@
 import {
   AbstractFetchClient,
   type AbstractFetchClientConfig,
+  type BlobRes,
   type Res,
   type Server,
   type StatusCode,
@@ -27,6 +28,7 @@ import type {
   t_PostValidationOptionalBodyRequestBody,
   t_ProductOrder,
   t_RandomNumber,
+  t_Tag,
   UnknownEnumStringValue,
 } from "./models.ts"
 import {
@@ -44,6 +46,7 @@ import {
   s_PostValidationOptionalBody200Response,
   s_ProductOrder,
   s_RandomNumber,
+  s_Tag,
 } from "./schemas.ts"
 
 export class E2ETestClientServers {
@@ -361,6 +364,29 @@ export class E2ETestClient extends AbstractFetchClient {
     )(res)
   }
 
+  async postValidationTags(
+    p: {
+      requestBody: t_Tag
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<Res<200, t_Tag>> {
+    const url = this.basePath + `/validation/tags`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    const res = this._fetch(
+      url,
+      {method: "POST", body, ...opts, headers},
+      timeout,
+    )
+
+    return responseValidationFactory([["200", s_Tag]], undefined)(res)
+  }
+
   async postValidationObjectsDiscriminatedUnion(
     p: {
       requestBody: t_Animal
@@ -491,7 +517,7 @@ export class E2ETestClient extends AbstractFetchClient {
     },
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<Res<200, Blob>> {
+  ): Promise<BlobRes<200>> {
     const url = this.basePath + `/media-types/octet-stream`
     const headers = this._headers(
       {Accept: "application/json", "Content-Type": "application/octet-stream"},
@@ -505,7 +531,10 @@ export class E2ETestClient extends AbstractFetchClient {
       timeout,
     )
 
-    return responseValidationFactory([["200", z.any()]], undefined)(res)
+    return responseValidationFactory(
+      [["200", z.instanceof(Blob)]],
+      undefined,
+    )(res)
   }
 
   async getEscapeHatchesPlainText(

@@ -14,7 +14,7 @@ export type t_Animal = t_Cat | t_Dog
 
 export type t_Cat = {
   lives?: number | undefined
-  name?: string | undefined
+  name?: (string | null) | undefined
   type: "cat"
 }
 
@@ -49,6 +49,11 @@ export type t_RandomNumber = {
       }
     | undefined
   result?: number | undefined
+}
+
+export type t_Tag = {
+  children?: t_Tag[] | undefined
+  name: string
 }
 
 export type t_GetHeadersRequest200Response = {

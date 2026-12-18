@@ -211,6 +211,13 @@ ${this.implementationExport(implementationExportName)}
 
 export function ${createRouterExportName}(implementation: ${implementationExportName}, options: {middleware?: RequestHandler[]} = {}): Router {
   const router = Router()
+  ${
+    this.routerUsesQueryOperation
+      ? `if (!router.query) {
+    throw new Error("HTTP QUERY requires a Node.js version with QUERY support")
+  }`
+      : ""
+  }
 
   if (options.middleware?.length) {
     router.use(...options.middleware)

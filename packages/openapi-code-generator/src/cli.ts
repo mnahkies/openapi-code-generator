@@ -191,7 +191,7 @@ const program = new Command()
 
     Use this if you're generating from a uri that requires authentication.
 
-    A full match on the provided domain/uri is required for the headers to be sent.
+    A full prefix-match on the provided domain/uri is required for the headers to be sent.
     Eg: given a uri of "https://exmaple.com:8080/openapi.yaml" the headers would not
     be sent for requests to other ports, resource paths, or protocols, but a less specific
     uri like "https://example.com" will send headers on any request to that domain.

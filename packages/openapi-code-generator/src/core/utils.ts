@@ -20,6 +20,7 @@ export function coalesce<T>(...args: (T | undefined | null)[]): T {
 }
 
 export type HttpMethod =
+  | "QUERY"
   | "GET"
   | "POST"
   | "PUT"
@@ -30,6 +31,7 @@ export type HttpMethod =
 // | "TRACE"
 
 export const httpMethods = new Set<HttpMethod>([
+  "QUERY",
   "GET",
   "POST",
   "PUT",
@@ -177,15 +179,16 @@ export function normalizeFilename(
   str: string,
   convention: IdentifierConvention,
 ) {
-  const directory = path.dirname(str)
-  const ext = path.extname(str)
-  const filename = path.basename(str, ext)
+  const modulePath = str.replaceAll("\\", "/")
+  const directory = path.posix.dirname(modulePath)
+  const ext = path.posix.extname(modulePath)
+  const filename = path.posix.basename(modulePath, ext)
 
-  const result = path.join(
+  const result = path.posix.join(
     directory,
     `${identifier(filename, convention)}${ext}`,
   )
-  return str.startsWith("./") ? `./${result}` : result
+  return modulePath.startsWith("./") ? `./${result}` : result
 }
 
 export function mediaTypeToIdentifier(mediaType: string): string {

@@ -43,6 +43,7 @@ describe("core/utils", () => {
     it.each([
       ["GET", true],
       ["post", true],
+      ["query", true],
       ["random", false],
     ])("%s -> %s", (input, expected) => {
       expect(isHttpMethod(input)).toBe(expected)
@@ -139,6 +140,13 @@ describe("core/utils", () => {
         kebab: "./relative-file.ts",
       },
       {
+        input: ".\\directory\\relative file.ts",
+        camel: "./directory/relativeFile.ts",
+        title: "./directory/RelativeFile.ts",
+        snake: "./directory/relative_file.ts",
+        kebab: "./directory/relative-file.ts",
+      },
+      {
         input: "./directory/relative file.ts",
         camel: "./directory/relativeFile.ts",
         title: "./directory/RelativeFile.ts",
@@ -154,31 +162,31 @@ describe("core/utils", () => {
       },
     ]
 
-    it.each(cases)("transforms to camelCase $input -> $camel", ({
-      input,
-      camel,
-    }) => {
-      expect(normalizeFilename(input, "camel-case")).toBe(camel)
-    })
+    it.each(cases)(
+      "transforms to camelCase $input -> $camel",
+      ({input, camel}) => {
+        expect(normalizeFilename(input, "camel-case")).toBe(camel)
+      },
+    )
 
-    it.each(cases)("transforms to TileCase $input -> $title", ({
-      input,
-      title,
-    }) => {
-      expect(normalizeFilename(input, "title-case")).toBe(title)
-    })
-    it.each(cases)("transforms to snake_case $input -> $snake", ({
-      input,
-      snake,
-    }) => {
-      expect(normalizeFilename(input, "snake-case")).toBe(snake)
-    })
-    it.each(cases)("transforms to kebab-case $input -> $kebab", ({
-      input,
-      kebab,
-    }) => {
-      expect(normalizeFilename(input, "kebab-case")).toBe(kebab)
-    })
+    it.each(cases)(
+      "transforms to TileCase $input -> $title",
+      ({input, title}) => {
+        expect(normalizeFilename(input, "title-case")).toBe(title)
+      },
+    )
+    it.each(cases)(
+      "transforms to snake_case $input -> $snake",
+      ({input, snake}) => {
+        expect(normalizeFilename(input, "snake-case")).toBe(snake)
+      },
+    )
+    it.each(cases)(
+      "transforms to kebab-case $input -> $kebab",
+      ({input, kebab}) => {
+        expect(normalizeFilename(input, "kebab-case")).toBe(kebab)
+      },
+    )
   })
 
   describe("#identifier", () => {
@@ -227,31 +235,31 @@ describe("core/utils", () => {
       },
     ]
 
-    it.each(cases)("transforms to camelCase $input -> $camel", ({
-      input,
-      camel,
-    }) => {
-      expect(camelCase(input)).toBe(camel)
-    })
+    it.each(cases)(
+      "transforms to camelCase $input -> $camel",
+      ({input, camel}) => {
+        expect(camelCase(input)).toBe(camel)
+      },
+    )
 
-    it.each(cases)("transforms to TileCase $input -> $title", ({
-      input,
-      title,
-    }) => {
-      expect(titleCase(input)).toBe(title)
-    })
-    it.each(cases)("transforms to snake_case $input -> $snake", ({
-      input,
-      snake,
-    }) => {
-      expect(snakeCase(input)).toBe(snake)
-    })
-    it.each(cases)("transforms to kebab-case $input -> $kebab", ({
-      input,
-      kebab,
-    }) => {
-      expect(kebabCase(input)).toBe(kebab)
-    })
+    it.each(cases)(
+      "transforms to TileCase $input -> $title",
+      ({input, title}) => {
+        expect(titleCase(input)).toBe(title)
+      },
+    )
+    it.each(cases)(
+      "transforms to snake_case $input -> $snake",
+      ({input, snake}) => {
+        expect(snakeCase(input)).toBe(snake)
+      },
+    )
+    it.each(cases)(
+      "transforms to kebab-case $input -> $kebab",
+      ({input, kebab}) => {
+        expect(kebabCase(input)).toBe(kebab)
+      },
+    )
 
     it("throws if the transformed result is a reserved word", () => {
       expect(() => camelCase("async")).toThrow(TypeError)

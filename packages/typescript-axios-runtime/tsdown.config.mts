@@ -25,4 +25,6 @@ export default defineConfig({
       outDir: "./dist/cjs",
     },
   },
+
+  suppressWarnings: ["TypeScript Go is experimental"],
 })

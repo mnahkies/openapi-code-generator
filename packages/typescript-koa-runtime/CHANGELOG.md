@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.27.0](https://github.com/mnahkies/openapi-code-generator/compare/v0.26.0...v0.27.0) (2026-12-17)
+
+### Features
+
+- server templates support http QUERY method ([#606](https://github.com/mnahkies/openapi-code-generator/issues/606)) ([1ae72ab](https://github.com/mnahkies/openapi-code-generator/commit/1ae72ab71e6b19fcae7d0bb91ec02e8b53f565dc))
+
+# [0.26.0](https://github.com/mnahkies/openapi-code-generator/compare/v0.25.0...v0.26.0) (2026-06-13)
+
+**Note:** Version bump only for package @nahkies/typescript-koa-runtime
+
 # [0.25.0](https://github.com/mnahkies/openapi-code-generator/compare/v0.24.0...v0.25.0) (2026-05-31)
 
 ### Features

@@ -26,14 +26,14 @@ npm i --save @nahkies/typescript-koa-runtime @koa/cors @koa/router koa koa-body 
 See also [quick start](../../getting-started/quick-start) guide
 
 ### Run generation
-<Tabs items={["OpenAPI3", "Typespec"]}>
+<Tabs items={["OpenAPI 3", "TypeSpec"]}>
 
   <Tabs.Tab>
     ```sh npm2yarn
     npm exec -- openapi-code-generator \
       --input ./openapi.yaml \
       --input-type openapi3 \
-      --output ./src \
+      --output ./src/generated/server \
       --template typescript-koa \
       --schema-builder zod-v4
     ```
@@ -43,7 +43,7 @@ See also [quick start](../../getting-started/quick-start) guide
     npm exec -- openapi-code-generator \
       --input ./typespec.tsp \
       --input-type typespec \
-      --output ./src \
+      --output ./src/generated/server \
       --template typescript-koa \
       --schema-builder zod-v4
     ```
@@ -52,16 +52,16 @@ See also [quick start](../../getting-started/quick-start) guide
 </Tabs>
 
 ### Using the generated code
-Running the above will output three files into `./src`:
+Running the above will output three files into `./src/generated/server`:
 
 - `generated.ts` - exports a `createRouter` and `bootstrap` function, along with associated types used to create your server
-- `models.ts` - exports typescript types for schemas
+- `models.ts` - exports TypeScript types for schemas
 - `schemas.ts` - exports runtime schema validators
 
 Once generated usage should look something like this:
 
 ```typescript
-import {bootstrap, createRouter, CreateTodoList, GetTodoLists} from "../generated"
+import {bootstrap, createRouter, CreateTodoList, GetTodoLists} from "../generated/server/generated"
 
 // Define your route implementations as async functions implementing the types
 // exported from generated.ts
@@ -90,7 +90,7 @@ const getTodoLists: GetTodoLists = async ({query}) => {
 }
 
 // Starts a server listening on `port`
-bootstrap({
+void bootstrap({
   router: createRouter({getTodoLists, createTodoList}),
   port: 8080,
 })
@@ -102,9 +102,9 @@ By default, a single router is generated, but for larger API surfaces this can b
 You can split the generated routers by using the [--grouping-strategy](/reference/cli-options#--grouping-strategy-value-experimental)
 option to control the strategy to use for splitting output into separate files. Set to none for a single generated.ts file, one of:
 
-- none: don’t split output, yield single generated.ts (default)
-- first-tag: group operations based on their first tag
-- first-slug: group operations based on their first route slug/segment
+- `none`: don’t split output, yield single `generated.ts` (default)
+- `first-tag`: group operations based on their first tag
+- `first-slug`: group operations based on their first route slug/segment
 
 This can help to organize your codebase and separate concerns.
 
@@ -114,25 +114,26 @@ The provided `bootstrap` function has a limited range of options. For more advan
 such as `https` you will need to construct your own Koa `app`, and mount the router returned by `createRouter`.
 
 The only real requirement is that you provide a body parsing middleware before the `router` that places
-a parsed request body on the `ctx.body` property.
+a parsed request body on the `ctx.request.body` property.
 
 Eg:
 ```typescript
-import {createRouter} from "../generated"
-import KoaBody from "koa-body"
+import {createRouter} from "./generated/server/generated"
+import Koa from "koa"
+import {koaBody} from "koa-body"
 import https from "https"
 
 // ...implement routes here
 
 const app = new Koa()
 
-// it doesn't have to be koa-body, but it does need to put the parsed body on `ctx.body`
-app.use(KoaBody())
+// it doesn't have to be koa-body, but it does need to put the parsed body on `ctx.request.body`
+app.use(koaBody())
 
 // mount the generated router
-const router = createRouter({getTodoLists, createTodoList})
-app.use(router.allowedMethods())
+const router = createRouter(handlers)
 app.use(router.routes())
+app.use(router.allowedMethods())
 
 https
   .createServer(
@@ -142,7 +143,7 @@ https
     },
     app.callback(),
   )
-  .listen(433)
+  .listen(443)
 ```
 
 ### Middleware
@@ -150,9 +151,9 @@ Each `createRouter` function accepts an optional `options: {middleware: RouterMi
 to add middleware to the router.
 
 ```typescript
-import {createRouter} from "../generated"
+import {createRouter} from "./generated/server/generated"
 
-const router = createRouter({/*route implementations*/}, {
+const router = createRouter(handlers, {
   middleware: [
     // example logging middleware
     async (ctx, next) => {
@@ -181,6 +182,11 @@ or internal server errors.
 
 Eg:
 ```typescript
+import {KoaRuntimeError} from "@nahkies/typescript-koa-runtime/errors"
+import type {Context, Next} from "koa"
+import {ZodError} from "zod/v4"
+import type {t_Error} from "./generated/server/models"
+
 export async function genericErrorMiddleware(ctx: Context, next: Next) {
   try {
     await next()
@@ -192,12 +198,12 @@ export async function genericErrorMiddleware(ctx: Context, next: Next) {
       ctx.body = {
         message: "request validation failed",
         meta: err.cause instanceof ZodError ? {issues: err.cause.issues} : {},
-      } satisfies t_Error
+      } satisfies t_Error // it can be helpful to use the generated types in cross-cutting middleware
       return
     }
 
     // return a 500 and omit information from the response otherwise
-    logger.error("internal server error", err)
+    console.error("internal server error", err)
     ctx.status = 500
     ctx.body = {
       message: "internal server error",

@@ -1,7 +1,7 @@
 openapi: "3.0.0"
 info:
   title: Common Error Schemas / Responses
-  version: '0.0.1'
+  version: "0.0.1"
 paths: {}
 components:
   schemas:
@@ -16,10 +16,10 @@ components:
           type: number
   responses:
     ClientError:
-      description: 'there is an error with your request'
+      description: "there is an error with your request"
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: "#/components/schemas/Error"
     ServerError:
-      description: 'a server error occurred'
+      description: "a server error occurred"

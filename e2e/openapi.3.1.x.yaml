@@ -1,0 +1,64 @@
+openapi: "3.1.2"
+info:
+  title: E2E Tests for @nahkies/openapi-code-generator
+  description: Tests exercising 3.1.x behavior
+  version: 3.1.2
+paths:
+  /job:
+    post:
+      tags: [jobs]
+      operationId: reportJob
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobResult"
+      responses:
+        200:
+          description: Job result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullableId"
+components:
+  schemas:
+    Cat:
+      properties:
+        name:
+          type: [string, "null"]
+    Enumerations:
+      properties:
+        scale:
+          type: string
+          const: stars
+    NullValue:
+      type: "null"
+    NullableId:
+      anyOf:
+        - type: string
+        - $ref: "#/components/schemas/NullValue"
+    OkResult:
+      type: object
+      required: [status, error]
+      properties:
+        status:
+          type: string
+        error:
+          type: "null"
+    ErrResult:
+      type: object
+      required: [status, error]
+      properties:
+        status:
+          type: string
+        error:
+          type: object
+          required: [message]
+          properties:
+            message:
+              type: string
+    JobResult:
+      oneOf:
+        - $ref: "#/components/schemas/OkResult"
+        - $ref: "#/components/schemas/ErrResult"

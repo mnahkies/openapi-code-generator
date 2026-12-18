@@ -11,16 +11,17 @@ PR with a detailed description is fine too.
 
 [github-issues]: https://github.com/mnahkies/openapi-code-generator/issues
 
-<!-- toc -->
+## Contents
 
-* [Setup](#setup)
-* [Workflow](#workflow)
-* [Typescript Conventions](#typescript-conventions)
-* [Linting / Formatting](#linting--formatting)
-* [Testing](#testing)
-* [Publishing](#publishing)
-
-<!-- tocstop -->
+- [Setup](#setup)
+- [Workflow](#workflow)
+- [Typescript Conventions](#typescript-conventions)
+- [Linting / Formatting](#linting--formatting)
+- [Testing](#testing)
+  - [Unit Testing](#unit-testing)
+  - [Integration Tests](#integration-tests)
+  - [E2E Tests](#e2e-tests)
+- [Publishing](#publishing)
 
 ## Setup
 
@@ -62,11 +63,12 @@ in the fetch runtime [here][ts-ignore-example]
 ## Linting / Formatting
 
 ```shell
-pnpm lint
+pnpm run lint    # apply formatting and safe fixes
+pnpm run ci-lint # check without writing files
 ```
 
 We use `biome` for formatting, and linting, largely sticking to the recommended rules.
-The config can be seen here [./biome.json](./biome.json)
+The config can be seen here [./biome.jsonc](./biome.jsonc)
 
 ## Testing
 
@@ -78,9 +80,9 @@ pnpm run e2e:generate && pnpm run e2e:validate # e2e tests
 
 We have three types of testing in play:
 
-* Unit tests
-* Integration tests
-* E2E tests
+- Unit tests
+- Integration tests
+- E2E tests
 
 ### Unit Testing
 
@@ -93,12 +95,12 @@ Use `pnpm run test`
 
 We use publically available, large API surfaces to run our integration tests. Currently, this includes:
 
-* Github API
-* Stripe API
-* Okta API (Identity and OAuth)
-* Petstore API
-* Azure Core Service and Resource Manager (TypeSpec)
-* A Todo List API (written for this repo, showcases definitions split across
+- Github API
+- Stripe API
+- Okta API (Identity and OAuth)
+- Petstore API
+- Azure Core Service and Resource Manager (TypeSpec)
+- A Todo List API (written for this repo, showcases definitions split across
   multiple files)
 
 At this stage we don't actually execute the code generated for these API's, but
@@ -109,11 +111,32 @@ Use `pnpm run integration:generate && pnpm run integration:validate`
 
 ### E2E Tests
 
-E2E tests involve generating code for a specific specification and running
-actual functional tests against it to ensure the runtime behavior is correct.
+Run `pnpm run e2e` to generate, build, and test each OpenAPI version in turn.
+The suite runs 3.2.x, 3.1.x, then 3.0.x so the checked-in generated files
+match the default `pnpm run e2e:generate` output.
 
-Use `pnpm run e2e:generate` to generate the test code and `pnpm run e2e:validate` to run
-the tests.
+Run generation before validation to create the version-specific TypeScript config.
+To test a single version, run the following from the repository root.
+
+```sh
+OPENAPI_VERSION=3.1.x pnpm run e2e:generate
+pnpm run e2e:validate
+```
+
+Put shared endpoints and schemas in `e2e/openapi.base.yaml`. Each
+`e2e/openapi.<version>.yaml` file sets the exact OpenAPI version and can
+override shared definitions. The composer merges mappings recursively and
+replaces arrays and scalar values. The generator reads the resulting
+`e2e/dist/openapi.yaml`.
+
+Place version-specific suites under `e2e/src/versions/<version>/`, for example
+`e2e/src/versions/3.1.x/const.spec.ts`. TypeScript and Vitest both use the
+exclusions in `e2e/dist/tsconfig.json` so these suites can reference
+types and methods that only exist in that version. Keep shared tests outside
+`versions/` and avoid importing version-specific files from shared code.
+
+To add a version, create its YAML file, register it in `e2e/scripts/compose.mjs`,
+and add it to the loop in `scripts/e2e.sh` before 3.0.x.
 
 ## Publishing
 
@@ -122,11 +145,11 @@ The package is published using Github Actions as a [trusted publisher](https://d
 The release process is as follows:
 
 1. Repository admin runs `pnpm publish:alpha` / `pnpm publish:release` against `main`
-   * bumps the package versions
-   * generates changelogs
-   * commits and tags
+   - bumps the package versions
+   - generates changelogs
+   - commits and tags
 2. When happy with the release commit / tags, push to `main`
-3. The [publish-npm](./.github/workflows/publish-npm.yml) action will be triggered by the version tag, build and publish the packages to npm.
-   * A repository admin will need to manually approve the workflow run.
-
-After publishing a release, manually create a release in Github.
+3. The [publish-npm](./.github/workflows/publish-npm.yml) action will be triggered by the version tag, build and stage the packages to npm.
+   - A repository admin will need to manually approve the workflow run.
+4. Once the package is staged, a repository admin will need to review and approve on npm with 2FA
+5. After publishing a release, manually create a release in Github.

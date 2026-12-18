@@ -2,7 +2,12 @@ import pathModule from "node:path"
 import type {IFsAdaptor} from "./fs-adaptor.ts"
 
 export class WebFsAdaptor implements IFsAdaptor {
-  constructor(readonly files = new Map<string, string>()) {}
+  constructor(
+    readonly files = new Map<string, string>(),
+    readonly pathJoin = (...paths: string[]) => pathModule.join(...paths),
+    readonly dirname = (path: string) => pathModule.dirname(path),
+    private readonly pathResolve = pathModule.resolve,
+  ) {}
 
   clearFiles(filter: (it: string) => boolean) {
     for (const file of this.files.keys()) {
@@ -33,6 +38,6 @@ export class WebFsAdaptor implements IFsAdaptor {
   }
 
   resolve(request: string, fromDir: string): string {
-    return pathModule.normalize(pathModule.resolve(fromDir, request))
+    return this.pathResolve(fromDir, request)
   }
 }

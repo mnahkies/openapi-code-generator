@@ -78,6 +78,7 @@ export type t_account_business_profile = {
   monthly_estimated_revenue?: t_account_monthly_estimated_revenue
   name?: string | null
   product_description?: string | null
+  specified_commercial_transactions_act_url?: string | null
   support_address?: t_address | null
   support_email?: string | null
   support_phone?: string | null
@@ -127,6 +128,11 @@ export type t_account_capabilities = {
   billie_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
   bizum_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
   blik_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
+  blik_recurring_payments?:
+    | "active"
+    | "inactive"
+    | "pending"
+    | UnknownEnumStringValue
   boleto_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
   card_issuing?: "active" | "inactive" | "pending" | UnknownEnumStringValue
   card_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
@@ -203,6 +209,7 @@ export type t_account_capabilities = {
     | UnknownEnumStringValue
   payco_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
   paynow_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
+  paypay_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
   payto_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
   pix_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
   promptpay_payments?:
@@ -232,6 +239,7 @@ export type t_account_capabilities = {
     | "inactive"
     | "pending"
     | UnknownEnumStringValue
+  sequra_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
   sofort_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
   sunbit_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
   swish_payments?: "active" | "inactive" | "pending" | UnknownEnumStringValue
@@ -395,6 +403,30 @@ export type t_account_payout_settings = {
   statement_descriptor?: string | null
 }
 
+export type t_account_paypay_payments_settings = {
+  additional_files?: string[]
+  goods_type?: "digital_content" | "other" | UnknownEnumStringValue
+  site?: t_account_paypay_site_settings
+}
+
+export type t_account_paypay_site_accessible_settings = Record<string, unknown>
+
+export type t_account_paypay_site_in_development_settings = {
+  password_provided?: boolean
+  username?: string | null
+}
+
+export type t_account_paypay_site_restricted_settings = {
+  payment_flow_file?: string | null
+}
+
+export type t_account_paypay_site_settings = {
+  accessible?: t_account_paypay_site_accessible_settings
+  in_development?: t_account_paypay_site_in_development_settings
+  restricted?: t_account_paypay_site_restricted_settings
+  type?: "accessible" | "in_development" | "restricted" | UnknownEnumStringValue
+}
+
 export type t_account_requirements = {
   alternatives?: t_account_requirements_alternative[] | null
   current_deadline?: number | null
@@ -433,8 +465,10 @@ export type t_account_requirements_error = {
     | "external_request"
     | "information_missing"
     | "invalid_address_city_state_postal_code"
+    | "invalid_address_cmra_address"
     | "invalid_address_highway_contract_box"
     | "invalid_address_private_mailbox"
+    | "invalid_address_registered_agent_address"
     | "invalid_business_profile_name"
     | "invalid_business_profile_name_denylisted"
     | "invalid_company_name_denylisted"
@@ -553,6 +587,7 @@ export type t_account_settings = {
   invoices?: t_account_invoices_settings
   payments: t_account_payments_settings
   payouts?: t_account_payout_settings
+  paypay_payments?: t_account_paypay_payments_settings
   sepa_debit_payments?: t_account_sepa_debit_payments_settings
   treasury?: t_account_treasury_settings
 }
@@ -609,8 +644,13 @@ export type t_address = {
   state?: string | null
 }
 
-export type t_alma_installments = {
-  count: number
+export type t_address_api_resource_terminal = {
+  city?: string | null
+  country?: string | null
+  line1?: string | null
+  line2?: string | null
+  postal_code?: string | null
+  state?: string | null
 }
 
 export type t_amazon_pay_underlying_payment_method_funding_details = {
@@ -640,6 +680,11 @@ export type t_api_errors = {
     | "idempotency_error"
     | "invalid_request_error"
     | UnknownEnumStringValue
+}
+
+export type t_app_service_resource_install_content_security_policy = {
+  connect_src: string[]
+  image_src: string[]
 }
 
 export type t_apple_pay_domain = {
@@ -677,6 +722,38 @@ export type t_application_fee = {
     object: "list"
     url: string
   }
+}
+
+export type t_apps_install = {
+  account: string
+  app: string
+  approval_required: boolean
+  auth_code?: string | null
+  channel:
+    | "private_live"
+    | "private_test"
+    | "public"
+    | "review"
+    | "testing"
+    | UnknownEnumStringValue
+  content_security_policy_granted: t_app_service_resource_install_content_security_policy
+  content_security_policy_pending: t_app_service_resource_install_content_security_policy
+  created: number
+  created_by?: string | null
+  endpoints_granted: string[]
+  endpoints_pending: string[]
+  id: string
+  livemode: boolean
+  object: "apps.install"
+  permissions_granted: string[]
+  permissions_pending: string[]
+  status:
+    | "install_failed"
+    | "installed"
+    | "installing"
+    | "uninstall_failed"
+    | "uninstalling"
+    | UnknownEnumStringValue
 }
 
 export type t_apps_secret = {
@@ -869,6 +946,8 @@ export type t_balance_transaction = {
     | "issuing_authorization_hold"
     | "issuing_authorization_release"
     | "issuing_dispute"
+    | "issuing_dispute_provisional_credit"
+    | "issuing_dispute_provisional_credit_reversal"
     | "issuing_transaction"
     | "obligation_outbound"
     | "obligation_reversal_inbound"
@@ -895,6 +974,7 @@ export type t_balance_transaction = {
     | "stripe_fee"
     | "stripe_fx_fee"
     | "tax_fee"
+    | "tax_fund"
     | "topup"
     | "topup_reversal"
     | "transfer"
@@ -934,9 +1014,29 @@ export type t_bank_connections_resource_account_number_details = {
     | "account_number"
     | "tokenized_account_number"
     | UnknownEnumStringValue
-  status: "deactivated" | "transactable" | UnknownEnumStringValue
+  status:
+    | "deactivated"
+    | "expired"
+    | "pending"
+    | "transactable"
+    | UnknownEnumStringValue
   supported_networks: "ach"[]
 }
+
+export type t_bank_connections_resource_account_status_details = {
+  active?: t_bank_connections_resource_account_status_details_api_resource_active_status_details
+}
+
+export type t_bank_connections_resource_account_status_details_api_resource_active_status_details =
+  {
+    action: "none" | "relink_required" | UnknownEnumStringValue
+    cause:
+      | "access_expired"
+      | "institution_requirement"
+      | "unspecified"
+      | UnknownEnumStringValue
+    expected_deactivation_date: number
+  }
 
 export type t_bank_connections_resource_accountholder = {
   account?: string | t_account
@@ -978,7 +1078,20 @@ export type t_bank_connections_resource_link_account_session_filters = {
         | UnknownEnumStringValue
       )[]
     | null
-  countries?: string[] | null
+  country?: string | null
+  require_payment_method_support?:
+    | "all"
+    | "at_least_one"
+    | "none"
+    | UnknownEnumStringValue
+}
+
+export type t_bank_connections_resource_link_account_session_limits = {
+  accounts: number
+}
+
+export type t_bank_connections_resource_link_account_session_manual_entry = {
+  mode?: "automatic" | "disabled" | UnknownEnumStringValue
 }
 
 export type t_bank_connections_resource_ownership_refresh = {
@@ -1049,6 +1162,15 @@ export type t_billing_credit_grant = {
   test_clock?: string | t_test_helpers_test_clock | null
   updated: number
   voided_at?: number | null
+}
+
+export type t_billing_feedback_option = {
+  description: string
+  id: string
+  livemode: boolean
+  object: "billing.feedback_option"
+  status: "active" | "inactive" | UnknownEnumStringValue
+  status_transitions: t_feedback_options_status_transitions
 }
 
 export type t_billing_meter = {
@@ -1386,6 +1508,7 @@ export type t_cancellation_details = {
     | "unused"
     | UnknownEnumStringValue
     | null
+  feedback_option?: string | t_billing_feedback_option | null
   reason?:
     | "canceled_by_retention_policy"
     | "cancellation_requested"
@@ -1442,7 +1565,6 @@ export type t_card = {
   fingerprint?: string | null
   funding: string
   id: string
-  iin?: string
   last4: string
   metadata?: Record<string, string> | null
   name?: string | null
@@ -1464,7 +1586,22 @@ export type t_card_issuing_account_terms_of_service = {
   user_agent?: string
 }
 
-export type t_card_mandate_payment_method_details = Record<string, unknown>
+export type t_card_mandate_payment_method_details = {
+  india?: t_card_mandate_payment_method_details_india
+}
+
+export type t_card_mandate_payment_method_details_india = {
+  inactive_reason?:
+    | "canceled"
+    | "card_not_supported"
+    | "currency_not_supported"
+    | "expired"
+    | "issuer_not_supported"
+    | "processing_error"
+    | "undetermined"
+    | UnknownEnumStringValue
+    | null
+}
 
 export type t_cash_balance = {
   available?: Record<string, number> | null
@@ -1560,6 +1697,7 @@ export type t_checkout_session = {
   adaptive_pricing?: t_payment_pages_checkout_session_adaptive_pricing | null
   after_expiration?: t_payment_pages_checkout_session_after_expiration | null
   allow_promotion_codes?: boolean | null
+  allowed_payment_method_types?: string[] | null
   amount_subtotal?: number | null
   amount_total?: number | null
   automatic_tax: t_payment_pages_checkout_session_automatic_tax
@@ -1696,6 +1834,7 @@ export type t_checkout_session = {
   ui_mode?:
     | "elements"
     | "embedded_page"
+    | "form"
     | "hosted_page"
     | UnknownEnumStringValue
     | null
@@ -1771,7 +1910,7 @@ export type t_checkout_bacs_debit_payment_method_options = {
 }
 
 export type t_checkout_bancontact_payment_method_options = {
-  setup_future_usage?: "none"
+  setup_future_usage?: "none" | "off_session" | UnknownEnumStringValue
 }
 
 export type t_checkout_billie_payment_method_options = {
@@ -1856,6 +1995,25 @@ export type t_checkout_eps_payment_method_options = {
   setup_future_usage?: "none"
 }
 
+export type t_checkout_financial_connections_payment_method_options = {
+  filters?: t_checkout_financial_connections_payment_method_options_filters
+  permissions?: (
+    | "balances"
+    | "ownership"
+    | "payment_method"
+    | "transactions"
+    | UnknownEnumStringValue
+  )[]
+  prefetch?:
+    | ("balances" | "ownership" | "transactions" | UnknownEnumStringValue)[]
+    | null
+  return_url?: string
+}
+
+export type t_checkout_financial_connections_payment_method_options_filters = {
+  account_subcategories?: ("checking" | "savings" | UnknownEnumStringValue)[]
+}
+
 export type t_checkout_fpx_payment_method_options = {
   setup_future_usage?: "none"
 }
@@ -1930,6 +2088,7 @@ export type t_checkout_p24_payment_method_options = {
 
 export type t_checkout_payco_payment_method_options = {
   capture_method?: "manual"
+  setup_future_usage?: "none"
 }
 
 export type t_checkout_payment_method_options_mandate_options_bacs_debit = {
@@ -1970,6 +2129,7 @@ export type t_checkout_revolut_pay_payment_method_options = {
 
 export type t_checkout_samsung_pay_payment_method_options = {
   capture_method?: "manual"
+  setup_future_usage?: "none"
 }
 
 export type t_checkout_satispay_payment_method_options = {
@@ -1988,6 +2148,10 @@ export type t_checkout_sepa_debit_payment_method_options = {
     | "on_session"
     | UnknownEnumStringValue
   target_date?: string
+}
+
+export type t_checkout_sequra_payment_method_options = {
+  capture_method?: "manual"
 }
 
 export type t_checkout_session_payment_method_options = {
@@ -2030,11 +2194,14 @@ export type t_checkout_session_payment_method_options = {
   satispay?: t_checkout_satispay_payment_method_options
   scalapay?: t_checkout_scalapay_payment_method_options
   sepa_debit?: t_checkout_sepa_debit_payment_method_options
+  sequra?: t_checkout_sequra_payment_method_options
   sofort?: t_checkout_sofort_payment_method_options
+  sunbit?: t_checkout_sunbit_payment_method_options
   swish?: t_checkout_swish_payment_method_options
   twint?: t_checkout_twint_payment_method_options
   upi?: t_checkout_upi_payment_method_options
   us_bank_account?: t_checkout_us_bank_account_payment_method_options
+  wechat_pay?: t_checkout_wechat_pay_payment_method_options
 }
 
 export type t_checkout_session_wallet_options = {
@@ -2042,6 +2209,11 @@ export type t_checkout_session_wallet_options = {
 }
 
 export type t_checkout_sofort_payment_method_options = {
+  setup_future_usage?: "none"
+}
+
+export type t_checkout_sunbit_payment_method_options = {
+  capture_method?: "manual"
   setup_future_usage?: "none"
 }
 
@@ -2063,7 +2235,7 @@ export type t_checkout_upi_payment_method_options = {
 }
 
 export type t_checkout_us_bank_account_payment_method_options = {
-  financial_connections?: t_linked_account_options_common
+  financial_connections?: t_checkout_financial_connections_payment_method_options
   setup_future_usage?:
     | "none"
     | "off_session"
@@ -2071,6 +2243,12 @@ export type t_checkout_us_bank_account_payment_method_options = {
     | UnknownEnumStringValue
   target_date?: string
   verification_method?: "automatic" | "instant" | UnknownEnumStringValue
+}
+
+export type t_checkout_wechat_pay_payment_method_options = {
+  app_id?: string | null
+  client?: "android" | "ios" | "web" | UnknownEnumStringValue | null
+  setup_future_usage?: "none"
 }
 
 export type t_climate_order = {
@@ -2171,6 +2349,7 @@ export type t_confirmation_token = {
   id: string
   livemode: boolean
   mandate_data?: t_confirmation_tokens_resource_mandate_data | null
+  metadata?: Record<string, string> | null
   object: "confirmation_token"
   payment_intent?: string | null
   payment_method_options?: t_confirmation_tokens_resource_payment_method_options | null
@@ -2266,6 +2445,7 @@ export type t_confirmation_tokens_resource_payment_method_preview = {
   payco?: t_payment_method_payco
   paynow?: t_payment_method_paynow
   paypal?: t_payment_method_paypal
+  paypay?: t_payment_method_paypay
   payto?: t_payment_method_payto
   pix?: t_payment_method_pix
   promptpay?: t_payment_method_promptpay
@@ -2274,6 +2454,7 @@ export type t_confirmation_tokens_resource_payment_method_preview = {
   satispay?: t_payment_method_satispay
   scalapay?: t_payment_method_scalapay
   sepa_debit?: t_payment_method_sepa_debit
+  sequra?: t_payment_method_sequra
   sofort?: t_payment_method_sofort
   sunbit?: t_payment_method_sunbit
   swish?: t_payment_method_swish
@@ -2320,6 +2501,7 @@ export type t_confirmation_tokens_resource_payment_method_preview = {
     | "payco"
     | "paynow"
     | "paypal"
+    | "paypay"
     | "payto"
     | "pix"
     | "promptpay"
@@ -2328,6 +2510,7 @@ export type t_confirmation_tokens_resource_payment_method_preview = {
     | "satispay"
     | "scalapay"
     | "sepa_debit"
+    | "sequra"
     | "sofort"
     | "sunbit"
     | "swish"
@@ -2388,6 +2571,7 @@ export type t_connect_embedded_account_session_create_components = {
   notification_banner: t_connect_embedded_account_config_claim
   payment_details: t_connect_embedded_payments_config_claim
   payment_disputes: t_connect_embedded_payment_disputes_config
+  payment_method_settings: t_connect_embedded_payment_method_settings_config_claim
   payments: t_connect_embedded_payments_config_claim
   payout_details: t_connect_embedded_base_config_claim
   payout_reconciliation_report: t_connect_embedded_base_config_claim
@@ -2414,6 +2598,7 @@ export type t_connect_embedded_disputes_list_features = {
   destination_on_behalf_of_charge_management: boolean
   dispute_management: boolean
   refund_management: boolean
+  smart_disputes_management: boolean
 }
 
 export type t_connect_embedded_financial_account_config_claim = {
@@ -2482,6 +2667,16 @@ export type t_connect_embedded_payment_disputes_features = {
   destination_on_behalf_of_charge_management: boolean
   dispute_management: boolean
   refund_management: boolean
+  smart_disputes_management: boolean
+}
+
+export type t_connect_embedded_payment_method_settings_config_claim = {
+  enabled: boolean
+  features: t_connect_embedded_payment_method_settings_features
+}
+
+export type t_connect_embedded_payment_method_settings_features = {
+  disable_stripe_user_authentication: boolean
 }
 
 export type t_connect_embedded_payments_config_claim = {
@@ -2494,6 +2689,7 @@ export type t_connect_embedded_payments_features = {
   destination_on_behalf_of_charge_management: boolean
   dispute_management: boolean
   refund_management: boolean
+  smart_disputes_management: boolean
 }
 
 export type t_connect_embedded_payouts_config = {
@@ -2885,14 +3081,25 @@ export type t_customer_session = {
 }
 
 export type t_customer_session_resource_components = {
+  active_entitlements: t_customer_session_resource_components_resource_active_entitlements
   buy_button: t_customer_session_resource_components_resource_buy_button
+  customer_portal: t_customer_session_resource_components_resource_customer_portal
   customer_sheet: t_customer_session_resource_components_resource_customer_sheet
   mobile_payment_element: t_customer_session_resource_components_resource_mobile_payment_element
   payment_element: t_customer_session_resource_components_resource_payment_element
   pricing_table: t_customer_session_resource_components_resource_pricing_table
 }
 
+export type t_customer_session_resource_components_resource_active_entitlements =
+  {
+    enabled: boolean
+  }
+
 export type t_customer_session_resource_components_resource_buy_button = {
+  enabled: boolean
+}
+
+export type t_customer_session_resource_components_resource_customer_portal = {
   enabled: boolean
 }
 
@@ -3218,6 +3425,7 @@ export type t_dispute = {
   created: number
   currency: string
   enhanced_eligibility_types: (
+    | "mastercard_compliance"
     | "visa_compelling_evidence_3"
     | "visa_compliance"
     | UnknownEnumStringValue
@@ -3245,8 +3453,16 @@ export type t_dispute = {
 }
 
 export type t_dispute_enhanced_eligibility = {
+  mastercard_compliance?: t_dispute_enhanced_eligibility_mastercard_compliance
   visa_compelling_evidence_3?: t_dispute_enhanced_eligibility_visa_compelling_evidence3
   visa_compliance?: t_dispute_enhanced_eligibility_visa_compliance
+}
+
+export type t_dispute_enhanced_eligibility_mastercard_compliance = {
+  status:
+    | "fee_acknowledged"
+    | "requires_fee_acknowledgement"
+    | UnknownEnumStringValue
 }
 
 export type t_dispute_enhanced_eligibility_visa_compelling_evidence3 = {
@@ -3273,8 +3489,13 @@ export type t_dispute_enhanced_eligibility_visa_compliance = {
 }
 
 export type t_dispute_enhanced_evidence = {
+  mastercard_compliance?: t_dispute_enhanced_evidence_mastercard_compliance
   visa_compelling_evidence_3?: t_dispute_enhanced_evidence_visa_compelling_evidence3
   visa_compliance?: t_dispute_enhanced_evidence_visa_compliance
+}
+
+export type t_dispute_enhanced_evidence_mastercard_compliance = {
+  fee_acknowledged: boolean
 }
 
 export type t_dispute_enhanced_evidence_visa_compelling_evidence3 = {
@@ -3346,6 +3567,7 @@ export type t_dispute_payment_method_details_card = {
     | "inquiry"
     | "resolution"
     | UnknownEnumStringValue
+  network: string
   network_reason_code?: string | null
 }
 
@@ -3478,6 +3700,10 @@ export type t_fee_refund = {
   object: "fee_refund"
 }
 
+export type t_feedback_options_status_transitions = {
+  deactivated_at?: number | null
+}
+
 export type t_file = {
   created: number
   expires_at?: number | null
@@ -3556,6 +3782,7 @@ export type t_financial_connections_account = {
       )[]
     | null
   status: "active" | "disconnected" | "inactive" | UnknownEnumStringValue
+  status_details?: t_bank_connections_resource_account_status_details
   subcategory:
     | "checking"
     | "credit_card"
@@ -3604,10 +3831,13 @@ export type t_financial_connections_session = {
     object: "list"
     url: string
   }
+  bank_account_token?: t_token
   client_secret?: string | null
   filters?: t_bank_connections_resource_link_account_session_filters
   id: string
+  limits?: t_bank_connections_resource_link_account_session_limits
   livemode: boolean
+  manual_entry?: t_bank_connections_resource_link_account_session_manual_entry
   object: "financial_connections.session"
   permissions: (
     | "balances"
@@ -3723,6 +3953,7 @@ export type t_funding_instructions_bank_transfer_financial_address = {
   supported_networks?: (
     | "ach"
     | "bacs"
+    | "chaps"
     | "domestic_wire_us"
     | "fps"
     | "sepa"
@@ -4220,6 +4451,7 @@ export type t_insights_resources_payment_evaluation_outcome = {
     | "failed"
     | "merchant_blocked"
     | "rejected"
+    | "rerouted"
     | "succeeded"
     | UnknownEnumStringValue
 }
@@ -4306,10 +4538,12 @@ export type t_insights_resources_payment_evaluation_signal_v2 = {
     | "not_assessed"
     | "unknown"
     | UnknownEnumStringValue
-  score: number
+  score?: number | null
 }
 
 export type t_insights_resources_payment_evaluation_signals = {
+  early_fraud_warning?: t_insights_resources_payment_evaluation_signal_v2 | null
+  fraudulent_dispute?: t_insights_resources_payment_evaluation_signal_v2 | null
   fraudulent_payment: t_insights_resources_payment_evaluation_signal_v2
 }
 
@@ -4467,6 +4701,7 @@ export type t_invoice = {
     | "void"
     | UnknownEnumStringValue
     | null
+  status_details?: t_invoices_resource_status_details
   status_transitions: t_invoices_resource_status_transitions
   subtotal: number
   subtotal_excluding_tax?: number | null
@@ -4558,6 +4793,46 @@ export type t_invoice_payment_method_options_acss_debit_mandate_options = {
 export type t_invoice_payment_method_options_bancontact = {
   preferred_language: "de" | "en" | "fr" | "nl" | UnknownEnumStringValue
 }
+
+export type t_invoice_payment_method_options_billie = {
+  company_details?: t_invoice_payment_method_options_billie_company_details
+  reference?: string | null
+}
+
+export type t_invoice_payment_method_options_billie_company_details = {
+  registered_address?: t_invoice_payment_method_options_billie_company_details_registered_address
+  registered_name?: string | null
+  registration_number?: string | null
+  registration_type?:
+    | "ch_ein"
+    | "de_hrb"
+    | "dk_cvr"
+    | "es_cif"
+    | "fi_tunnus"
+    | "fr_siren"
+    | "fr_siret"
+    | "it_rea"
+    | "nl_kvk"
+    | "no_org_number"
+    | "no_pno"
+    | "se_org_number"
+    | "se_pno"
+    | "uk_crn"
+    | UnknownEnumStringValue
+  vat?: string | null
+}
+
+export type t_invoice_payment_method_options_billie_company_details_registered_address =
+  {
+    city?: string | null
+    country?: string | null
+    line1?: string | null
+    line2?: string | null
+    postal_code?: string | null
+    state?: string | null
+  }
+
+export type t_invoice_payment_method_options_blik = Record<string, unknown>
 
 export type t_invoice_payment_method_options_card = {
   installments?: t_invoice_installments_card
@@ -4678,19 +4953,28 @@ export type t_invoice_setting_customer_setting = {
 }
 
 export type t_invoice_setting_quote_setting = {
+  custom_fields?: t_invoice_setting_custom_field[] | null
   days_until_due?: number | null
+  description?: string | null
+  footer?: string | null
   issuer: t_connect_account_reference
 }
 
 export type t_invoice_setting_subscription_schedule_phase_setting = {
   account_tax_ids?: (string | t_tax_id | t_deleted_tax_id)[] | null
+  custom_fields?: t_invoice_setting_custom_field[] | null
   days_until_due?: number | null
+  description?: string | null
+  footer?: string | null
   issuer?: t_connect_account_reference | null
 }
 
 export type t_invoice_setting_subscription_schedule_setting = {
   account_tax_ids?: (string | t_tax_id | t_deleted_tax_id)[] | null
+  custom_fields?: t_invoice_setting_custom_field[] | null
   days_until_due?: number | null
+  description?: string | null
+  footer?: string | null
   issuer: t_connect_account_reference
 }
 
@@ -4708,8 +4992,15 @@ export type t_invoiceitem = {
   description?: string | null
   discountable: boolean
   discounts?: (string | t_discount)[] | null
+  frozen_fields?: (
+    | "discounts"
+    | "pricing"
+    | "quantity"
+    | UnknownEnumStringValue
+  )[]
   id: string
   invoice?: string | t_invoice | null
+  invoicing_rules?: t_invoicing_rule[]
   livemode: boolean
   metadata?: Record<string, string> | null
   net_amount?: number
@@ -4728,6 +5019,8 @@ export type t_invoiceitem = {
 export type t_invoices_payment_method_options = {
   acss_debit?: t_invoice_payment_method_options_acss_debit | null
   bancontact?: t_invoice_payment_method_options_bancontact | null
+  billie?: t_invoice_payment_method_options_billie | null
+  blik?: t_invoice_payment_method_options_blik | null
   card?: t_invoice_payment_method_options_card | null
   customer_balance?: t_invoice_payment_method_options_customer_balance | null
   konbini?: t_invoice_payment_method_options_konbini | null
@@ -4747,10 +5040,13 @@ export type t_invoices_payment_settings = {
         | "ach_debit"
         | "acss_debit"
         | "affirm"
+        | "alipay"
         | "amazon_pay"
         | "au_becs_debit"
         | "bacs_debit"
         | "bancontact"
+        | "billie"
+        | "blik"
         | "boleto"
         | "card"
         | "cashapp"
@@ -4768,6 +5064,7 @@ export type t_invoices_payment_settings = {
         | "konbini"
         | "kr_card"
         | "link"
+        | "mb_way"
         | "multibanco"
         | "naver_pay"
         | "nz_bank_account"
@@ -4780,6 +5077,7 @@ export type t_invoices_payment_settings = {
         | "pix"
         | "promptpay"
         | "revolut_pay"
+        | "satispay"
         | "sepa_credit_transfer"
         | "sepa_debit"
         | "sofort"
@@ -4877,6 +5175,7 @@ export type t_invoices_resource_invoice_tax_id = {
     | "hk_br"
     | "hr_oib"
     | "hu_tin"
+    | "ic_nif"
     | "id_npwp"
     | "il_vat"
     | "in_gst"
@@ -4963,11 +5262,30 @@ export type t_invoices_resource_shipping_cost = {
   taxes?: t_line_items_tax_amount[]
 }
 
+export type t_invoices_resource_status_details = {
+  uncollectible?: t_invoices_resource_uncollectible_status_details
+}
+
 export type t_invoices_resource_status_transitions = {
   finalized_at?: number | null
   marked_uncollectible_at?: number | null
   paid_at?: number | null
   voided_at?: number | null
+}
+
+export type t_invoices_resource_uncollectible_status_details = {
+  reason?:
+    | "max_payment_attempts"
+    | "payment_not_received"
+    | "subscription_canceled"
+    | "subscription_paused"
+    | "user_forgiven"
+    | UnknownEnumStringValue
+    | null
+}
+
+export type t_invoicing_rule = {
+  type: "defer_until_credited_items_resolved"
 }
 
 export type t_issuing_authorization = {
@@ -5371,6 +5689,7 @@ export type t_issuing_authorization_request = {
     | "not_allowed"
     | "pin_blocked"
     | "spending_controls"
+    | "stripe_internal_error"
     | "suspected_fraud"
     | "verification_failed"
     | "webhook_approved"
@@ -6070,7 +6389,9 @@ export type t_issuing_card_lifecycle_controls = {
 export type t_issuing_card_shipping = {
   address: t_address
   address_validation?: t_issuing_card_shipping_address_validation | null
+  business_name?: string | null
   carrier?:
+    | "correos"
     | "dhl"
     | "fedex"
     | "royal_mail"
@@ -7782,6 +8103,7 @@ export type t_legal_entity_company = {
   address?: t_address
   address_kana?: t_legal_entity_japan_address | null
   address_kanji?: t_legal_entity_japan_address | null
+  administrative_address?: t_address
   directors_provided?: boolean
   directorship_declaration?: t_legal_entity_directorship_declaration | null
   executives_provided?: boolean
@@ -7797,6 +8119,7 @@ export type t_legal_entity_company = {
     | "qualifies_as_financial_institution"
     | UnknownEnumStringValue
   phone?: string | null
+  principal_place_of_business?: t_address
   registration_date?: t_legal_entity_registration_date
   representative_declaration?: t_legal_entity_representative_declaration | null
   structure?:
@@ -8027,6 +8350,11 @@ export type t_mandate_bacs_debit = {
   url: string
 }
 
+export type t_mandate_blik = {
+  expires_at?: number | null
+  type: "off_session"
+}
+
 export type t_mandate_cashapp = Record<string, unknown>
 
 export type t_mandate_kakao_pay = Record<string, unknown>
@@ -8091,6 +8419,7 @@ export type t_mandate_payment_method_details = {
   amazon_pay?: t_mandate_amazon_pay
   au_becs_debit?: t_mandate_au_becs_debit
   bacs_debit?: t_mandate_bacs_debit
+  blik?: t_mandate_blik
   card?: t_card_mandate_payment_method_details
   cashapp?: t_mandate_cashapp
   kakao_pay?: t_mandate_kakao_pay
@@ -8392,11 +8721,44 @@ export type t_payment_flows_private_payment_methods_alipay = Record<
   unknown
 >
 
-export type t_payment_flows_private_payment_methods_alipay_details = {
-  buyer_id?: string
-  fingerprint?: string | null
-  transaction_id?: string | null
-}
+export type t_payment_flows_private_payment_methods_alma_details_resource_installments =
+  {
+    count: number
+  }
+
+export type t_payment_flows_private_payment_methods_billie_payment_method_options_resource_company_details =
+  {
+    registered_address?: t_payment_flows_private_payment_methods_billie_payment_method_options_resource_company_details_resource_company_details_registered_address
+    registered_name?: string | null
+    registration_number?: string | null
+    registration_type?:
+      | "ch_ein"
+      | "de_hrb"
+      | "dk_cvr"
+      | "es_cif"
+      | "fi_tunnus"
+      | "fr_siren"
+      | "fr_siret"
+      | "it_rea"
+      | "nl_kvk"
+      | "no_org_number"
+      | "no_pno"
+      | "se_org_number"
+      | "se_pno"
+      | "uk_crn"
+      | UnknownEnumStringValue
+    vat?: string | null
+  }
+
+export type t_payment_flows_private_payment_methods_billie_payment_method_options_resource_company_details_resource_company_details_registered_address =
+  {
+    city?: string | null
+    country?: string | null
+    line1?: string | null
+    line2?: string | null
+    postal_code?: string | null
+    state?: string | null
+  }
 
 export type t_payment_flows_private_payment_methods_card_details_api_resource_enterprise_features_extended_authorization_extended_authorization =
   {
@@ -8464,6 +8826,17 @@ export type t_payment_flows_private_payment_methods_klarna_payment_intent_amount
     subscription_reference?: string | null
   }
 
+export type t_payment_flows_private_payment_methods_konbini_details_resource_store =
+  {
+    chain?:
+      | "familymart"
+      | "lawson"
+      | "ministop"
+      | "seicomart"
+      | UnknownEnumStringValue
+      | null
+  }
+
 export type t_payment_flows_private_payment_methods_naver_pay_payment_method_options =
   {
     capture_method?: "manual"
@@ -8473,6 +8846,7 @@ export type t_payment_flows_private_payment_methods_naver_pay_payment_method_opt
 export type t_payment_flows_private_payment_methods_payco_payment_method_options =
   {
     capture_method?: "manual"
+    setup_future_usage?: "none"
   }
 
 export type t_payment_flows_private_payment_methods_paypal_amount_details_line_item_payment_method_options =
@@ -8489,9 +8863,117 @@ export type t_payment_flows_private_payment_methods_paypal_amount_details_line_i
 export type t_payment_flows_private_payment_methods_samsung_pay_payment_method_options =
   {
     capture_method?: "manual"
+    setup_future_usage?: "none"
   }
 
+export type t_payment_flows_private_payment_methods_satispay_setup_attempt_details =
+  Record<string, unknown>
+
 export type t_payment_intent = {
+  allowed_payment_method_types?:
+    | (
+        | "acss_debit"
+        | "affirm"
+        | "afterpay_clearpay"
+        | "alipay"
+        | "alma"
+        | "amazon_pay"
+        | "au_becs_debit"
+        | "bacs_debit"
+        | "bancontact"
+        | "billie"
+        | "bizum"
+        | "blik"
+        | "boku_promptpay"
+        | "boleto"
+        | "capchase_pay"
+        | "card"
+        | "card_present"
+        | "cashapp"
+        | "check_scan"
+        | "click_to_pay"
+        | "crypto"
+        | "customer_balance"
+        | "demo_pay"
+        | "duitnow"
+        | "dummy_auth_push"
+        | "dummy_passthrough_card"
+        | "edenred"
+        | "eps"
+        | "fpx"
+        | "gcash"
+        | "getbalance"
+        | "gift_card"
+        | "giropay"
+        | "gopay"
+        | "grabpay"
+        | "id_bank_transfer"
+        | "ideal"
+        | "interac_present"
+        | "kakao_pay"
+        | "klarna"
+        | "knet"
+        | "konbini"
+        | "kr_card"
+        | "kr_market"
+        | "kriya"
+        | "link"
+        | "mb_way"
+        | "mobilepay"
+        | "momo"
+        | "mondu"
+        | "multibanco"
+        | "naver_pay"
+        | "netbanking"
+        | "ng_bank"
+        | "ng_bank_transfer"
+        | "ng_card"
+        | "ng_market"
+        | "ng_ussd"
+        | "ng_wallet"
+        | "nz_bank_account"
+        | "octopus"
+        | "oxxo"
+        | "p24"
+        | "paper_check"
+        | "pay_by_bank"
+        | "payco"
+        | "paynow"
+        | "paypal"
+        | "paypay"
+        | "payto"
+        | "pix"
+        | "promptpay"
+        | "qris"
+        | "rechnung"
+        | "revolut_pay"
+        | "samsung_pay"
+        | "satispay"
+        | "scalapay"
+        | "sepa_debit"
+        | "sequra"
+        | "shop_pay"
+        | "shopeepay"
+        | "sofort"
+        | "south_korea_market"
+        | "stripe_balance"
+        | "sunbit"
+        | "swish"
+        | "tamara"
+        | "test_pay"
+        | "touch_n_go"
+        | "truemoney"
+        | "twint"
+        | "upi"
+        | "us_bank_account"
+        | "us_cash_voucher"
+        | "vipps"
+        | "wechat_pay"
+        | "wero"
+        | "zip"
+        | UnknownEnumStringValue
+      )[]
+    | null
   amount?: number
   amount_capturable?: number
   amount_details?:
@@ -8564,6 +9046,7 @@ export type t_payment_intent = {
         | "payco"
         | "paynow"
         | "paypal"
+        | "paypay"
         | "payto"
         | "pix"
         | "promptpay"
@@ -8572,6 +9055,7 @@ export type t_payment_intent = {
         | "satispay"
         | "scalapay"
         | "sepa_debit"
+        | "sequra"
         | "sofort"
         | "sunbit"
         | "swish"
@@ -8598,6 +9082,7 @@ export type t_payment_intent = {
   payment_method_configuration_details?: t_payment_method_config_biz_payment_method_configuration_details | null
   payment_method_options?: t_payment_intent_payment_method_options | null
   payment_method_types?: string[]
+  payment_record?: string | t_payment_record | null
   presentment_details?: t_payment_flows_payment_intent_presentment_details
   processing?: t_payment_intent_processing | null
   receipt_email?: string | null
@@ -8805,6 +9290,7 @@ export type t_payment_intent_next_action_swish_handle_redirect_or_display_qr_cod
 
 export type t_payment_intent_next_action_swish_qr_code = {
   data: string
+  expires_at: number
   image_url_png: string
   image_url_svg: string
 }
@@ -8974,6 +9460,9 @@ export type t_payment_intent_payment_method_options = {
   paypal?:
     | t_payment_method_options_paypal
     | t_payment_intent_type_specific_payment_method_options_client
+  paypay?:
+    | t_payment_method_options_paypay
+    | t_payment_intent_type_specific_payment_method_options_client
   payto?:
     | t_payment_intent_payment_method_options_payto
     | t_payment_intent_type_specific_payment_method_options_client
@@ -8998,8 +9487,14 @@ export type t_payment_intent_payment_method_options = {
   sepa_debit?:
     | t_payment_intent_payment_method_options_sepa_debit
     | t_payment_intent_type_specific_payment_method_options_client
+  sequra?:
+    | t_payment_method_options_sequra
+    | t_payment_intent_type_specific_payment_method_options_client
   sofort?:
     | t_payment_method_options_sofort
+    | t_payment_intent_type_specific_payment_method_options_client
+  sunbit?:
+    | t_payment_method_options_sunbit
     | t_payment_intent_type_specific_payment_method_options_client
   swish?:
     | t_payment_intent_payment_method_options_swish
@@ -9056,7 +9551,8 @@ export type t_payment_intent_payment_method_options_bacs_debit = {
 }
 
 export type t_payment_intent_payment_method_options_blik = {
-  setup_future_usage?: "none"
+  mandate_options?: t_payment_intent_payment_method_options_mandate_options_blik
+  setup_future_usage?: "none" | "off_session" | UnknownEnumStringValue
 }
 
 export type t_payment_intent_payment_method_options_card = {
@@ -9131,6 +9627,11 @@ export type t_payment_intent_payment_method_options_mandate_options_bacs_debit =
   {
     reference_prefix?: string
   }
+
+export type t_payment_intent_payment_method_options_mandate_options_blik = {
+  expires_at?: number | null
+  type?: "off_session" | null
+}
 
 export type t_payment_intent_payment_method_options_mandate_options_payto = {
   amount?: number | null
@@ -9322,11 +9823,13 @@ export type t_payment_link = {
         | "pay_by_bank"
         | "paynow"
         | "paypal"
+        | "paypay"
         | "payto"
         | "pix"
         | "promptpay"
         | "satispay"
         | "sepa_debit"
+        | "sequra"
         | "sofort"
         | "sunbit"
         | "swish"
@@ -9850,6 +10353,7 @@ export type t_payment_method = {
   payco?: t_payment_method_payco
   paynow?: t_payment_method_paynow
   paypal?: t_payment_method_paypal
+  paypay?: t_payment_method_paypay
   payto?: t_payment_method_payto
   pix?: t_payment_method_pix
   promptpay?: t_payment_method_promptpay
@@ -9859,6 +10363,7 @@ export type t_payment_method = {
   satispay?: t_payment_method_satispay
   scalapay?: t_payment_method_scalapay
   sepa_debit?: t_payment_method_sepa_debit
+  sequra?: t_payment_method_sequra
   sofort?: t_payment_method_sofort
   sunbit?: t_payment_method_sunbit
   swish?: t_payment_method_swish
@@ -9905,6 +10410,7 @@ export type t_payment_method = {
     | "payco"
     | "paynow"
     | "paypal"
+    | "paypay"
     | "payto"
     | "pix"
     | "promptpay"
@@ -9913,6 +10419,7 @@ export type t_payment_method = {
     | "satispay"
     | "scalapay"
     | "sepa_debit"
+    | "sequra"
     | "sofort"
     | "sunbit"
     | "swish"
@@ -9960,9 +10467,13 @@ export type t_payment_method_bancontact = Record<string, unknown>
 
 export type t_payment_method_billie = Record<string, unknown>
 
-export type t_payment_method_bizum = Record<string, unknown>
+export type t_payment_method_bizum = {
+  buyer_id?: string | null
+}
 
-export type t_payment_method_blik = Record<string, unknown>
+export type t_payment_method_blik = {
+  buyer_id?: string | null
+}
 
 export type t_payment_method_boleto = {
   tax_id: string
@@ -10147,6 +10658,7 @@ export type t_payment_method_configuration = {
   payco?: t_payment_method_config_resource_payment_method_properties
   paynow?: t_payment_method_config_resource_payment_method_properties
   paypal?: t_payment_method_config_resource_payment_method_properties
+  paypay?: t_payment_method_config_resource_payment_method_properties
   payto?: t_payment_method_config_resource_payment_method_properties
   pix?: t_payment_method_config_resource_payment_method_properties
   promptpay?: t_payment_method_config_resource_payment_method_properties
@@ -10155,6 +10667,7 @@ export type t_payment_method_configuration = {
   satispay?: t_payment_method_config_resource_payment_method_properties
   scalapay?: t_payment_method_config_resource_payment_method_properties
   sepa_debit?: t_payment_method_config_resource_payment_method_properties
+  sequra?: t_payment_method_config_resource_payment_method_properties
   sofort?: t_payment_method_config_resource_payment_method_properties
   sunbit?: t_payment_method_config_resource_payment_method_properties
   swish?: t_payment_method_config_resource_payment_method_properties
@@ -10181,7 +10694,7 @@ export type t_payment_method_details = {
   acss_debit?: t_payment_method_details_acss_debit
   affirm?: t_payment_method_details_affirm
   afterpay_clearpay?: t_payment_method_details_afterpay_clearpay
-  alipay?: t_payment_flows_private_payment_methods_alipay_details
+  alipay?: t_payment_method_details_alipay
   alma?: t_payment_method_details_alma
   amazon_pay?: t_payment_method_details_amazon_pay
   au_becs_debit?: t_payment_method_details_au_becs_debit
@@ -10218,6 +10731,7 @@ export type t_payment_method_details = {
   payco?: t_payment_method_details_payco
   paynow?: t_payment_method_details_paynow
   paypal?: t_payment_method_details_paypal
+  paypay?: t_payment_method_details_paypay
   payto?: t_payment_method_details_payto
   pix?: t_payment_method_details_pix
   promptpay?: t_payment_method_details_promptpay
@@ -10226,6 +10740,7 @@ export type t_payment_method_details = {
   satispay?: t_payment_method_details_satispay
   scalapay?: t_payment_method_details_scalapay
   sepa_debit?: t_payment_method_details_sepa_debit
+  sequra?: t_payment_method_details_sequra
   sofort?: t_payment_method_details_sofort
   stripe_account?: t_payment_method_details_stripe_account
   sunbit?: t_payment_method_details_sunbit
@@ -10276,8 +10791,14 @@ export type t_payment_method_details_afterpay_clearpay = {
   reference?: string | null
 }
 
+export type t_payment_method_details_alipay = {
+  buyer_id?: string
+  fingerprint?: string | null
+  transaction_id?: string | null
+}
+
 export type t_payment_method_details_alma = {
-  installments?: t_alma_installments
+  installments?: t_payment_flows_private_payment_methods_alma_details_resource_installments
   transaction_id?: string | null
 }
 
@@ -10318,6 +10839,7 @@ export type t_payment_method_details_billie = {
 }
 
 export type t_payment_method_details_bizum = {
+  buyer_id?: string | null
   transaction_id?: string | null
 }
 
@@ -10336,6 +10858,7 @@ export type t_payment_method_details_card = {
   capture_before?: number
   checks?: t_payment_method_details_card_checks | null
   country?: string | null
+  electronic_commerce_indicator?: string | null
   exp_month: number
   exp_year: number
   extended_authorization?: t_payment_flows_private_payment_methods_card_details_api_resource_enterprise_features_extended_authorization_extended_authorization
@@ -10344,7 +10867,7 @@ export type t_payment_method_details_card = {
   incremental_authorization?: t_payment_flows_private_payment_methods_card_details_api_resource_enterprise_features_incremental_authorization_incremental_authorization
   installments?: t_payment_method_details_card_installments | null
   last4?: string | null
-  mandate?: string | null
+  mandate?: string | t_mandate | null
   multicapture?: t_payment_flows_private_payment_methods_card_details_api_resource_multicapture
   network?: string | null
   network_token?: t_payment_method_details_card_network_token | null
@@ -10352,6 +10875,7 @@ export type t_payment_method_details_card = {
   overcapture?: t_payment_flows_private_payment_methods_card_details_api_resource_enterprise_features_overcapture_overcapture
   regulated_status?: "regulated" | "unregulated" | UnknownEnumStringValue | null
   three_d_secure?: t_three_d_secure_details_charge | null
+  transaction_link_id?: string | null
   wallet?: t_payment_method_details_card_wallet | null
 }
 
@@ -10468,7 +10992,9 @@ export type t_payment_method_details_card_wallet_google_pay = Record<
   unknown
 >
 
-export type t_payment_method_details_card_wallet_link = Record<string, unknown>
+export type t_payment_method_details_card_wallet_link = {
+  funding_source_group?: string | null
+}
 
 export type t_payment_method_details_card_wallet_masterpass = {
   billing_address?: t_address | null
@@ -10502,6 +11028,7 @@ export type t_payment_method_details_crypto = {
     | "ethereum"
     | "polygon"
     | "solana"
+    | "sui"
     | "tempo"
     | UnknownEnumStringValue
   token_currency?:
@@ -10509,6 +11036,7 @@ export type t_payment_method_details_crypto = {
     | "usdc"
     | "usdg"
     | "usdp"
+    | "usdsui"
     | "usdt"
     | UnknownEnumStringValue
   transaction_hash?: string
@@ -10561,14 +11089,17 @@ export type t_payment_method_details_fpx = {
     | "bank_muamalat"
     | "bank_of_china"
     | "bank_rakyat"
+    | "bnp_paribas"
     | "bsn"
     | "cimb"
+    | "citibank"
     | "deutsche_bank"
     | "hong_leong_bank"
     | "hsbc"
     | "kfh"
     | "maybank2e"
     | "maybank2u"
+    | "mbsb_bank"
     | "ocbc"
     | "pb_enterprise"
     | "public_bank"
@@ -10700,17 +11231,7 @@ export type t_payment_method_details_klarna = {
 }
 
 export type t_payment_method_details_konbini = {
-  store?: t_payment_method_details_konbini_store | null
-}
-
-export type t_payment_method_details_konbini_store = {
-  chain?:
-    | "familymart"
-    | "lawson"
-    | "ministop"
-    | "seicomart"
-    | UnknownEnumStringValue
-    | null
+  store?: t_payment_flows_private_payment_methods_konbini_details_resource_store | null
 }
 
 export type t_payment_method_details_kr_card = {
@@ -10746,6 +11267,7 @@ export type t_payment_method_details_kr_card = {
 
 export type t_payment_method_details_link = {
   country?: string | null
+  funding_source_group?: string
 }
 
 export type t_payment_method_details_mb_way = Record<string, unknown>
@@ -10849,6 +11371,12 @@ export type t_payment_method_details_payment_record_afterpay_clearpay = {
   reference?: string | null
 }
 
+export type t_payment_method_details_payment_record_alipay = {
+  buyer_id?: string
+  fingerprint?: string | null
+  transaction_id?: string | null
+}
+
 export type t_payment_method_details_payment_record_alma = {
   installments?: t_payments_primitives_payment_records_resource_payment_method_alma_details_resource_installments
   transaction_id?: string | null
@@ -10857,6 +11385,22 @@ export type t_payment_method_details_payment_record_alma = {
 export type t_payment_method_details_payment_record_amazon_pay = {
   funding?: t_payments_primitives_payment_records_resource_payment_method_amazon_pay_details_resource_funding
   transaction_id?: string | null
+}
+
+export type t_payment_method_details_payment_record_au_becs_debit = {
+  bsb_number?: string | null
+  expected_debit_date?: string
+  fingerprint?: string | null
+  last4?: string | null
+  mandate?: string
+}
+
+export type t_payment_method_details_payment_record_bacs_debit = {
+  expected_debit_date?: string
+  fingerprint?: string | null
+  last4?: string | null
+  mandate?: string | null
+  sort_code?: string | null
 }
 
 export type t_payment_method_details_payment_record_bancontact = {
@@ -10875,6 +11419,7 @@ export type t_payment_method_details_payment_record_billie = {
 }
 
 export type t_payment_method_details_payment_record_bizum = {
+  buyer_id?: string | null
   transaction_id?: string | null
 }
 
@@ -11008,6 +11553,7 @@ export type t_payment_method_details_payment_record_konbini = {
 
 export type t_payment_method_details_payment_record_link = {
   country?: string | null
+  funding_source_group?: string
 }
 
 export type t_payment_method_details_payment_record_mb_way = Record<
@@ -11019,6 +11565,11 @@ export type t_payment_method_details_payment_record_mobilepay = {
   card?: t_payments_primitives_payment_records_resource_payment_method_mobilepay_details_resource_card | null
 }
 
+export type t_payment_method_details_payment_record_momo = {
+  fingerprint?: string | null
+  mandate?: string
+}
+
 export type t_payment_method_details_payment_record_multibanco = {
   entity?: string | null
   reference?: string | null
@@ -11027,6 +11578,16 @@ export type t_payment_method_details_payment_record_multibanco = {
 export type t_payment_method_details_payment_record_naver_pay = {
   buyer_id?: string | null
   transaction_id?: string | null
+}
+
+export type t_payment_method_details_payment_record_nz_bank_account = {
+  account_holder_name?: string | null
+  bank_code: string
+  bank_name: string
+  branch_code: string
+  expected_debit_date?: string
+  last4: string
+  suffix?: string | null
 }
 
 export type t_payment_method_details_payment_record_oxxo = {
@@ -11083,6 +11644,11 @@ export type t_payment_method_details_payment_record_paynow = {
   reference?: string | null
 }
 
+export type t_payment_method_details_payment_record_paypay = Record<
+  string,
+  unknown
+>
+
 export type t_payment_method_details_payment_record_payto = {
   bsb_number?: string | null
   last4?: string | null
@@ -11127,6 +11693,10 @@ export type t_payment_method_details_payment_record_sepa_debit = {
   mandate?: string | null
 }
 
+export type t_payment_method_details_payment_record_sequra = {
+  transaction_id?: string | null
+}
+
 export type t_payment_method_details_payment_record_sofort = {
   bank_code?: string | null
   bank_name?: string | null
@@ -11146,6 +11716,10 @@ export type t_payment_method_details_payment_record_sofort = {
     | UnknownEnumStringValue
     | null
   verified_name?: string | null
+}
+
+export type t_payment_method_details_payment_record_sunbit = {
+  transaction_id?: string | null
 }
 
 export type t_payment_method_details_payment_record_swish = {
@@ -11201,6 +11775,8 @@ export type t_payment_method_details_paypal = {
   transaction_id?: string | null
 }
 
+export type t_payment_method_details_paypay = Record<string, unknown>
+
 export type t_payment_method_details_payto = {
   bsb_number?: string | null
   last4?: string | null
@@ -11210,6 +11786,7 @@ export type t_payment_method_details_payto = {
 
 export type t_payment_method_details_pix = {
   bank_transaction_id?: string | null
+  fingerprint?: string | null
   mandate?: string
 }
 
@@ -11243,6 +11820,10 @@ export type t_payment_method_details_sepa_debit = {
   fingerprint?: string | null
   last4?: string | null
   mandate?: string | null
+}
+
+export type t_payment_method_details_sequra = {
+  transaction_id?: string | null
 }
 
 export type t_payment_method_details_sofort = {
@@ -11377,14 +11958,17 @@ export type t_payment_method_fpx = {
     | "bank_muamalat"
     | "bank_of_china"
     | "bank_rakyat"
+    | "bnp_paribas"
     | "bsn"
     | "cimb"
+    | "citibank"
     | "deutsche_bank"
     | "hong_leong_bank"
     | "hsbc"
     | "kfh"
     | "maybank2e"
     | "maybank2u"
+    | "mbsb_bank"
     | "ocbc"
     | "pb_enterprise"
     | "public_bank"
@@ -11564,6 +12148,8 @@ export type t_payment_method_options_bancontact = {
 
 export type t_payment_method_options_billie = {
   capture_method?: "manual"
+  company_details?: t_payment_flows_private_payment_methods_billie_payment_method_options_resource_company_details
+  reference?: string | null
 }
 
 export type t_payment_method_options_bizum = Record<string, unknown>
@@ -11756,6 +12342,8 @@ export type t_payment_method_options_paypal = {
   setup_future_usage?: "none" | "off_session" | UnknownEnumStringValue
 }
 
+export type t_payment_method_options_paypay = Record<string, unknown>
+
 export type t_payment_method_options_pix = {
   amount_includes_iof?: "always" | "never" | UnknownEnumStringValue
   expires_after_seconds?: number | null
@@ -11775,10 +12363,20 @@ export type t_payment_method_options_revolut_pay = {
 
 export type t_payment_method_options_satispay = {
   capture_method?: "manual"
+  setup_future_usage?:
+    | "none"
+    | "off_session"
+    | "on_session"
+    | UnknownEnumStringValue
 }
 
 export type t_payment_method_options_scalapay = {
   capture_method?: "manual"
+}
+
+export type t_payment_method_options_sequra = {
+  capture_method?: "manual"
+  setup_future_usage?: "none"
 }
 
 export type t_payment_method_options_sofort = {
@@ -11793,6 +12391,11 @@ export type t_payment_method_options_sofort = {
     | UnknownEnumStringValue
     | null
   setup_future_usage?: "none" | "off_session" | UnknownEnumStringValue
+}
+
+export type t_payment_method_options_sunbit = {
+  capture_method?: "manual"
+  setup_future_usage?: "none"
 }
 
 export type t_payment_method_options_twint = {
@@ -11863,13 +12466,17 @@ export type t_payment_method_paypal = {
   payer_id?: string | null
 }
 
+export type t_payment_method_paypay = Record<string, unknown>
+
 export type t_payment_method_payto = {
   bsb_number?: string | null
   last4?: string | null
   pay_id?: string | null
 }
 
-export type t_payment_method_pix = Record<string, unknown>
+export type t_payment_method_pix = {
+  fingerprint?: string | null
+}
 
 export type t_payment_method_promptpay = Record<string, unknown>
 
@@ -11889,6 +12496,8 @@ export type t_payment_method_sepa_debit = {
   generated_from?: t_sepa_debit_generated_from | null
   last4?: string | null
 }
+
+export type t_payment_method_sequra = Record<string, unknown>
 
 export type t_payment_method_sofort = {
   country?: string | null
@@ -12480,6 +13089,7 @@ export type t_payment_pages_checkout_session_tax_id = {
     | "hk_br"
     | "hr_oib"
     | "hu_tin"
+    | "ic_nif"
     | "id_npwp"
     | "il_vat"
     | "in_gst"
@@ -12573,6 +13183,12 @@ export type t_payment_pages_private_card_payment_method_options_resource_restric
       | "discover_global_network"
       | "mastercard"
       | "visa"
+      | UnknownEnumStringValue
+    )[]
+    funding_types_blocked?: (
+      | "credit"
+      | "debit"
+      | "prepaid"
       | UnknownEnumStringValue
     )[]
   }
@@ -12677,7 +13293,6 @@ export type t_payments_primitives_payment_records_resource_payment_method_card_d
     capture_before?: number
     checks?: t_payments_primitives_payment_records_resource_payment_method_card_details_resource_checks | null
     country?: string | null
-    description?: string | null
     exp_month?: number | null
     exp_year?: number | null
     fingerprint?: string | null
@@ -12688,9 +13303,7 @@ export type t_payments_primitives_payment_records_resource_payment_method_card_d
       | "unknown"
       | UnknownEnumStringValue
       | null
-    iin?: string | null
     installments?: t_payments_primitives_payment_records_resource_payment_method_card_details_resource_installments | null
-    issuer?: string | null
     last4?: string | null
     network?:
       | "amex"
@@ -12711,11 +13324,6 @@ export type t_payments_primitives_payment_records_resource_payment_method_card_d
     network_decline_code?: string | null
     network_token?: t_payments_primitives_payment_records_resource_payment_method_card_details_resource_network_token | null
     network_transaction_id?: string | null
-    stored_credential_usage?:
-      | "recurring"
-      | "unscheduled"
-      | UnknownEnumStringValue
-      | null
     three_d_secure?: t_payments_primitives_payment_records_resource_payment_method_card_details_resource_three_d_secure | null
     wallet?: t_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet | null
   }
@@ -12769,7 +13377,6 @@ export type t_payments_primitives_payment_records_resource_payment_method_card_d
       | "frictionless"
       | UnknownEnumStringValue
       | null
-    cryptogram?: string | null
     electronic_commerce_indicator?:
       | "01"
       | "02"
@@ -12785,6 +13392,7 @@ export type t_payments_primitives_payment_records_resource_payment_method_card_d
     result?:
       | "attempt_acknowledged"
       | "authenticated"
+      | "data_share_only"
       | "exempted"
       | "failed"
       | "not_supported"
@@ -12801,7 +13409,14 @@ export type t_payments_primitives_payment_records_resource_payment_method_card_d
       | "rejected"
       | UnknownEnumStringValue
       | null
-    version?: "1.0.2" | "2.1.0" | "2.2.0" | UnknownEnumStringValue | null
+    version?:
+      | "1.0.2"
+      | "2.1.0"
+      | "2.2.0"
+      | "2.3.0"
+      | "2.3.1"
+      | UnknownEnumStringValue
+      | null
   }
 
 export type t_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet =
@@ -12809,6 +13424,7 @@ export type t_payments_primitives_payment_records_resource_payment_method_card_d
     apple_pay?: t_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet_resource_apple_pay
     dynamic_last4?: string
     google_pay?: t_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet_resource_google_pay
+    link?: t_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet_resource_link
     type: string
   }
 
@@ -12818,6 +13434,9 @@ export type t_payments_primitives_payment_records_resource_payment_method_card_d
   }
 
 export type t_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet_resource_google_pay =
+  Record<string, unknown>
+
+export type t_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet_resource_link =
   Record<string, unknown>
 
 export type t_payments_primitives_payment_records_resource_payment_method_custom_details =
@@ -12833,11 +13452,11 @@ export type t_payments_primitives_payment_records_resource_payment_method_detail
     acss_debit?: t_payment_method_details_payment_record_acss_debit
     affirm?: t_payment_method_details_payment_record_affirm
     afterpay_clearpay?: t_payment_method_details_payment_record_afterpay_clearpay
-    alipay?: t_payment_flows_private_payment_methods_alipay_details
+    alipay?: t_payment_method_details_payment_record_alipay
     alma?: t_payment_method_details_payment_record_alma
     amazon_pay?: t_payment_method_details_payment_record_amazon_pay
-    au_becs_debit?: t_payment_method_details_au_becs_debit
-    bacs_debit?: t_payment_method_details_bacs_debit
+    au_becs_debit?: t_payment_method_details_payment_record_au_becs_debit
+    bacs_debit?: t_payment_method_details_payment_record_bacs_debit
     bancontact?: t_payment_method_details_payment_record_bancontact
     billie?: t_payment_method_details_payment_record_billie
     billing_details?: t_payments_primitives_payment_records_resource_billing_details | null
@@ -12863,9 +13482,10 @@ export type t_payments_primitives_payment_records_resource_payment_method_detail
     link?: t_payment_method_details_payment_record_link
     mb_way?: t_payment_method_details_payment_record_mb_way
     mobilepay?: t_payment_method_details_payment_record_mobilepay
+    momo?: t_payment_method_details_payment_record_momo
     multibanco?: t_payment_method_details_payment_record_multibanco
     naver_pay?: t_payment_method_details_payment_record_naver_pay
-    nz_bank_account?: t_payment_method_details_nz_bank_account
+    nz_bank_account?: t_payment_method_details_payment_record_nz_bank_account
     oxxo?: t_payment_method_details_payment_record_oxxo
     p24?: t_payment_method_details_payment_record_p24
     pay_by_bank?: t_payment_method_details_payment_record_pay_by_bank
@@ -12873,6 +13493,7 @@ export type t_payments_primitives_payment_records_resource_payment_method_detail
     payment_method?: string | null
     paynow?: t_payment_method_details_payment_record_paynow
     paypal?: t_payment_method_details_paypal
+    paypay?: t_payment_method_details_payment_record_paypay
     payto?: t_payment_method_details_payment_record_payto
     pix?: t_payment_method_details_payment_record_pix
     promptpay?: t_payment_method_details_payment_record_promptpay
@@ -12881,9 +13502,10 @@ export type t_payments_primitives_payment_records_resource_payment_method_detail
     satispay?: t_payment_method_details_payment_record_satispay
     scalapay?: t_payment_method_details_payment_record_scalapay
     sepa_debit?: t_payment_method_details_payment_record_sepa_debit
+    sequra?: t_payment_method_details_payment_record_sequra
     sofort?: t_payment_method_details_payment_record_sofort
     stripe_account?: t_payment_method_details_stripe_account
-    sunbit?: t_payment_method_details_sunbit
+    sunbit?: t_payment_method_details_payment_record_sunbit
     swish?: t_payment_method_details_payment_record_swish
     twint?: t_payment_method_details_payment_record_twint
     type: string
@@ -13219,10 +13841,12 @@ export type t_portal_flows_coupon_offer = {
 
 export type t_portal_flows_flow = {
   after_completion: t_portal_flows_flow_after_completion
+  customer_update?: t_portal_flows_flow_customer_update | null
   subscription_cancel?: t_portal_flows_flow_subscription_cancel | null
   subscription_update?: t_portal_flows_flow_subscription_update | null
   subscription_update_confirm?: t_portal_flows_flow_subscription_update_confirm | null
   type:
+    | "customer_update"
     | "payment_method_update"
     | "subscription_cancel"
     | "subscription_update"
@@ -13239,6 +13863,8 @@ export type t_portal_flows_flow_after_completion = {
     | "redirect"
     | UnknownEnumStringValue
 }
+
+export type t_portal_flows_flow_customer_update = Record<string, unknown>
 
 export type t_portal_flows_flow_subscription_cancel = {
   retention?: t_portal_flows_retention | null
@@ -13309,6 +13935,7 @@ export type t_portal_subscription_cancel = {
 
 export type t_portal_subscription_cancellation_reason = {
   enabled: boolean
+  feedback_options?: (string | t_billing_feedback_option)[] | null
   options: (
     | "customer_service"
     | "low_quality"
@@ -13406,10 +14033,43 @@ export type t_product = {
   shippable?: boolean | null
   statement_descriptor?: string | null
   tax_code?: string | t_tax_code | null
+  tax_details?: t_tax_product_tax_details_resource_tax_details | null
   unit_label?: string | null
   updated: number
   url?: string | null
 }
+
+export type t_product_catalog_trial_offer = {
+  active: boolean
+  duration: t_product_catalog_impl_endpoints_trial_offer_resource_trial_offer_duration
+  end_behavior: t_product_catalog_impl_endpoints_trial_offer_resource_trial_offer_end_behavior
+  id: string
+  livemode: boolean
+  nickname?: string | null
+  object: "product_catalog.trial_offer"
+  price: string | t_price | t_deleted_price
+}
+
+export type t_product_catalog_impl_endpoints_trial_offer_resource_relative_duration =
+  {
+    iterations: number
+  }
+
+export type t_product_catalog_impl_endpoints_trial_offer_resource_transition = {
+  price: string | t_price | t_deleted_price
+}
+
+export type t_product_catalog_impl_endpoints_trial_offer_resource_trial_offer_duration =
+  {
+    relative?: t_product_catalog_impl_endpoints_trial_offer_resource_relative_duration
+    type: "relative"
+  }
+
+export type t_product_catalog_impl_endpoints_trial_offer_resource_trial_offer_end_behavior =
+  {
+    transition?: t_product_catalog_impl_endpoints_trial_offer_resource_transition
+    type: "transition"
+  }
 
 export type t_product_feature = {
   entitlement_feature: t_entitlements_feature
@@ -13690,6 +14350,8 @@ export type t_refund = {
   charge?: string | t_charge | null
   created: number
   currency: string
+  customer?: string | t_customer | t_deleted_customer | null
+  customer_account?: string | null
   description?: string
   destination_details?: t_refund_destination_details
   failure_balance_transaction?: string | t_balance_transaction
@@ -13700,6 +14362,7 @@ export type t_refund = {
   next_action?: t_refund_next_action
   object: "refund"
   payment_intent?: string | t_payment_intent | null
+  payment_method?: string | t_payment_method | null
   pending_reason?:
     | "charge_pending"
     | "insufficient_funds"
@@ -13972,6 +14635,7 @@ export type t_setup_attempt_payment_method_details = {
   au_becs_debit?: t_setup_attempt_payment_method_details_au_becs_debit
   bacs_debit?: t_setup_attempt_payment_method_details_bacs_debit
   bancontact?: t_setup_attempt_payment_method_details_bancontact
+  blik?: t_setup_attempt_payment_method_details_blik
   boleto?: t_setup_attempt_payment_method_details_boleto
   card?: t_setup_attempt_payment_method_details_card
   card_present?: t_setup_attempt_payment_method_details_card_present
@@ -13987,6 +14651,7 @@ export type t_setup_attempt_payment_method_details = {
   payto?: t_setup_attempt_payment_method_details_payto
   pix?: t_setup_attempt_payment_method_details_pix
   revolut_pay?: t_setup_attempt_payment_method_details_revolut_pay
+  satispay?: t_payment_flows_private_payment_methods_satispay_setup_attempt_details
   sepa_debit?: t_setup_attempt_payment_method_details_sepa_debit
   sofort?: t_setup_attempt_payment_method_details_sofort
   twint?: t_setup_attempt_payment_method_details_twint
@@ -14024,6 +14689,10 @@ export type t_setup_attempt_payment_method_details_bancontact = {
   iban_last4?: string | null
   preferred_language?: "de" | "en" | "fr" | "nl" | UnknownEnumStringValue | null
   verified_name?: string | null
+}
+
+export type t_setup_attempt_payment_method_details_blik = {
+  buyer_id?: string | null
 }
 
 export type t_setup_attempt_payment_method_details_boleto = Record<
@@ -14160,7 +14829,9 @@ export type t_setup_attempt_payment_method_details_payto = Record<
   unknown
 >
 
-export type t_setup_attempt_payment_method_details_pix = Record<string, unknown>
+export type t_setup_attempt_payment_method_details_pix = {
+  fingerprint?: string | null
+}
 
 export type t_setup_attempt_payment_method_details_revolut_pay = Record<
   string,
@@ -14196,6 +14867,110 @@ export type t_setup_attempt_payment_method_details_us_bank_account = Record<
 >
 
 export type t_setup_intent = {
+  allowed_payment_method_types?:
+    | (
+        | "acss_debit"
+        | "affirm"
+        | "afterpay_clearpay"
+        | "alipay"
+        | "alma"
+        | "amazon_pay"
+        | "au_becs_debit"
+        | "bacs_debit"
+        | "bancontact"
+        | "billie"
+        | "bizum"
+        | "blik"
+        | "boku_promptpay"
+        | "boleto"
+        | "capchase_pay"
+        | "card"
+        | "card_present"
+        | "cashapp"
+        | "check_scan"
+        | "click_to_pay"
+        | "crypto"
+        | "customer_balance"
+        | "demo_pay"
+        | "duitnow"
+        | "dummy_auth_push"
+        | "dummy_passthrough_card"
+        | "edenred"
+        | "eps"
+        | "fpx"
+        | "gcash"
+        | "getbalance"
+        | "gift_card"
+        | "giropay"
+        | "gopay"
+        | "grabpay"
+        | "id_bank_transfer"
+        | "ideal"
+        | "interac_present"
+        | "kakao_pay"
+        | "klarna"
+        | "knet"
+        | "konbini"
+        | "kr_card"
+        | "kr_market"
+        | "kriya"
+        | "link"
+        | "mb_way"
+        | "mobilepay"
+        | "momo"
+        | "mondu"
+        | "multibanco"
+        | "naver_pay"
+        | "netbanking"
+        | "ng_bank"
+        | "ng_bank_transfer"
+        | "ng_card"
+        | "ng_market"
+        | "ng_ussd"
+        | "ng_wallet"
+        | "nz_bank_account"
+        | "octopus"
+        | "oxxo"
+        | "p24"
+        | "paper_check"
+        | "pay_by_bank"
+        | "payco"
+        | "paynow"
+        | "paypal"
+        | "paypay"
+        | "payto"
+        | "pix"
+        | "promptpay"
+        | "qris"
+        | "rechnung"
+        | "revolut_pay"
+        | "samsung_pay"
+        | "satispay"
+        | "scalapay"
+        | "sepa_debit"
+        | "sequra"
+        | "shop_pay"
+        | "shopeepay"
+        | "sofort"
+        | "south_korea_market"
+        | "stripe_balance"
+        | "sunbit"
+        | "swish"
+        | "tamara"
+        | "test_pay"
+        | "touch_n_go"
+        | "truemoney"
+        | "twint"
+        | "upi"
+        | "us_bank_account"
+        | "us_cash_voucher"
+        | "vipps"
+        | "wechat_pay"
+        | "wero"
+        | "zip"
+        | UnknownEnumStringValue
+      )[]
+    | null
   application?: string | t_application | null
   attach_to_self?: boolean
   automatic_payment_methods?: t_payment_flows_automatic_payment_methods_setup_intent | null
@@ -14249,6 +15024,7 @@ export type t_setup_intent = {
         | "payco"
         | "paynow"
         | "paypal"
+        | "paypay"
         | "payto"
         | "pix"
         | "promptpay"
@@ -14257,6 +15033,7 @@ export type t_setup_intent = {
         | "satispay"
         | "scalapay"
         | "sepa_debit"
+        | "sequra"
         | "sofort"
         | "sunbit"
         | "swish"
@@ -14342,6 +15119,9 @@ export type t_setup_intent_payment_method_options = {
   bizum?:
     | t_setup_intent_payment_method_options_bizum
     | t_setup_intent_type_specific_payment_method_options_client
+  blik?:
+    | t_setup_intent_payment_method_options_blik
+    | t_setup_intent_type_specific_payment_method_options_client
   card?:
     | t_setup_intent_payment_method_options_card
     | t_setup_intent_type_specific_payment_method_options_client
@@ -14397,6 +15177,10 @@ export type t_setup_intent_payment_method_options_bizum = Record<
   string,
   unknown
 >
+
+export type t_setup_intent_payment_method_options_blik = {
+  mandate_options?: t_setup_intent_payment_method_options_mandate_options_blik
+}
 
 export type t_setup_intent_payment_method_options_card = {
   mandate_options?: t_setup_intent_payment_method_options_card_mandate_options | null
@@ -14470,6 +15254,11 @@ export type t_setup_intent_payment_method_options_mandate_options_acss_debit = {
 
 export type t_setup_intent_payment_method_options_mandate_options_bacs_debit = {
   reference_prefix?: string
+}
+
+export type t_setup_intent_payment_method_options_mandate_options_blik = {
+  expires_at?: number | null
+  type?: "off_session" | null
 }
 
 export type t_setup_intent_payment_method_options_mandate_options_payto = {
@@ -15118,6 +15907,7 @@ export type t_subscription = {
     | "trialing"
     | "unpaid"
     | UnknownEnumStringValue
+  status_details?: t_subscriptions_resource_status_details_public
   test_clock?: string | t_test_helpers_test_clock | null
   transfer_data?: t_subscription_transfer_data | null
   trial_end?: number | null
@@ -15142,6 +15932,7 @@ export type t_subscription_item = {
   created: number
   current_period_end: number
   current_period_start: number
+  current_trial?: t_subscriptions_trials_resource_current_trial | null
   discounts: (string | t_discount)[]
   id: string
   metadata: Record<string, string>
@@ -15154,6 +15945,47 @@ export type t_subscription_item = {
 
 export type t_subscription_item_billing_thresholds = {
   usage_gte?: number | null
+}
+
+export type t_subscription_payment_method_options_billie = {
+  company_details?: t_subscription_payment_method_options_billie_company_details
+}
+
+export type t_subscription_payment_method_options_billie_company_details = {
+  registered_address?: t_subscription_payment_method_options_billie_company_details_registered_address
+  registered_name?: string | null
+  registration_number?: string | null
+  registration_type?:
+    | "ch_ein"
+    | "de_hrb"
+    | "dk_cvr"
+    | "es_cif"
+    | "fi_tunnus"
+    | "fr_siren"
+    | "fr_siret"
+    | "it_rea"
+    | "nl_kvk"
+    | "no_org_number"
+    | "no_pno"
+    | "se_org_number"
+    | "se_pno"
+    | "uk_crn"
+    | UnknownEnumStringValue
+  vat?: string | null
+}
+
+export type t_subscription_payment_method_options_billie_company_details_registered_address =
+  {
+    city?: string | null
+    country?: string | null
+    line1?: string | null
+    line2?: string | null
+    postal_code?: string | null
+    state?: string | null
+  }
+
+export type t_subscription_payment_method_options_blik = {
+  mandate_options?: t_subscription_payment_method_options_mandate_options_blik
 }
 
 export type t_subscription_payment_method_options_card = {
@@ -15180,6 +16012,10 @@ export type t_subscription_payment_method_options_card = {
     | "challenge"
     | UnknownEnumStringValue
     | null
+}
+
+export type t_subscription_payment_method_options_mandate_options_blik = {
+  expires_at?: number | null
 }
 
 export type t_subscription_payment_method_options_mandate_options_pix = {
@@ -15221,6 +16057,7 @@ export type t_subscription_schedule = {
   livemode: boolean
   metadata?: Record<string, string> | null
   object: "subscription_schedule"
+  pause_schedules?: t_subscription_schedules_resource_pause_schedule[]
   phases: t_subscription_schedule_phase_configuration[]
   released_at?: number | null
   released_subscription?: string | null
@@ -15296,6 +16133,7 @@ export type t_subscription_schedule_phase_configuration = {
     | UnknownEnumStringValue
   start_date: number
   transfer_data?: t_subscription_transfer_data | null
+  trial?: boolean
   trial_end?: number | null
 }
 
@@ -15339,6 +16177,86 @@ export type t_subscription_schedules_resource_invoice_item_period_resource_perio
       | "max_item_period_start"
       | "phase_start"
       | "timestamp"
+      | UnknownEnumStringValue
+  }
+
+export type t_subscription_schedules_resource_pause_schedule = {
+  key: string
+  pause: t_subscription_schedules_resource_pause_schedule_pause
+  resume?: t_subscription_schedules_resource_pause_schedule_resume | null
+}
+
+export type t_subscription_schedules_resource_pause_schedule_bill_for = {
+  outstanding_usage_through: t_subscription_schedules_resource_pause_schedule_outstanding_usage_through
+  unused_time_from: t_subscription_schedules_resource_pause_schedule_unused_time_from
+}
+
+export type t_subscription_schedules_resource_pause_schedule_outstanding_usage_through =
+  {
+    type: "none" | "pause_at" | UnknownEnumStringValue
+  }
+
+export type t_subscription_schedules_resource_pause_schedule_pause = {
+  pause_at: number
+  settings?: t_subscription_schedules_resource_pause_schedule_pause_settings | null
+  status: t_subscription_schedules_resource_pause_schedule_pause_status
+}
+
+export type t_subscription_schedules_resource_pause_schedule_pause_settings = {
+  bill_for: t_subscription_schedules_resource_pause_schedule_bill_for
+  invoicing_behavior:
+    | "invoice"
+    | "pending_invoice_item"
+    | UnknownEnumStringValue
+  type: "subscription"
+}
+
+export type t_subscription_schedules_resource_pause_schedule_pause_status = {
+  error?: t_subscription_schedules_resource_pause_schedule_status_error
+  type: "error" | "scheduled" | "succeeded" | UnknownEnumStringValue
+}
+
+export type t_subscription_schedules_resource_pause_schedule_resume = {
+  resume_at: number
+  settings: t_subscription_schedules_resource_pause_schedule_resume_settings
+  status: t_subscription_schedules_resource_pause_schedule_resume_status
+}
+
+export type t_subscription_schedules_resource_pause_schedule_resume_settings = {
+  billing_cycle_anchor: "resume_at" | "unchanged" | UnknownEnumStringValue
+  payment_behavior:
+    | "resume_on_payment_attempt"
+    | "resume_on_payment_success"
+    | UnknownEnumStringValue
+  proration_behavior:
+    | "always_invoice"
+    | "create_prorations"
+    | "none"
+    | UnknownEnumStringValue
+}
+
+export type t_subscription_schedules_resource_pause_schedule_resume_status = {
+  error?: t_subscription_schedules_resource_pause_schedule_status_error
+  type:
+    | "error"
+    | "pending"
+    | "requires_action"
+    | "scheduled"
+    | "succeeded"
+    | UnknownEnumStringValue
+}
+
+export type t_subscription_schedules_resource_pause_schedule_status_error = {
+  code?: string
+  message: string
+}
+
+export type t_subscription_schedules_resource_pause_schedule_unused_time_from =
+  {
+    type:
+      | "item_current_period_start"
+      | "none"
+      | "pause_at"
       | UnknownEnumStringValue
   }
 
@@ -15397,9 +16315,27 @@ export type t_subscriptions_resource_pause_collection = {
   resumes_at?: number | null
 }
 
+export type t_subscriptions_resource_paused_status_details_public = {
+  subscription: t_subscriptions_resource_paused_status_details_subscription
+  transitioned_at: number
+  type: "subscription"
+}
+
+export type t_subscriptions_resource_paused_status_details_subscription = {
+  type:
+    | "final_payment_failure"
+    | "first_payment_failure"
+    | "pause_requested"
+    | "system"
+    | "trial_end_without_payment_method"
+    | UnknownEnumStringValue
+}
+
 export type t_subscriptions_resource_payment_method_options = {
   acss_debit?: t_invoice_payment_method_options_acss_debit | null
   bancontact?: t_invoice_payment_method_options_bancontact | null
+  billie?: t_subscription_payment_method_options_billie | null
+  blik?: t_subscription_payment_method_options_blik | null
   card?: t_subscription_payment_method_options_card | null
   customer_balance?: t_invoice_payment_method_options_customer_balance | null
   konbini?: t_invoice_payment_method_options_konbini | null
@@ -15418,10 +16354,13 @@ export type t_subscriptions_resource_payment_settings = {
         | "ach_debit"
         | "acss_debit"
         | "affirm"
+        | "alipay"
         | "amazon_pay"
         | "au_becs_debit"
         | "bacs_debit"
         | "bancontact"
+        | "billie"
+        | "blik"
         | "boleto"
         | "card"
         | "cashapp"
@@ -15439,6 +16378,7 @@ export type t_subscriptions_resource_payment_settings = {
         | "konbini"
         | "kr_card"
         | "link"
+        | "mb_way"
         | "multibanco"
         | "naver_pay"
         | "nz_bank_account"
@@ -15451,6 +16391,7 @@ export type t_subscriptions_resource_payment_settings = {
         | "pix"
         | "promptpay"
         | "revolut_pay"
+        | "satispay"
         | "sepa_credit_transfer"
         | "sepa_debit"
         | "sofort"
@@ -15471,6 +16412,7 @@ export type t_subscriptions_resource_payment_settings = {
 
 export type t_subscriptions_resource_pending_update = {
   billing_cycle_anchor?: number | null
+  cancel_at_period_end?: boolean | null
   discount?: t_discount | null
   discounts?: (string | t_discount)[] | null
   expires_at: number
@@ -15480,8 +16422,15 @@ export type t_subscriptions_resource_pending_update = {
   trial_from_plan?: boolean | null
 }
 
+export type t_subscriptions_resource_status_details_public = {
+  paused: t_subscriptions_resource_paused_status_details_public
+}
+
 export type t_subscriptions_resource_subscription_invoice_settings = {
   account_tax_ids?: (string | t_tax_id | t_deleted_tax_id)[] | null
+  custom_fields?: t_invoice_setting_custom_field[] | null
+  description?: string | null
+  footer?: string | null
   issuer: t_connect_account_reference
 }
 
@@ -15490,6 +16439,7 @@ export type t_subscriptions_resource_subscription_presentment_details = {
 }
 
 export type t_subscriptions_resource_trial_settings_end_behavior = {
+  billing_cycle_anchor?: "now" | "unchanged" | UnknownEnumStringValue | null
   missing_payment_method:
     | "cancel"
     | "create_invoice"
@@ -15499,6 +16449,12 @@ export type t_subscriptions_resource_trial_settings_end_behavior = {
 
 export type t_subscriptions_resource_trial_settings_trial_settings = {
   end_behavior: t_subscriptions_resource_trial_settings_end_behavior
+}
+
+export type t_subscriptions_trials_resource_current_trial = {
+  end_date: number
+  start_date: number
+  trial_offer: string
 }
 
 export type t_subscriptions_trials_resource_end_behavior = {
@@ -15553,12 +16509,22 @@ export type t_tax_calculation_line_item = {
   livemode: boolean
   metadata?: Record<string, string> | null
   object: "tax.calculation_line_item"
+  performance_location?: string | null
   product?: string | null
   quantity: number
   reference: string
   tax_behavior: "exclusive" | "inclusive" | UnknownEnumStringValue
   tax_breakdown?: t_tax_product_resource_line_item_tax_breakdown[] | null
   tax_code: string
+}
+
+export type t_tax_location = {
+  address: t_address
+  description?: string | null
+  id: string
+  livemode: boolean
+  object: "tax.location"
+  type: "performance"
 }
 
 export type t_tax_registration = {
@@ -15627,6 +16593,11 @@ export type t_tax_code = {
   id: string
   name: string
   object: "tax_code"
+  requirements?: t_tax_code_requirements | null
+}
+
+export type t_tax_code_requirements = {
+  performance_location: "optional" | "required" | UnknownEnumStringValue
 }
 
 export type t_tax_deducted_at_source = {
@@ -15708,6 +16679,7 @@ export type t_tax_id = {
     | "hk_br"
     | "hr_oib"
     | "hu_tin"
+    | "ic_nif"
     | "id_npwp"
     | "il_vat"
     | "in_gst"
@@ -15822,7 +16794,7 @@ export type t_tax_product_registrations_resource_country_options = {
   ec?: t_tax_product_registrations_resource_country_options_simplified
   ee?: t_tax_product_registrations_resource_country_options_europe
   eg?: t_tax_product_registrations_resource_country_options_simplified
-  es?: t_tax_product_registrations_resource_country_options_europe
+  es?: t_tax_product_registrations_resource_country_options_spain
   et?: t_tax_product_registrations_resource_country_options_default
   fi?: t_tax_product_registrations_resource_country_options_europe
   fr?: t_tax_product_registrations_resource_country_options_europe
@@ -15942,23 +16914,78 @@ export type t_tax_product_registrations_resource_country_options_simplified = {
   type: "simplified"
 }
 
+export type t_tax_product_registrations_resource_country_options_spain = {
+  standard?: t_tax_product_registrations_resource_country_options_eu_standard
+  type:
+    | "ioss"
+    | "oss_non_union"
+    | "oss_union"
+    | "standard"
+    | UnknownEnumStringValue
+}
+
 export type t_tax_product_registrations_resource_country_options_thailand = {
   type: "simplified"
 }
 
 export type t_tax_product_registrations_resource_country_options_united_states =
   {
+    admissions_tax?: t_tax_product_registrations_resource_country_options_us_admissions_tax
+    attendance_tax?: t_tax_product_registrations_resource_country_options_us_attendance_tax
+    entertainment_tax?: t_tax_product_registrations_resource_country_options_us_entertainment_tax
+    gross_receipts_tax?: t_tax_product_registrations_resource_country_options_us_gross_receipts_tax
+    hospitality_tax?: t_tax_product_registrations_resource_country_options_us_hospitality_tax
     local_amusement_tax?: t_tax_product_registrations_resource_country_options_us_local_amusement_tax
     local_lease_tax?: t_tax_product_registrations_resource_country_options_us_local_lease_tax
+    luxury_tax?: t_tax_product_registrations_resource_country_options_us_luxury_tax
+    mass_transit_parking_tax?: t_tax_product_registrations_resource_country_options_us_mass_transit_parking_tax
+    parking_tax?: t_tax_product_registrations_resource_country_options_us_parking_tax
+    resort_tax?: t_tax_product_registrations_resource_country_options_us_resort_tax
     state: string
     state_sales_tax?: t_tax_product_registrations_resource_country_options_us_state_sales_tax
+    tourism_tax?: t_tax_product_registrations_resource_country_options_us_tourism_tax
     type:
+      | "admissions_tax"
+      | "attendance_tax"
+      | "entertainment_tax"
+      | "gross_receipts_tax"
+      | "hospitality_tax"
       | "local_amusement_tax"
       | "local_lease_tax"
+      | "luxury_tax"
+      | "mass_transit_parking_tax"
+      | "parking_tax"
+      | "resort_tax"
       | "state_communications_tax"
       | "state_retail_delivery_fee"
       | "state_sales_tax"
+      | "tourism_tax"
       | UnknownEnumStringValue
+  }
+
+export type t_tax_product_registrations_resource_country_options_us_admissions_tax =
+  {
+    jurisdiction: string
+  }
+
+export type t_tax_product_registrations_resource_country_options_us_attendance_tax =
+  {
+    jurisdiction: string
+  }
+
+export type t_tax_product_registrations_resource_country_options_us_entertainment_tax =
+  {
+    jurisdiction: string
+  }
+
+export type t_tax_product_registrations_resource_country_options_us_gross_receipts_tax =
+  {
+    jurisdiction: string
+  }
+
+export type t_tax_product_registrations_resource_country_options_us_hospitality_tax =
+  {
+    jurisdiction: string
   }
 
 export type t_tax_product_registrations_resource_country_options_us_local_amusement_tax =
@@ -15967,6 +16994,26 @@ export type t_tax_product_registrations_resource_country_options_us_local_amusem
   }
 
 export type t_tax_product_registrations_resource_country_options_us_local_lease_tax =
+  {
+    jurisdiction: string
+  }
+
+export type t_tax_product_registrations_resource_country_options_us_luxury_tax =
+  {
+    jurisdiction: string
+  }
+
+export type t_tax_product_registrations_resource_country_options_us_mass_transit_parking_tax =
+  {
+    jurisdiction: string
+  }
+
+export type t_tax_product_registrations_resource_country_options_us_parking_tax =
+  {
+    jurisdiction: string
+  }
+
+export type t_tax_product_registrations_resource_country_options_us_resort_tax =
   {
     jurisdiction: string
   }
@@ -15984,6 +17031,11 @@ export type t_tax_product_registrations_resource_country_options_us_state_sales_
       | "simplified_sellers_use_tax"
       | "single_local_use_tax"
       | UnknownEnumStringValue
+  }
+
+export type t_tax_product_registrations_resource_country_options_us_tourism_tax =
+  {
+    jurisdiction: string
   }
 
 export type t_tax_product_resource_customer_details = {
@@ -16053,6 +17105,7 @@ export type t_tax_product_resource_customer_details_resource_tax_id = {
     | "hk_br"
     | "hr_oib"
     | "hu_tin"
+    | "ic_nif"
     | "id_npwp"
     | "il_vat"
     | "in_gst"
@@ -16137,7 +17190,7 @@ export type t_tax_product_resource_jurisdiction = {
 export type t_tax_product_resource_line_item_tax_breakdown = {
   amount: number
   jurisdiction: t_tax_product_resource_jurisdiction
-  sourcing: "destination" | "origin" | UnknownEnumStringValue
+  sourcing: "destination" | "origin" | "performance" | UnknownEnumStringValue
   tax_rate_details?: t_tax_product_resource_line_item_tax_rate_details | null
   taxability_reason:
     | "customer_exempt"
@@ -16163,19 +17216,32 @@ export type t_tax_product_resource_line_item_tax_rate_details = {
   display_name: string
   percentage_decimal: string
   tax_type:
+    | "admissions_tax"
     | "amusement_tax"
+    | "attendance_tax"
     | "communications_tax"
+    | "digital_excise_tax"
+    | "entertainment_tax"
+    | "gross_receipts_tax"
     | "gst"
+    | "hospitality_tax"
     | "hst"
     | "igst"
     | "jct"
     | "lease_tax"
+    | "luxury_tax"
+    | "mass_transit_parking_tax"
+    | "parking_tax"
     | "pst"
     | "qst"
+    | "recycling_fee"
+    | "resort_tax"
     | "retail_delivery_fee"
     | "rst"
     | "sales_tax"
     | "service_tax"
+    | "tourism_tax"
+    | "utility_users_tax"
     | "vat"
     | UnknownEnumStringValue
 }
@@ -16256,19 +17322,32 @@ export type t_tax_product_resource_tax_rate_details = {
   rate_type?: "flat_amount" | "percentage" | UnknownEnumStringValue | null
   state?: string | null
   tax_type?:
+    | "admissions_tax"
     | "amusement_tax"
+    | "attendance_tax"
     | "communications_tax"
+    | "digital_excise_tax"
+    | "entertainment_tax"
+    | "gross_receipts_tax"
     | "gst"
+    | "hospitality_tax"
     | "hst"
     | "igst"
     | "jct"
     | "lease_tax"
+    | "luxury_tax"
+    | "mass_transit_parking_tax"
+    | "parking_tax"
     | "pst"
     | "qst"
+    | "recycling_fee"
+    | "resort_tax"
     | "retail_delivery_fee"
     | "rst"
     | "sales_tax"
     | "service_tax"
+    | "tourism_tax"
+    | "utility_users_tax"
     | "vat"
     | UnknownEnumStringValue
     | null
@@ -16319,6 +17398,11 @@ export type t_tax_product_resource_tax_transaction_shipping_cost = {
   tax_code: string
 }
 
+export type t_tax_product_tax_details_resource_tax_details = {
+  performance_location?: string | null
+  tax_code?: string | null
+}
+
 export type t_tax_rate = {
   active: boolean
   country?: string | null
@@ -16348,17 +17432,21 @@ export type t_tax_rate = {
   tax_type?:
     | "amusement_tax"
     | "communications_tax"
+    | "digital_excise_tax"
     | "gst"
     | "hst"
     | "igst"
     | "jct"
     | "lease_tax"
+    | "mass_transit_parking_tax"
+    | "parking_tax"
     | "pst"
     | "qst"
     | "retail_delivery_fee"
     | "rst"
     | "sales_tax"
     | "service_tax"
+    | "utility_users_tax"
     | "vat"
     | UnknownEnumStringValue
     | null
@@ -16398,7 +17486,7 @@ export type t_terminal_connection_token = {
 }
 
 export type t_terminal_location = {
-  address: t_address
+  address: t_address_api_resource_terminal
   address_kana?: t_legal_entity_japan_address
   address_kanji?: t_legal_entity_japan_address
   configuration_overrides?: string
@@ -16756,6 +17844,64 @@ export type t_test_helpers_test_clock = {
   status_details: t_billing_clocks_resource_status_details_status_details
 }
 
+export type t_three_d_secure_authentication = {
+  acquirer_details?: t_three_d_secure_standalone_resource_acquirer_details
+  amount?: number
+  challenge_url?: string
+  channel: t_three_d_secure_standalone_resource_channel
+  created: number
+  currency?: string
+  directory_server:
+    | "american_express"
+    | "cartes_bancaires"
+    | "discover"
+    | "mastercard"
+    | "visa"
+    | UnknownEnumStringValue
+  fingerprinting_url?: string
+  flow_preference?: t_three_d_secure_standalone_resource_flow_preference
+  future_usage?: t_three_d_secure_standalone_resource_future_usage
+  id: string
+  livemode: boolean
+  message_category:
+    | "non_payment_authentication"
+    | "payment_authentication"
+    | UnknownEnumStringValue
+  metadata?: Record<string, string> | null
+  object: "three_d_secure.authentication"
+  outcome?:
+    | "abandoned"
+    | "attempt_acknowledged"
+    | "authenticated"
+    | "canceled"
+    | "denied"
+    | "informational"
+    | "internal_error"
+    | "not_supported"
+    | "not_triggered"
+    | "processing_error"
+    | "rejected"
+    | UnknownEnumStringValue
+  outcome_details?: t_three_d_secure_standalone_resource_outcome_details
+  payment_method: string | t_payment_method
+  reason?:
+    | "cardholder_authentication"
+    | "issuer_requested"
+    | "liability_shift"
+    | "processing_costs"
+    | "regulatory_compliance"
+    | UnknownEnumStringValue
+  shipping_address?: t_three_d_secure_standalone_resource_shipping_address
+  status:
+    | "canceled"
+    | "error"
+    | "failed"
+    | "requires_challenge"
+    | "requires_submission"
+    | "succeeded"
+    | UnknownEnumStringValue
+}
+
 export type t_three_d_secure_details = {
   authentication_flow?:
     | "challenge"
@@ -16773,6 +17919,7 @@ export type t_three_d_secure_details = {
   result?:
     | "attempt_acknowledged"
     | "authenticated"
+    | "data_share_only"
     | "exempted"
     | "failed"
     | "not_supported"
@@ -16819,6 +17966,7 @@ export type t_three_d_secure_details_charge = {
   result?:
     | "attempt_acknowledged"
     | "authenticated"
+    | "data_share_only"
     | "exempted"
     | "failed"
     | "not_supported"
@@ -16844,6 +17992,150 @@ export type t_three_d_secure_details_charge = {
     | "2.3.1"
     | UnknownEnumStringValue
     | null
+}
+
+export type t_three_d_secure_standalone_resource_acquirer_details = {
+  acquirer_bin?: string
+  acquirer_country?: string
+  acquirer_merchant_id?: string
+  mcc?: string
+  merchant_name?: string
+  requestor_id?: string
+}
+
+export type t_three_d_secure_standalone_resource_browser_details = {
+  accept_header: string
+  color_depth?: number
+  ip_address: string
+  java_enabled?: boolean
+  javascript_enabled: boolean
+  language: string
+  screen_height?: number
+  screen_width?: number
+  timezone_offset?: number
+  user_agent: string
+}
+
+export type t_three_d_secure_standalone_resource_cartes_bancaires = {
+  avalgo: string
+  cb_exemption?: string | null
+  cb_score?: string | null
+}
+
+export type t_three_d_secure_standalone_resource_challenge_details = {
+  type: "mandated" | "preferred" | UnknownEnumStringValue
+}
+
+export type t_three_d_secure_standalone_resource_channel = {
+  browser?: t_three_d_secure_standalone_resource_browser_details
+  three_r_i?: t_three_d_secure_standalone_resource_three_ri_details
+  type: "browser" | "three_r_i" | UnknownEnumStringValue
+}
+
+export type t_three_d_secure_standalone_resource_data_share_details = {
+  type: "ds_specific" | "emv_standard" | UnknownEnumStringValue
+}
+
+export type t_three_d_secure_standalone_resource_expiry = {
+  date?: string
+  type: "date" | "never" | UnknownEnumStringValue
+}
+
+export type t_three_d_secure_standalone_resource_flow_preference = {
+  challenge?: t_three_d_secure_standalone_resource_challenge_details
+  data_share?: t_three_d_secure_standalone_resource_data_share_details
+  frictionless?: t_three_d_secure_standalone_resource_frictionless_details
+  type: "challenge" | "data_share" | "frictionless" | UnknownEnumStringValue
+}
+
+export type t_three_d_secure_standalone_resource_frictionless_details = {
+  type: "low_risk" | "none" | UnknownEnumStringValue
+}
+
+export type t_three_d_secure_standalone_resource_future_usage = {
+  installment?: t_three_d_secure_standalone_resource_installment
+  recurring?: t_three_d_secure_standalone_resource_recurring
+  type: "card_on_file" | "installment" | "recurring" | UnknownEnumStringValue
+}
+
+export type t_three_d_secure_standalone_resource_installment = {
+  amount?: number
+  expiry: t_three_d_secure_standalone_resource_expiry
+  interval: "day"
+  interval_count: number
+  number: number
+}
+
+export type t_three_d_secure_standalone_resource_network_details = {
+  cartes_bancaires?: t_three_d_secure_standalone_resource_cartes_bancaires
+}
+
+export type t_three_d_secure_standalone_resource_outcome_details = {
+  acs_transaction_id?: string
+  ares?: string
+  ares_trans_status?:
+    | "A"
+    | "C"
+    | "D"
+    | "I"
+    | "N"
+    | "R"
+    | "S"
+    | "U"
+    | "Y"
+    | UnknownEnumStringValue
+  cryptogram?: string
+  ds_transaction_id?: string
+  eci?: string
+  network_details?: t_three_d_secure_standalone_resource_network_details
+  protocol_version: "2.1.0" | "2.2.0" | "2.3.1" | UnknownEnumStringValue
+  requestor_challenge_indicator?:
+    | "01"
+    | "02"
+    | "03"
+    | "04"
+    | "05"
+    | "06"
+    | UnknownEnumStringValue
+  rreq?: string
+  rreq_trans_status?:
+    | "A"
+    | "C"
+    | "D"
+    | "I"
+    | "N"
+    | "R"
+    | "S"
+    | "U"
+    | "Y"
+    | UnknownEnumStringValue
+  three_ds_server_transaction_id: string
+}
+
+export type t_three_d_secure_standalone_resource_recurring = {
+  amount?: number
+  expiry: t_three_d_secure_standalone_resource_expiry
+  interval: "day"
+  interval_count: number
+}
+
+export type t_three_d_secure_standalone_resource_shipping_address = {
+  city?: string
+  country?: string
+  line1?: string
+  line2?: string
+  postal_code?: string
+  state?: string
+}
+
+export type t_three_d_secure_standalone_resource_three_ri_details = {
+  previous_authentication: string
+  type:
+    | "delayed_shipment"
+    | "other_payment"
+    | "recurring"
+    | "split_shipment"
+    | UnknownEnumStringValue
 }
 
 export type t_three_d_secure_usage = {
@@ -16888,9 +18180,12 @@ export type t_topup = {
   failure_code?: string | null
   failure_message?: string | null
   id: string
+  initiated_by?: "stripe" | "user" | UnknownEnumStringValue | null
   livemode: boolean
   metadata: Record<string, string>
   object: "topup"
+  payment_method?: string | t_payment_method | null
+  payment_method_options?: t_topup_resource_payment_method_options | null
   source?: t_source | null
   statement_descriptor?: string | null
   status:
@@ -16901,6 +18196,14 @@ export type t_topup = {
     | "succeeded"
     | UnknownEnumStringValue
   transfer_group?: string | null
+}
+
+export type t_topup_resource_payment_method_options = {
+  us_bank_account?: t_topup_resource_us_bank_account | null
+}
+
+export type t_topup_resource_us_bank_account = {
+  network: "ach"
 }
 
 export type t_transfer = {
@@ -17190,6 +18493,7 @@ export type t_treasury_received_credit = {
   network:
     | "ach"
     | "card"
+    | "rtp"
     | "stripe"
     | "us_domestic_wire"
     | UnknownEnumStringValue
@@ -17336,7 +18640,12 @@ export type t_treasury_financial_accounts_resource_closed_status_details = {
 
 export type t_treasury_financial_accounts_resource_financial_address = {
   aba?: t_treasury_financial_accounts_resource_aba_record
-  supported_networks?: ("ach" | "us_domestic_wire" | UnknownEnumStringValue)[]
+  supported_networks?: (
+    | "ach"
+    | "rtp"
+    | "us_domestic_wire"
+    | UnknownEnumStringValue
+  )[]
   type: "aba"
 }
 
@@ -17666,7 +18975,7 @@ export type t_us_bank_account_networks = {
 }
 
 export type t_verification_session_redaction = {
-  status: "processing" | "redacted" | UnknownEnumStringValue
+  status: "processing" | "redacted" | "validated" | UnknownEnumStringValue
 }
 
 export type t_webhook_endpoint = {
@@ -17737,6 +19046,7 @@ export type t_DeleteSubscriptionsSubscriptionExposedIdRequestBody = {
       | "too_expensive"
       | "unused"
       | UnknownEnumStringValue
+    feedback_option?: string
   }
   expand?: string[]
   invoice_now?: boolean
@@ -17794,6 +19104,7 @@ export type t_PostAccountSessionsRequestBody = {
         destination_on_behalf_of_charge_management?: boolean
         dispute_management?: boolean
         refund_management?: boolean
+        smart_disputes_management?: boolean
       }
     }
     documents?: {
@@ -17856,6 +19167,7 @@ export type t_PostAccountSessionsRequestBody = {
         destination_on_behalf_of_charge_management?: boolean
         dispute_management?: boolean
         refund_management?: boolean
+        smart_disputes_management?: boolean
       }
     }
     payment_disputes?: {
@@ -17864,6 +19176,13 @@ export type t_PostAccountSessionsRequestBody = {
         destination_on_behalf_of_charge_management?: boolean
         dispute_management?: boolean
         refund_management?: boolean
+        smart_disputes_management?: boolean
+      }
+    }
+    payment_method_settings?: {
+      enabled: boolean
+      features?: {
+        disable_stripe_user_authentication?: boolean
       }
     }
     payments?: {
@@ -17873,6 +19192,7 @@ export type t_PostAccountSessionsRequestBody = {
         destination_on_behalf_of_charge_management?: boolean
         dispute_management?: boolean
         refund_management?: boolean
+        smart_disputes_management?: boolean
       }
     }
     payout_details?: {
@@ -17955,6 +19275,7 @@ export type t_PostAccountsRequestBody = {
     }
     name?: string
     product_description?: string
+    specified_commercial_transactions_act_url?: string | ""
     support_address?: {
       city?: string
       country?: string
@@ -18012,6 +19333,9 @@ export type t_PostAccountsRequestBody = {
       requested?: boolean
     }
     blik_payments?: {
+      requested?: boolean
+    }
+    blik_recurring_payments?: {
       requested?: boolean
     }
     boleto_payments?: {
@@ -18110,6 +19434,9 @@ export type t_PostAccountsRequestBody = {
     paynow_payments?: {
       requested?: boolean
     }
+    paypay_payments?: {
+      requested?: boolean
+    }
     payto_payments?: {
       requested?: boolean
     }
@@ -18135,6 +19462,9 @@ export type t_PostAccountsRequestBody = {
       requested?: boolean
     }
     sepa_debit_payments?: {
+      requested?: boolean
+    }
+    sequra_payments?: {
       requested?: boolean
     }
     sofort_payments?: {
@@ -18201,6 +19531,14 @@ export type t_PostAccountsRequestBody = {
       state?: string
       town?: string
     }
+    administrative_address?: {
+      city?: string
+      country?: string
+      line1?: string
+      line2?: string
+      postal_code?: string
+      state?: string
+    }
     directors_provided?: boolean
     directorship_declaration?: {
       date?: number
@@ -18225,6 +19563,14 @@ export type t_PostAccountsRequestBody = {
       | "qualifies_as_financial_institution"
       | UnknownEnumStringValue
     phone?: string
+    principal_place_of_business?: {
+      city?: string
+      country?: string
+      line1?: string
+      line2?: string
+      postal_code?: string
+      state?: string
+    }
     registration_date?:
       | {
           day: number
@@ -18309,12 +19655,6 @@ export type t_PostAccountsRequestBody = {
     }
     proof_of_address?: {
       files?: string[]
-    }
-    proof_of_registration?: {
-      files?: string[]
-      signer?: {
-        person?: string
-      }
     }
     proof_of_ultimate_beneficial_ownership?: {
       files?: string[]
@@ -18476,6 +19816,28 @@ export type t_PostAccountsRequestBody = {
       }
       statement_descriptor?: string
     }
+    paypay_payments?: {
+      additional_files?: string[]
+      goods_type?: "digital_content" | "other" | UnknownEnumStringValue
+      site?: {
+        accessible?: Record<string, unknown>
+        in_development?: {
+          password: string
+          username?: string
+        }
+        restricted?: {
+          payment_flow_file?: string
+        }
+        type?:
+          | "accessible"
+          | "in_development"
+          | "restricted"
+          | UnknownEnumStringValue
+      }
+    }
+    sepa_debit_payments?: {
+      creditor_id?: string
+    }
     treasury?: {
       tos_acceptance?: {
         date?: number
@@ -18517,6 +19879,7 @@ export type t_PostAccountsAccountRequestBody = {
     }
     name?: string
     product_description?: string
+    specified_commercial_transactions_act_url?: string | ""
     support_address?: {
       city?: string
       country?: string
@@ -18574,6 +19937,9 @@ export type t_PostAccountsAccountRequestBody = {
       requested?: boolean
     }
     blik_payments?: {
+      requested?: boolean
+    }
+    blik_recurring_payments?: {
       requested?: boolean
     }
     boleto_payments?: {
@@ -18672,6 +20038,9 @@ export type t_PostAccountsAccountRequestBody = {
     paynow_payments?: {
       requested?: boolean
     }
+    paypay_payments?: {
+      requested?: boolean
+    }
     payto_payments?: {
       requested?: boolean
     }
@@ -18697,6 +20066,9 @@ export type t_PostAccountsAccountRequestBody = {
       requested?: boolean
     }
     sepa_debit_payments?: {
+      requested?: boolean
+    }
+    sequra_payments?: {
       requested?: boolean
     }
     sofort_payments?: {
@@ -18763,6 +20135,14 @@ export type t_PostAccountsAccountRequestBody = {
       state?: string
       town?: string
     }
+    administrative_address?: {
+      city?: string
+      country?: string
+      line1?: string
+      line2?: string
+      postal_code?: string
+      state?: string
+    }
     directors_provided?: boolean
     directorship_declaration?: {
       date?: number
@@ -18787,6 +20167,14 @@ export type t_PostAccountsAccountRequestBody = {
       | "qualifies_as_financial_institution"
       | UnknownEnumStringValue
     phone?: string
+    principal_place_of_business?: {
+      city?: string
+      country?: string
+      line1?: string
+      line2?: string
+      postal_code?: string
+      state?: string
+    }
     registration_date?:
       | {
           day: number
@@ -19025,6 +20413,28 @@ export type t_PostAccountsAccountRequestBody = {
         )[]
       }
       statement_descriptor?: string
+    }
+    paypay_payments?: {
+      additional_files?: string[]
+      goods_type?: "digital_content" | "other" | UnknownEnumStringValue
+      site?: {
+        accessible?: Record<string, unknown>
+        in_development?: {
+          password: string
+          username?: string
+        }
+        restricted?: {
+          payment_flow_file?: string
+        }
+        type?:
+          | "accessible"
+          | "in_development"
+          | "restricted"
+          | UnknownEnumStringValue
+      }
+    }
+    sepa_debit_payments?: {
+      creditor_id?: string
     }
     treasury?: {
       tos_acceptance?: {
@@ -19755,7 +21165,20 @@ export type t_PostAccountsAccountPersonsPersonRequestBody = {
 
 export type t_PostAccountsAccountRejectRequestBody = {
   expand?: string[]
-  reason: string
+  payouts_action?: "none" | "pause" | UnknownEnumStringValue
+  reason:
+    | "credit"
+    | "fraud_no_intent_to_fulfill"
+    | "fraud_other"
+    | "fraud_payment_method_casher"
+    | "fraud_payment_method_tester"
+    | "other"
+    | "terms_of_service"
+    | UnknownEnumStringValue
+}
+
+export type t_PostAccountsAccountUnrejectRequestBody = {
+  expand?: string[]
 }
 
 export type t_PostApplePayDomainsRequestBody = {
@@ -19778,6 +21201,27 @@ export type t_PostApplicationFeesIdRefundsRequestBody = {
   amount?: number
   expand?: string[]
   metadata?: Record<string, string>
+}
+
+export type t_PostAppsInstallsRequestBody = {
+  app: string
+  channel?:
+    | "private_live"
+    | "private_test"
+    | "public"
+    | "testing"
+    | UnknownEnumStringValue
+  code_challenge?: string
+  code_challenge_method?: string
+  expand?: string[]
+}
+
+export type t_PostAppsInstallsIdRequestBody = {
+  expand?: string[]
+}
+
+export type t_PostAppsInstallsIdUninstallRequestBody = {
+  expand?: string[]
 }
 
 export type t_PostAppsSecretsRequestBody = {
@@ -19920,6 +21364,20 @@ export type t_PostBillingCreditGrantsIdVoidRequestBody = {
   expand?: string[]
 }
 
+export type t_PostBillingFeedbackOptionsRequestBody = {
+  description: string
+  expand?: string[]
+}
+
+export type t_PostBillingFeedbackOptionsIdRequestBody = {
+  description?: string
+  expand?: string[]
+}
+
+export type t_PostBillingFeedbackOptionsIdDeactivateRequestBody = {
+  expand?: string[]
+}
+
 export type t_PostBillingMeterEventAdjustmentsRequestBody = {
   cancel?: {
     identifier?: string
@@ -20000,6 +21458,7 @@ export type t_PostBillingPortalConfigurationsRequestBody = {
     subscription_cancel?: {
       cancellation_reason?: {
         enabled: boolean
+        feedback_options?: string[] | ""
         options:
           | (
               | "customer_service"
@@ -20099,6 +21558,7 @@ export type t_PostBillingPortalConfigurationsConfigurationRequestBody = {
     subscription_cancel?: {
       cancellation_reason?: {
         enabled: boolean
+        feedback_options?: string[] | ""
         options?:
           | (
               | "customer_service"
@@ -20210,6 +21670,7 @@ export type t_PostBillingPortalSessionsRequestBody = {
       subscription: string
     }
     type:
+      | "customer_update"
       | "payment_method_update"
       | "subscription_cancel"
       | "subscription_update"
@@ -20283,12 +21744,17 @@ export type t_PostChargesRequestBody = {
         address_state?: string
         address_zip?: string
         cvc?: string
+        encrypted?: string
         exp_month: number
         exp_year: number
         metadata?: Record<string, string>
         name?: string
+        network_token?: {
+          number?: string
+        }
         number: string
         object?: "card"
+        swipe_data?: string
       }
     | string
   currency?: string
@@ -20389,6 +21855,9 @@ export type t_PostChargesChargeDisputeRequestBody = {
     duplicate_charge_id?: string
     enhanced_evidence?:
       | {
+          mastercard_compliance?: {
+            fee_acknowledged?: boolean
+          }
           visa_compelling_evidence_3?: {
             disputed_transaction?: {
               customer_account_id?: string | ""
@@ -20506,6 +21975,65 @@ export type t_PostCheckoutSessionsRequestBody = {
     }
   }
   allow_promotion_codes?: boolean
+  allowed_payment_method_types?: (
+    | "acss_debit"
+    | "affirm"
+    | "afterpay_clearpay"
+    | "alipay"
+    | "alma"
+    | "amazon_pay"
+    | "au_becs_debit"
+    | "bacs_debit"
+    | "bancontact"
+    | "billie"
+    | "bizum"
+    | "blik"
+    | "boleto"
+    | "card"
+    | "cashapp"
+    | "crypto"
+    | "customer_balance"
+    | "eps"
+    | "fpx"
+    | "giropay"
+    | "grabpay"
+    | "ideal"
+    | "kakao_pay"
+    | "klarna"
+    | "konbini"
+    | "kr_card"
+    | "link"
+    | "mb_way"
+    | "mobilepay"
+    | "multibanco"
+    | "naver_pay"
+    | "nz_bank_account"
+    | "oxxo"
+    | "p24"
+    | "pay_by_bank"
+    | "payco"
+    | "paynow"
+    | "paypal"
+    | "paypay"
+    | "payto"
+    | "pix"
+    | "promptpay"
+    | "revolut_pay"
+    | "samsung_pay"
+    | "satispay"
+    | "scalapay"
+    | "sepa_debit"
+    | "sequra"
+    | "sofort"
+    | "sunbit"
+    | "swish"
+    | "twint"
+    | "upi"
+    | "us_bank_account"
+    | "wechat_pay"
+    | "zip"
+    | UnknownEnumStringValue
+  )[]
   automatic_tax?: {
     enabled: boolean
     liability?: {
@@ -20673,6 +22201,7 @@ export type t_PostCheckoutSessionsRequestBody = {
     | "payco"
     | "paynow"
     | "paypal"
+    | "paypay"
     | "payto"
     | "pix"
     | "promptpay"
@@ -20681,6 +22210,7 @@ export type t_PostCheckoutSessionsRequestBody = {
     | "satispay"
     | "scalapay"
     | "sepa_debit"
+    | "sequra"
     | "sofort"
     | "sunbit"
     | "swish"
@@ -20729,7 +22259,6 @@ export type t_PostCheckoutSessionsRequestBody = {
       maximum?: number
       minimum?: number
     }
-    dynamic_tax_rates?: string[]
     metadata?: Record<string, string>
     price?: string
     price_data?: {
@@ -20741,6 +22270,10 @@ export type t_PostCheckoutSessionsRequestBody = {
         metadata?: Record<string, string>
         name: string
         tax_code?: string
+        tax_details?: {
+          performance_location?: string
+          tax_code?: string | ""
+        }
         unit_label?: string
       }
       recurring?: {
@@ -20929,10 +22462,16 @@ export type t_PostCheckoutSessionsRequestBody = {
       target_date?: string
     }
     bancontact?: {
-      setup_future_usage?: "none"
+      setup_future_usage?: "none" | "off_session" | UnknownEnumStringValue
     }
     billie?: {
       capture_method?: "manual"
+    }
+    blik?: {
+      mandate_options?: {
+        expires_at?: number
+      }
+      setup_future_usage?: "" | "none" | "off_session" | UnknownEnumStringValue
     }
     boleto?: {
       expires_after_days?: number
@@ -20968,6 +22507,12 @@ export type t_PostCheckoutSessionsRequestBody = {
           | "discover_global_network"
           | "mastercard"
           | "visa"
+          | UnknownEnumStringValue
+        )[]
+        funding_types_blocked?: (
+          | "credit"
+          | "debit"
+          | "prepaid"
           | UnknownEnumStringValue
         )[]
       }
@@ -21084,6 +22629,7 @@ export type t_PostCheckoutSessionsRequestBody = {
     pay_by_bank?: Record<string, unknown>
     payco?: {
       capture_method?: "manual"
+      setup_future_usage?: "none"
     }
     paynow?: {
       setup_future_usage?: "none"
@@ -21179,6 +22725,7 @@ export type t_PostCheckoutSessionsRequestBody = {
     }
     samsung_pay?: {
       capture_method?: "manual"
+      setup_future_usage?: "none"
     }
     satispay?: {
       capture_method?: "manual"
@@ -21197,7 +22744,14 @@ export type t_PostCheckoutSessionsRequestBody = {
         | UnknownEnumStringValue
       target_date?: string
     }
+    sequra?: {
+      capture_method?: "manual"
+    }
     sofort?: {
+      setup_future_usage?: "none"
+    }
+    sunbit?: {
+      capture_method?: "manual"
       setup_future_usage?: "none"
     }
     swish?: {
@@ -21250,63 +22804,6 @@ export type t_PostCheckoutSessionsRequestBody = {
       setup_future_usage?: "none"
     }
   }
-  payment_method_types?: (
-    | "acss_debit"
-    | "affirm"
-    | "afterpay_clearpay"
-    | "alipay"
-    | "alma"
-    | "amazon_pay"
-    | "au_becs_debit"
-    | "bacs_debit"
-    | "bancontact"
-    | "billie"
-    | "bizum"
-    | "blik"
-    | "boleto"
-    | "card"
-    | "cashapp"
-    | "crypto"
-    | "customer_balance"
-    | "eps"
-    | "fpx"
-    | "giropay"
-    | "grabpay"
-    | "ideal"
-    | "kakao_pay"
-    | "klarna"
-    | "konbini"
-    | "kr_card"
-    | "link"
-    | "mb_way"
-    | "mobilepay"
-    | "multibanco"
-    | "naver_pay"
-    | "nz_bank_account"
-    | "oxxo"
-    | "p24"
-    | "pay_by_bank"
-    | "payco"
-    | "paynow"
-    | "paypal"
-    | "payto"
-    | "pix"
-    | "promptpay"
-    | "revolut_pay"
-    | "samsung_pay"
-    | "satispay"
-    | "scalapay"
-    | "sepa_debit"
-    | "sofort"
-    | "sunbit"
-    | "swish"
-    | "twint"
-    | "upi"
-    | "us_bank_account"
-    | "wechat_pay"
-    | "zip"
-    | UnknownEnumStringValue
-  )[]
   permissions?: {
     update_shipping_details?:
       | "client_only"
@@ -21641,6 +23138,13 @@ export type t_PostCheckoutSessionsRequestBody = {
   subscription_data?: {
     application_fee_percent?: number
     billing_cycle_anchor?: number
+    billing_cycle_anchor_config?: {
+      day_of_month: number
+      hour?: number
+      minute?: number
+      month?: number
+      second?: number
+    }
     billing_mode?: {
       flexible?: {
         proration_discounts?: "included" | "itemized" | UnknownEnumStringValue
@@ -21686,6 +23190,7 @@ export type t_PostCheckoutSessionsRequestBody = {
   ui_mode?:
     | "elements"
     | "embedded_page"
+    | "form"
     | "hosted_page"
     | UnknownEnumStringValue
   wallet_options?: {
@@ -21728,6 +23233,10 @@ export type t_PostCheckoutSessionsSessionRequestBody = {
         metadata?: Record<string, string>
         name: string
         tax_code?: string
+        tax_details?: {
+          performance_location?: string
+          tax_code?: string | ""
+        }
         unit_label?: string
       }
       recurring?: {
@@ -21927,7 +23436,13 @@ export type t_PostCreditNotesIdVoidRequestBody = {
 
 export type t_PostCustomerSessionsRequestBody = {
   components: {
+    active_entitlements?: {
+      enabled: boolean
+    }
     buy_button?: {
+      enabled: boolean
+    }
+    customer_portal?: {
       enabled: boolean
     }
     customer_sheet?: {
@@ -22123,6 +23638,7 @@ export type t_PostCustomersRequestBody = {
       | "hk_br"
       | "hr_oib"
       | "hu_tin"
+      | "ic_nif"
       | "id_npwp"
       | "il_vat"
       | "in_gst"
@@ -22225,12 +23741,17 @@ export type t_PostCustomersCustomerRequestBody = {
         address_state?: string
         address_zip?: string
         cvc?: string
+        encrypted?: string
         exp_month: number
         exp_year: number
         metadata?: Record<string, string>
         name?: string
+        network_token?: {
+          number?: string
+        }
         number: string
         object?: "card"
+        swipe_data?: string
       }
     | string
   cash_balance?: {
@@ -22338,12 +23859,17 @@ export type t_PostCustomersCustomerBankAccountsRequestBody = {
         address_state?: string
         address_zip?: string
         cvc?: string
+        encrypted?: string
         exp_month: number
         exp_year: number
         metadata?: Record<string, string>
         name?: string
+        network_token?: {
+          number?: string
+        }
         number: string
         object?: "card"
+        swipe_data?: string
       }
     | string
   expand?: string[]
@@ -22407,12 +23933,17 @@ export type t_PostCustomersCustomerCardsRequestBody = {
         address_state?: string
         address_zip?: string
         cvc?: string
+        encrypted?: string
         exp_month: number
         exp_year: number
         metadata?: Record<string, string>
         name?: string
+        network_token?: {
+          number?: string
+        }
         number: string
         object?: "card"
+        swipe_data?: string
       }
     | string
   expand?: string[]
@@ -22507,12 +24038,17 @@ export type t_PostCustomersCustomerSourcesRequestBody = {
         address_state?: string
         address_zip?: string
         cvc?: string
+        encrypted?: string
         exp_month: number
         exp_year: number
         metadata?: Record<string, string>
         name?: string
+        network_token?: {
+          number?: string
+        }
         number: string
         object?: "card"
+        swipe_data?: string
       }
     | string
   expand?: string[]
@@ -22634,6 +24170,14 @@ export type t_PostCustomersCustomerSubscriptionsRequestBody = {
   expand?: string[]
   invoice_settings?: {
     account_tax_ids?: string[] | ""
+    custom_fields?:
+      | {
+          name: string
+          value: string
+        }[]
+      | ""
+    description?: string
+    footer?: string
     issuer?: {
       account?: string
       type: "account" | "self" | UnknownEnumStringValue
@@ -22645,6 +24189,9 @@ export type t_PostCustomersCustomerSubscriptionsRequestBody = {
           usage_gte: number
         }
       | ""
+    current_trial?: {
+      trial_offer: string
+    }
     discounts?:
       | {
           coupon?: string
@@ -22705,6 +24252,51 @@ export type t_PostCustomersCustomerSubscriptionsRequestBody = {
               | "fr"
               | "nl"
               | UnknownEnumStringValue
+          }
+        | ""
+      billie?:
+        | {
+            company_details?:
+              | {
+                  registered_address?:
+                    | {
+                        city?: string
+                        country?: string
+                        line1?: string
+                        line2?: string
+                        postal_code?: string
+                        state?: string
+                      }
+                    | ""
+                  registered_name?: string
+                  registration_number?: string
+                  registration_type?:
+                    | ""
+                    | "ch_ein"
+                    | "de_hrb"
+                    | "dk_cvr"
+                    | "es_cif"
+                    | "fi_tunnus"
+                    | "fr_siren"
+                    | "fr_siret"
+                    | "it_rea"
+                    | "nl_kvk"
+                    | "no_org_number"
+                    | "no_pno"
+                    | "se_org_number"
+                    | "se_pno"
+                    | "uk_crn"
+                    | UnknownEnumStringValue
+                  vat?: string
+                }
+              | ""
+          }
+        | ""
+      blik?:
+        | {
+            mandate_options?: {
+              expires_at?: number
+            }
           }
         | ""
       card?:
@@ -22834,10 +24426,13 @@ export type t_PostCustomersCustomerSubscriptionsRequestBody = {
           | "ach_debit"
           | "acss_debit"
           | "affirm"
+          | "alipay"
           | "amazon_pay"
           | "au_becs_debit"
           | "bacs_debit"
           | "bancontact"
+          | "billie"
+          | "blik"
           | "boleto"
           | "card"
           | "cashapp"
@@ -22855,6 +24450,7 @@ export type t_PostCustomersCustomerSubscriptionsRequestBody = {
           | "konbini"
           | "kr_card"
           | "link"
+          | "mb_way"
           | "multibanco"
           | "naver_pay"
           | "nz_bank_account"
@@ -22867,6 +24463,7 @@ export type t_PostCustomersCustomerSubscriptionsRequestBody = {
           | "pix"
           | "promptpay"
           | "revolut_pay"
+          | "satispay"
           | "sepa_credit_transfer"
           | "sepa_debit"
           | "sofort"
@@ -22903,7 +24500,8 @@ export type t_PostCustomersCustomerSubscriptionsRequestBody = {
   trial_period_days?: number
   trial_settings?: {
     end_behavior: {
-      missing_payment_method:
+      billing_cycle_anchor?: "now" | "unchanged" | UnknownEnumStringValue
+      missing_payment_method?:
         | "cancel"
         | "create_invoice"
         | "pause"
@@ -22987,6 +24585,7 @@ export type t_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBody
         | "too_expensive"
         | "unused"
         | UnknownEnumStringValue
+      feedback_option?: string
     }
     collection_method?:
       | "charge_automatically"
@@ -23006,6 +24605,14 @@ export type t_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBody
     expand?: string[]
     invoice_settings?: {
       account_tax_ids?: string[] | ""
+      custom_fields?:
+        | {
+            name: string
+            value: string
+          }[]
+        | ""
+      description?: string | ""
+      footer?: string | ""
       issuer?: {
         account?: string
         type: "account" | "self" | UnknownEnumStringValue
@@ -23018,6 +24625,9 @@ export type t_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBody
           }
         | ""
       clear_usage?: boolean
+      current_trial?: {
+        trial_offer: string
+      }
       deleted?: boolean
       discounts?:
         | {
@@ -23090,6 +24700,51 @@ export type t_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBody
                 | "fr"
                 | "nl"
                 | UnknownEnumStringValue
+            }
+          | ""
+        billie?:
+          | {
+              company_details?:
+                | {
+                    registered_address?:
+                      | {
+                          city?: string
+                          country?: string
+                          line1?: string
+                          line2?: string
+                          postal_code?: string
+                          state?: string
+                        }
+                      | ""
+                    registered_name?: string
+                    registration_number?: string
+                    registration_type?:
+                      | ""
+                      | "ch_ein"
+                      | "de_hrb"
+                      | "dk_cvr"
+                      | "es_cif"
+                      | "fi_tunnus"
+                      | "fr_siren"
+                      | "fr_siret"
+                      | "it_rea"
+                      | "nl_kvk"
+                      | "no_org_number"
+                      | "no_pno"
+                      | "se_org_number"
+                      | "se_pno"
+                      | "uk_crn"
+                      | UnknownEnumStringValue
+                    vat?: string
+                  }
+                | ""
+            }
+          | ""
+        blik?:
+          | {
+              mandate_options?: {
+                expires_at?: number
+              }
             }
           | ""
         card?:
@@ -23222,10 +24877,13 @@ export type t_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBody
             | "ach_debit"
             | "acss_debit"
             | "affirm"
+            | "alipay"
             | "amazon_pay"
             | "au_becs_debit"
             | "bacs_debit"
             | "bancontact"
+            | "billie"
+            | "blik"
             | "boleto"
             | "card"
             | "cashapp"
@@ -23243,6 +24901,7 @@ export type t_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBody
             | "konbini"
             | "kr_card"
             | "link"
+            | "mb_way"
             | "multibanco"
             | "naver_pay"
             | "nz_bank_account"
@@ -23255,6 +24914,7 @@ export type t_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBody
             | "pix"
             | "promptpay"
             | "revolut_pay"
+            | "satispay"
             | "sepa_credit_transfer"
             | "sepa_debit"
             | "sofort"
@@ -23293,7 +24953,8 @@ export type t_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBody
     trial_from_plan?: boolean
     trial_settings?: {
       end_behavior: {
-        missing_payment_method:
+        billing_cycle_anchor?: "now" | "unchanged" | UnknownEnumStringValue
+        missing_payment_method?:
           | "cancel"
           | "create_invoice"
           | "pause"
@@ -23358,6 +25019,7 @@ export type t_PostCustomersCustomerTaxIdsRequestBody = {
     | "hk_br"
     | "hr_oib"
     | "hu_tin"
+    | "ic_nif"
     | "id_npwp"
     | "il_vat"
     | "in_gst"
@@ -23442,6 +25104,9 @@ export type t_PostDisputesDisputeRequestBody = {
     duplicate_charge_id?: string
     enhanced_evidence?:
       | {
+          mastercard_compliance?: {
+            fee_acknowledged?: boolean
+          }
           visa_compelling_evidence_3?: {
             disputed_transaction?: {
               customer_account_id?: string | ""
@@ -23614,7 +25279,18 @@ export type t_PostFinancialConnectionsSessionsRequestBody = {
       | "savings"
       | UnknownEnumStringValue
     )[]
-    countries?: string[]
+    country?: string
+    require_payment_method_support?:
+      | "all"
+      | "at_least_one"
+      | "none"
+      | UnknownEnumStringValue
+  }
+  limits?: {
+    accounts: number | ""
+  }
+  manual_entry?: {
+    mode?: "automatic" | "disabled" | UnknownEnumStringValue
   }
   permissions: (
     | "balances"
@@ -23789,6 +25465,7 @@ export type t_PostInvoiceitemsInvoiceitemRequestBody = {
       }[]
     | ""
   expand?: string[]
+  invoicing_rules?: ""
   metadata?: Record<string, string> | ""
   period?: {
     end: number
@@ -23900,6 +25577,46 @@ export type t_PostInvoicesRequestBody = {
               | UnknownEnumStringValue
           }
         | ""
+      billie?:
+        | {
+            company_details?:
+              | {
+                  registered_address?:
+                    | {
+                        city?: string
+                        country?: string
+                        line1?: string
+                        line2?: string
+                        postal_code?: string
+                        state?: string
+                      }
+                    | ""
+                  registered_name?: string
+                  registration_number?: string
+                  registration_type?:
+                    | ""
+                    | "ch_ein"
+                    | "de_hrb"
+                    | "dk_cvr"
+                    | "es_cif"
+                    | "fi_tunnus"
+                    | "fr_siren"
+                    | "fr_siret"
+                    | "it_rea"
+                    | "nl_kvk"
+                    | "no_org_number"
+                    | "no_pno"
+                    | "se_org_number"
+                    | "se_pno"
+                    | "uk_crn"
+                    | UnknownEnumStringValue
+                  vat?: string
+                }
+              | ""
+            reference?: string
+          }
+        | ""
+      blik?: Record<string, unknown> | ""
       card?:
         | {
             installments?: {
@@ -24010,10 +25727,13 @@ export type t_PostInvoicesRequestBody = {
           | "ach_debit"
           | "acss_debit"
           | "affirm"
+          | "alipay"
           | "amazon_pay"
           | "au_becs_debit"
           | "bacs_debit"
           | "bancontact"
+          | "billie"
+          | "blik"
           | "boleto"
           | "card"
           | "cashapp"
@@ -24031,6 +25751,7 @@ export type t_PostInvoicesRequestBody = {
           | "konbini"
           | "kr_card"
           | "link"
+          | "mb_way"
           | "multibanco"
           | "naver_pay"
           | "nz_bank_account"
@@ -24043,6 +25764,7 @@ export type t_PostInvoicesRequestBody = {
           | "pix"
           | "promptpay"
           | "revolut_pay"
+          | "satispay"
           | "sepa_credit_transfer"
           | "sepa_debit"
           | "sofort"
@@ -24237,6 +25959,7 @@ export type t_PostInvoicesCreatePreviewRequestBody = {
         | "hk_br"
         | "hr_oib"
         | "hu_tin"
+        | "ic_nif"
         | "id_npwp"
         | "il_vat"
         | "in_gst"
@@ -24512,7 +26235,10 @@ export type t_PostInvoicesCreatePreviewRequestBody = {
   }
   subscription?: string
   subscription_details?: {
-    billing_cycle_anchor?: "now" | "unchanged" | UnknownEnumStringValue | number
+    billing_cycle_anchor?: {
+      timestamp?: number
+      type: "now" | "timestamp" | "unchanged" | UnknownEnumStringValue
+    }
     billing_mode?: {
       flexible?: {
         proration_discounts?: "included" | "itemized" | UnknownEnumStringValue
@@ -24558,6 +26284,9 @@ export type t_PostInvoicesCreatePreviewRequestBody = {
           }
         | ""
       clear_usage?: boolean
+      current_trial?: {
+        trial_offer: string
+      }
       deleted?: boolean
       discounts?:
         | {
@@ -24587,6 +26316,26 @@ export type t_PostInvoicesCreatePreviewRequestBody = {
       quantity?: number
       tax_rates?: string[] | ""
     }[]
+    metadata?: Record<string, string> | ""
+    pause?: {
+      bill_for?: {
+        outstanding_usage_through?: {
+          type: "none" | "now" | UnknownEnumStringValue
+        }
+        unused_time_from?: {
+          type:
+            | "item_current_period_start"
+            | "none"
+            | "now"
+            | UnknownEnumStringValue
+        }
+      }
+      invoicing_behavior?:
+        | "invoice"
+        | "pending_invoice_item"
+        | UnknownEnumStringValue
+      type?: "subscription"
+    }
     proration_behavior?:
       | "always_invoice"
       | "create_prorations"
@@ -24672,6 +26421,46 @@ export type t_PostInvoicesInvoiceRequestBody = {
               | UnknownEnumStringValue
           }
         | ""
+      billie?:
+        | {
+            company_details?:
+              | {
+                  registered_address?:
+                    | {
+                        city?: string
+                        country?: string
+                        line1?: string
+                        line2?: string
+                        postal_code?: string
+                        state?: string
+                      }
+                    | ""
+                  registered_name?: string
+                  registration_number?: string
+                  registration_type?:
+                    | ""
+                    | "ch_ein"
+                    | "de_hrb"
+                    | "dk_cvr"
+                    | "es_cif"
+                    | "fi_tunnus"
+                    | "fr_siren"
+                    | "fr_siret"
+                    | "it_rea"
+                    | "nl_kvk"
+                    | "no_org_number"
+                    | "no_pno"
+                    | "se_org_number"
+                    | "se_pno"
+                    | "uk_crn"
+                    | UnknownEnumStringValue
+                  vat?: string
+                }
+              | ""
+            reference?: string
+          }
+        | ""
+      blik?: Record<string, unknown> | ""
       card?:
         | {
             installments?: {
@@ -24782,10 +26571,13 @@ export type t_PostInvoicesInvoiceRequestBody = {
           | "ach_debit"
           | "acss_debit"
           | "affirm"
+          | "alipay"
           | "amazon_pay"
           | "au_becs_debit"
           | "bacs_debit"
           | "bancontact"
+          | "billie"
+          | "blik"
           | "boleto"
           | "card"
           | "cashapp"
@@ -24803,6 +26595,7 @@ export type t_PostInvoicesInvoiceRequestBody = {
           | "konbini"
           | "kr_card"
           | "link"
+          | "mb_way"
           | "multibanco"
           | "naver_pay"
           | "nz_bank_account"
@@ -24815,6 +26608,7 @@ export type t_PostInvoicesInvoiceRequestBody = {
           | "pix"
           | "promptpay"
           | "revolut_pay"
+          | "satispay"
           | "sepa_credit_transfer"
           | "sepa_debit"
           | "sofort"
@@ -24944,6 +26738,10 @@ export type t_PostInvoicesInvoiceAddLinesRequestBody = {
         metadata?: Record<string, string>
         name: string
         tax_code?: string
+        tax_details?: {
+          performance_location?: string
+          tax_code?: string | ""
+        }
         unit_label?: string
       }
       tax_behavior?:
@@ -24981,17 +26779,21 @@ export type t_PostInvoicesInvoiceAddLinesRequestBody = {
             tax_type?:
               | "amusement_tax"
               | "communications_tax"
+              | "digital_excise_tax"
               | "gst"
               | "hst"
               | "igst"
               | "jct"
               | "lease_tax"
+              | "mass_transit_parking_tax"
+              | "parking_tax"
               | "pst"
               | "qst"
               | "retail_delivery_fee"
               | "rst"
               | "sales_tax"
               | "service_tax"
+              | "utility_users_tax"
               | "vat"
               | UnknownEnumStringValue
           }
@@ -25056,6 +26858,10 @@ export type t_PostInvoicesInvoiceLinesLineItemIdRequestBody = {
       metadata?: Record<string, string>
       name: string
       tax_code?: string
+      tax_details?: {
+        performance_location?: string
+        tax_code?: string | ""
+      }
       unit_label?: string
     }
     tax_behavior?:
@@ -25093,17 +26899,21 @@ export type t_PostInvoicesInvoiceLinesLineItemIdRequestBody = {
           tax_type?:
             | "amusement_tax"
             | "communications_tax"
+            | "digital_excise_tax"
             | "gst"
             | "hst"
             | "igst"
             | "jct"
             | "lease_tax"
+            | "mass_transit_parking_tax"
+            | "parking_tax"
             | "pst"
             | "qst"
             | "retail_delivery_fee"
             | "rst"
             | "sales_tax"
             | "service_tax"
+            | "utility_users_tax"
             | "vat"
             | UnknownEnumStringValue
         }
@@ -25186,6 +26996,10 @@ export type t_PostInvoicesInvoiceUpdateLinesRequestBody = {
         metadata?: Record<string, string>
         name: string
         tax_code?: string
+        tax_details?: {
+          performance_location?: string
+          tax_code?: string | ""
+        }
         unit_label?: string
       }
       tax_behavior?:
@@ -25223,17 +27037,21 @@ export type t_PostInvoicesInvoiceUpdateLinesRequestBody = {
             tax_type?:
               | "amusement_tax"
               | "communications_tax"
+              | "digital_excise_tax"
               | "gst"
               | "hst"
               | "igst"
               | "jct"
               | "lease_tax"
+              | "mass_transit_parking_tax"
+              | "parking_tax"
               | "pst"
               | "qst"
               | "retail_delivery_fee"
               | "rst"
               | "sales_tax"
               | "service_tax"
+              | "utility_users_tax"
               | "vat"
               | UnknownEnumStringValue
           }
@@ -27266,6 +29084,7 @@ export type t_PostIssuingCardsRequestBody = {
         | "validation_and_normalization"
         | UnknownEnumStringValue
     }
+    business_name?: string
     customs?: {
       eori_number?: string
     }
@@ -28222,6 +30041,7 @@ export type t_PostIssuingCardsCardRequestBody = {
         | "validation_and_normalization"
         | UnknownEnumStringValue
     }
+    business_name?: string
     customs?: {
       eori_number?: string
     }
@@ -29431,7 +31251,18 @@ export type t_PostLinkAccountSessionsRequestBody = {
       | "savings"
       | UnknownEnumStringValue
     )[]
-    countries?: string[]
+    country?: string
+    require_payment_method_support?:
+      | "all"
+      | "at_least_one"
+      | "none"
+      | UnknownEnumStringValue
+  }
+  limits?: {
+    accounts: number | ""
+  }
+  manual_entry?: {
+    mode?: "automatic" | "disabled" | UnknownEnumStringValue
   }
   permissions: (
     | "balances"
@@ -29464,6 +31295,108 @@ export type t_PostLinkedAccountsAccountRefreshRequestBody = {
 }
 
 export type t_PostPaymentIntentsRequestBody = {
+  allowed_payment_method_types?: (
+    | "acss_debit"
+    | "affirm"
+    | "afterpay_clearpay"
+    | "alipay"
+    | "alma"
+    | "amazon_pay"
+    | "au_becs_debit"
+    | "bacs_debit"
+    | "bancontact"
+    | "billie"
+    | "bizum"
+    | "blik"
+    | "boku_promptpay"
+    | "boleto"
+    | "capchase_pay"
+    | "card"
+    | "card_present"
+    | "cashapp"
+    | "check_scan"
+    | "click_to_pay"
+    | "crypto"
+    | "customer_balance"
+    | "demo_pay"
+    | "duitnow"
+    | "dummy_auth_push"
+    | "dummy_passthrough_card"
+    | "edenred"
+    | "eps"
+    | "fpx"
+    | "gcash"
+    | "getbalance"
+    | "gift_card"
+    | "giropay"
+    | "gopay"
+    | "grabpay"
+    | "id_bank_transfer"
+    | "ideal"
+    | "interac_present"
+    | "kakao_pay"
+    | "klarna"
+    | "knet"
+    | "konbini"
+    | "kr_card"
+    | "kr_market"
+    | "kriya"
+    | "link"
+    | "mb_way"
+    | "mobilepay"
+    | "momo"
+    | "mondu"
+    | "multibanco"
+    | "naver_pay"
+    | "netbanking"
+    | "ng_bank"
+    | "ng_bank_transfer"
+    | "ng_card"
+    | "ng_market"
+    | "ng_ussd"
+    | "ng_wallet"
+    | "nz_bank_account"
+    | "octopus"
+    | "oxxo"
+    | "p24"
+    | "paper_check"
+    | "pay_by_bank"
+    | "payco"
+    | "paynow"
+    | "paypal"
+    | "paypay"
+    | "payto"
+    | "pix"
+    | "promptpay"
+    | "qris"
+    | "rechnung"
+    | "revolut_pay"
+    | "samsung_pay"
+    | "satispay"
+    | "scalapay"
+    | "sepa_debit"
+    | "sequra"
+    | "shop_pay"
+    | "shopeepay"
+    | "sofort"
+    | "south_korea_market"
+    | "stripe_balance"
+    | "sunbit"
+    | "swish"
+    | "tamara"
+    | "test_pay"
+    | "touch_n_go"
+    | "truemoney"
+    | "twint"
+    | "upi"
+    | "us_bank_account"
+    | "us_cash_voucher"
+    | "vipps"
+    | "wechat_pay"
+    | "wero"
+    | "zip"
+    | UnknownEnumStringValue
+  )[]
   amount: number
   amount_details?: {
     discount_amount?: number | ""
@@ -29573,6 +31506,7 @@ export type t_PostPaymentIntentsRequestBody = {
     | "payco"
     | "paynow"
     | "paypal"
+    | "paypay"
     | "payto"
     | "pix"
     | "promptpay"
@@ -29581,6 +31515,7 @@ export type t_PostPaymentIntentsRequestBody = {
     | "satispay"
     | "scalapay"
     | "sepa_debit"
+    | "sequra"
     | "sofort"
     | "sunbit"
     | "swish"
@@ -29714,14 +31649,17 @@ export type t_PostPaymentIntentsRequestBody = {
         | "bank_muamalat"
         | "bank_of_china"
         | "bank_rakyat"
+        | "bnp_paribas"
         | "bsn"
         | "cimb"
+        | "citibank"
         | "deutsche_bank"
         | "hong_leong_bank"
         | "hsbc"
         | "kfh"
         | "maybank2e"
         | "maybank2u"
+        | "mbsb_bank"
         | "ocbc"
         | "pb_enterprise"
         | "public_bank"
@@ -29818,6 +31756,7 @@ export type t_PostPaymentIntentsRequestBody = {
     payco?: Record<string, unknown>
     paynow?: Record<string, unknown>
     paypal?: Record<string, unknown>
+    paypay?: Record<string, unknown>
     payto?: {
       account_number?: string
       bsb_number?: string
@@ -29835,6 +31774,7 @@ export type t_PostPaymentIntentsRequestBody = {
     sepa_debit?: {
       iban: string
     }
+    sequra?: Record<string, unknown>
     sofort?: {
       country: "AT" | "BE" | "DE" | "ES" | "IT" | "NL" | UnknownEnumStringValue
     }
@@ -29879,6 +31819,7 @@ export type t_PostPaymentIntentsRequestBody = {
       | "payco"
       | "paynow"
       | "paypal"
+      | "paypay"
       | "payto"
       | "pix"
       | "promptpay"
@@ -29887,6 +31828,7 @@ export type t_PostPaymentIntentsRequestBody = {
       | "satispay"
       | "scalapay"
       | "sepa_debit"
+      | "sequra"
       | "sofort"
       | "sunbit"
       | "swish"
@@ -30022,13 +31964,55 @@ export type t_PostPaymentIntentsRequestBody = {
     billie?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          company_details?:
+            | {
+                registered_address?:
+                  | {
+                      city?: string
+                      country?: string
+                      line1?: string
+                      line2?: string
+                      postal_code?: string
+                      state?: string
+                    }
+                  | ""
+                registered_name?: string
+                registration_number?: string
+                registration_type?:
+                  | ""
+                  | "ch_ein"
+                  | "de_hrb"
+                  | "dk_cvr"
+                  | "es_cif"
+                  | "fi_tunnus"
+                  | "fr_siren"
+                  | "fr_siret"
+                  | "it_rea"
+                  | "nl_kvk"
+                  | "no_org_number"
+                  | "no_pno"
+                  | "se_org_number"
+                  | "se_pno"
+                  | "uk_crn"
+                  | UnknownEnumStringValue
+                vat?: string
+              }
+            | ""
+          reference?: string
         }
       | ""
     bizum?: Record<string, unknown> | ""
     blik?:
       | {
           code?: string
-          setup_future_usage?: "" | "none" | UnknownEnumStringValue
+          mandate_options?: {
+            expires_at?: number
+          }
+          setup_future_usage?:
+            | ""
+            | "none"
+            | "off_session"
+            | UnknownEnumStringValue
         }
       | ""
     boleto?:
@@ -30436,6 +32420,7 @@ export type t_PostPaymentIntentsRequestBody = {
     payco?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
         }
       | ""
     paynow?:
@@ -30478,6 +32463,7 @@ export type t_PostPaymentIntentsRequestBody = {
             | UnknownEnumStringValue
         }
       | ""
+    paypay?: Record<string, unknown> | ""
     payto?:
       | {
           mandate_options?: {
@@ -30560,11 +32546,18 @@ export type t_PostPaymentIntentsRequestBody = {
     samsung_pay?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
         }
       | ""
     satispay?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?:
+            | ""
+            | "none"
+            | "off_session"
+            | "on_session"
+            | UnknownEnumStringValue
         }
       | ""
     scalapay?:
@@ -30586,6 +32579,12 @@ export type t_PostPaymentIntentsRequestBody = {
           target_date?: string
         }
       | ""
+    sequra?:
+      | {
+          capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
+        }
+      | ""
     sofort?:
       | {
           preferred_language?:
@@ -30603,6 +32602,12 @@ export type t_PostPaymentIntentsRequestBody = {
             | "none"
             | "off_session"
             | UnknownEnumStringValue
+        }
+      | ""
+    sunbit?:
+      | {
+          capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
         }
       | ""
     swish?:
@@ -30697,8 +32702,8 @@ export type t_PostPaymentIntentsRequestBody = {
         }
       | ""
   }
-  payment_method_types?: string[]
   radar_options?: {
+    referrer?: string | ""
     session?: string
   }
   receipt_email?: string
@@ -30735,6 +32740,108 @@ export type t_PostPaymentIntentsRequestBody = {
 }
 
 export type t_PostPaymentIntentsIntentRequestBody = {
+  allowed_payment_method_types?: (
+    | "acss_debit"
+    | "affirm"
+    | "afterpay_clearpay"
+    | "alipay"
+    | "alma"
+    | "amazon_pay"
+    | "au_becs_debit"
+    | "bacs_debit"
+    | "bancontact"
+    | "billie"
+    | "bizum"
+    | "blik"
+    | "boku_promptpay"
+    | "boleto"
+    | "capchase_pay"
+    | "card"
+    | "card_present"
+    | "cashapp"
+    | "check_scan"
+    | "click_to_pay"
+    | "crypto"
+    | "customer_balance"
+    | "demo_pay"
+    | "duitnow"
+    | "dummy_auth_push"
+    | "dummy_passthrough_card"
+    | "edenred"
+    | "eps"
+    | "fpx"
+    | "gcash"
+    | "getbalance"
+    | "gift_card"
+    | "giropay"
+    | "gopay"
+    | "grabpay"
+    | "id_bank_transfer"
+    | "ideal"
+    | "interac_present"
+    | "kakao_pay"
+    | "klarna"
+    | "knet"
+    | "konbini"
+    | "kr_card"
+    | "kr_market"
+    | "kriya"
+    | "link"
+    | "mb_way"
+    | "mobilepay"
+    | "momo"
+    | "mondu"
+    | "multibanco"
+    | "naver_pay"
+    | "netbanking"
+    | "ng_bank"
+    | "ng_bank_transfer"
+    | "ng_card"
+    | "ng_market"
+    | "ng_ussd"
+    | "ng_wallet"
+    | "nz_bank_account"
+    | "octopus"
+    | "oxxo"
+    | "p24"
+    | "paper_check"
+    | "pay_by_bank"
+    | "payco"
+    | "paynow"
+    | "paypal"
+    | "paypay"
+    | "payto"
+    | "pix"
+    | "promptpay"
+    | "qris"
+    | "rechnung"
+    | "revolut_pay"
+    | "samsung_pay"
+    | "satispay"
+    | "scalapay"
+    | "sepa_debit"
+    | "sequra"
+    | "shop_pay"
+    | "shopeepay"
+    | "sofort"
+    | "south_korea_market"
+    | "stripe_balance"
+    | "sunbit"
+    | "swish"
+    | "tamara"
+    | "test_pay"
+    | "touch_n_go"
+    | "truemoney"
+    | "twint"
+    | "upi"
+    | "us_bank_account"
+    | "us_cash_voucher"
+    | "vipps"
+    | "wechat_pay"
+    | "wero"
+    | "zip"
+    | UnknownEnumStringValue
+  )[]
   amount?: number
   amount_details?:
     | {
@@ -30839,6 +32946,7 @@ export type t_PostPaymentIntentsIntentRequestBody = {
         | "payco"
         | "paynow"
         | "paypal"
+        | "paypay"
         | "payto"
         | "pix"
         | "promptpay"
@@ -30847,6 +32955,7 @@ export type t_PostPaymentIntentsIntentRequestBody = {
         | "satispay"
         | "scalapay"
         | "sepa_debit"
+        | "sequra"
         | "sofort"
         | "sunbit"
         | "swish"
@@ -30967,14 +33076,17 @@ export type t_PostPaymentIntentsIntentRequestBody = {
         | "bank_muamalat"
         | "bank_of_china"
         | "bank_rakyat"
+        | "bnp_paribas"
         | "bsn"
         | "cimb"
+        | "citibank"
         | "deutsche_bank"
         | "hong_leong_bank"
         | "hsbc"
         | "kfh"
         | "maybank2e"
         | "maybank2u"
+        | "mbsb_bank"
         | "ocbc"
         | "pb_enterprise"
         | "public_bank"
@@ -31071,6 +33183,7 @@ export type t_PostPaymentIntentsIntentRequestBody = {
     payco?: Record<string, unknown>
     paynow?: Record<string, unknown>
     paypal?: Record<string, unknown>
+    paypay?: Record<string, unknown>
     payto?: {
       account_number?: string
       bsb_number?: string
@@ -31088,6 +33201,7 @@ export type t_PostPaymentIntentsIntentRequestBody = {
     sepa_debit?: {
       iban: string
     }
+    sequra?: Record<string, unknown>
     sofort?: {
       country: "AT" | "BE" | "DE" | "ES" | "IT" | "NL" | UnknownEnumStringValue
     }
@@ -31132,6 +33246,7 @@ export type t_PostPaymentIntentsIntentRequestBody = {
       | "payco"
       | "paynow"
       | "paypal"
+      | "paypay"
       | "payto"
       | "pix"
       | "promptpay"
@@ -31140,6 +33255,7 @@ export type t_PostPaymentIntentsIntentRequestBody = {
       | "satispay"
       | "scalapay"
       | "sepa_debit"
+      | "sequra"
       | "sofort"
       | "sunbit"
       | "swish"
@@ -31275,13 +33391,55 @@ export type t_PostPaymentIntentsIntentRequestBody = {
     billie?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          company_details?:
+            | {
+                registered_address?:
+                  | {
+                      city?: string
+                      country?: string
+                      line1?: string
+                      line2?: string
+                      postal_code?: string
+                      state?: string
+                    }
+                  | ""
+                registered_name?: string
+                registration_number?: string
+                registration_type?:
+                  | ""
+                  | "ch_ein"
+                  | "de_hrb"
+                  | "dk_cvr"
+                  | "es_cif"
+                  | "fi_tunnus"
+                  | "fr_siren"
+                  | "fr_siret"
+                  | "it_rea"
+                  | "nl_kvk"
+                  | "no_org_number"
+                  | "no_pno"
+                  | "se_org_number"
+                  | "se_pno"
+                  | "uk_crn"
+                  | UnknownEnumStringValue
+                vat?: string
+              }
+            | ""
+          reference?: string
         }
       | ""
     bizum?: Record<string, unknown> | ""
     blik?:
       | {
           code?: string
-          setup_future_usage?: "" | "none" | UnknownEnumStringValue
+          mandate_options?: {
+            expires_at?: number
+          }
+          setup_future_usage?:
+            | ""
+            | "none"
+            | "off_session"
+            | UnknownEnumStringValue
         }
       | ""
     boleto?:
@@ -31689,6 +33847,7 @@ export type t_PostPaymentIntentsIntentRequestBody = {
     payco?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
         }
       | ""
     paynow?:
@@ -31731,6 +33890,7 @@ export type t_PostPaymentIntentsIntentRequestBody = {
             | UnknownEnumStringValue
         }
       | ""
+    paypay?: Record<string, unknown> | ""
     payto?:
       | {
           mandate_options?: {
@@ -31813,11 +33973,18 @@ export type t_PostPaymentIntentsIntentRequestBody = {
     samsung_pay?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
         }
       | ""
     satispay?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?:
+            | ""
+            | "none"
+            | "off_session"
+            | "on_session"
+            | UnknownEnumStringValue
         }
       | ""
     scalapay?:
@@ -31839,6 +34006,12 @@ export type t_PostPaymentIntentsIntentRequestBody = {
           target_date?: string
         }
       | ""
+    sequra?:
+      | {
+          capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
+        }
+      | ""
     sofort?:
       | {
           preferred_language?:
@@ -31856,6 +34029,12 @@ export type t_PostPaymentIntentsIntentRequestBody = {
             | "none"
             | "off_session"
             | UnknownEnumStringValue
+        }
+      | ""
+    sunbit?:
+      | {
+          capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
         }
       | ""
     swish?:
@@ -31950,7 +34129,6 @@ export type t_PostPaymentIntentsIntentRequestBody = {
         }
       | ""
   }
-  payment_method_types?: string[]
   receipt_email?: string | ""
   setup_future_usage?:
     | ""
@@ -32082,6 +34260,108 @@ export type t_PostPaymentIntentsIntentCaptureRequestBody = {
 }
 
 export type t_PostPaymentIntentsIntentConfirmRequestBody = {
+  allowed_payment_method_types?: (
+    | "acss_debit"
+    | "affirm"
+    | "afterpay_clearpay"
+    | "alipay"
+    | "alma"
+    | "amazon_pay"
+    | "au_becs_debit"
+    | "bacs_debit"
+    | "bancontact"
+    | "billie"
+    | "bizum"
+    | "blik"
+    | "boku_promptpay"
+    | "boleto"
+    | "capchase_pay"
+    | "card"
+    | "card_present"
+    | "cashapp"
+    | "check_scan"
+    | "click_to_pay"
+    | "crypto"
+    | "customer_balance"
+    | "demo_pay"
+    | "duitnow"
+    | "dummy_auth_push"
+    | "dummy_passthrough_card"
+    | "edenred"
+    | "eps"
+    | "fpx"
+    | "gcash"
+    | "getbalance"
+    | "gift_card"
+    | "giropay"
+    | "gopay"
+    | "grabpay"
+    | "id_bank_transfer"
+    | "ideal"
+    | "interac_present"
+    | "kakao_pay"
+    | "klarna"
+    | "knet"
+    | "konbini"
+    | "kr_card"
+    | "kr_market"
+    | "kriya"
+    | "link"
+    | "mb_way"
+    | "mobilepay"
+    | "momo"
+    | "mondu"
+    | "multibanco"
+    | "naver_pay"
+    | "netbanking"
+    | "ng_bank"
+    | "ng_bank_transfer"
+    | "ng_card"
+    | "ng_market"
+    | "ng_ussd"
+    | "ng_wallet"
+    | "nz_bank_account"
+    | "octopus"
+    | "oxxo"
+    | "p24"
+    | "paper_check"
+    | "pay_by_bank"
+    | "payco"
+    | "paynow"
+    | "paypal"
+    | "paypay"
+    | "payto"
+    | "pix"
+    | "promptpay"
+    | "qris"
+    | "rechnung"
+    | "revolut_pay"
+    | "samsung_pay"
+    | "satispay"
+    | "scalapay"
+    | "sepa_debit"
+    | "sequra"
+    | "shop_pay"
+    | "shopeepay"
+    | "sofort"
+    | "south_korea_market"
+    | "stripe_balance"
+    | "sunbit"
+    | "swish"
+    | "tamara"
+    | "test_pay"
+    | "touch_n_go"
+    | "truemoney"
+    | "twint"
+    | "upi"
+    | "us_bank_account"
+    | "us_cash_voucher"
+    | "vipps"
+    | "wechat_pay"
+    | "wero"
+    | "zip"
+    | UnknownEnumStringValue
+  )[]
   amount_details?:
     | {
         discount_amount?: number | ""
@@ -32184,6 +34464,7 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
         | "payco"
         | "paynow"
         | "paypal"
+        | "paypay"
         | "payto"
         | "pix"
         | "promptpay"
@@ -32192,6 +34473,7 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
         | "satispay"
         | "scalapay"
         | "sepa_debit"
+        | "sequra"
         | "sofort"
         | "sunbit"
         | "swish"
@@ -32334,14 +34616,17 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
         | "bank_muamalat"
         | "bank_of_china"
         | "bank_rakyat"
+        | "bnp_paribas"
         | "bsn"
         | "cimb"
+        | "citibank"
         | "deutsche_bank"
         | "hong_leong_bank"
         | "hsbc"
         | "kfh"
         | "maybank2e"
         | "maybank2u"
+        | "mbsb_bank"
         | "ocbc"
         | "pb_enterprise"
         | "public_bank"
@@ -32438,6 +34723,7 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
     payco?: Record<string, unknown>
     paynow?: Record<string, unknown>
     paypal?: Record<string, unknown>
+    paypay?: Record<string, unknown>
     payto?: {
       account_number?: string
       bsb_number?: string
@@ -32455,6 +34741,7 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
     sepa_debit?: {
       iban: string
     }
+    sequra?: Record<string, unknown>
     sofort?: {
       country: "AT" | "BE" | "DE" | "ES" | "IT" | "NL" | UnknownEnumStringValue
     }
@@ -32499,6 +34786,7 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
       | "payco"
       | "paynow"
       | "paypal"
+      | "paypay"
       | "payto"
       | "pix"
       | "promptpay"
@@ -32507,6 +34795,7 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
       | "satispay"
       | "scalapay"
       | "sepa_debit"
+      | "sequra"
       | "sofort"
       | "sunbit"
       | "swish"
@@ -32642,13 +34931,55 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
     billie?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          company_details?:
+            | {
+                registered_address?:
+                  | {
+                      city?: string
+                      country?: string
+                      line1?: string
+                      line2?: string
+                      postal_code?: string
+                      state?: string
+                    }
+                  | ""
+                registered_name?: string
+                registration_number?: string
+                registration_type?:
+                  | ""
+                  | "ch_ein"
+                  | "de_hrb"
+                  | "dk_cvr"
+                  | "es_cif"
+                  | "fi_tunnus"
+                  | "fr_siren"
+                  | "fr_siret"
+                  | "it_rea"
+                  | "nl_kvk"
+                  | "no_org_number"
+                  | "no_pno"
+                  | "se_org_number"
+                  | "se_pno"
+                  | "uk_crn"
+                  | UnknownEnumStringValue
+                vat?: string
+              }
+            | ""
+          reference?: string
         }
       | ""
     bizum?: Record<string, unknown> | ""
     blik?:
       | {
           code?: string
-          setup_future_usage?: "" | "none" | UnknownEnumStringValue
+          mandate_options?: {
+            expires_at?: number
+          }
+          setup_future_usage?:
+            | ""
+            | "none"
+            | "off_session"
+            | UnknownEnumStringValue
         }
       | ""
     boleto?:
@@ -33056,6 +35387,7 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
     payco?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
         }
       | ""
     paynow?:
@@ -33098,6 +35430,7 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
             | UnknownEnumStringValue
         }
       | ""
+    paypay?: Record<string, unknown> | ""
     payto?:
       | {
           mandate_options?: {
@@ -33180,11 +35513,18 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
     samsung_pay?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
         }
       | ""
     satispay?:
       | {
           capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?:
+            | ""
+            | "none"
+            | "off_session"
+            | "on_session"
+            | UnknownEnumStringValue
         }
       | ""
     scalapay?:
@@ -33206,6 +35546,12 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
           target_date?: string
         }
       | ""
+    sequra?:
+      | {
+          capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
+        }
+      | ""
     sofort?:
       | {
           preferred_language?:
@@ -33223,6 +35569,12 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
             | "none"
             | "off_session"
             | UnknownEnumStringValue
+        }
+      | ""
+    sunbit?:
+      | {
+          capture_method?: "" | "manual" | UnknownEnumStringValue
+          setup_future_usage?: "none"
         }
       | ""
     swish?:
@@ -33317,8 +35669,8 @@ export type t_PostPaymentIntentsIntentConfirmRequestBody = {
         }
       | ""
   }
-  payment_method_types?: string[]
   radar_options?: {
+    referrer?: string | ""
     session?: string
   }
   receipt_email?: string | ""
@@ -33554,6 +35906,10 @@ export type t_PostPaymentLinksRequestBody = {
         metadata?: Record<string, string>
         name: string
         tax_code?: string
+        tax_details?: {
+          performance_location?: string
+          tax_code?: string | ""
+        }
         unit_label?: string
       }
       recurring?: {
@@ -33651,11 +36007,13 @@ export type t_PostPaymentLinksRequestBody = {
     | "pay_by_bank"
     | "paynow"
     | "paypal"
+    | "paypay"
     | "payto"
     | "pix"
     | "promptpay"
     | "satispay"
     | "sepa_debit"
+    | "sequra"
     | "sofort"
     | "sunbit"
     | "swish"
@@ -33969,6 +36327,8 @@ export type t_PostPaymentLinksPaymentLinkRequestBody = {
     type: "hosted_confirmation" | "redirect" | UnknownEnumStringValue
   }
   allow_promotion_codes?: boolean
+  application_fee_amount?: number | ""
+  application_fee_percent?: number | ""
   automatic_tax?: {
     enabled: boolean
     liability?: {
@@ -33977,6 +36337,13 @@ export type t_PostPaymentLinksPaymentLinkRequestBody = {
     }
   }
   billing_address_collection?: "auto" | "required" | UnknownEnumStringValue
+  consent_collection?: {
+    payment_method_reuse_agreement?: {
+      position: "auto" | "hidden" | UnknownEnumStringValue
+    }
+    promotions?: "auto" | "none" | UnknownEnumStringValue
+    terms_of_service?: "none" | "required" | UnknownEnumStringValue
+  }
   custom_fields?:
     | {
         dropdown?: {
@@ -34081,6 +36448,7 @@ export type t_PostPaymentLinksPaymentLinkRequestBody = {
         }
       }
     | ""
+  on_behalf_of?: string | ""
   optional_items?:
     | {
         adjustable_quantity?: {
@@ -34095,6 +36463,11 @@ export type t_PostPaymentLinksPaymentLinkRequestBody = {
   payment_intent_data?: {
     description?: string | ""
     metadata?: Record<string, string> | ""
+    setup_future_usage?:
+      | ""
+      | "off_session"
+      | "on_session"
+      | UnknownEnumStringValue
     statement_descriptor?: string | ""
     statement_descriptor_suffix?: string | ""
     transfer_group?: string | ""
@@ -34152,11 +36525,13 @@ export type t_PostPaymentLinksPaymentLinkRequestBody = {
         | "pay_by_bank"
         | "paynow"
         | "paypal"
+        | "paypay"
         | "payto"
         | "pix"
         | "promptpay"
         | "satispay"
         | "sepa_debit"
+        | "sequra"
         | "sofort"
         | "sunbit"
         | "swish"
@@ -34423,6 +36798,11 @@ export type t_PostPaymentLinksPaymentLinkRequestBody = {
         )[]
       }
     | ""
+  shipping_options?:
+    | {
+        shipping_rate?: string
+      }[]
+    | ""
   submit_type?:
     | "auto"
     | "book"
@@ -34455,6 +36835,12 @@ export type t_PostPaymentLinksPaymentLinkRequestBody = {
     enabled: boolean
     required?: "if_supported" | "never" | UnknownEnumStringValue
   }
+  transfer_data?:
+    | {
+        amount?: number | ""
+        destination: string
+      }
+    | ""
 }
 
 export type t_PostPaymentMethodConfigurationsRequestBody = {
@@ -34681,6 +37067,11 @@ export type t_PostPaymentMethodConfigurationsRequestBody = {
       preference?: "none" | "off" | "on" | UnknownEnumStringValue
     }
   }
+  paypay?: {
+    display_preference?: {
+      preference?: "none" | "off" | "on" | UnknownEnumStringValue
+    }
+  }
   payto?: {
     display_preference?: {
       preference?: "none" | "off" | "on" | UnknownEnumStringValue
@@ -34717,6 +37108,11 @@ export type t_PostPaymentMethodConfigurationsRequestBody = {
     }
   }
   sepa_debit?: {
+    display_preference?: {
+      preference?: "none" | "off" | "on" | UnknownEnumStringValue
+    }
+  }
+  sequra?: {
     display_preference?: {
       preference?: "none" | "off" | "on" | UnknownEnumStringValue
     }
@@ -34987,6 +37383,11 @@ export type t_PostPaymentMethodConfigurationsConfigurationRequestBody = {
       preference?: "none" | "off" | "on" | UnknownEnumStringValue
     }
   }
+  paypay?: {
+    display_preference?: {
+      preference?: "none" | "off" | "on" | UnknownEnumStringValue
+    }
+  }
   payto?: {
     display_preference?: {
       preference?: "none" | "off" | "on" | UnknownEnumStringValue
@@ -35023,6 +37424,11 @@ export type t_PostPaymentMethodConfigurationsConfigurationRequestBody = {
     }
   }
   sepa_debit?: {
+    display_preference?: {
+      preference?: "none" | "off" | "on" | UnknownEnumStringValue
+    }
+  }
+  sequra?: {
     display_preference?: {
       preference?: "none" | "off" | "on" | UnknownEnumStringValue
     }
@@ -35198,14 +37604,17 @@ export type t_PostPaymentMethodsRequestBody = {
       | "bank_muamalat"
       | "bank_of_china"
       | "bank_rakyat"
+      | "bnp_paribas"
       | "bsn"
       | "cimb"
+      | "citibank"
       | "deutsche_bank"
       | "hong_leong_bank"
       | "hsbc"
       | "kfh"
       | "maybank2e"
       | "maybank2u"
+      | "mbsb_bank"
       | "ocbc"
       | "pb_enterprise"
       | "public_bank"
@@ -35303,6 +37712,7 @@ export type t_PostPaymentMethodsRequestBody = {
   payment_method?: string
   paynow?: Record<string, unknown>
   paypal?: Record<string, unknown>
+  paypay?: Record<string, unknown>
   payto?: {
     account_number?: string
     bsb_number?: string
@@ -35320,6 +37730,7 @@ export type t_PostPaymentMethodsRequestBody = {
   sepa_debit?: {
     iban: string
   }
+  sequra?: Record<string, unknown>
   sofort?: {
     country: "AT" | "BE" | "DE" | "ES" | "IT" | "NL" | UnknownEnumStringValue
   }
@@ -35366,6 +37777,7 @@ export type t_PostPaymentMethodsRequestBody = {
     | "payco"
     | "paynow"
     | "paypal"
+    | "paypay"
     | "payto"
     | "pix"
     | "promptpay"
@@ -35374,6 +37786,7 @@ export type t_PostPaymentMethodsRequestBody = {
     | "satispay"
     | "scalapay"
     | "sepa_debit"
+    | "sequra"
     | "sofort"
     | "sunbit"
     | "swish"
@@ -35438,11 +37851,6 @@ export type t_PostPaymentMethodsPaymentMethodRequestBody = {
   }
   expand?: string[]
   metadata?: Record<string, string> | ""
-  payto?: {
-    account_number?: string
-    bsb_number?: string
-    pay_id?: string
-  }
   us_bank_account?: {
     account_holder_type?: "company" | "individual" | UnknownEnumStringValue
     account_type?: "checking" | "savings" | UnknownEnumStringValue
@@ -35460,6 +37868,9 @@ export type t_PostPaymentMethodsPaymentMethodDetachRequestBody = {
 }
 
 export type t_PostPaymentRecordsIdReportPaymentAttemptRequestBody = {
+  canceled?: {
+    canceled_at: number
+  }
   description?: string
   expand?: string[]
   failed?: {
@@ -35470,7 +37881,7 @@ export type t_PostPaymentRecordsIdReportPaymentAttemptRequestBody = {
   }
   initiated_at: number
   metadata?: Record<string, string> | ""
-  outcome?: "failed" | "guaranteed" | UnknownEnumStringValue
+  outcome?: "canceled" | "failed" | "guaranteed" | UnknownEnumStringValue
   payment_method_details?: {
     billing_details?: {
       address?: {
@@ -35566,7 +37977,7 @@ export type t_PostPaymentRecordsIdReportRefundRequestBody = {
     }
     type: "custom"
   }
-  refunded: {
+  refunded?: {
     refunded_at: number
   }
 }
@@ -35575,6 +37986,9 @@ export type t_PostPaymentRecordsReportPaymentRequestBody = {
   amount_requested: {
     currency: string
     value: number
+  }
+  canceled?: {
+    canceled_at: number
   }
   customer_details?: {
     customer?: string
@@ -35593,7 +38007,7 @@ export type t_PostPaymentRecordsReportPaymentRequestBody = {
   }
   initiated_at: number
   metadata?: Record<string, string> | ""
-  outcome?: "failed" | "guaranteed" | UnknownEnumStringValue
+  outcome?: "canceled" | "failed" | "guaranteed" | UnknownEnumStringValue
   payment_method_details: {
     billing_details?: {
       address?: {
@@ -35683,6 +38097,10 @@ export type t_PostPlansRequestBody = {
         name: string
         statement_descriptor?: string
         tax_code?: string
+        tax_details?: {
+          performance_location?: string
+          tax_code?: string | ""
+        }
         unit_label?: string
       }
     | string
@@ -35758,6 +38176,10 @@ export type t_PostPricesRequestBody = {
     name: string
     statement_descriptor?: string
     tax_code?: string
+    tax_details?: {
+      performance_location?: string
+      tax_code?: string | ""
+    }
     unit_label?: string
   }
   recurring?: {
@@ -35829,6 +38251,29 @@ export type t_PostPricesPriceRequestBody = {
   transfer_lookup_key?: boolean
 }
 
+export type t_PostProductCatalogTrialOffersRequestBody = {
+  active?: boolean
+  duration: {
+    relative?: {
+      iterations: number
+    }
+    type: "relative"
+  }
+  end_behavior: {
+    transition: {
+      price: string
+    }
+  }
+  expand?: string[]
+  nickname?: string
+  price: string
+}
+
+export type t_PostProductCatalogTrialOffersIdRequestBody = {
+  active?: boolean
+  expand?: string[]
+}
+
 export type t_PostProductsRequestBody = {
   active?: boolean
   default_price_data?: {
@@ -35895,6 +38340,10 @@ export type t_PostProductsRequestBody = {
   shippable?: boolean
   statement_descriptor?: string
   tax_code?: string
+  tax_details?: {
+    performance_location?: string
+    tax_code?: string | ""
+  }
   unit_label?: string
   url?: string
 }
@@ -35923,6 +38372,12 @@ export type t_PostProductsIdRequestBody = {
   shippable?: boolean
   statement_descriptor?: string
   tax_code?: string | ""
+  tax_details?:
+    | {
+        performance_location?: string
+        tax_code?: string | ""
+      }
+    | ""
   unit_label?: string | ""
   url?: string | ""
 }
@@ -36006,7 +38461,15 @@ export type t_PostQuotesRequestBody = {
   }
   header?: string | ""
   invoice_settings?: {
+    custom_fields?:
+      | {
+          name: string
+          value: string
+        }[]
+      | ""
     days_until_due?: number
+    description?: string | ""
+    footer?: string | ""
     issuer?: {
       account?: string
       type: "account" | "self" | UnknownEnumStringValue
@@ -36093,7 +38556,15 @@ export type t_PostQuotesQuoteRequestBody = {
   footer?: string | ""
   header?: string | ""
   invoice_settings?: {
+    custom_fields?:
+      | {
+          name: string
+          value: string
+        }[]
+      | ""
     days_until_due?: number
+    description?: string | ""
+    footer?: string | ""
     issuer?: {
       account?: string
       type: "account" | "self" | UnknownEnumStringValue
@@ -36941,6 +39412,108 @@ export type t_PostReviewsReviewApproveRequestBody = {
 }
 
 export type t_PostSetupIntentsRequestBody = {
+  allowed_payment_method_types?: (
+    | "acss_debit"
+    | "affirm"
+    | "afterpay_clearpay"
+    | "alipay"
+    | "alma"
+    | "amazon_pay"
+    | "au_becs_debit"
+    | "bacs_debit"
+    | "bancontact"
+    | "billie"
+    | "bizum"
+    | "blik"
+    | "boku_promptpay"
+    | "boleto"
+    | "capchase_pay"
+    | "card"
+    | "card_present"
+    | "cashapp"
+    | "check_scan"
+    | "click_to_pay"
+    | "crypto"
+    | "customer_balance"
+    | "demo_pay"
+    | "duitnow"
+    | "dummy_auth_push"
+    | "dummy_passthrough_card"
+    | "edenred"
+    | "eps"
+    | "fpx"
+    | "gcash"
+    | "getbalance"
+    | "gift_card"
+    | "giropay"
+    | "gopay"
+    | "grabpay"
+    | "id_bank_transfer"
+    | "ideal"
+    | "interac_present"
+    | "kakao_pay"
+    | "klarna"
+    | "knet"
+    | "konbini"
+    | "kr_card"
+    | "kr_market"
+    | "kriya"
+    | "link"
+    | "mb_way"
+    | "mobilepay"
+    | "momo"
+    | "mondu"
+    | "multibanco"
+    | "naver_pay"
+    | "netbanking"
+    | "ng_bank"
+    | "ng_bank_transfer"
+    | "ng_card"
+    | "ng_market"
+    | "ng_ussd"
+    | "ng_wallet"
+    | "nz_bank_account"
+    | "octopus"
+    | "oxxo"
+    | "p24"
+    | "paper_check"
+    | "pay_by_bank"
+    | "payco"
+    | "paynow"
+    | "paypal"
+    | "paypay"
+    | "payto"
+    | "pix"
+    | "promptpay"
+    | "qris"
+    | "rechnung"
+    | "revolut_pay"
+    | "samsung_pay"
+    | "satispay"
+    | "scalapay"
+    | "sepa_debit"
+    | "sequra"
+    | "shop_pay"
+    | "shopeepay"
+    | "sofort"
+    | "south_korea_market"
+    | "stripe_balance"
+    | "sunbit"
+    | "swish"
+    | "tamara"
+    | "test_pay"
+    | "touch_n_go"
+    | "truemoney"
+    | "twint"
+    | "upi"
+    | "us_bank_account"
+    | "us_cash_voucher"
+    | "vipps"
+    | "wechat_pay"
+    | "wero"
+    | "zip"
+    | UnknownEnumStringValue
+  )[]
   attach_to_self?: boolean
   automatic_payment_methods?: {
     allow_redirects?: "always" | "never" | UnknownEnumStringValue
@@ -36989,6 +39562,7 @@ export type t_PostSetupIntentsRequestBody = {
     | "payco"
     | "paynow"
     | "paypal"
+    | "paypay"
     | "payto"
     | "pix"
     | "promptpay"
@@ -36997,6 +39571,7 @@ export type t_PostSetupIntentsRequestBody = {
     | "satispay"
     | "scalapay"
     | "sepa_debit"
+    | "sequra"
     | "sofort"
     | "sunbit"
     | "swish"
@@ -37118,14 +39693,17 @@ export type t_PostSetupIntentsRequestBody = {
         | "bank_muamalat"
         | "bank_of_china"
         | "bank_rakyat"
+        | "bnp_paribas"
         | "bsn"
         | "cimb"
+        | "citibank"
         | "deutsche_bank"
         | "hong_leong_bank"
         | "hsbc"
         | "kfh"
         | "maybank2e"
         | "maybank2u"
+        | "mbsb_bank"
         | "ocbc"
         | "pb_enterprise"
         | "public_bank"
@@ -37222,6 +39800,7 @@ export type t_PostSetupIntentsRequestBody = {
     payco?: Record<string, unknown>
     paynow?: Record<string, unknown>
     paypal?: Record<string, unknown>
+    paypay?: Record<string, unknown>
     payto?: {
       account_number?: string
       bsb_number?: string
@@ -37239,6 +39818,7 @@ export type t_PostSetupIntentsRequestBody = {
     sepa_debit?: {
       iban: string
     }
+    sequra?: Record<string, unknown>
     sofort?: {
       country: "AT" | "BE" | "DE" | "ES" | "IT" | "NL" | UnknownEnumStringValue
     }
@@ -37283,6 +39863,7 @@ export type t_PostSetupIntentsRequestBody = {
       | "payco"
       | "paynow"
       | "paypal"
+      | "paypay"
       | "payto"
       | "pix"
       | "promptpay"
@@ -37291,6 +39872,7 @@ export type t_PostSetupIntentsRequestBody = {
       | "satispay"
       | "scalapay"
       | "sepa_debit"
+      | "sequra"
       | "sofort"
       | "sunbit"
       | "swish"
@@ -37345,6 +39927,12 @@ export type t_PostSetupIntentsRequestBody = {
       }
     }
     bizum?: Record<string, unknown>
+    blik?: {
+      code?: string
+      mandate_options?: {
+        expires_at?: number
+      }
+    }
     card?: {
       mandate_options?: {
         amount: number
@@ -37615,7 +40203,6 @@ export type t_PostSetupIntentsRequestBody = {
         | UnknownEnumStringValue
     }
   }
-  payment_method_types?: string[]
   return_url?: string
   single_use?: {
     amount: number
@@ -37626,6 +40213,110 @@ export type t_PostSetupIntentsRequestBody = {
 }
 
 export type t_PostSetupIntentsIntentRequestBody = {
+  allowed_payment_method_types?:
+    | (
+        | "acss_debit"
+        | "affirm"
+        | "afterpay_clearpay"
+        | "alipay"
+        | "alma"
+        | "amazon_pay"
+        | "au_becs_debit"
+        | "bacs_debit"
+        | "bancontact"
+        | "billie"
+        | "bizum"
+        | "blik"
+        | "boku_promptpay"
+        | "boleto"
+        | "capchase_pay"
+        | "card"
+        | "card_present"
+        | "cashapp"
+        | "check_scan"
+        | "click_to_pay"
+        | "crypto"
+        | "customer_balance"
+        | "demo_pay"
+        | "duitnow"
+        | "dummy_auth_push"
+        | "dummy_passthrough_card"
+        | "edenred"
+        | "eps"
+        | "fpx"
+        | "gcash"
+        | "getbalance"
+        | "gift_card"
+        | "giropay"
+        | "gopay"
+        | "grabpay"
+        | "id_bank_transfer"
+        | "ideal"
+        | "interac_present"
+        | "kakao_pay"
+        | "klarna"
+        | "knet"
+        | "konbini"
+        | "kr_card"
+        | "kr_market"
+        | "kriya"
+        | "link"
+        | "mb_way"
+        | "mobilepay"
+        | "momo"
+        | "mondu"
+        | "multibanco"
+        | "naver_pay"
+        | "netbanking"
+        | "ng_bank"
+        | "ng_bank_transfer"
+        | "ng_card"
+        | "ng_market"
+        | "ng_ussd"
+        | "ng_wallet"
+        | "nz_bank_account"
+        | "octopus"
+        | "oxxo"
+        | "p24"
+        | "paper_check"
+        | "pay_by_bank"
+        | "payco"
+        | "paynow"
+        | "paypal"
+        | "paypay"
+        | "payto"
+        | "pix"
+        | "promptpay"
+        | "qris"
+        | "rechnung"
+        | "revolut_pay"
+        | "samsung_pay"
+        | "satispay"
+        | "scalapay"
+        | "sepa_debit"
+        | "sequra"
+        | "shop_pay"
+        | "shopeepay"
+        | "sofort"
+        | "south_korea_market"
+        | "stripe_balance"
+        | "sunbit"
+        | "swish"
+        | "tamara"
+        | "test_pay"
+        | "touch_n_go"
+        | "truemoney"
+        | "twint"
+        | "upi"
+        | "us_bank_account"
+        | "us_cash_voucher"
+        | "vipps"
+        | "wechat_pay"
+        | "wero"
+        | "zip"
+        | UnknownEnumStringValue
+      )[]
+    | ""
   attach_to_self?: boolean
   customer?: string
   customer_account?: string
@@ -37669,6 +40360,7 @@ export type t_PostSetupIntentsIntentRequestBody = {
         | "payco"
         | "paynow"
         | "paypal"
+        | "paypay"
         | "payto"
         | "pix"
         | "promptpay"
@@ -37677,6 +40369,7 @@ export type t_PostSetupIntentsIntentRequestBody = {
         | "satispay"
         | "scalapay"
         | "sepa_debit"
+        | "sequra"
         | "sofort"
         | "sunbit"
         | "swish"
@@ -37785,14 +40478,17 @@ export type t_PostSetupIntentsIntentRequestBody = {
         | "bank_muamalat"
         | "bank_of_china"
         | "bank_rakyat"
+        | "bnp_paribas"
         | "bsn"
         | "cimb"
+        | "citibank"
         | "deutsche_bank"
         | "hong_leong_bank"
         | "hsbc"
         | "kfh"
         | "maybank2e"
         | "maybank2u"
+        | "mbsb_bank"
         | "ocbc"
         | "pb_enterprise"
         | "public_bank"
@@ -37889,6 +40585,7 @@ export type t_PostSetupIntentsIntentRequestBody = {
     payco?: Record<string, unknown>
     paynow?: Record<string, unknown>
     paypal?: Record<string, unknown>
+    paypay?: Record<string, unknown>
     payto?: {
       account_number?: string
       bsb_number?: string
@@ -37906,6 +40603,7 @@ export type t_PostSetupIntentsIntentRequestBody = {
     sepa_debit?: {
       iban: string
     }
+    sequra?: Record<string, unknown>
     sofort?: {
       country: "AT" | "BE" | "DE" | "ES" | "IT" | "NL" | UnknownEnumStringValue
     }
@@ -37950,6 +40648,7 @@ export type t_PostSetupIntentsIntentRequestBody = {
       | "payco"
       | "paynow"
       | "paypal"
+      | "paypay"
       | "payto"
       | "pix"
       | "promptpay"
@@ -37958,6 +40657,7 @@ export type t_PostSetupIntentsIntentRequestBody = {
       | "satispay"
       | "scalapay"
       | "sepa_debit"
+      | "sequra"
       | "sofort"
       | "sunbit"
       | "swish"
@@ -38012,6 +40712,12 @@ export type t_PostSetupIntentsIntentRequestBody = {
       }
     }
     bizum?: Record<string, unknown>
+    blik?: {
+      code?: string
+      mandate_options?: {
+        expires_at?: number
+      }
+    }
     card?: {
       mandate_options?: {
         amount: number
@@ -38282,7 +40988,6 @@ export type t_PostSetupIntentsIntentRequestBody = {
         | UnknownEnumStringValue
     }
   }
-  payment_method_types?: string[]
 }
 
 export type t_PostSetupIntentsIntentCancelRequestBody = {
@@ -38295,6 +41000,108 @@ export type t_PostSetupIntentsIntentCancelRequestBody = {
 }
 
 export type t_PostSetupIntentsIntentConfirmRequestBody = {
+  allowed_payment_method_types?: (
+    | "acss_debit"
+    | "affirm"
+    | "afterpay_clearpay"
+    | "alipay"
+    | "alma"
+    | "amazon_pay"
+    | "au_becs_debit"
+    | "bacs_debit"
+    | "bancontact"
+    | "billie"
+    | "bizum"
+    | "blik"
+    | "boku_promptpay"
+    | "boleto"
+    | "capchase_pay"
+    | "card"
+    | "card_present"
+    | "cashapp"
+    | "check_scan"
+    | "click_to_pay"
+    | "crypto"
+    | "customer_balance"
+    | "demo_pay"
+    | "duitnow"
+    | "dummy_auth_push"
+    | "dummy_passthrough_card"
+    | "edenred"
+    | "eps"
+    | "fpx"
+    | "gcash"
+    | "getbalance"
+    | "gift_card"
+    | "giropay"
+    | "gopay"
+    | "grabpay"
+    | "id_bank_transfer"
+    | "ideal"
+    | "interac_present"
+    | "kakao_pay"
+    | "klarna"
+    | "knet"
+    | "konbini"
+    | "kr_card"
+    | "kr_market"
+    | "kriya"
+    | "link"
+    | "mb_way"
+    | "mobilepay"
+    | "momo"
+    | "mondu"
+    | "multibanco"
+    | "naver_pay"
+    | "netbanking"
+    | "ng_bank"
+    | "ng_bank_transfer"
+    | "ng_card"
+    | "ng_market"
+    | "ng_ussd"
+    | "ng_wallet"
+    | "nz_bank_account"
+    | "octopus"
+    | "oxxo"
+    | "p24"
+    | "paper_check"
+    | "pay_by_bank"
+    | "payco"
+    | "paynow"
+    | "paypal"
+    | "paypay"
+    | "payto"
+    | "pix"
+    | "promptpay"
+    | "qris"
+    | "rechnung"
+    | "revolut_pay"
+    | "samsung_pay"
+    | "satispay"
+    | "scalapay"
+    | "sepa_debit"
+    | "sequra"
+    | "shop_pay"
+    | "shopeepay"
+    | "sofort"
+    | "south_korea_market"
+    | "stripe_balance"
+    | "sunbit"
+    | "swish"
+    | "tamara"
+    | "test_pay"
+    | "touch_n_go"
+    | "truemoney"
+    | "twint"
+    | "upi"
+    | "us_bank_account"
+    | "us_cash_voucher"
+    | "vipps"
+    | "wechat_pay"
+    | "wero"
+    | "zip"
+    | UnknownEnumStringValue
+  )[]
   client_secret?: string
   confirmation_token?: string
   expand?: string[]
@@ -38413,14 +41220,17 @@ export type t_PostSetupIntentsIntentConfirmRequestBody = {
         | "bank_muamalat"
         | "bank_of_china"
         | "bank_rakyat"
+        | "bnp_paribas"
         | "bsn"
         | "cimb"
+        | "citibank"
         | "deutsche_bank"
         | "hong_leong_bank"
         | "hsbc"
         | "kfh"
         | "maybank2e"
         | "maybank2u"
+        | "mbsb_bank"
         | "ocbc"
         | "pb_enterprise"
         | "public_bank"
@@ -38517,6 +41327,7 @@ export type t_PostSetupIntentsIntentConfirmRequestBody = {
     payco?: Record<string, unknown>
     paynow?: Record<string, unknown>
     paypal?: Record<string, unknown>
+    paypay?: Record<string, unknown>
     payto?: {
       account_number?: string
       bsb_number?: string
@@ -38534,6 +41345,7 @@ export type t_PostSetupIntentsIntentConfirmRequestBody = {
     sepa_debit?: {
       iban: string
     }
+    sequra?: Record<string, unknown>
     sofort?: {
       country: "AT" | "BE" | "DE" | "ES" | "IT" | "NL" | UnknownEnumStringValue
     }
@@ -38578,6 +41390,7 @@ export type t_PostSetupIntentsIntentConfirmRequestBody = {
       | "payco"
       | "paynow"
       | "paypal"
+      | "paypay"
       | "payto"
       | "pix"
       | "promptpay"
@@ -38586,6 +41399,7 @@ export type t_PostSetupIntentsIntentConfirmRequestBody = {
       | "satispay"
       | "scalapay"
       | "sepa_debit"
+      | "sequra"
       | "sofort"
       | "sunbit"
       | "swish"
@@ -38640,6 +41454,12 @@ export type t_PostSetupIntentsIntentConfirmRequestBody = {
       }
     }
     bizum?: Record<string, unknown>
+    blik?: {
+      code?: string
+      mandate_options?: {
+        expires_at?: number
+      }
+    }
     card?: {
       mandate_options?: {
         amount: number
@@ -39185,6 +42005,9 @@ export type t_PostSubscriptionItemsRequestBody = {
         usage_gte: number
       }
     | ""
+  current_trial?: {
+    trial_offer: string
+  }
   discounts?:
     | {
         coupon?: string
@@ -39233,6 +42056,9 @@ export type t_PostSubscriptionItemsItemRequestBody = {
         usage_gte: number
       }
     | ""
+  current_trial?: {
+    trial_offer: string
+  }
   discounts?:
     | {
         coupon?: string
@@ -39308,7 +42134,15 @@ export type t_PostSubscriptionSchedulesRequestBody = {
     description?: string | ""
     invoice_settings?: {
       account_tax_ids?: string[] | ""
+      custom_fields?:
+        | {
+            name: string
+            value: string
+          }[]
+        | ""
       days_until_due?: number
+      description?: string | ""
+      footer?: string | ""
       issuer?: {
         account?: string
         type: "account" | "self" | UnknownEnumStringValue
@@ -39331,6 +42165,59 @@ export type t_PostSubscriptionSchedulesRequestBody = {
   expand?: string[]
   from_subscription?: string
   metadata?: Record<string, string> | ""
+  pause_schedules?: {
+    key?: string
+    pause?: {
+      pause_at: {
+        timestamp?: number
+        type: "now" | "timestamp" | UnknownEnumStringValue
+      }
+      settings?: {
+        bill_for?: {
+          outstanding_usage_through?: {
+            type?: "none" | "pause_at" | UnknownEnumStringValue
+          }
+          unused_time_from?: {
+            type?:
+              | "item_current_period_start"
+              | "none"
+              | "pause_at"
+              | UnknownEnumStringValue
+          }
+        }
+        invoicing_behavior?:
+          | "invoice"
+          | "pending_invoice_item"
+          | UnknownEnumStringValue
+        type?: "subscription"
+      }
+    }
+    resume?: {
+      resume_at: {
+        duration?: {
+          interval: "day" | "month" | "week" | "year" | UnknownEnumStringValue
+          interval_count?: number
+        }
+        timestamp?: number
+        type: "duration" | "now" | "timestamp" | UnknownEnumStringValue
+      }
+      settings?: {
+        billing_cycle_anchor?:
+          | "resume_at"
+          | "unchanged"
+          | UnknownEnumStringValue
+        payment_behavior?:
+          | "resume_on_payment_attempt"
+          | "resume_on_payment_success"
+          | UnknownEnumStringValue
+        proration_behavior?:
+          | "always_invoice"
+          | "create_prorations"
+          | "none"
+          | UnknownEnumStringValue
+      }
+    }
+  }[]
   phases?: {
     add_invoice_items?: {
       discountable?: boolean
@@ -39410,7 +42297,15 @@ export type t_PostSubscriptionSchedulesRequestBody = {
     end_date?: number
     invoice_settings?: {
       account_tax_ids?: string[] | ""
+      custom_fields?:
+        | {
+            name: string
+            value: string
+          }[]
+        | ""
       days_until_due?: number
+      description?: string | ""
+      footer?: string | ""
       issuer?: {
         account?: string
         type: "account" | "self" | UnknownEnumStringValue
@@ -39491,7 +42386,15 @@ export type t_PostSubscriptionSchedulesScheduleRequestBody = {
     description?: string | ""
     invoice_settings?: {
       account_tax_ids?: string[] | ""
+      custom_fields?:
+        | {
+            name: string
+            value: string
+          }[]
+        | ""
       days_until_due?: number
+      description?: string | ""
+      footer?: string | ""
       issuer?: {
         account?: string
         type: "account" | "self" | UnknownEnumStringValue
@@ -39513,6 +42416,68 @@ export type t_PostSubscriptionSchedulesScheduleRequestBody = {
     | UnknownEnumStringValue
   expand?: string[]
   metadata?: Record<string, string> | ""
+  pause_schedules?:
+    | {
+        key?: string
+        pause?: {
+          pause_at?: {
+            timestamp?: number
+            type: "now" | "timestamp" | UnknownEnumStringValue
+          }
+          settings?: {
+            bill_for?: {
+              outstanding_usage_through?: {
+                type?: "none" | "pause_at" | UnknownEnumStringValue
+              }
+              unused_time_from?: {
+                type?:
+                  | "item_current_period_start"
+                  | "none"
+                  | "pause_at"
+                  | UnknownEnumStringValue
+              }
+            }
+            invoicing_behavior?:
+              | "invoice"
+              | "pending_invoice_item"
+              | UnknownEnumStringValue
+            type?: "subscription"
+          }
+        }
+        resume?:
+          | {
+              resume_at?: {
+                duration?: {
+                  interval:
+                    | "day"
+                    | "month"
+                    | "week"
+                    | "year"
+                    | UnknownEnumStringValue
+                  interval_count?: number
+                }
+                timestamp?: number
+                type: "duration" | "now" | "timestamp" | UnknownEnumStringValue
+              }
+              settings?: {
+                billing_cycle_anchor?:
+                  | "resume_at"
+                  | "unchanged"
+                  | UnknownEnumStringValue
+                payment_behavior?:
+                  | "resume_on_payment_attempt"
+                  | "resume_on_payment_success"
+                  | UnknownEnumStringValue
+                proration_behavior?:
+                  | "always_invoice"
+                  | "create_prorations"
+                  | "none"
+                  | UnknownEnumStringValue
+              }
+            }
+          | ""
+      }[]
+    | ""
   phases?: {
     add_invoice_items?: {
       discountable?: boolean
@@ -39591,7 +42556,15 @@ export type t_PostSubscriptionSchedulesScheduleRequestBody = {
     end_date?: number | "now"
     invoice_settings?: {
       account_tax_ids?: string[] | ""
+      custom_fields?:
+        | {
+            name: string
+            value: string
+          }[]
+        | ""
       days_until_due?: number
+      description?: string | ""
+      footer?: string | ""
       issuer?: {
         account?: string
         type: "account" | "self" | UnknownEnumStringValue
@@ -39774,6 +42747,14 @@ export type t_PostSubscriptionsRequestBody = {
   expand?: string[]
   invoice_settings?: {
     account_tax_ids?: string[] | ""
+    custom_fields?:
+      | {
+          name: string
+          value: string
+        }[]
+      | ""
+    description?: string
+    footer?: string
     issuer?: {
       account?: string
       type: "account" | "self" | UnknownEnumStringValue
@@ -39785,6 +42766,9 @@ export type t_PostSubscriptionsRequestBody = {
           usage_gte: number
         }
       | ""
+    current_trial?: {
+      trial_offer: string
+    }
     discounts?:
       | {
           coupon?: string
@@ -39846,6 +42830,51 @@ export type t_PostSubscriptionsRequestBody = {
               | "fr"
               | "nl"
               | UnknownEnumStringValue
+          }
+        | ""
+      billie?:
+        | {
+            company_details?:
+              | {
+                  registered_address?:
+                    | {
+                        city?: string
+                        country?: string
+                        line1?: string
+                        line2?: string
+                        postal_code?: string
+                        state?: string
+                      }
+                    | ""
+                  registered_name?: string
+                  registration_number?: string
+                  registration_type?:
+                    | ""
+                    | "ch_ein"
+                    | "de_hrb"
+                    | "dk_cvr"
+                    | "es_cif"
+                    | "fi_tunnus"
+                    | "fr_siren"
+                    | "fr_siret"
+                    | "it_rea"
+                    | "nl_kvk"
+                    | "no_org_number"
+                    | "no_pno"
+                    | "se_org_number"
+                    | "se_pno"
+                    | "uk_crn"
+                    | UnknownEnumStringValue
+                  vat?: string
+                }
+              | ""
+          }
+        | ""
+      blik?:
+        | {
+            mandate_options?: {
+              expires_at?: number
+            }
           }
         | ""
       card?:
@@ -39975,10 +43004,13 @@ export type t_PostSubscriptionsRequestBody = {
           | "ach_debit"
           | "acss_debit"
           | "affirm"
+          | "alipay"
           | "amazon_pay"
           | "au_becs_debit"
           | "bacs_debit"
           | "bancontact"
+          | "billie"
+          | "blik"
           | "boleto"
           | "card"
           | "cashapp"
@@ -39996,6 +43028,7 @@ export type t_PostSubscriptionsRequestBody = {
           | "konbini"
           | "kr_card"
           | "link"
+          | "mb_way"
           | "multibanco"
           | "naver_pay"
           | "nz_bank_account"
@@ -40008,6 +43041,7 @@ export type t_PostSubscriptionsRequestBody = {
           | "pix"
           | "promptpay"
           | "revolut_pay"
+          | "satispay"
           | "sepa_credit_transfer"
           | "sepa_debit"
           | "sofort"
@@ -40044,7 +43078,8 @@ export type t_PostSubscriptionsRequestBody = {
   trial_period_days?: number
   trial_settings?: {
     end_behavior: {
-      missing_payment_method:
+      billing_cycle_anchor?: "now" | "unchanged" | UnknownEnumStringValue
+      missing_payment_method?:
         | "cancel"
         | "create_invoice"
         | "pause"
@@ -40099,7 +43134,9 @@ export type t_PostSubscriptionsSubscriptionExposedIdRequestBody = {
       type: "account" | "self" | UnknownEnumStringValue
     }
   }
-  billing_cycle_anchor?: "now" | "unchanged" | UnknownEnumStringValue
+  billing_cycle_anchor?: {
+    type: "now" | "unchanged" | UnknownEnumStringValue
+  }
   billing_schedules?:
     | {
         applies_to?: {
@@ -40144,6 +43181,7 @@ export type t_PostSubscriptionsSubscriptionExposedIdRequestBody = {
       | "too_expensive"
       | "unused"
       | UnknownEnumStringValue
+    feedback_option?: string
   }
   collection_method?:
     | "charge_automatically"
@@ -40164,6 +43202,14 @@ export type t_PostSubscriptionsSubscriptionExposedIdRequestBody = {
   expand?: string[]
   invoice_settings?: {
     account_tax_ids?: string[] | ""
+    custom_fields?:
+      | {
+          name: string
+          value: string
+        }[]
+      | ""
+    description?: string | ""
+    footer?: string | ""
     issuer?: {
       account?: string
       type: "account" | "self" | UnknownEnumStringValue
@@ -40176,6 +43222,9 @@ export type t_PostSubscriptionsSubscriptionExposedIdRequestBody = {
         }
       | ""
     clear_usage?: boolean
+    current_trial?: {
+      trial_offer: string
+    }
     deleted?: boolean
     discounts?:
       | {
@@ -40251,6 +43300,51 @@ export type t_PostSubscriptionsSubscriptionExposedIdRequestBody = {
               | UnknownEnumStringValue
           }
         | ""
+      billie?:
+        | {
+            company_details?:
+              | {
+                  registered_address?:
+                    | {
+                        city?: string
+                        country?: string
+                        line1?: string
+                        line2?: string
+                        postal_code?: string
+                        state?: string
+                      }
+                    | ""
+                  registered_name?: string
+                  registration_number?: string
+                  registration_type?:
+                    | ""
+                    | "ch_ein"
+                    | "de_hrb"
+                    | "dk_cvr"
+                    | "es_cif"
+                    | "fi_tunnus"
+                    | "fr_siren"
+                    | "fr_siret"
+                    | "it_rea"
+                    | "nl_kvk"
+                    | "no_org_number"
+                    | "no_pno"
+                    | "se_org_number"
+                    | "se_pno"
+                    | "uk_crn"
+                    | UnknownEnumStringValue
+                  vat?: string
+                }
+              | ""
+          }
+        | ""
+      blik?:
+        | {
+            mandate_options?: {
+              expires_at?: number
+            }
+          }
+        | ""
       card?:
         | {
             mandate_options?: {
@@ -40378,10 +43472,13 @@ export type t_PostSubscriptionsSubscriptionExposedIdRequestBody = {
           | "ach_debit"
           | "acss_debit"
           | "affirm"
+          | "alipay"
           | "amazon_pay"
           | "au_becs_debit"
           | "bacs_debit"
           | "bancontact"
+          | "billie"
+          | "blik"
           | "boleto"
           | "card"
           | "cashapp"
@@ -40399,6 +43496,7 @@ export type t_PostSubscriptionsSubscriptionExposedIdRequestBody = {
           | "konbini"
           | "kr_card"
           | "link"
+          | "mb_way"
           | "multibanco"
           | "naver_pay"
           | "nz_bank_account"
@@ -40411,6 +43509,7 @@ export type t_PostSubscriptionsSubscriptionExposedIdRequestBody = {
           | "pix"
           | "promptpay"
           | "revolut_pay"
+          | "satispay"
           | "sepa_credit_transfer"
           | "sepa_debit"
           | "sofort"
@@ -40449,7 +43548,8 @@ export type t_PostSubscriptionsSubscriptionExposedIdRequestBody = {
   trial_from_plan?: boolean
   trial_settings?: {
     end_behavior: {
-      missing_payment_method:
+      billing_cycle_anchor?: "now" | "unchanged" | UnknownEnumStringValue
+      missing_payment_method?:
         | "cancel"
         | "create_invoice"
         | "pause"
@@ -40468,9 +43568,36 @@ export type t_PostSubscriptionsSubscriptionMigrateRequestBody = {
   expand?: string[]
 }
 
-export type t_PostSubscriptionsSubscriptionResumeRequestBody = {
-  billing_cycle_anchor?: "now" | "unchanged" | UnknownEnumStringValue
+export type t_PostSubscriptionsSubscriptionPauseRequestBody = {
+  bill_for?: {
+    outstanding_usage_through?: {
+      type: "none" | "now" | UnknownEnumStringValue
+    }
+    unused_time_from?: {
+      type:
+        | "item_current_period_start"
+        | "none"
+        | "now"
+        | UnknownEnumStringValue
+    }
+  }
   expand?: string[]
+  invoicing_behavior?:
+    | "invoice"
+    | "pending_invoice_item"
+    | UnknownEnumStringValue
+  type?: "subscription"
+}
+
+export type t_PostSubscriptionsSubscriptionResumeRequestBody = {
+  billing_cycle_anchor?: {
+    type: "now" | "unchanged" | UnknownEnumStringValue
+  }
+  expand?: string[]
+  payment_behavior?:
+    | "resume_on_payment_attempt"
+    | "resume_on_payment_success"
+    | UnknownEnumStringValue
   proration_behavior?:
     | "always_invoice"
     | "create_prorations"
@@ -40548,6 +43675,7 @@ export type t_PostTaxCalculationsRequestBody = {
         | "hk_br"
         | "hr_oib"
         | "hu_tin"
+        | "ic_nif"
         | "id_npwp"
         | "il_vat"
         | "in_gst"
@@ -40624,6 +43752,7 @@ export type t_PostTaxCalculationsRequestBody = {
   line_items: {
     amount: number
     metadata?: Record<string, string>
+    performance_location?: string
     product?: string
     quantity?: number
     reference?: string
@@ -40716,6 +43845,7 @@ export type t_PostTaxIdsRequestBody = {
     | "hk_br"
     | "hr_oib"
     | "hu_tin"
+    | "ic_nif"
     | "id_npwp"
     | "il_vat"
     | "in_gst"
@@ -40783,6 +43913,20 @@ export type t_PostTaxIdsRequestBody = {
   value: string
 }
 
+export type t_PostTaxLocationsRequestBody = {
+  address: {
+    city?: string | ""
+    country: string
+    line1?: string | ""
+    line2?: string | ""
+    postal_code?: string | ""
+    state?: string | ""
+  }
+  description?: string
+  expand?: string[]
+  type: "performance"
+}
+
 export type t_PostTaxRatesRequestBody = {
   active?: boolean
   country?: string
@@ -40797,17 +43941,21 @@ export type t_PostTaxRatesRequestBody = {
   tax_type?:
     | "amusement_tax"
     | "communications_tax"
+    | "digital_excise_tax"
     | "gst"
     | "hst"
     | "igst"
     | "jct"
     | "lease_tax"
+    | "mass_transit_parking_tax"
+    | "parking_tax"
     | "pst"
     | "qst"
     | "retail_delivery_fee"
     | "rst"
     | "sales_tax"
     | "service_tax"
+    | "utility_users_tax"
     | "vat"
     | UnknownEnumStringValue
 }
@@ -40824,17 +43972,21 @@ export type t_PostTaxRatesTaxRateRequestBody = {
   tax_type?:
     | "amusement_tax"
     | "communications_tax"
+    | "digital_excise_tax"
     | "gst"
     | "hst"
     | "igst"
     | "jct"
     | "lease_tax"
+    | "mass_transit_parking_tax"
+    | "parking_tax"
     | "pst"
     | "qst"
     | "retail_delivery_fee"
     | "rst"
     | "sales_tax"
     | "service_tax"
+    | "utility_users_tax"
     | "vat"
     | UnknownEnumStringValue
 }
@@ -41619,10 +44771,37 @@ export type t_PostTaxRegistrationsRequestBody = {
       type: "simplified"
     }
     us?: {
+      admissions_tax?: {
+        jurisdiction: string
+      }
+      attendance_tax?: {
+        jurisdiction: string
+      }
+      entertainment_tax?: {
+        jurisdiction: string
+      }
+      gross_receipts_tax?: {
+        jurisdiction: string
+      }
+      hospitality_tax?: {
+        jurisdiction: string
+      }
       local_amusement_tax?: {
         jurisdiction: string
       }
       local_lease_tax?: {
+        jurisdiction: string
+      }
+      luxury_tax?: {
+        jurisdiction: string
+      }
+      mass_transit_parking_tax?: {
+        jurisdiction: string
+      }
+      parking_tax?: {
+        jurisdiction: string
+      }
+      resort_tax?: {
         jurisdiction: string
       }
       state: string
@@ -41636,12 +44815,25 @@ export type t_PostTaxRegistrationsRequestBody = {
             | UnknownEnumStringValue
         }[]
       }
+      tourism_tax?: {
+        jurisdiction: string
+      }
       type:
+        | "admissions_tax"
+        | "attendance_tax"
+        | "entertainment_tax"
+        | "gross_receipts_tax"
+        | "hospitality_tax"
         | "local_amusement_tax"
         | "local_lease_tax"
+        | "luxury_tax"
+        | "mass_transit_parking_tax"
+        | "parking_tax"
+        | "resort_tax"
         | "state_communications_tax"
         | "state_retail_delivery_fee"
         | "state_sales_tax"
+        | "tourism_tax"
         | UnknownEnumStringValue
     }
     uy?: {
@@ -42444,14 +45636,17 @@ export type t_PostTestHelpersConfirmationTokensRequestBody = {
         | "bank_muamalat"
         | "bank_of_china"
         | "bank_rakyat"
+        | "bnp_paribas"
         | "bsn"
         | "cimb"
+        | "citibank"
         | "deutsche_bank"
         | "hong_leong_bank"
         | "hsbc"
         | "kfh"
         | "maybank2e"
         | "maybank2u"
+        | "mbsb_bank"
         | "ocbc"
         | "pb_enterprise"
         | "public_bank"
@@ -42548,6 +45743,7 @@ export type t_PostTestHelpersConfirmationTokensRequestBody = {
     payco?: Record<string, unknown>
     paynow?: Record<string, unknown>
     paypal?: Record<string, unknown>
+    paypay?: Record<string, unknown>
     payto?: {
       account_number?: string
       bsb_number?: string
@@ -42565,6 +45761,7 @@ export type t_PostTestHelpersConfirmationTokensRequestBody = {
     sepa_debit?: {
       iban: string
     }
+    sequra?: Record<string, unknown>
     sofort?: {
       country: "AT" | "BE" | "DE" | "ES" | "IT" | "NL" | UnknownEnumStringValue
     }
@@ -42609,6 +45806,7 @@ export type t_PostTestHelpersConfirmationTokensRequestBody = {
       | "payco"
       | "paynow"
       | "paypal"
+      | "paypay"
       | "payto"
       | "pix"
       | "promptpay"
@@ -42617,6 +45815,7 @@ export type t_PostTestHelpersConfirmationTokensRequestBody = {
       | "satispay"
       | "scalapay"
       | "sepa_debit"
+      | "sequra"
       | "sofort"
       | "sunbit"
       | "swish"
@@ -44351,7 +47550,7 @@ export type t_PostTestHelpersTreasuryReceivedCreditsRequestBody = {
       routing_number?: string
     }
   }
-  network: "ach" | "us_domestic_wire" | UnknownEnumStringValue
+  network: "ach" | "rtp" | "us_domestic_wire" | UnknownEnumStringValue
 }
 
 export type t_PostTestHelpersTreasuryReceivedDebitsRequestBody = {
@@ -44369,6 +47568,149 @@ export type t_PostTestHelpersTreasuryReceivedDebitsRequestBody = {
     }
   }
   network: "ach"
+}
+
+export type t_PostThreeDSecureAuthenticationsRequestBody = {
+  acquirer_details?: {
+    acquirer_bin: string
+    acquirer_country: string
+    acquirer_merchant_id: string
+    mcc?: string
+    merchant_name?: string
+    requestor_id?: string
+  }
+  amount?: number
+  channel: {
+    browser?: {
+      accept_header: string
+      color_depth?: number
+      device_id?: string
+      ip_address: string
+      java_enabled?: boolean
+      javascript_enabled: boolean
+      language: string
+      screen_height?: number
+      screen_width?: number
+      timezone_offset?: number
+      user_agent: string
+    }
+    three_r_i?: {
+      previous_authentication: string
+      type:
+        | "delayed_shipment"
+        | "other_payment"
+        | "recurring"
+        | "split_shipment"
+        | UnknownEnumStringValue
+    }
+    type: "browser" | "three_r_i" | UnknownEnumStringValue
+  }
+  currency?: string
+  directory_server?:
+    | "american_express"
+    | "cartes_bancaires"
+    | "discover"
+    | "mastercard"
+    | "visa"
+    | UnknownEnumStringValue
+  expand?: string[]
+  flow_preference?: {
+    challenge?: {
+      type: "mandated" | "preferred" | UnknownEnumStringValue
+    }
+    data_share?: {
+      type: "ds_specific" | "emv_standard" | UnknownEnumStringValue
+    }
+    frictionless?: {
+      type: "low_risk" | "none" | UnknownEnumStringValue
+    }
+    type: "challenge" | "data_share" | "frictionless" | UnknownEnumStringValue
+  }
+  future_usage?: {
+    installment?: {
+      amount: number
+      expiry: {
+        date?: string
+        type: "date" | "never" | UnknownEnumStringValue
+      }
+      interval?: "day"
+      interval_count?: number
+      number: number
+    }
+    recurring?: {
+      amount: number
+      expiry: {
+        date?: string
+        type: "date" | "never" | UnknownEnumStringValue
+      }
+      interval?: "day"
+      interval_count?: number
+    }
+    type: "card_on_file" | "installment" | "recurring" | UnknownEnumStringValue
+  }
+  message_category:
+    | "non_payment_authentication"
+    | "payment_authentication"
+    | UnknownEnumStringValue
+  metadata?: Record<string, string> | ""
+  payment_method?: string
+  payment_method_data?: {
+    billing_details?: {
+      address?: {
+        city?: string
+        country?: string
+        line1?: string
+        line2?: string
+        postal_code?: string
+        state?: string
+      }
+      email?: string
+      name?: string
+      phone?: string
+    }
+    card:
+      | {
+          cvc?: string
+          exp_month: number
+          exp_year: number
+          number: string
+        }
+      | {
+          token: string
+        }
+    type: "card"
+  }
+  reason?:
+    | "cardholder_authentication"
+    | "issuer_requested"
+    | "liability_shift"
+    | "processing_costs"
+    | "regulatory_compliance"
+    | UnknownEnumStringValue
+  shipping_address?: {
+    city?: string
+    country?: string
+    line1?: string
+    line2?: string
+    postal_code?: string
+    state?: string
+  }
+  submit?:
+    | "always"
+    | "if_fingerprinting_not_supported"
+    | "never"
+    | UnknownEnumStringValue
+}
+
+export type t_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody = {
+  expand?: string[]
+  metadata?: Record<string, string> | ""
+}
+
+export type t_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody = {
+  expand?: string[]
+  fingerprinting_result?: string
+  metadata?: Record<string, string> | ""
 }
 
 export type t_PostTokensRequestBody = {
@@ -44406,6 +47748,14 @@ export type t_PostTokensRequestBody = {
         state?: string
         town?: string
       }
+      administrative_address?: {
+        city?: string
+        country?: string
+        line1?: string
+        line2?: string
+        postal_code?: string
+        state?: string
+      }
       directors_provided?: boolean
       directorship_declaration?: {
         date?: number
@@ -44431,6 +47781,14 @@ export type t_PostTokensRequestBody = {
         | "qualifies_as_financial_institution"
         | UnknownEnumStringValue
       phone?: string
+      principal_place_of_business?: {
+        city?: string
+        country?: string
+        line1?: string
+        line2?: string
+        postal_code?: string
+        state?: string
+      }
       registration_date?:
         | {
             day: number
@@ -44756,6 +48114,12 @@ export type t_PostTopupsRequestBody = {
   description?: string
   expand?: string[]
   metadata?: Record<string, string> | ""
+  payment_method?: string
+  payment_method_options?: {
+    us_bank_account?: {
+      network: "ach"
+    }
+  }
   source?: string
   statement_descriptor?: string
   transfer_group?: string
@@ -45184,6 +48548,10 @@ export type t_PostWebhookEndpointsRequestBody = {
     | "2026-03-25.dahlia"
     | "2026-04-22.dahlia"
     | "2026-05-27.dahlia"
+    | "2026-06-24.dahlia"
+    | "2026-07-29.dahlia"
+    | "2026-08-26.dahlia"
+    | "2026-09-30.endive"
     | UnknownEnumStringValue
   connect?: boolean
   description?: string | ""
@@ -45198,10 +48566,19 @@ export type t_PostWebhookEndpointsRequestBody = {
     | "application_fee.created"
     | "application_fee.refund.updated"
     | "application_fee.refunded"
+    | "apps.install.created"
+    | "apps.install.deleted"
+    | "apps.install.updated"
     | "balance.available"
     | "balance_settings.updated"
     | "billing.alert.triggered"
+    | "billing.credit_balance_transaction.created"
     | "billing.credit_grant.created"
+    | "billing.credit_grant.updated"
+    | "billing.meter.created"
+    | "billing.meter.deactivated"
+    | "billing.meter.reactivated"
+    | "billing.meter.updated"
     | "billing_portal.configuration.created"
     | "billing_portal.configuration.updated"
     | "billing_portal.session.created"
@@ -45265,11 +48642,16 @@ export type t_PostWebhookEndpointsRequestBody = {
     | "financial_connections.account.created"
     | "financial_connections.account.deactivated"
     | "financial_connections.account.disconnected"
+    | "financial_connections.account.expected_deactivation_date_updated"
     | "financial_connections.account.reactivated"
     | "financial_connections.account.refreshed_balance"
     | "financial_connections.account.refreshed_ownership"
     | "financial_connections.account.refreshed_transactions"
+    | "financial_connections.account.supported_payment_method_types_updated"
     | "financial_connections.account.upcoming_account_number_expiry"
+    | "financial_connections.account.upcoming_deactivation"
+    | "financial_connections.authorization.expected_deactivation_date_updated"
+    | "financial_connections.authorization.upcoming_deactivation"
     | "identity.verification_session.canceled"
     | "identity.verification_session.created"
     | "identity.verification_session.processing"
@@ -45464,10 +48846,19 @@ export type t_PostWebhookEndpointsWebhookEndpointRequestBody = {
     | "application_fee.created"
     | "application_fee.refund.updated"
     | "application_fee.refunded"
+    | "apps.install.created"
+    | "apps.install.deleted"
+    | "apps.install.updated"
     | "balance.available"
     | "balance_settings.updated"
     | "billing.alert.triggered"
+    | "billing.credit_balance_transaction.created"
     | "billing.credit_grant.created"
+    | "billing.credit_grant.updated"
+    | "billing.meter.created"
+    | "billing.meter.deactivated"
+    | "billing.meter.reactivated"
+    | "billing.meter.updated"
     | "billing_portal.configuration.created"
     | "billing_portal.configuration.updated"
     | "billing_portal.session.created"
@@ -45531,11 +48922,16 @@ export type t_PostWebhookEndpointsWebhookEndpointRequestBody = {
     | "financial_connections.account.created"
     | "financial_connections.account.deactivated"
     | "financial_connections.account.disconnected"
+    | "financial_connections.account.expected_deactivation_date_updated"
     | "financial_connections.account.reactivated"
     | "financial_connections.account.refreshed_balance"
     | "financial_connections.account.refreshed_ownership"
     | "financial_connections.account.refreshed_transactions"
+    | "financial_connections.account.supported_payment_method_types_updated"
     | "financial_connections.account.upcoming_account_number_expiry"
+    | "financial_connections.account.upcoming_deactivation"
+    | "financial_connections.authorization.expected_deactivation_date_updated"
+    | "financial_connections.authorization.upcoming_deactivation"
     | "identity.verification_session.canceled"
     | "identity.verification_session.created"
     | "identity.verification_session.processing"

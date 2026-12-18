@@ -1,17 +1,20 @@
 ---
-title: Use with react-query
-description: Learn how to integrate your generated OpenAPI client SDK with Tanstack React Query, including examples for setting up queries, mutations, and context providers for React applications.
+title: Use with TanStack Query
+description: Use a generated Fetch client with TanStack Query in React, including cancellation, mutations and cache invalidation.
 ---
 
 # Using with tanstack react-query
 
-[Tanstack Query](https://tanstack.com/query/latest) is a popular data fetching library for `react` applications. We
-don't offer any out the box integration with it (yet), but it does integrate easily with our generated client SDKs.
+[Tanstack Query](https://tanstack.com/query/latest) is a popular data fetching library for `react` applications.
+We don't offer any direct integration with it, but it does integrate easily with our generated client SDKs.
 
-Here's a basic example implementation. It's not perfect, but it should give you a good starting point.
+Here's a somewhat opininated take on integrating with React Query, based on what we've
+found to work well in our own projects.
 
 ## Define the queries and mutations
-First we setup a context and define the queries / mutations we'll be making
+First we set up a context and define the queries / mutations we'll be making.
+For larger projects you may wish to split this by feature/domain.
+
 ```typescript
 import {ApiClient} from "@/generated/clients/client"
 import {t_ScanRepositoriesBodySchema} from "@/generated/models"
@@ -36,7 +39,7 @@ export const useQueryOptions = () => {
 }
 
 export const createQueryOptions = (
-  fetchClient: ApiClient,
+  api: ApiClient,
   queryClient: QueryClient,
 ) => {
   const result = {
@@ -49,7 +52,7 @@ export const createQueryOptions = (
           id
         ],
         queryFn: async () => {
-          const res = await fetchClient.getSomeResource({
+          const res = await api.getSomeResource({
             id,
           })
 
@@ -72,7 +75,7 @@ export const createQueryOptions = (
       return {
         mutationKey: ["updateSomeResource"],
         mutationFn: async (id: string, body: t_SomeBodyType) => {
-          const res = await fetchClient.updateSomeResource({id, requestBody: body})
+          const res = await api.updateSomeResource({id, requestBody: body})
 
           if (res.status !== 204) {
             throw new Error("request failed", {
@@ -81,7 +84,7 @@ export const createQueryOptions = (
           }
         },
         onSuccess: () => {
-          void queryClient.invalidateQueries({queryKey: ["updateSomeResource"]})
+          void queryClient.invalidateQueries({queryKey: ["getSomeResource"]})
         },
       }
     },
@@ -92,7 +95,9 @@ export const createQueryOptions = (
 ```
 
 ## Initialize the clients
-At the root of our application provide the context
+At the root of our application provide the context, and construct the clients.
+Typically, the `basePath` will be sourced from applications configuration, rather than hardcoded.
+
 ```tsx
 import {
   QueryOptionsContext,
@@ -117,7 +122,7 @@ export function ClientProviders(props: {children: React.ReactNode}) {
       }),
   )
 
-  const [fetchClient] = useState(
+  const [api] = useState(
     new ApiClient({
       basePath: "http://localhost:3000",
     }),
@@ -126,7 +131,7 @@ export function ClientProviders(props: {children: React.ReactNode}) {
   return (
     <QueryClientProvider client={queryClient}>
       <QueryOptionsContext.Provider
-        value={createQueryOptions(fetchClient, queryClient)}
+        value={createQueryOptions(api, queryClient)}
       >
         <ReactQueryStreamedHydration>
           {props.children}
@@ -160,6 +165,7 @@ export default function RootLayout({
 ## Use the queries
 Finally use the `useQueryOptions` hook in conjunction with the normal `useQuery` / `useMutation` hooks
 to make your requests
+
 ```tsx
 import {useQueryOptions} from "@/app/providers/query-options"
 import {useMutation, useQuery} from "@tanstack/react-query"
@@ -178,4 +184,20 @@ export const SomeComponent = () => {
     <button onClick={() => doUpdate.mutate("123", {title: "new title"})}/>
   </div>
 }
+```
+
+## Query Cancellation
+
+The fetch client methods accept a cancellation signal as `opts.signal`, same as normal `fetch`. This means the normal
+guidance on [query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation) applies
+
+Eg:
+```tsx
+useQuery({
+    queryFn: async ({ signal }) => {
+      const todosResponse = await api.getSomeResource({
+        id,
+      }, undefined, {signal})
+    }
+})
 ```

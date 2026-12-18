@@ -48,7 +48,11 @@ export class Input implements ISchemaProvider {
     private loader: OpenapiLoader,
     readonly config: InputConfig,
     private readonly syntheticNameGenerator: SyntheticNameGenerator = defaultSyntheticNameGenerator,
-    private readonly schemaNormalizer = new SchemaNormalizer(config, this),
+    private readonly schemaNormalizer = new SchemaNormalizer(
+      config,
+      this,
+      loader,
+    ),
     private readonly parameterNormalizer = new ParameterNormalizer(
       loader,
       schemaNormalizer,
@@ -110,6 +114,10 @@ export class Input implements ISchemaProvider {
       this.loader.entryPoint.paths ?? [],
     )) {
       paths = this.loader.paths(paths)
+
+      if (paths.additionalOperations) {
+        throw new Error("additionalOperations are not supported")
+      }
 
       const additionalAttributes = Object.fromEntries(
         Object.entries(paths).filter(
@@ -231,14 +239,9 @@ export class Input implements ISchemaProvider {
   }
 
   schema(maybeRef: MaybeIRModel): IRModel {
-    if (isRef(maybeRef)) {
-      const schema = this.loader.schema(maybeRef)
-      return this.schemaNormalizer.isNormalized(schema)
-        ? schema
-        : this.schemaNormalizer.normalize(schema)
-    }
-
-    return maybeRef
+    return isRef(maybeRef)
+      ? this.schemaNormalizer.normalize(this.loader.schema(maybeRef))
+      : maybeRef
   }
 
   isRecordNever(schemaObject: MaybeIRModel): boolean {

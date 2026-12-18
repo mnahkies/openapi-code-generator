@@ -9,6 +9,7 @@ import type {
   SchemaNumber,
   SchemaObject,
   SchemaString,
+  SchemaType,
 } from "../openapi-types.ts"
 import type {
   IRModel,
@@ -16,6 +17,7 @@ import type {
   IRModelArray,
   IRModelBase,
   IRModelBoolean,
+  IRModelConst,
   IRModelIntersection,
   IRModelNumeric,
   IRModelObject,
@@ -28,12 +30,61 @@ import type {
 import {getRawNameFromRef, isRef} from "../openapi-utils.ts"
 
 export class SchemaNormalizer {
+  private readonly warnedRecursiveUnions = new WeakSet<Schema>()
+  private readonly warnedIncompleteUnions = new WeakSet<Schema>()
+
   constructor(
     private readonly config: InputConfig,
     private readonly schemaProvider: ISchemaProvider,
+    private readonly loader: {schema(ref: Reference): Schema},
   ) {}
 
-  public isNormalized(schema: Schema | IRModel): schema is IRModel {
+  // TODO: HACK: Some specs (e.g. Okta `JsonSigningWebKey`) use `allOf` to inherit from a `oneOf` that
+  //             includes itself. Ignore the `oneOf` branch on the parent in this case.
+  private fixRecursiveUnions(schema: Schema): Schema {
+    if (!("allOf" in schema && schema.allOf?.length)) {
+      return schema
+    }
+    const branches = schema.allOf
+    const allOf = branches.map((item) => {
+      if (!isRef(item)) {
+        return item
+      }
+
+      const parent = this.loader.schema(item)
+
+      if (
+        parent.oneOf?.some(
+          (branch) => isRef(branch) && this.loader.schema(branch) === schema,
+        )
+      ) {
+        if (!this.warnedRecursiveUnions.has(parent)) {
+          this.warnedRecursiveUnions.add(parent)
+          logger.warn(
+            "Ignoring recursive oneOf when inheriting shared constraints via allOf",
+            {parent: item.$ref},
+          )
+        }
+        return {...parent, oneOf: undefined, discriminator: undefined}
+      }
+      return item
+    })
+
+    return allOf.some((item, index) => item !== branches[index])
+      ? {...schema, allOf}
+      : schema
+  }
+
+  // TODO: HACK: GitHub emits type: null beside allOf for nullable objects.
+  //             https://github.com/github/rest-api-description/issues/2534
+  private fixNullableAllOf(schema: Schema): Schema {
+    if (schema.type === "null" && schema.allOf?.length) {
+      return {...schema, type: "object", nullable: true}
+    }
+    return schema
+  }
+
+  private isNormalized(schema: Schema | IRModel): schema is IRModel {
     return schema && Reflect.get(schema, "isIRModel")
   }
 
@@ -47,6 +98,37 @@ export class SchemaNormalizer {
     )
   }
 
+  /**
+   * Determines whether a schema should be normalized to an {@link IRModelConst}.
+   *
+   * An explicit `const` always results in a constant (a constant is by definition
+   * not extensible). An enum with a single possible value also becomes a constant
+   * unless the user explicitly opts in to open extensibility.
+   */
+  private getConstValue(
+    schemaObject: {
+      enum?: (string | number | boolean | null)[] | undefined
+      const?: string | number | boolean | null | undefined
+      "x-enum-extensibility"?: "open" | "closed" | undefined
+    },
+    isScalar: (it: unknown) => it is string | number | boolean,
+    coerce: (it: string | number | boolean) => string | number | boolean,
+  ): string | number | boolean | undefined {
+    if (schemaObject.const !== undefined && isScalar(schemaObject.const)) {
+      return coerce(schemaObject.const)
+    }
+
+    if (
+      schemaObject.enum?.length === 1 &&
+      isScalar(schemaObject.enum[0]) &&
+      schemaObject["x-enum-extensibility"] !== "open"
+    ) {
+      return coerce(schemaObject.enum[0])
+    }
+
+    return undefined
+  }
+
   private hasPropertiesOrComposition(schema: SchemaObject): boolean {
     return Boolean(
       schema.allOf?.length ||
@@ -56,28 +138,118 @@ export class SchemaNormalizer {
     )
   }
 
+  // TODO: HACK: Some 3.1 descriptions list alternatives (especially null) only
+  //             in the sibling type array. Keep the more specific union branches intact.
+  //             https://github.com/github/rest-api-description/issues/7670
+  private includeMissingUnionTypes(
+    schema: Schema,
+    types: SchemaType[],
+  ): SchemaObject {
+    const represented = new Set<SchemaType>()
+    const seen = new Set<string>()
+
+    const visit = (branch: Schema | Reference): void => {
+      if (isRef(branch)) {
+        if (seen.has(branch.$ref)) {
+          return
+        }
+
+        seen.add(branch.$ref)
+        visit(this.loader.schema(branch))
+        return
+      }
+
+      if (branch.nullable) {
+        represented.add("null")
+      }
+
+      if (Array.isArray(branch.type)) {
+        for (const type of branch.type) {
+          represented.add(type)
+        }
+      } else if (branch.type) {
+        represented.add(branch.type)
+      } else if (branch.oneOf || branch.anyOf) {
+        branch.oneOf?.forEach(visit)
+        branch.anyOf?.forEach(visit)
+      } else {
+        const value = branch.const ?? branch.enum?.[0]
+        const kind = typeof value
+
+        represented.add(
+          kind === "string" || kind === "number" || kind === "boolean"
+            ? kind
+            : "object",
+        )
+      }
+    }
+
+    schema.anyOf?.forEach(visit)
+    schema.oneOf?.forEach(visit)
+
+    const missing = [...new Set(types)].filter(
+      (type) => type && !represented.has(type),
+    )
+
+    const key = schema.anyOf?.length ? "anyOf" : "oneOf"
+
+    if (missing.length && !this.warnedIncompleteUnions.has(schema)) {
+      this.warnedIncompleteUnions.add(schema)
+      logger.warn(`Adding missing types to ${key}: ${missing.join(", ")}`, {
+        schema,
+      })
+    }
+
+    return {
+      ...schema,
+      type: "object",
+      [key]: [...(schema[key] ?? []), ...missing.map((type) => ({type}))],
+    }
+  }
+
   public normalize(schemaObject: Schema): IRModel
   public normalize(schemaObject: Reference): IRRef
   public normalize(schemaObject: Schema | Reference): IRModel | IRRef
-  public normalize(schemaObject: Schema | Reference): IRModel | IRRef {
+  public normalize(input: Schema | Reference): IRModel | IRRef {
     const self = this
 
-    if (isRef(schemaObject)) {
-      return schemaObject satisfies IRRef
+    if (isRef(input)) {
+      return input satisfies IRRef
     }
 
-    if (this.isNormalized(schemaObject)) {
-      throw new Error("double normalization!")
+    if (this.isNormalized(input)) {
+      return input
     }
 
-    // TODO: HACK: translates a type array into a a oneOf - unsure if this makes sense,
+    // Check before copying the schema: recursive references rely on object identity.
+    const schema = this.fixRecursiveUnions(input)
+    const schemaObject = this.fixNullableAllOf(schema)
+
+    // Route unions through the composition logic before expanding type arrays.
+    if (schemaObject.oneOf?.length || schemaObject.anyOf?.length) {
+      if (Array.isArray(schemaObject.type)) {
+        return self.normalize(
+          this.includeMissingUnionTypes(schemaObject, schemaObject.type),
+        )
+      }
+      if (schemaObject.type !== "object") {
+        return self.normalize({...schemaObject, type: "object"})
+      }
+    }
+
+    // TODO: HACK: translates a type array into a a anyOf - unsure if this makes sense,
     //             or is the cleanest way to do it. I'm fairly sure this will work fine
     //             for most things though.
     if (Array.isArray(schemaObject.type)) {
+      if (schemaObject.type.length === 1 && schemaObject.type[0] === "null") {
+        return self.normalize({...schemaObject, type: "null"})
+      }
+
       const nullable = Boolean(schemaObject.type.find((it) => it === "null"))
+
       return self.normalize({
         type: "object",
-        oneOf: schemaObject.type
+        anyOf: schemaObject.type
           .filter((it) => it !== "null")
           .map((it) => ({
             ...schemaObject,
@@ -96,7 +268,15 @@ export class SchemaNormalizer {
 
     switch (schemaObject.type) {
       case undefined: {
-        // hack: detect missing `type` but `enum` provided, implying a `type`
+        // hack: detect missing `type` but `const`/`enum` provided, implying a `type`
+        if (typeof schemaObject.const === "string") {
+          return self.normalize({...schemaObject, type: "string"})
+        } else if (typeof schemaObject.const === "number") {
+          return self.normalize({...schemaObject, type: "number"})
+        } else if (typeof schemaObject.const === "boolean") {
+          return self.normalize({...schemaObject, type: "boolean"})
+        }
+
         if (schemaObject.enum?.length) {
           if (schemaObject.enum?.every((it) => typeof it === "number")) {
             return self.normalize({...schemaObject, type: "number"})
@@ -117,12 +297,11 @@ export class SchemaNormalizer {
 
         return self.normalize({...schemaObject, type: "object"})
       }
-      case "null": // TODO: HACK to support OA 3.1
+      case "null": {
+        return {...base, type: "null"}
+      }
       case "object": {
-        if (
-          schemaObject.type !== "null" &&
-          !this.hasPropertiesOrComposition(schemaObject)
-        ) {
+        if (!this.hasPropertiesOrComposition(schemaObject)) {
           if (
             schemaObject.additionalProperties === undefined ||
             schemaObject.additionalProperties === true
@@ -146,9 +325,7 @@ export class SchemaNormalizer {
           hasATypeNull(schemaObject.oneOf) ||
           hasATypeNull(schemaObject.anyOf)
 
-        // TODO: HACK
-        const nullable =
-          base.nullable || schemaObject.type === "null" || hasNull
+        const nullable = base.nullable || hasNull
 
         const required = (schemaObject.required ?? []).filter((it) => {
           const include = Reflect.has(properties, it)
@@ -194,6 +371,13 @@ export class SchemaNormalizer {
         )
 
         if (!isPartOfComposition) {
+          if (
+            hasNull &&
+            !Object.keys(properties).length &&
+            !additionalProperties
+          ) {
+            return {...base, type: "null"}
+          }
           return result
         }
 
@@ -254,6 +438,21 @@ export class SchemaNormalizer {
         const enumValues = schemaObjectEnum.filter((it): it is number =>
           Number.isFinite(it),
         )
+
+        const constValue = this.getConstValue(
+          schemaObject,
+          (it): it is number => typeof it === "number",
+          (it) => it,
+        )
+
+        if (constValue !== undefined) {
+          return {
+            ...base,
+            nullable: nullable || base.nullable,
+            type: "const",
+            value: constValue,
+          } satisfies IRModelConst
+        }
 
         const calcMaximums = () => {
           // draft-wright-json-schema-validation-01 changed "exclusiveMaximum"/"exclusiveMinimum" from boolean modifiers
@@ -321,6 +520,21 @@ export class SchemaNormalizer {
           .filter((it) => it !== undefined && it !== null)
           .map((it) => String(it))
 
+        const constValue = this.getConstValue(
+          schemaObject,
+          (it): it is string => typeof it === "string",
+          (it) => it,
+        )
+
+        if (constValue !== undefined) {
+          return {
+            ...base,
+            nullable: nullable || base.nullable,
+            type: "const",
+            value: constValue,
+          } satisfies IRModelConst
+        }
+
         return {
           ...base,
           nullable: nullable || base.nullable,
@@ -342,6 +556,24 @@ export class SchemaNormalizer {
         const enumValues = schemaObjectEnum
           .filter((it) => it !== undefined && it !== null)
           .map((it) => String(it).toLowerCase())
+
+        const constValue = this.getConstValue(
+          schemaObject,
+          (it): it is boolean | string =>
+            typeof it === "boolean" ||
+            (typeof it === "string" &&
+              (it.toLowerCase() === "true" || it.toLowerCase() === "false")),
+          (it) => String(it).toLowerCase() === "true",
+        )
+
+        if (constValue !== undefined) {
+          return {
+            ...base,
+            nullable: nullable || base.nullable,
+            type: "const",
+            value: constValue,
+          } satisfies IRModelConst
+        }
 
         return {
           ...base,
@@ -440,9 +672,16 @@ export class SchemaNormalizer {
         ? this.schemaProvider.schema(property)
         : property
 
-      if (!normalizedProperty || !Reflect.get(normalizedProperty, "enum")) {
+      const isConstOrEnum = Boolean(
+        normalizedProperty &&
+          (Reflect.get(normalizedProperty, "enum") ||
+            Reflect.get(normalizedProperty, "const") !== undefined ||
+            Reflect.get(normalizedProperty, "type") === "const"),
+      )
+
+      if (!normalizedProperty || !isConstOrEnum) {
         logger.warn(
-          `ignoring 'discriminator' over propertyName '${discriminator.propertyName}' as it's not an enum in one or more schemas`,
+          `ignoring 'discriminator' over propertyName '${discriminator.propertyName}' as it's not an enum or const in one or more schemas`,
         )
         return undefined
       }
@@ -500,7 +739,7 @@ export class SchemaNormalizer {
 
         if (it.required?.length) {
           /**
-           * HACK: A pattern observed in the wild is using oneOf to alter the required status of a property:
+           * TODO: HACK: A pattern observed in the wild is using oneOf to alter the required status of a property:
            *
            * type: object
            * properties:

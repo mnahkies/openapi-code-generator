@@ -33,6 +33,7 @@ import type {
   t_account_session,
   t_apple_pay_domain,
   t_application_fee,
+  t_apps_install,
   t_apps_secret,
   t_balance,
   t_balance_settings,
@@ -42,6 +43,7 @@ import type {
   t_billing_credit_balance_summary,
   t_billing_credit_balance_transaction,
   t_billing_credit_grant,
+  t_billing_feedback_option,
   t_billing_meter,
   t_billing_meter_event,
   t_billing_meter_event_adjustment,
@@ -176,6 +178,9 @@ import type {
   t_GetApplicationFeesIdRefundsParamSchema,
   t_GetApplicationFeesIdRefundsQuerySchema,
   t_GetApplicationFeesQuerySchema,
+  t_GetAppsInstallsIdParamSchema,
+  t_GetAppsInstallsIdQuerySchema,
+  t_GetAppsInstallsQuerySchema,
   t_GetAppsSecretsFindQuerySchema,
   t_GetAppsSecretsQuerySchema,
   t_GetBalanceHistoryIdParamSchema,
@@ -196,6 +201,9 @@ import type {
   t_GetBillingCreditGrantsIdParamSchema,
   t_GetBillingCreditGrantsIdQuerySchema,
   t_GetBillingCreditGrantsQuerySchema,
+  t_GetBillingFeedbackOptionsIdParamSchema,
+  t_GetBillingFeedbackOptionsIdQuerySchema,
+  t_GetBillingFeedbackOptionsQuerySchema,
   t_GetBillingMetersIdEventSummariesParamSchema,
   t_GetBillingMetersIdEventSummariesQuerySchema,
   t_GetBillingMetersIdParamSchema,
@@ -400,6 +408,7 @@ import type {
   t_GetPaymentMethodsQuerySchema,
   t_GetPaymentRecordsIdParamSchema,
   t_GetPaymentRecordsIdQuerySchema,
+  t_GetPaymentRecordsQuerySchema,
   t_GetPayoutsPayoutParamSchema,
   t_GetPayoutsPayoutQuerySchema,
   t_GetPayoutsQuerySchema,
@@ -410,6 +419,9 @@ import type {
   t_GetPricesPriceQuerySchema,
   t_GetPricesQuerySchema,
   t_GetPricesSearchQuerySchema,
+  t_GetProductCatalogTrialOffersIdParamSchema,
+  t_GetProductCatalogTrialOffersIdQuerySchema,
+  t_GetProductCatalogTrialOffersQuerySchema,
   t_GetProductsIdParamSchema,
   t_GetProductsIdQuerySchema,
   t_GetProductsProductFeaturesIdParamSchema,
@@ -490,6 +502,9 @@ import type {
   t_GetTaxIdsIdParamSchema,
   t_GetTaxIdsIdQuerySchema,
   t_GetTaxIdsQuerySchema,
+  t_GetTaxLocationsLocationParamSchema,
+  t_GetTaxLocationsLocationQuerySchema,
+  t_GetTaxLocationsQuerySchema,
   t_GetTaxRatesQuerySchema,
   t_GetTaxRatesTaxRateParamSchema,
   t_GetTaxRatesTaxRateQuerySchema,
@@ -513,6 +528,9 @@ import type {
   t_GetTestHelpersTestClocksQuerySchema,
   t_GetTestHelpersTestClocksTestClockParamSchema,
   t_GetTestHelpersTestClocksTestClockQuerySchema,
+  t_GetThreeDSecureAuthenticationsAuthenticationParamSchema,
+  t_GetThreeDSecureAuthenticationsAuthenticationQuerySchema,
+  t_GetThreeDSecureAuthenticationsQuerySchema,
   t_GetTokensTokenParamSchema,
   t_GetTokensTokenQuerySchema,
   t_GetTopupsQuerySchema,
@@ -605,6 +623,8 @@ import type {
   t_PostAccountsAccountRejectParamSchema,
   t_PostAccountsAccountRejectRequestBody,
   t_PostAccountsAccountRequestBody,
+  t_PostAccountsAccountUnrejectParamSchema,
+  t_PostAccountsAccountUnrejectRequestBody,
   t_PostAccountsRequestBody,
   t_PostApplePayDomainsRequestBody,
   t_PostApplicationFeesFeeRefundsIdParamSchema,
@@ -613,6 +633,11 @@ import type {
   t_PostApplicationFeesIdRefundRequestBody,
   t_PostApplicationFeesIdRefundsParamSchema,
   t_PostApplicationFeesIdRefundsRequestBody,
+  t_PostAppsInstallsIdParamSchema,
+  t_PostAppsInstallsIdRequestBody,
+  t_PostAppsInstallsIdUninstallParamSchema,
+  t_PostAppsInstallsIdUninstallRequestBody,
+  t_PostAppsInstallsRequestBody,
   t_PostAppsSecretsDeleteRequestBody,
   t_PostAppsSecretsRequestBody,
   t_PostBalanceSettingsRequestBody,
@@ -630,6 +655,11 @@ import type {
   t_PostBillingCreditGrantsIdVoidParamSchema,
   t_PostBillingCreditGrantsIdVoidRequestBody,
   t_PostBillingCreditGrantsRequestBody,
+  t_PostBillingFeedbackOptionsIdDeactivateParamSchema,
+  t_PostBillingFeedbackOptionsIdDeactivateRequestBody,
+  t_PostBillingFeedbackOptionsIdParamSchema,
+  t_PostBillingFeedbackOptionsIdRequestBody,
+  t_PostBillingFeedbackOptionsRequestBody,
   t_PostBillingMeterEventAdjustmentsRequestBody,
   t_PostBillingMeterEventsRequestBody,
   t_PostBillingMetersIdDeactivateParamSchema,
@@ -861,6 +891,9 @@ import type {
   t_PostPricesPriceParamSchema,
   t_PostPricesPriceRequestBody,
   t_PostPricesRequestBody,
+  t_PostProductCatalogTrialOffersIdParamSchema,
+  t_PostProductCatalogTrialOffersIdRequestBody,
+  t_PostProductCatalogTrialOffersRequestBody,
   t_PostProductsIdParamSchema,
   t_PostProductsIdRequestBody,
   t_PostProductsProductFeaturesParamSchema,
@@ -925,10 +958,13 @@ import type {
   t_PostSubscriptionsSubscriptionExposedIdRequestBody,
   t_PostSubscriptionsSubscriptionMigrateParamSchema,
   t_PostSubscriptionsSubscriptionMigrateRequestBody,
+  t_PostSubscriptionsSubscriptionPauseParamSchema,
+  t_PostSubscriptionsSubscriptionPauseRequestBody,
   t_PostSubscriptionsSubscriptionResumeParamSchema,
   t_PostSubscriptionsSubscriptionResumeRequestBody,
   t_PostTaxCalculationsRequestBody,
   t_PostTaxIdsRequestBody,
+  t_PostTaxLocationsRequestBody,
   t_PostTaxRatesRequestBody,
   t_PostTaxRatesTaxRateParamSchema,
   t_PostTaxRatesTaxRateRequestBody,
@@ -1040,6 +1076,11 @@ import type {
   t_PostTestHelpersTreasuryOutboundTransfersOutboundTransferReturnRequestBody,
   t_PostTestHelpersTreasuryReceivedCreditsRequestBody,
   t_PostTestHelpersTreasuryReceivedDebitsRequestBody,
+  t_PostThreeDSecureAuthenticationsAuthenticationCancelParamSchema,
+  t_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody,
+  t_PostThreeDSecureAuthenticationsAuthenticationSubmitParamSchema,
+  t_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody,
+  t_PostThreeDSecureAuthenticationsRequestBody,
   t_PostTokensRequestBody,
   t_PostTopupsRequestBody,
   t_PostTopupsTopupCancelParamSchema,
@@ -1088,6 +1129,7 @@ import type {
   t_plan,
   t_price,
   t_product,
+  t_product_catalog_trial_offer,
   t_product_feature,
   t_promotion_code,
   t_quote,
@@ -1115,6 +1157,7 @@ import type {
   t_tax_calculation_line_item,
   t_tax_code,
   t_tax_id,
+  t_tax_location,
   t_tax_rate,
   t_tax_registration,
   t_tax_settings,
@@ -1127,6 +1170,7 @@ import type {
   t_terminal_reader,
   t_terminal_refund,
   t_test_helpers_test_clock,
+  t_three_d_secure_authentication,
   t_token,
   t_topup,
   t_transfer,
@@ -1151,6 +1195,7 @@ import {
   s_account_session,
   s_apple_pay_domain,
   s_application_fee,
+  s_apps_install,
   s_apps_secret,
   s_balance,
   s_balance_settings,
@@ -1160,6 +1205,7 @@ import {
   s_billing_credit_balance_summary,
   s_billing_credit_balance_transaction,
   s_billing_credit_grant,
+  s_billing_feedback_option,
   s_billing_meter,
   s_billing_meter_event,
   s_billing_meter_event_adjustment,
@@ -1263,11 +1309,15 @@ import {
   s_PostAccountsAccountPersonsRequestBody,
   s_PostAccountsAccountRejectRequestBody,
   s_PostAccountsAccountRequestBody,
+  s_PostAccountsAccountUnrejectRequestBody,
   s_PostAccountsRequestBody,
   s_PostApplePayDomainsRequestBody,
   s_PostApplicationFeesFeeRefundsIdRequestBody,
   s_PostApplicationFeesIdRefundRequestBody,
   s_PostApplicationFeesIdRefundsRequestBody,
+  s_PostAppsInstallsIdRequestBody,
+  s_PostAppsInstallsIdUninstallRequestBody,
+  s_PostAppsInstallsRequestBody,
   s_PostAppsSecretsDeleteRequestBody,
   s_PostAppsSecretsRequestBody,
   s_PostBalanceSettingsRequestBody,
@@ -1279,6 +1329,9 @@ import {
   s_PostBillingCreditGrantsIdRequestBody,
   s_PostBillingCreditGrantsIdVoidRequestBody,
   s_PostBillingCreditGrantsRequestBody,
+  s_PostBillingFeedbackOptionsIdDeactivateRequestBody,
+  s_PostBillingFeedbackOptionsIdRequestBody,
+  s_PostBillingFeedbackOptionsRequestBody,
   s_PostBillingMeterEventAdjustmentsRequestBody,
   s_PostBillingMeterEventsRequestBody,
   s_PostBillingMetersIdDeactivateRequestBody,
@@ -1412,6 +1465,8 @@ import {
   s_PostPlansRequestBody,
   s_PostPricesPriceRequestBody,
   s_PostPricesRequestBody,
+  s_PostProductCatalogTrialOffersIdRequestBody,
+  s_PostProductCatalogTrialOffersRequestBody,
   s_PostProductsIdRequestBody,
   s_PostProductsProductFeaturesRequestBody,
   s_PostProductsRequestBody,
@@ -1451,9 +1506,11 @@ import {
   s_PostSubscriptionsRequestBody,
   s_PostSubscriptionsSubscriptionExposedIdRequestBody,
   s_PostSubscriptionsSubscriptionMigrateRequestBody,
+  s_PostSubscriptionsSubscriptionPauseRequestBody,
   s_PostSubscriptionsSubscriptionResumeRequestBody,
   s_PostTaxCalculationsRequestBody,
   s_PostTaxIdsRequestBody,
+  s_PostTaxLocationsRequestBody,
   s_PostTaxRatesRequestBody,
   s_PostTaxRatesTaxRateRequestBody,
   s_PostTaxRegistrationsIdRequestBody,
@@ -1519,6 +1576,9 @@ import {
   s_PostTestHelpersTreasuryOutboundTransfersOutboundTransferReturnRequestBody,
   s_PostTestHelpersTreasuryReceivedCreditsRequestBody,
   s_PostTestHelpersTreasuryReceivedDebitsRequestBody,
+  s_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody,
+  s_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody,
+  s_PostThreeDSecureAuthenticationsRequestBody,
   s_PostTokensRequestBody,
   s_PostTopupsRequestBody,
   s_PostTopupsTopupCancelRequestBody,
@@ -1555,6 +1615,7 @@ import {
   s_plan,
   s_price,
   s_product,
+  s_product_catalog_trial_offer,
   s_product_feature,
   s_promotion_code,
   s_quote,
@@ -1582,6 +1643,7 @@ import {
   s_tax_calculation_line_item,
   s_tax_code,
   s_tax_id,
+  s_tax_location,
   s_tax_rate,
   s_tax_registration,
   s_tax_settings,
@@ -1594,6 +1656,7 @@ import {
   s_terminal_reader,
   s_terminal_refund,
   s_test_helpers_test_clock,
+  s_three_d_secure_authentication,
   s_token,
   s_topup,
   s_transfer,
@@ -2183,6 +2246,24 @@ export type PostAccountsAccountReject = (
   next: NextFunction,
 ) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
 
+export type PostAccountsAccountUnrejectResponder = {
+  with200(): ExpressRuntimeResponse<t_account>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostAccountsAccountUnreject = (
+  params: Params<
+    t_PostAccountsAccountUnrejectParamSchema,
+    void,
+    t_PostAccountsAccountUnrejectRequestBody | undefined,
+    void
+  >,
+  respond: PostAccountsAccountUnrejectResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
 export type GetApplePayDomainsResponder = {
   with200(): ExpressRuntimeResponse<{
     data: t_apple_pay_domain[]
@@ -2371,6 +2452,91 @@ export type PostApplicationFeesIdRefunds = (
     void
   >,
   respond: PostApplicationFeesIdRefundsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type GetAppsInstallsResponder = {
+  with200(): ExpressRuntimeResponse<{
+    data: t_apps_install[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type GetAppsInstalls = (
+  params: Params<void, t_GetAppsInstallsQuerySchema, void, void>,
+  respond: GetAppsInstallsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostAppsInstallsResponder = {
+  with200(): ExpressRuntimeResponse<t_apps_install>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostAppsInstalls = (
+  params: Params<void, void, t_PostAppsInstallsRequestBody, void>,
+  respond: PostAppsInstallsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type GetAppsInstallsIdResponder = {
+  with200(): ExpressRuntimeResponse<t_apps_install>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type GetAppsInstallsId = (
+  params: Params<
+    t_GetAppsInstallsIdParamSchema,
+    t_GetAppsInstallsIdQuerySchema,
+    void,
+    void
+  >,
+  respond: GetAppsInstallsIdResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostAppsInstallsIdResponder = {
+  with200(): ExpressRuntimeResponse<t_apps_install>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostAppsInstallsId = (
+  params: Params<
+    t_PostAppsInstallsIdParamSchema,
+    void,
+    t_PostAppsInstallsIdRequestBody | undefined,
+    void
+  >,
+  respond: PostAppsInstallsIdResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostAppsInstallsIdUninstallResponder = {
+  with200(): ExpressRuntimeResponse<t_apps_install>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostAppsInstallsIdUninstall = (
+  params: Params<
+    t_PostAppsInstallsIdUninstallParamSchema,
+    void,
+    t_PostAppsInstallsIdUninstallRequestBody | undefined,
+    void
+  >,
+  respond: PostAppsInstallsIdUninstallResponder,
   req: Request,
   res: Response,
   next: NextFunction,
@@ -2804,6 +2970,91 @@ export type PostBillingCreditGrantsIdVoid = (
     void
   >,
   respond: PostBillingCreditGrantsIdVoidResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type GetBillingFeedbackOptionsResponder = {
+  with200(): ExpressRuntimeResponse<{
+    data: t_billing_feedback_option[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type GetBillingFeedbackOptions = (
+  params: Params<void, t_GetBillingFeedbackOptionsQuerySchema, void, void>,
+  respond: GetBillingFeedbackOptionsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostBillingFeedbackOptionsResponder = {
+  with200(): ExpressRuntimeResponse<t_billing_feedback_option>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostBillingFeedbackOptions = (
+  params: Params<void, void, t_PostBillingFeedbackOptionsRequestBody, void>,
+  respond: PostBillingFeedbackOptionsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type GetBillingFeedbackOptionsIdResponder = {
+  with200(): ExpressRuntimeResponse<t_billing_feedback_option>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type GetBillingFeedbackOptionsId = (
+  params: Params<
+    t_GetBillingFeedbackOptionsIdParamSchema,
+    t_GetBillingFeedbackOptionsIdQuerySchema,
+    void,
+    void
+  >,
+  respond: GetBillingFeedbackOptionsIdResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostBillingFeedbackOptionsIdResponder = {
+  with200(): ExpressRuntimeResponse<t_billing_feedback_option>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostBillingFeedbackOptionsId = (
+  params: Params<
+    t_PostBillingFeedbackOptionsIdParamSchema,
+    void,
+    t_PostBillingFeedbackOptionsIdRequestBody | undefined,
+    void
+  >,
+  respond: PostBillingFeedbackOptionsIdResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostBillingFeedbackOptionsIdDeactivateResponder = {
+  with200(): ExpressRuntimeResponse<t_billing_feedback_option>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostBillingFeedbackOptionsIdDeactivate = (
+  params: Params<
+    t_PostBillingFeedbackOptionsIdDeactivateParamSchema,
+    void,
+    t_PostBillingFeedbackOptionsIdDeactivateRequestBody | undefined,
+    void
+  >,
+  respond: PostBillingFeedbackOptionsIdDeactivateResponder,
   req: Request,
   res: Response,
   next: NextFunction,
@@ -7409,6 +7660,24 @@ export type PostPaymentMethodsPaymentMethodDetach = (
   next: NextFunction,
 ) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
 
+export type GetPaymentRecordsResponder = {
+  with200(): ExpressRuntimeResponse<{
+    data: t_payment_record[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type GetPaymentRecords = (
+  params: Params<void, t_GetPaymentRecordsQuerySchema, void, void>,
+  respond: GetPaymentRecordsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
 export type PostPaymentRecordsReportPaymentResponder = {
   with200(): ExpressRuntimeResponse<t_payment_record>
   withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
@@ -7819,6 +8088,73 @@ export type PostPricesPrice = (
     void
   >,
   respond: PostPricesPriceResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type GetProductCatalogTrialOffersResponder = {
+  with200(): ExpressRuntimeResponse<{
+    data: t_product_catalog_trial_offer[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type GetProductCatalogTrialOffers = (
+  params: Params<void, t_GetProductCatalogTrialOffersQuerySchema, void, void>,
+  respond: GetProductCatalogTrialOffersResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostProductCatalogTrialOffersResponder = {
+  with200(): ExpressRuntimeResponse<t_product_catalog_trial_offer>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostProductCatalogTrialOffers = (
+  params: Params<void, void, t_PostProductCatalogTrialOffersRequestBody, void>,
+  respond: PostProductCatalogTrialOffersResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type GetProductCatalogTrialOffersIdResponder = {
+  with200(): ExpressRuntimeResponse<t_product_catalog_trial_offer>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type GetProductCatalogTrialOffersId = (
+  params: Params<
+    t_GetProductCatalogTrialOffersIdParamSchema,
+    t_GetProductCatalogTrialOffersIdQuerySchema,
+    void,
+    void
+  >,
+  respond: GetProductCatalogTrialOffersIdResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostProductCatalogTrialOffersIdResponder = {
+  with200(): ExpressRuntimeResponse<t_product_catalog_trial_offer>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostProductCatalogTrialOffersId = (
+  params: Params<
+    t_PostProductCatalogTrialOffersIdParamSchema,
+    void,
+    t_PostProductCatalogTrialOffersIdRequestBody | undefined,
+    void
+  >,
+  respond: PostProductCatalogTrialOffersIdResponder,
   req: Request,
   res: Response,
   next: NextFunction,
@@ -9388,6 +9724,24 @@ export type PostSubscriptionsSubscriptionMigrate = (
   next: NextFunction,
 ) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
 
+export type PostSubscriptionsSubscriptionPauseResponder = {
+  with200(): ExpressRuntimeResponse<t_subscription>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostSubscriptionsSubscriptionPause = (
+  params: Params<
+    t_PostSubscriptionsSubscriptionPauseParamSchema,
+    void,
+    t_PostSubscriptionsSubscriptionPauseRequestBody | undefined,
+    void
+  >,
+  respond: PostSubscriptionsSubscriptionPauseResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
 export type PostSubscriptionsSubscriptionResumeResponder = {
   with200(): ExpressRuntimeResponse<t_subscription>
   withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
@@ -9468,6 +9822,55 @@ export type GetTaxCalculationsCalculationLineItems = (
     void
   >,
   respond: GetTaxCalculationsCalculationLineItemsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type GetTaxLocationsResponder = {
+  with200(): ExpressRuntimeResponse<{
+    data: t_tax_location[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type GetTaxLocations = (
+  params: Params<void, t_GetTaxLocationsQuerySchema, void, void>,
+  respond: GetTaxLocationsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostTaxLocationsResponder = {
+  with200(): ExpressRuntimeResponse<t_tax_location>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostTaxLocations = (
+  params: Params<void, void, t_PostTaxLocationsRequestBody, void>,
+  respond: PostTaxLocationsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type GetTaxLocationsLocationResponder = {
+  with200(): ExpressRuntimeResponse<t_tax_location>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type GetTaxLocationsLocation = (
+  params: Params<
+    t_GetTaxLocationsLocationParamSchema,
+    t_GetTaxLocationsLocationQuerySchema,
+    void,
+    void
+  >,
+  respond: GetTaxLocationsLocationResponder,
   req: Request,
   res: Response,
   next: NextFunction,
@@ -10112,7 +10515,9 @@ export type PostTerminalReadersReader = (
 ) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
 
 export type PostTerminalReadersReaderCancelActionResponder = {
-  with200(): ExpressRuntimeResponse<t_terminal_reader>
+  with200(): ExpressRuntimeResponse<
+    t_terminal_reader | t_deleted_terminal_reader
+  >
   withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
 } & ExpressRuntimeResponder
 
@@ -11092,6 +11497,98 @@ export type PostTestHelpersTreasuryReceivedDebits = (
   next: NextFunction,
 ) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
 
+export type GetThreeDSecureAuthenticationsResponder = {
+  with200(): ExpressRuntimeResponse<{
+    data: t_three_d_secure_authentication[]
+    has_more: boolean
+    object: "list"
+    url: string
+  }>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type GetThreeDSecureAuthentications = (
+  params: Params<void, t_GetThreeDSecureAuthenticationsQuerySchema, void, void>,
+  respond: GetThreeDSecureAuthenticationsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostThreeDSecureAuthenticationsResponder = {
+  with200(): ExpressRuntimeResponse<t_three_d_secure_authentication>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostThreeDSecureAuthentications = (
+  params: Params<
+    void,
+    void,
+    t_PostThreeDSecureAuthenticationsRequestBody,
+    void
+  >,
+  respond: PostThreeDSecureAuthenticationsResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type GetThreeDSecureAuthenticationsAuthenticationResponder = {
+  with200(): ExpressRuntimeResponse<t_three_d_secure_authentication>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type GetThreeDSecureAuthenticationsAuthentication = (
+  params: Params<
+    t_GetThreeDSecureAuthenticationsAuthenticationParamSchema,
+    t_GetThreeDSecureAuthenticationsAuthenticationQuerySchema,
+    void,
+    void
+  >,
+  respond: GetThreeDSecureAuthenticationsAuthenticationResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostThreeDSecureAuthenticationsAuthenticationCancelResponder = {
+  with200(): ExpressRuntimeResponse<t_three_d_secure_authentication>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostThreeDSecureAuthenticationsAuthenticationCancel = (
+  params: Params<
+    t_PostThreeDSecureAuthenticationsAuthenticationCancelParamSchema,
+    void,
+    | t_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody
+    | undefined,
+    void
+  >,
+  respond: PostThreeDSecureAuthenticationsAuthenticationCancelResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
+export type PostThreeDSecureAuthenticationsAuthenticationSubmitResponder = {
+  with200(): ExpressRuntimeResponse<t_three_d_secure_authentication>
+  withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
+} & ExpressRuntimeResponder
+
+export type PostThreeDSecureAuthenticationsAuthenticationSubmit = (
+  params: Params<
+    t_PostThreeDSecureAuthenticationsAuthenticationSubmitParamSchema,
+    void,
+    | t_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody
+    | undefined,
+    void
+  >,
+  respond: PostThreeDSecureAuthenticationsAuthenticationSubmitResponder,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
+
 export type PostTokensResponder = {
   with200(): ExpressRuntimeResponse<t_token>
   withDefault(status: StatusCode): ExpressRuntimeResponse<t_error>
@@ -12036,6 +12533,7 @@ export type Implementation = {
   getAccountsAccountPersonsPerson: GetAccountsAccountPersonsPerson
   postAccountsAccountPersonsPerson: PostAccountsAccountPersonsPerson
   postAccountsAccountReject: PostAccountsAccountReject
+  postAccountsAccountUnreject: PostAccountsAccountUnreject
   getApplePayDomains: GetApplePayDomains
   postApplePayDomains: PostApplePayDomains
   deleteApplePayDomainsDomain: DeleteApplePayDomainsDomain
@@ -12047,6 +12545,11 @@ export type Implementation = {
   postApplicationFeesIdRefund: PostApplicationFeesIdRefund
   getApplicationFeesIdRefunds: GetApplicationFeesIdRefunds
   postApplicationFeesIdRefunds: PostApplicationFeesIdRefunds
+  getAppsInstalls: GetAppsInstalls
+  postAppsInstalls: PostAppsInstalls
+  getAppsInstallsId: GetAppsInstallsId
+  postAppsInstallsId: PostAppsInstallsId
+  postAppsInstallsIdUninstall: PostAppsInstallsIdUninstall
   getAppsSecrets: GetAppsSecrets
   postAppsSecrets: PostAppsSecrets
   postAppsSecretsDelete: PostAppsSecretsDelete
@@ -12073,6 +12576,11 @@ export type Implementation = {
   postBillingCreditGrantsId: PostBillingCreditGrantsId
   postBillingCreditGrantsIdExpire: PostBillingCreditGrantsIdExpire
   postBillingCreditGrantsIdVoid: PostBillingCreditGrantsIdVoid
+  getBillingFeedbackOptions: GetBillingFeedbackOptions
+  postBillingFeedbackOptions: PostBillingFeedbackOptions
+  getBillingFeedbackOptionsId: GetBillingFeedbackOptionsId
+  postBillingFeedbackOptionsId: PostBillingFeedbackOptionsId
+  postBillingFeedbackOptionsIdDeactivate: PostBillingFeedbackOptionsIdDeactivate
   postBillingMeterEventAdjustments: PostBillingMeterEventAdjustments
   postBillingMeterEvents: PostBillingMeterEvents
   getBillingMeters: GetBillingMeters
@@ -12329,6 +12837,7 @@ export type Implementation = {
   postPaymentMethodsPaymentMethod: PostPaymentMethodsPaymentMethod
   postPaymentMethodsPaymentMethodAttach: PostPaymentMethodsPaymentMethodAttach
   postPaymentMethodsPaymentMethodDetach: PostPaymentMethodsPaymentMethodDetach
+  getPaymentRecords: GetPaymentRecords
   postPaymentRecordsReportPayment: PostPaymentRecordsReportPayment
   getPaymentRecordsId: GetPaymentRecordsId
   postPaymentRecordsIdReportPaymentAttempt: PostPaymentRecordsIdReportPaymentAttempt
@@ -12353,6 +12862,10 @@ export type Implementation = {
   getPricesSearch: GetPricesSearch
   getPricesPrice: GetPricesPrice
   postPricesPrice: PostPricesPrice
+  getProductCatalogTrialOffers: GetProductCatalogTrialOffers
+  postProductCatalogTrialOffers: PostProductCatalogTrialOffers
+  getProductCatalogTrialOffersId: GetProductCatalogTrialOffersId
+  postProductCatalogTrialOffersId: PostProductCatalogTrialOffersId
   getProducts: GetProducts
   postProducts: PostProducts
   getProductsSearch: GetProductsSearch
@@ -12443,11 +12956,15 @@ export type Implementation = {
   postSubscriptionsSubscriptionExposedId: PostSubscriptionsSubscriptionExposedId
   deleteSubscriptionsSubscriptionExposedIdDiscount: DeleteSubscriptionsSubscriptionExposedIdDiscount
   postSubscriptionsSubscriptionMigrate: PostSubscriptionsSubscriptionMigrate
+  postSubscriptionsSubscriptionPause: PostSubscriptionsSubscriptionPause
   postSubscriptionsSubscriptionResume: PostSubscriptionsSubscriptionResume
   getTaxAssociationsFind: GetTaxAssociationsFind
   postTaxCalculations: PostTaxCalculations
   getTaxCalculationsCalculation: GetTaxCalculationsCalculation
   getTaxCalculationsCalculationLineItems: GetTaxCalculationsCalculationLineItems
+  getTaxLocations: GetTaxLocations
+  postTaxLocations: PostTaxLocations
+  getTaxLocationsLocation: GetTaxLocationsLocation
   getTaxRegistrations: GetTaxRegistrations
   postTaxRegistrations: PostTaxRegistrations
   getTaxRegistrationsId: GetTaxRegistrationsId
@@ -12538,6 +13055,11 @@ export type Implementation = {
   postTestHelpersTreasuryOutboundTransfersOutboundTransferReturn: PostTestHelpersTreasuryOutboundTransfersOutboundTransferReturn
   postTestHelpersTreasuryReceivedCredits: PostTestHelpersTreasuryReceivedCredits
   postTestHelpersTreasuryReceivedDebits: PostTestHelpersTreasuryReceivedDebits
+  getThreeDSecureAuthentications: GetThreeDSecureAuthentications
+  postThreeDSecureAuthentications: PostThreeDSecureAuthentications
+  getThreeDSecureAuthenticationsAuthentication: GetThreeDSecureAuthenticationsAuthentication
+  postThreeDSecureAuthenticationsAuthenticationCancel: PostThreeDSecureAuthenticationsAuthenticationCancel
+  postThreeDSecureAuthenticationsAuthenticationSubmit: PostThreeDSecureAuthenticationsAuthenticationSubmit
   postTokens: PostTokens
   getTokensToken: GetTokensToken
   getTopups: GetTopups
@@ -14764,6 +15286,60 @@ export function createRouter(
     },
   )
 
+  const postAccountsAccountUnrejectParamSchema = z.object({
+    account: z.string().max(5000),
+  })
+
+  const postAccountsAccountUnrejectResponseBodyValidator =
+    responseValidationFactory([["200", s_account]], s_error)
+
+  // postAccountsAccountUnreject
+  router.post(
+    `/v1/accounts/:account/unreject`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            postAccountsAccountUnrejectParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: undefined,
+          body: parseRequestInput(
+            s_PostAccountsAccountUnrejectRequestBody.optional(),
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_account>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postAccountsAccountUnreject(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              postAccountsAccountUnrejectResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
   const getApplePayDomainsQuerySchema = z.object({
     domain_name: z.string().max(5000).optional(),
     ending_before: z.string().max(5000).optional(),
@@ -15571,6 +16147,395 @@ export function createRouter(
             handleResponse(
               res,
               postApplicationFeesIdRefundsResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const getAppsInstallsQuerySchema = z.object({
+    account: z.string().max(5000).optional(),
+    app: z.string().max(5000).optional(),
+    approval_required: PermissiveBoolean.optional(),
+    channel: z
+      .enum(["private_live", "private_test", "public", "testing"])
+      .optional(),
+    created: z
+      .union([
+        z.object({
+          gt: z.coerce.number().optional(),
+          gte: z.coerce.number().optional(),
+          lt: z.coerce.number().optional(),
+          lte: z.coerce.number().optional(),
+        }),
+        z.coerce.number(),
+      ])
+      .optional(),
+    created_by: z.string().max(5000).optional(),
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    starting_after: z.string().max(5000).optional(),
+    status: z
+      .enum([
+        "install_failed",
+        "installed",
+        "installing",
+        "uninstall_failed",
+        "uninstalling",
+      ])
+      .optional(),
+  })
+
+  const getAppsInstallsResponseBodyValidator = responseValidationFactory(
+    [
+      [
+        "200",
+        z.object({
+          data: z.array(s_apps_install),
+          has_more: PermissiveBoolean,
+          object: z.literal("list"),
+          url: z.string().max(5000).regex(new RegExp("^/v1/apps/installs")),
+        }),
+      ],
+    ],
+    s_error,
+  )
+
+  // getAppsInstalls
+  router.get(
+    `/v1/apps/installs`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: parseRequestInput(
+            getAppsInstallsQuerySchema,
+            parseQueryParameters(
+              new URL(`http://localhost${req.originalUrl}`).search,
+              [
+                {
+                  name: "account",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "app",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "approval_required",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "boolean"},
+                },
+                {
+                  name: "channel",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "created",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {
+                    type: "object",
+                    properties: {
+                      gt: {type: "number"},
+                      gte: {type: "number"},
+                      lt: {type: "number"},
+                      lte: {type: "number"},
+                    },
+                  },
+                },
+                {
+                  name: "created_by",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "ending_before",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "expand",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+                {
+                  name: "limit",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "number"},
+                },
+                {
+                  name: "starting_after",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "status",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+              ],
+            ),
+            RequestInputType.QueryString,
+          ),
+          body: undefined,
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<{
+              data: t_apps_install[]
+              has_more: boolean
+              object: "list"
+              url: string
+            }>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .getAppsInstalls(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(handleResponse(res, getAppsInstallsResponseBodyValidator))
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postAppsInstallsResponseBodyValidator = responseValidationFactory(
+    [["200", s_apps_install]],
+    s_error,
+  )
+
+  // postAppsInstalls
+  router.post(
+    `/v1/apps/installs`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: undefined,
+          body: parseRequestInput(
+            s_PostAppsInstallsRequestBody,
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_apps_install>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postAppsInstalls(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(handleResponse(res, postAppsInstallsResponseBodyValidator))
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const getAppsInstallsIdParamSchema = z.object({id: z.string().max(5000)})
+
+  const getAppsInstallsIdQuerySchema = z.object({
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+  })
+
+  const getAppsInstallsIdResponseBodyValidator = responseValidationFactory(
+    [["200", s_apps_install]],
+    s_error,
+  )
+
+  // getAppsInstallsId
+  router.get(
+    `/v1/apps/installs/:id`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            getAppsInstallsIdParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: parseRequestInput(
+            getAppsInstallsIdQuerySchema,
+            parseQueryParameters(
+              new URL(`http://localhost${req.originalUrl}`).search,
+              [
+                {
+                  name: "expand",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+              ],
+            ),
+            RequestInputType.QueryString,
+          ),
+          body: undefined,
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_apps_install>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .getAppsInstallsId(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(handleResponse(res, getAppsInstallsIdResponseBodyValidator))
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postAppsInstallsIdParamSchema = z.object({id: z.string().max(5000)})
+
+  const postAppsInstallsIdResponseBodyValidator = responseValidationFactory(
+    [["200", s_apps_install]],
+    s_error,
+  )
+
+  // postAppsInstallsId
+  router.post(
+    `/v1/apps/installs/:id`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            postAppsInstallsIdParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: undefined,
+          body: parseRequestInput(
+            s_PostAppsInstallsIdRequestBody.optional(),
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_apps_install>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postAppsInstallsId(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(handleResponse(res, postAppsInstallsIdResponseBodyValidator))
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postAppsInstallsIdUninstallParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const postAppsInstallsIdUninstallResponseBodyValidator =
+    responseValidationFactory([["200", s_apps_install]], s_error)
+
+  // postAppsInstallsIdUninstall
+  router.post(
+    `/v1/apps/installs/:id/uninstall`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            postAppsInstallsIdUninstallParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: undefined,
+          body: parseRequestInput(
+            s_PostAppsInstallsIdUninstallRequestBody.optional(),
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_apps_install>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postAppsInstallsIdUninstall(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              postAppsInstallsIdUninstallResponseBodyValidator,
             ),
           )
       } catch (error) {
@@ -17576,6 +18541,347 @@ export function createRouter(
             handleResponse(
               res,
               postBillingCreditGrantsIdVoidResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const getBillingFeedbackOptionsQuerySchema = z.object({
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    starting_after: z.string().max(5000).optional(),
+    status: z.enum(["active", "inactive"]).optional(),
+  })
+
+  const getBillingFeedbackOptionsResponseBodyValidator =
+    responseValidationFactory(
+      [
+        [
+          "200",
+          z.object({
+            data: z.array(s_billing_feedback_option),
+            has_more: PermissiveBoolean,
+            object: z.literal("list"),
+            url: z.string().max(5000),
+          }),
+        ],
+      ],
+      s_error,
+    )
+
+  // getBillingFeedbackOptions
+  router.get(
+    `/v1/billing/feedback_options`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: parseRequestInput(
+            getBillingFeedbackOptionsQuerySchema,
+            parseQueryParameters(
+              new URL(`http://localhost${req.originalUrl}`).search,
+              [
+                {
+                  name: "ending_before",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "expand",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+                {
+                  name: "limit",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "number"},
+                },
+                {
+                  name: "starting_after",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "status",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+              ],
+            ),
+            RequestInputType.QueryString,
+          ),
+          body: undefined,
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<{
+              data: t_billing_feedback_option[]
+              has_more: boolean
+              object: "list"
+              url: string
+            }>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .getBillingFeedbackOptions(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(res, getBillingFeedbackOptionsResponseBodyValidator),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postBillingFeedbackOptionsResponseBodyValidator =
+    responseValidationFactory([["200", s_billing_feedback_option]], s_error)
+
+  // postBillingFeedbackOptions
+  router.post(
+    `/v1/billing/feedback_options`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: undefined,
+          body: parseRequestInput(
+            s_PostBillingFeedbackOptionsRequestBody,
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_billing_feedback_option>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postBillingFeedbackOptions(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              postBillingFeedbackOptionsResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const getBillingFeedbackOptionsIdParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const getBillingFeedbackOptionsIdQuerySchema = z.object({
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+  })
+
+  const getBillingFeedbackOptionsIdResponseBodyValidator =
+    responseValidationFactory([["200", s_billing_feedback_option]], s_error)
+
+  // getBillingFeedbackOptionsId
+  router.get(
+    `/v1/billing/feedback_options/:id`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            getBillingFeedbackOptionsIdParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: parseRequestInput(
+            getBillingFeedbackOptionsIdQuerySchema,
+            parseQueryParameters(
+              new URL(`http://localhost${req.originalUrl}`).search,
+              [
+                {
+                  name: "expand",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+              ],
+            ),
+            RequestInputType.QueryString,
+          ),
+          body: undefined,
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_billing_feedback_option>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .getBillingFeedbackOptionsId(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              getBillingFeedbackOptionsIdResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postBillingFeedbackOptionsIdParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const postBillingFeedbackOptionsIdResponseBodyValidator =
+    responseValidationFactory([["200", s_billing_feedback_option]], s_error)
+
+  // postBillingFeedbackOptionsId
+  router.post(
+    `/v1/billing/feedback_options/:id`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            postBillingFeedbackOptionsIdParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: undefined,
+          body: parseRequestInput(
+            s_PostBillingFeedbackOptionsIdRequestBody.optional(),
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_billing_feedback_option>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postBillingFeedbackOptionsId(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              postBillingFeedbackOptionsIdResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postBillingFeedbackOptionsIdDeactivateParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const postBillingFeedbackOptionsIdDeactivateResponseBodyValidator =
+    responseValidationFactory([["200", s_billing_feedback_option]], s_error)
+
+  // postBillingFeedbackOptionsIdDeactivate
+  router.post(
+    `/v1/billing/feedback_options/:id/deactivate`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            postBillingFeedbackOptionsIdDeactivateParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: undefined,
+          body: parseRequestInput(
+            s_PostBillingFeedbackOptionsIdDeactivateRequestBody.optional(),
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_billing_feedback_option>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postBillingFeedbackOptionsIdDeactivate(
+            input,
+            responder,
+            req,
+            res,
+            next,
+          )
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              postBillingFeedbackOptionsIdDeactivateResponseBodyValidator,
             ),
           )
       } catch (error) {
@@ -24539,6 +25845,7 @@ export function createRouter(
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -24547,6 +25854,7 @@ export function createRouter(
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -37354,6 +38662,7 @@ export function createRouter(
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -37362,6 +38671,7 @@ export function createRouter(
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -37768,6 +39078,118 @@ export function createRouter(
               postPaymentMethodsPaymentMethodDetachResponseBodyValidator,
             ),
           )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const getPaymentRecordsQuerySchema = z.object({
+    created_after: z.coerce.number().optional(),
+    created_before: z.coerce.number().optional(),
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    starting_after: z.string().max(5000).optional(),
+  })
+
+  const getPaymentRecordsResponseBodyValidator = responseValidationFactory(
+    [
+      [
+        "200",
+        z.object({
+          data: z.array(z.lazy(() => s_payment_record)),
+          has_more: PermissiveBoolean,
+          object: z.literal("list"),
+          url: z.string().max(5000),
+        }),
+      ],
+    ],
+    s_error,
+  )
+
+  // getPaymentRecords
+  router.get(
+    `/v1/payment_records`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: parseRequestInput(
+            getPaymentRecordsQuerySchema,
+            parseQueryParameters(
+              new URL(`http://localhost${req.originalUrl}`).search,
+              [
+                {
+                  name: "created_after",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "number"},
+                },
+                {
+                  name: "created_before",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "number"},
+                },
+                {
+                  name: "ending_before",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "expand",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+                {
+                  name: "limit",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "number"},
+                },
+                {
+                  name: "starting_after",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+              ],
+            ),
+            RequestInputType.QueryString,
+          ),
+          body: undefined,
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<{
+              data: t_payment_record[]
+              has_more: boolean
+              object: "list"
+              url: string
+            }>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .getPaymentRecords(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(handleResponse(res, getPaymentRecordsResponseBodyValidator))
       } catch (error) {
         next(error)
       }
@@ -39445,6 +40867,333 @@ export function createRouter(
           .postPricesPrice(input, responder, req, res, next)
           .catch(handleImplementationError)
           .then(handleResponse(res, postPricesPriceResponseBodyValidator))
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const getProductCatalogTrialOffersQuerySchema = z.object({
+    active: PermissiveBoolean.optional(),
+    created: z
+      .union([
+        z.object({
+          gt: z.coerce.number().optional(),
+          gte: z.coerce.number().optional(),
+          lt: z.coerce.number().optional(),
+          lte: z.coerce.number().optional(),
+        }),
+        z.coerce.number(),
+      ])
+      .optional(),
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    prices: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    starting_after: z.string().max(5000).optional(),
+  })
+
+  const getProductCatalogTrialOffersResponseBodyValidator =
+    responseValidationFactory(
+      [
+        [
+          "200",
+          z.object({
+            data: z.array(z.lazy(() => s_product_catalog_trial_offer)),
+            has_more: PermissiveBoolean,
+            object: z.literal("list"),
+            url: z.string().max(5000),
+          }),
+        ],
+      ],
+      s_error,
+    )
+
+  // getProductCatalogTrialOffers
+  router.get(
+    `/v1/product_catalog/trial_offers`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: parseRequestInput(
+            getProductCatalogTrialOffersQuerySchema,
+            parseQueryParameters(
+              new URL(`http://localhost${req.originalUrl}`).search,
+              [
+                {
+                  name: "active",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "boolean"},
+                },
+                {
+                  name: "created",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {
+                    type: "object",
+                    properties: {
+                      gt: {type: "number"},
+                      gte: {type: "number"},
+                      lt: {type: "number"},
+                      lte: {type: "number"},
+                    },
+                  },
+                },
+                {
+                  name: "ending_before",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "expand",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+                {
+                  name: "limit",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "number"},
+                },
+                {
+                  name: "prices",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+                {
+                  name: "starting_after",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+              ],
+            ),
+            RequestInputType.QueryString,
+          ),
+          body: undefined,
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<{
+              data: t_product_catalog_trial_offer[]
+              has_more: boolean
+              object: "list"
+              url: string
+            }>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .getProductCatalogTrialOffers(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              getProductCatalogTrialOffersResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postProductCatalogTrialOffersResponseBodyValidator =
+    responseValidationFactory([["200", s_product_catalog_trial_offer]], s_error)
+
+  // postProductCatalogTrialOffers
+  router.post(
+    `/v1/product_catalog/trial_offers`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: undefined,
+          body: parseRequestInput(
+            s_PostProductCatalogTrialOffersRequestBody,
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_product_catalog_trial_offer>(
+              200,
+            )
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postProductCatalogTrialOffers(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              postProductCatalogTrialOffersResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const getProductCatalogTrialOffersIdParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const getProductCatalogTrialOffersIdQuerySchema = z.object({
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+  })
+
+  const getProductCatalogTrialOffersIdResponseBodyValidator =
+    responseValidationFactory([["200", s_product_catalog_trial_offer]], s_error)
+
+  // getProductCatalogTrialOffersId
+  router.get(
+    `/v1/product_catalog/trial_offers/:id`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            getProductCatalogTrialOffersIdParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: parseRequestInput(
+            getProductCatalogTrialOffersIdQuerySchema,
+            parseQueryParameters(
+              new URL(`http://localhost${req.originalUrl}`).search,
+              [
+                {
+                  name: "expand",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+              ],
+            ),
+            RequestInputType.QueryString,
+          ),
+          body: undefined,
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_product_catalog_trial_offer>(
+              200,
+            )
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .getProductCatalogTrialOffersId(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              getProductCatalogTrialOffersIdResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postProductCatalogTrialOffersIdParamSchema = z.object({
+    id: z.string().max(5000),
+  })
+
+  const postProductCatalogTrialOffersIdResponseBodyValidator =
+    responseValidationFactory([["200", s_product_catalog_trial_offer]], s_error)
+
+  // postProductCatalogTrialOffersId
+  router.post(
+    `/v1/product_catalog/trial_offers/:id`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            postProductCatalogTrialOffersIdParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: undefined,
+          body: parseRequestInput(
+            s_PostProductCatalogTrialOffersIdRequestBody.optional(),
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_product_catalog_trial_offer>(
+              200,
+            )
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postProductCatalogTrialOffersId(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              postProductCatalogTrialOffersIdResponseBodyValidator,
+            ),
+          )
       } catch (error) {
         next(error)
       }
@@ -41211,7 +42960,7 @@ export function createRouter(
   })
 
   const getQuotesQuotePdfResponseBodyValidator = responseValidationFactory(
-    [["200", z.any()]],
+    [["200", z.instanceof(Blob)]],
     s_error,
   )
 
@@ -46398,6 +48147,60 @@ export function createRouter(
     },
   )
 
+  const postSubscriptionsSubscriptionPauseParamSchema = z.object({
+    subscription: z.string().max(5000),
+  })
+
+  const postSubscriptionsSubscriptionPauseResponseBodyValidator =
+    responseValidationFactory([["200", s_subscription]], s_error)
+
+  // postSubscriptionsSubscriptionPause
+  router.post(
+    `/v1/subscriptions/:subscription/pause`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            postSubscriptionsSubscriptionPauseParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: undefined,
+          body: parseRequestInput(
+            s_PostSubscriptionsSubscriptionPauseRequestBody.optional(),
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_subscription>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postSubscriptionsSubscriptionPause(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              postSubscriptionsSubscriptionPauseResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
   const postSubscriptionsSubscriptionResumeParamSchema = z.object({
     subscription: z.string().max(5000),
   })
@@ -46753,6 +48556,224 @@ export function createRouter(
               res,
               getTaxCalculationsCalculationLineItemsResponseBodyValidator,
             ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const getTaxLocationsQuerySchema = z.object({
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    starting_after: z.string().max(5000).optional(),
+    type: z.literal("performance"),
+  })
+
+  const getTaxLocationsResponseBodyValidator = responseValidationFactory(
+    [
+      [
+        "200",
+        z.object({
+          data: z.array(s_tax_location),
+          has_more: PermissiveBoolean,
+          object: z.literal("list"),
+          url: z.string().max(5000).regex(new RegExp("^/v1/tax/locations")),
+        }),
+      ],
+    ],
+    s_error,
+  )
+
+  // getTaxLocations
+  router.get(
+    `/v1/tax/locations`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: parseRequestInput(
+            getTaxLocationsQuerySchema,
+            parseQueryParameters(
+              new URL(`http://localhost${req.originalUrl}`).search,
+              [
+                {
+                  name: "ending_before",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "expand",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+                {
+                  name: "limit",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "number"},
+                },
+                {
+                  name: "starting_after",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "type",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+              ],
+            ),
+            RequestInputType.QueryString,
+          ),
+          body: undefined,
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<{
+              data: t_tax_location[]
+              has_more: boolean
+              object: "list"
+              url: string
+            }>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .getTaxLocations(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(handleResponse(res, getTaxLocationsResponseBodyValidator))
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postTaxLocationsResponseBodyValidator = responseValidationFactory(
+    [["200", s_tax_location]],
+    s_error,
+  )
+
+  // postTaxLocations
+  router.post(
+    `/v1/tax/locations`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: undefined,
+          body: parseRequestInput(
+            s_PostTaxLocationsRequestBody,
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_tax_location>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postTaxLocations(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(handleResponse(res, postTaxLocationsResponseBodyValidator))
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const getTaxLocationsLocationParamSchema = z.object({
+    location: z.string().max(5000),
+  })
+
+  const getTaxLocationsLocationQuerySchema = z.object({
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+  })
+
+  const getTaxLocationsLocationResponseBodyValidator =
+    responseValidationFactory([["200", s_tax_location]], s_error)
+
+  // getTaxLocationsLocation
+  router.get(
+    `/v1/tax/locations/:location`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            getTaxLocationsLocationParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: parseRequestInput(
+            getTaxLocationsLocationQuerySchema,
+            parseQueryParameters(
+              new URL(`http://localhost${req.originalUrl}`).search,
+              [
+                {
+                  name: "expand",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+              ],
+            ),
+            RequestInputType.QueryString,
+          ),
+          body: undefined,
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_tax_location>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .getTaxLocationsLocation(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(res, getTaxLocationsLocationResponseBodyValidator),
           )
       } catch (error) {
         next(error)
@@ -49360,7 +51381,15 @@ export function createRouter(
   })
 
   const postTerminalReadersReaderCancelActionResponseBodyValidator =
-    responseValidationFactory([["200", s_terminal_reader]], s_error)
+    responseValidationFactory(
+      [
+        [
+          "200",
+          z.union([z.lazy(() => s_terminal_reader), s_deleted_terminal_reader]),
+        ],
+      ],
+      s_error,
+    )
 
   // postTerminalReadersReaderCancelAction
   router.post(
@@ -49384,7 +51413,9 @@ export function createRouter(
 
         const responder = {
           with200() {
-            return new ExpressRuntimeResponse<t_terminal_reader>(200)
+            return new ExpressRuntimeResponse<
+              t_terminal_reader | t_deleted_terminal_reader
+            >(200)
           },
           withDefault(status: StatusCode) {
             return new ExpressRuntimeResponse<t_error>(status)
@@ -52479,6 +54510,417 @@ export function createRouter(
             handleResponse(
               res,
               postTestHelpersTreasuryReceivedDebitsResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const getThreeDSecureAuthenticationsQuerySchema = z.object({
+    created: z
+      .union([
+        z.object({
+          gt: z.coerce.number().optional(),
+          gte: z.coerce.number().optional(),
+          lt: z.coerce.number().optional(),
+          lte: z.coerce.number().optional(),
+        }),
+        z.coerce.number(),
+      ])
+      .optional(),
+    ending_before: z.string().max(5000).optional(),
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+    limit: z.coerce.number().optional(),
+    starting_after: z.string().max(5000).optional(),
+    status: z
+      .enum([
+        "canceled",
+        "error",
+        "failed",
+        "requires_challenge",
+        "requires_submission",
+        "succeeded",
+      ])
+      .optional(),
+  })
+
+  const getThreeDSecureAuthenticationsResponseBodyValidator =
+    responseValidationFactory(
+      [
+        [
+          "200",
+          z.object({
+            data: z.array(z.lazy(() => s_three_d_secure_authentication)),
+            has_more: PermissiveBoolean,
+            object: z.literal("list"),
+            url: z
+              .string()
+              .max(5000)
+              .regex(new RegExp("^/v1/three_d_secure/authentications")),
+          }),
+        ],
+      ],
+      s_error,
+    )
+
+  // getThreeDSecureAuthentications
+  router.get(
+    `/v1/three_d_secure/authentications`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: parseRequestInput(
+            getThreeDSecureAuthenticationsQuerySchema,
+            parseQueryParameters(
+              new URL(`http://localhost${req.originalUrl}`).search,
+              [
+                {
+                  name: "created",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {
+                    type: "object",
+                    properties: {
+                      gt: {type: "number"},
+                      gte: {type: "number"},
+                      lt: {type: "number"},
+                      lte: {type: "number"},
+                    },
+                  },
+                },
+                {
+                  name: "ending_before",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "expand",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+                {
+                  name: "limit",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "number"},
+                },
+                {
+                  name: "starting_after",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+                {
+                  name: "status",
+                  explode: true,
+                  style: "form",
+                  schema: {type: "string"},
+                },
+              ],
+            ),
+            RequestInputType.QueryString,
+          ),
+          body: undefined,
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<{
+              data: t_three_d_secure_authentication[]
+              has_more: boolean
+              object: "list"
+              url: string
+            }>(200)
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .getThreeDSecureAuthentications(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              getThreeDSecureAuthenticationsResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postThreeDSecureAuthenticationsResponseBodyValidator =
+    responseValidationFactory(
+      [["200", s_three_d_secure_authentication]],
+      s_error,
+    )
+
+  // postThreeDSecureAuthentications
+  router.post(
+    `/v1/three_d_secure/authentications`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: undefined,
+          query: undefined,
+          body: parseRequestInput(
+            s_PostThreeDSecureAuthenticationsRequestBody,
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_three_d_secure_authentication>(
+              200,
+            )
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postThreeDSecureAuthentications(input, responder, req, res, next)
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              postThreeDSecureAuthenticationsResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const getThreeDSecureAuthenticationsAuthenticationParamSchema = z.object({
+    authentication: z.string().max(5000),
+  })
+
+  const getThreeDSecureAuthenticationsAuthenticationQuerySchema = z.object({
+    expand: z
+      .preprocess(
+        (it: unknown) => (Array.isArray(it) || it === undefined ? it : [it]),
+        z.array(z.string().max(5000)),
+      )
+      .optional(),
+  })
+
+  const getThreeDSecureAuthenticationsAuthenticationResponseBodyValidator =
+    responseValidationFactory(
+      [["200", s_three_d_secure_authentication]],
+      s_error,
+    )
+
+  // getThreeDSecureAuthenticationsAuthentication
+  router.get(
+    `/v1/three_d_secure/authentications/:authentication`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            getThreeDSecureAuthenticationsAuthenticationParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: parseRequestInput(
+            getThreeDSecureAuthenticationsAuthenticationQuerySchema,
+            parseQueryParameters(
+              new URL(`http://localhost${req.originalUrl}`).search,
+              [
+                {
+                  name: "expand",
+                  explode: true,
+                  style: "deepObject",
+                  schema: {type: "array", items: {type: "string"}},
+                },
+              ],
+            ),
+            RequestInputType.QueryString,
+          ),
+          body: undefined,
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_three_d_secure_authentication>(
+              200,
+            )
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .getThreeDSecureAuthenticationsAuthentication(
+            input,
+            responder,
+            req,
+            res,
+            next,
+          )
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              getThreeDSecureAuthenticationsAuthenticationResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postThreeDSecureAuthenticationsAuthenticationCancelParamSchema =
+    z.object({authentication: z.string().max(5000)})
+
+  const postThreeDSecureAuthenticationsAuthenticationCancelResponseBodyValidator =
+    responseValidationFactory(
+      [["200", s_three_d_secure_authentication]],
+      s_error,
+    )
+
+  // postThreeDSecureAuthenticationsAuthenticationCancel
+  router.post(
+    `/v1/three_d_secure/authentications/:authentication/cancel`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            postThreeDSecureAuthenticationsAuthenticationCancelParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: undefined,
+          body: parseRequestInput(
+            s_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody.optional(),
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_three_d_secure_authentication>(
+              200,
+            )
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postThreeDSecureAuthenticationsAuthenticationCancel(
+            input,
+            responder,
+            req,
+            res,
+            next,
+          )
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              postThreeDSecureAuthenticationsAuthenticationCancelResponseBodyValidator,
+            ),
+          )
+      } catch (error) {
+        next(error)
+      }
+    },
+  )
+
+  const postThreeDSecureAuthenticationsAuthenticationSubmitParamSchema =
+    z.object({authentication: z.string().max(5000)})
+
+  const postThreeDSecureAuthenticationsAuthenticationSubmitResponseBodyValidator =
+    responseValidationFactory(
+      [["200", s_three_d_secure_authentication]],
+      s_error,
+    )
+
+  // postThreeDSecureAuthenticationsAuthenticationSubmit
+  router.post(
+    `/v1/three_d_secure/authentications/:authentication/submit`,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = {
+          params: parseRequestInput(
+            postThreeDSecureAuthenticationsAuthenticationSubmitParamSchema,
+            req.params,
+            RequestInputType.RouteParam,
+          ),
+          query: undefined,
+          body: parseRequestInput(
+            s_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody.optional(),
+            req.body,
+            RequestInputType.RequestBody,
+          ),
+          headers: undefined,
+        }
+
+        const responder = {
+          with200() {
+            return new ExpressRuntimeResponse<t_three_d_secure_authentication>(
+              200,
+            )
+          },
+          withDefault(status: StatusCode) {
+            return new ExpressRuntimeResponse<t_error>(status)
+          },
+          withStatus(status: StatusCode) {
+            return new ExpressRuntimeResponse(status)
+          },
+        }
+
+        await implementation
+          .postThreeDSecureAuthenticationsAuthenticationSubmit(
+            input,
+            responder,
+            req,
+            res,
+            next,
+          )
+          .catch(handleImplementationError)
+          .then(
+            handleResponse(
+              res,
+              postThreeDSecureAuthenticationsAuthenticationSubmitResponseBodyValidator,
             ),
           )
       } catch (error) {

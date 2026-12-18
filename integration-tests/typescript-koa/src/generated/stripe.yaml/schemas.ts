@@ -121,6 +121,7 @@ import type {
   t_payment_method_card_generated_card,
   t_payment_method_details,
   t_payment_method_details_bancontact,
+  t_payment_method_details_card,
   t_payment_method_details_ideal,
   t_payment_method_details_payment_record_bancontact,
   t_payment_method_details_payment_record_ideal,
@@ -143,6 +144,9 @@ import type {
   t_plan,
   t_price,
   t_product,
+  t_product_catalog_impl_endpoints_trial_offer_resource_transition,
+  t_product_catalog_impl_endpoints_trial_offer_resource_trial_offer_end_behavior,
+  t_product_catalog_trial_offer,
   t_promotion_code,
   t_proration_details,
   t_quote,
@@ -196,6 +200,7 @@ import type {
   t_terminal_reader_reader_resource_process_setup_intent_action,
   t_terminal_reader_reader_resource_reader_action,
   t_terminal_reader_reader_resource_refund_payment_action,
+  t_three_d_secure_authentication,
   t_thresholds_resource_usage_alert_filter,
   t_thresholds_resource_usage_threshold_config,
   t_token,
@@ -259,6 +264,7 @@ export const s_account_capabilities = z.object({
   billie_payments: z.enum(["active", "inactive", "pending"]).optional(),
   bizum_payments: z.enum(["active", "inactive", "pending"]).optional(),
   blik_payments: z.enum(["active", "inactive", "pending"]).optional(),
+  blik_recurring_payments: z.enum(["active", "inactive", "pending"]).optional(),
   boleto_payments: z.enum(["active", "inactive", "pending"]).optional(),
   card_issuing: z.enum(["active", "inactive", "pending"]).optional(),
   card_payments: z.enum(["active", "inactive", "pending"]).optional(),
@@ -303,6 +309,7 @@ export const s_account_capabilities = z.object({
   pay_by_bank_payments: z.enum(["active", "inactive", "pending"]).optional(),
   payco_payments: z.enum(["active", "inactive", "pending"]).optional(),
   paynow_payments: z.enum(["active", "inactive", "pending"]).optional(),
+  paypay_payments: z.enum(["active", "inactive", "pending"]).optional(),
   payto_payments: z.enum(["active", "inactive", "pending"]).optional(),
   pix_payments: z.enum(["active", "inactive", "pending"]).optional(),
   promptpay_payments: z.enum(["active", "inactive", "pending"]).optional(),
@@ -314,6 +321,7 @@ export const s_account_capabilities = z.object({
     .enum(["active", "inactive", "pending"])
     .optional(),
   sepa_debit_payments: z.enum(["active", "inactive", "pending"]).optional(),
+  sequra_payments: z.enum(["active", "inactive", "pending"]).optional(),
   sofort_payments: z.enum(["active", "inactive", "pending"]).optional(),
   sunbit_payments: z.enum(["active", "inactive", "pending"]).optional(),
   swish_payments: z.enum(["active", "inactive", "pending"]).optional(),
@@ -366,6 +374,20 @@ export const s_account_payments_settings = z.object({
   statement_descriptor_kanji: z.string().max(5000).nullable().optional(),
 })
 
+export const s_account_paypay_site_accessible_settings = z.record(
+  z.string(),
+  z.unknown(),
+)
+
+export const s_account_paypay_site_in_development_settings = z.object({
+  password_provided: PermissiveBoolean.optional(),
+  username: z.string().max(5000).nullable().optional(),
+})
+
+export const s_account_paypay_site_restricted_settings = z.object({
+  payment_flow_file: z.string().max(5000).nullable().optional(),
+})
+
 export const s_account_requirements_alternative = z.object({
   alternative_fields_due: z.array(z.string().max(5000)),
   original_fields_due: z.array(z.string().max(5000)),
@@ -376,8 +398,10 @@ export const s_account_requirements_error = z.object({
     "external_request",
     "information_missing",
     "invalid_address_city_state_postal_code",
+    "invalid_address_cmra_address",
     "invalid_address_highway_contract_box",
     "invalid_address_private_mailbox",
+    "invalid_address_registered_agent_address",
     "invalid_business_profile_name",
     "invalid_business_profile_name_denylisted",
     "invalid_company_name_denylisted",
@@ -516,7 +540,19 @@ export const s_address = z.object({
   state: z.string().max(5000).nullable().optional(),
 })
 
-export const s_alma_installments = z.object({count: z.coerce.number()})
+export const s_address_api_resource_terminal = z.object({
+  city: z.string().max(5000).nullable().optional(),
+  country: z.string().max(5000).nullable().optional(),
+  line1: z.string().max(5000).nullable().optional(),
+  line2: z.string().max(5000).nullable().optional(),
+  postal_code: z.string().max(5000).nullable().optional(),
+  state: z.string().max(5000).nullable().optional(),
+})
+
+export const s_app_service_resource_install_content_security_policy = z.object({
+  connect_src: z.array(z.string().max(5000)),
+  image_src: z.array(z.string().max(5000)),
+})
 
 export const s_apple_pay_domain = z.object({
   created: z.coerce.number(),
@@ -564,9 +600,16 @@ export const s_balance_settings_resource_start_of_day = z.object({
 export const s_bank_connections_resource_account_number_details = z.object({
   expected_expiry_date: z.coerce.number().nullable().optional(),
   identifier_type: z.enum(["account_number", "tokenized_account_number"]),
-  status: z.enum(["deactivated", "transactable"]),
+  status: z.enum(["deactivated", "expired", "pending", "transactable"]),
   supported_networks: z.array(z.literal("ach")),
 })
+
+export const s_bank_connections_resource_account_status_details_api_resource_active_status_details =
+  z.object({
+    action: z.enum(["none", "relink_required"]),
+    cause: z.enum(["access_expired", "institution_requirement", "unspecified"]),
+    expected_deactivation_date: z.coerce.number(),
+  })
 
 export const s_bank_connections_resource_balance_api_resource_cash_balance =
   z.object({
@@ -598,8 +641,18 @@ export const s_bank_connections_resource_link_account_session_filters =
       )
       .nullable()
       .optional(),
-    countries: z.array(z.string().max(5000)).nullable().optional(),
+    country: z.string().max(5000).nullable().optional(),
+    require_payment_method_support: z
+      .enum(["all", "at_least_one", "none"])
+      .optional(),
   })
+
+export const s_bank_connections_resource_link_account_session_limits = z.object(
+  {accounts: z.coerce.number()},
+)
+
+export const s_bank_connections_resource_link_account_session_manual_entry =
+  z.object({mode: z.enum(["automatic", "disabled"]).optional()})
 
 export const s_bank_connections_resource_ownership_refresh = z.object({
   last_attempted_at: z.coerce.number(),
@@ -686,42 +739,26 @@ export const s_billing_meter_resource_customer_mapping_settings = z.object({
   type: z.literal("by_id"),
 })
 
-export const s_cancellation_details = z.object({
-  comment: z.string().max(5000).nullable().optional(),
-  feedback: z
-    .enum([
-      "customer_service",
-      "low_quality",
-      "missing_features",
-      "other",
-      "switched_service",
-      "too_complex",
-      "too_expensive",
-      "unused",
-    ])
-    .nullable()
-    .optional(),
-  reason: z
-    .enum([
-      "canceled_by_retention_policy",
-      "cancellation_requested",
-      "payment_disputed",
-      "payment_failed",
-    ])
-    .nullable()
-    .optional(),
-})
-
 export const s_card_issuing_account_terms_of_service = z.object({
   date: z.coerce.number().nullable().optional(),
   ip: z.string().max(5000).nullable().optional(),
   user_agent: z.string().max(5000).optional(),
 })
 
-export const s_card_mandate_payment_method_details = z.record(
-  z.string(),
-  z.unknown(),
-)
+export const s_card_mandate_payment_method_details_india = z.object({
+  inactive_reason: z
+    .enum([
+      "canceled",
+      "card_not_supported",
+      "currency_not_supported",
+      "expired",
+      "issuer_not_supported",
+      "processing_error",
+      "undetermined",
+    ])
+    .nullable()
+    .optional(),
+})
 
 export const s_charge_fraud_details = z.object({
   stripe_report: z.string().max(5000).optional(),
@@ -768,7 +805,7 @@ export const s_checkout_au_becs_debit_payment_method_options = z.object({
 })
 
 export const s_checkout_bancontact_payment_method_options = z.object({
-  setup_future_usage: z.literal("none").optional(),
+  setup_future_usage: z.enum(["none", "off_session"]).optional(),
 })
 
 export const s_checkout_billie_payment_method_options = z.object({
@@ -792,6 +829,11 @@ export const s_checkout_cashapp_payment_method_options = z.object({
 export const s_checkout_eps_payment_method_options = z.object({
   setup_future_usage: z.literal("none").optional(),
 })
+
+export const s_checkout_financial_connections_payment_method_options_filters =
+  z.object({
+    account_subcategories: z.array(z.enum(["checking", "savings"])).optional(),
+  })
 
 export const s_checkout_fpx_payment_method_options = z.object({
   setup_future_usage: z.literal("none").optional(),
@@ -863,6 +905,7 @@ export const s_checkout_p24_payment_method_options = z.object({
 
 export const s_checkout_payco_payment_method_options = z.object({
   capture_method: z.literal("manual").optional(),
+  setup_future_usage: z.literal("none").optional(),
 })
 
 export const s_checkout_payment_method_options_mandate_options_bacs_debit =
@@ -889,6 +932,7 @@ export const s_checkout_revolut_pay_payment_method_options = z.object({
 
 export const s_checkout_samsung_pay_payment_method_options = z.object({
   capture_method: z.literal("manual").optional(),
+  setup_future_usage: z.literal("none").optional(),
 })
 
 export const s_checkout_satispay_payment_method_options = z.object({
@@ -899,7 +943,16 @@ export const s_checkout_scalapay_payment_method_options = z.object({
   capture_method: z.literal("manual").optional(),
 })
 
+export const s_checkout_sequra_payment_method_options = z.object({
+  capture_method: z.literal("manual").optional(),
+})
+
 export const s_checkout_sofort_payment_method_options = z.object({
+  setup_future_usage: z.literal("none").optional(),
+})
+
+export const s_checkout_sunbit_payment_method_options = z.object({
+  capture_method: z.literal("manual").optional(),
   setup_future_usage: z.literal("none").optional(),
 })
 
@@ -909,6 +962,12 @@ export const s_checkout_swish_payment_method_options = z.object({
 
 export const s_checkout_twint_payment_method_options = z.object({
   setup_future_usage: z.enum(["none", "off_session"]).optional(),
+})
+
+export const s_checkout_wechat_pay_payment_method_options = z.object({
+  app_id: z.string().max(5000).nullable().optional(),
+  client: z.enum(["android", "ios", "web"]).nullable().optional(),
+  setup_future_usage: z.literal("none").optional(),
 })
 
 export const s_climate_removals_beneficiary = z.object({
@@ -950,6 +1009,7 @@ export const s_connect_embedded_disputes_list_features = z.object({
   destination_on_behalf_of_charge_management: PermissiveBoolean,
   dispute_management: PermissiveBoolean,
   refund_management: PermissiveBoolean,
+  smart_disputes_management: PermissiveBoolean,
 })
 
 export const s_connect_embedded_financial_account_features = z.object({
@@ -987,6 +1047,11 @@ export const s_connect_embedded_payment_disputes_features = z.object({
   destination_on_behalf_of_charge_management: PermissiveBoolean,
   dispute_management: PermissiveBoolean,
   refund_management: PermissiveBoolean,
+  smart_disputes_management: PermissiveBoolean,
+})
+
+export const s_connect_embedded_payment_method_settings_features = z.object({
+  disable_stripe_user_authentication: PermissiveBoolean,
 })
 
 export const s_connect_embedded_payments_features = z.object({
@@ -994,6 +1059,7 @@ export const s_connect_embedded_payments_features = z.object({
   destination_on_behalf_of_charge_management: PermissiveBoolean,
   dispute_management: PermissiveBoolean,
   refund_management: PermissiveBoolean,
+  smart_disputes_management: PermissiveBoolean,
 })
 
 export const s_connect_embedded_payouts_features = z.object({
@@ -1070,7 +1136,13 @@ export const s_customer_balance_resource_cash_balance_transaction_resource_funde
     sender_name: z.string().max(5000).nullable().optional(),
   })
 
+export const s_customer_session_resource_components_resource_active_entitlements =
+  z.object({enabled: PermissiveBoolean})
+
 export const s_customer_session_resource_components_resource_buy_button =
+  z.object({enabled: PermissiveBoolean})
+
+export const s_customer_session_resource_components_resource_customer_portal =
   z.object({enabled: PermissiveBoolean})
 
 export const s_customer_session_resource_components_resource_customer_sheet_resource_features =
@@ -1303,6 +1375,10 @@ export const s_destination_details_unimplemented = z.record(
   z.unknown(),
 )
 
+export const s_dispute_enhanced_eligibility_mastercard_compliance = z.object({
+  status: z.enum(["fee_acknowledged", "requires_fee_acknowledgement"]),
+})
+
 export const s_dispute_enhanced_eligibility_visa_compelling_evidence3 =
   z.object({
     required_actions: z.array(
@@ -1319,6 +1395,10 @@ export const s_dispute_enhanced_eligibility_visa_compelling_evidence3 =
 
 export const s_dispute_enhanced_eligibility_visa_compliance = z.object({
   status: z.enum(["fee_acknowledged", "requires_fee_acknowledgement"]),
+})
+
+export const s_dispute_enhanced_evidence_mastercard_compliance = z.object({
+  fee_acknowledged: PermissiveBoolean,
 })
 
 export const s_dispute_enhanced_evidence_visa_compliance = z.object({
@@ -1338,6 +1418,7 @@ export const s_dispute_payment_method_details_card = z.object({
     "inquiry",
     "resolution",
   ]),
+  network: z.string().max(5000),
   network_reason_code: z.string().max(5000).nullable().optional(),
 })
 
@@ -1396,6 +1477,10 @@ export const s_fee = z.object({
   currency: z.string(),
   description: z.string().max(5000).nullable().optional(),
   type: z.string().max(5000),
+})
+
+export const s_feedback_options_status_transitions = z.object({
+  deactivated_at: z.coerce.number().nullable().optional(),
 })
 
 export const s_financial_connections_account_owner = z.object({
@@ -1707,7 +1792,7 @@ export const s_insights_resources_payment_evaluation_signal_v2 = z.object({
     "not_assessed",
     "unknown",
   ]),
-  score: z.coerce.number(),
+  score: z.coerce.number().nullable().optional(),
 })
 
 export const s_insights_resources_payment_evaluation_succeeded_card = z.object({
@@ -1787,6 +1872,21 @@ export const s_invoice_payment_method_options_acss_debit_mandate_options =
 export const s_invoice_payment_method_options_bancontact = z.object({
   preferred_language: z.enum(["de", "en", "fr", "nl"]),
 })
+
+export const s_invoice_payment_method_options_billie_company_details_registered_address =
+  z.object({
+    city: z.string().max(5000).nullable().optional(),
+    country: z.string().max(5000).nullable().optional(),
+    line1: z.string().max(5000).nullable().optional(),
+    line2: z.string().max(5000).nullable().optional(),
+    postal_code: z.string().max(5000).nullable().optional(),
+    state: z.string().max(5000).nullable().optional(),
+  })
+
+export const s_invoice_payment_method_options_blik = z.record(
+  z.string(),
+  z.unknown(),
+)
 
 export const s_invoice_payment_method_options_customer_balance_bank_transfer_eu_bank_transfer =
   z.object({country: z.enum(["BE", "DE", "ES", "FR", "IE", "NL"])})
@@ -1913,6 +2013,7 @@ export const s_invoices_resource_invoice_tax_id = z.object({
     "hk_br",
     "hr_oib",
     "hu_tin",
+    "ic_nif",
     "id_npwp",
     "il_vat",
     "in_gst",
@@ -1986,6 +2087,23 @@ export const s_invoices_resource_status_transitions = z.object({
   marked_uncollectible_at: z.coerce.number().nullable().optional(),
   paid_at: z.coerce.number().nullable().optional(),
   voided_at: z.coerce.number().nullable().optional(),
+})
+
+export const s_invoices_resource_uncollectible_status_details = z.object({
+  reason: z
+    .enum([
+      "max_payment_attempts",
+      "payment_not_received",
+      "subscription_canceled",
+      "subscription_paused",
+      "user_forgiven",
+    ])
+    .nullable()
+    .optional(),
+})
+
+export const s_invoicing_rule = z.object({
+  type: z.literal("defer_until_credited_items_resolved"),
 })
 
 export const s_issuing_authorization_amount_details = z.object({
@@ -3074,6 +3192,11 @@ export const s_mandate_bacs_debit = z.object({
   url: z.string().max(5000),
 })
 
+export const s_mandate_blik = z.object({
+  expires_at: z.coerce.number().nullable().optional(),
+  type: z.literal("off_session"),
+})
+
 export const s_mandate_cashapp = z.record(z.string(), z.unknown())
 
 export const s_mandate_kakao_pay = z.record(z.string(), z.unknown())
@@ -3309,11 +3432,18 @@ export const s_payment_flows_private_payment_methods_alipay = z.record(
   z.unknown(),
 )
 
-export const s_payment_flows_private_payment_methods_alipay_details = z.object({
-  buyer_id: z.string().max(5000).optional(),
-  fingerprint: z.string().max(5000).nullable().optional(),
-  transaction_id: z.string().max(5000).nullable().optional(),
-})
+export const s_payment_flows_private_payment_methods_alma_details_resource_installments =
+  z.object({count: z.coerce.number()})
+
+export const s_payment_flows_private_payment_methods_billie_payment_method_options_resource_company_details_resource_company_details_registered_address =
+  z.object({
+    city: z.string().max(5000).nullable().optional(),
+    country: z.string().max(5000).nullable().optional(),
+    line1: z.string().max(5000).nullable().optional(),
+    line2: z.string().max(5000).nullable().optional(),
+    postal_code: z.string().max(5000).nullable().optional(),
+    state: z.string().max(5000).nullable().optional(),
+  })
 
 export const s_payment_flows_private_payment_methods_card_details_api_resource_enterprise_features_extended_authorization_extended_authorization =
   z.object({status: z.enum(["disabled", "enabled"])})
@@ -3366,6 +3496,14 @@ export const s_payment_flows_private_payment_methods_klarna_payment_intent_amoun
     subscription_reference: z.string().max(2048).nullable().optional(),
   })
 
+export const s_payment_flows_private_payment_methods_konbini_details_resource_store =
+  z.object({
+    chain: z
+      .enum(["familymart", "lawson", "ministop", "seicomart"])
+      .nullable()
+      .optional(),
+  })
+
 export const s_payment_flows_private_payment_methods_naver_pay_payment_method_options =
   z.object({
     capture_method: z.literal("manual").optional(),
@@ -3373,7 +3511,10 @@ export const s_payment_flows_private_payment_methods_naver_pay_payment_method_op
   })
 
 export const s_payment_flows_private_payment_methods_payco_payment_method_options =
-  z.object({capture_method: z.literal("manual").optional()})
+  z.object({
+    capture_method: z.literal("manual").optional(),
+    setup_future_usage: z.literal("none").optional(),
+  })
 
 export const s_payment_flows_private_payment_methods_paypal_amount_details_line_item_payment_method_options =
   z.object({
@@ -3385,7 +3526,13 @@ export const s_payment_flows_private_payment_methods_paypal_amount_details_line_
   })
 
 export const s_payment_flows_private_payment_methods_samsung_pay_payment_method_options =
-  z.object({capture_method: z.literal("manual").optional()})
+  z.object({
+    capture_method: z.literal("manual").optional(),
+    setup_future_usage: z.literal("none").optional(),
+  })
+
+export const s_payment_flows_private_payment_methods_satispay_setup_attempt_details =
+  z.record(z.string(), z.unknown())
 
 export const s_payment_intent_next_action_alipay_handle_redirect = z.object({
   native_data: z.string().max(5000).nullable().optional(),
@@ -3488,6 +3635,7 @@ export const s_payment_intent_next_action_redirect_to_url = z.object({
 
 export const s_payment_intent_next_action_swish_qr_code = z.object({
   data: z.string().max(5000),
+  expires_at: z.coerce.number(),
   image_url_png: z.string().max(5000),
   image_url_svg: z.string().max(5000),
 })
@@ -3536,10 +3684,6 @@ export const s_payment_intent_payment_method_options_au_becs_debit = z.object({
   target_date: z.string().max(5000).optional(),
 })
 
-export const s_payment_intent_payment_method_options_blik = z.object({
-  setup_future_usage: z.literal("none").optional(),
-})
-
 export const s_payment_intent_payment_method_options_eps = z.object({
   setup_future_usage: z.literal("none").optional(),
 })
@@ -3562,6 +3706,12 @@ export const s_payment_intent_payment_method_options_mandate_options_acss_debit 
 
 export const s_payment_intent_payment_method_options_mandate_options_bacs_debit =
   z.object({reference_prefix: z.string().max(5000).optional()})
+
+export const s_payment_intent_payment_method_options_mandate_options_blik =
+  z.object({
+    expires_at: z.coerce.number().nullable().optional(),
+    type: z.literal("off_session").nullable().optional(),
+  })
 
 export const s_payment_intent_payment_method_options_mandate_options_payto =
   z.object({
@@ -4002,9 +4152,13 @@ export const s_payment_method_bancontact = z.record(z.string(), z.unknown())
 
 export const s_payment_method_billie = z.record(z.string(), z.unknown())
 
-export const s_payment_method_bizum = z.record(z.string(), z.unknown())
+export const s_payment_method_bizum = z.object({
+  buyer_id: z.string().max(5000).nullable().optional(),
+})
 
-export const s_payment_method_blik = z.record(z.string(), z.unknown())
+export const s_payment_method_blik = z.object({
+  buyer_id: z.string().max(5000).nullable().optional(),
+})
 
 export const s_payment_method_boleto = z.object({tax_id: z.string().max(5000)})
 
@@ -4105,6 +4259,12 @@ export const s_payment_method_details_afterpay_clearpay = z.object({
   reference: z.string().max(5000).nullable().optional(),
 })
 
+export const s_payment_method_details_alipay = z.object({
+  buyer_id: z.string().max(5000).optional(),
+  fingerprint: z.string().max(5000).nullable().optional(),
+  transaction_id: z.string().max(5000).nullable().optional(),
+})
+
 export const s_payment_method_details_au_becs_debit = z.object({
   bsb_number: z.string().max(5000).nullable().optional(),
   expected_debit_date: z.string().max(5000).optional(),
@@ -4126,6 +4286,7 @@ export const s_payment_method_details_billie = z.object({
 })
 
 export const s_payment_method_details_bizum = z.object({
+  buyer_id: z.string().max(5000).nullable().optional(),
   transaction_id: z.string().max(5000).nullable().optional(),
 })
 
@@ -4183,10 +4344,9 @@ export const s_payment_method_details_card_wallet_google_pay = z.record(
   z.unknown(),
 )
 
-export const s_payment_method_details_card_wallet_link = z.record(
-  z.string(),
-  z.unknown(),
-)
+export const s_payment_method_details_card_wallet_link = z.object({
+  funding_source_group: z.string().max(5000).nullable().optional(),
+})
 
 export const s_payment_method_details_card_wallet_samsung_pay = z.record(
   z.string(),
@@ -4202,10 +4362,10 @@ export const s_payment_method_details_cashapp = z.object({
 export const s_payment_method_details_crypto = z.object({
   buyer_address: z.string().max(5000).optional(),
   network: z
-    .enum(["base", "ethereum", "polygon", "solana", "tempo"])
+    .enum(["base", "ethereum", "polygon", "solana", "sui", "tempo"])
     .optional(),
   token_currency: z
-    .enum(["phantom_cash", "usdc", "usdg", "usdp", "usdt"])
+    .enum(["phantom_cash", "usdc", "usdg", "usdp", "usdsui", "usdt"])
     .optional(),
   transaction_hash: z.string().max(5000).optional(),
 })
@@ -4262,14 +4422,17 @@ export const s_payment_method_details_fpx = z.object({
     "bank_muamalat",
     "bank_of_china",
     "bank_rakyat",
+    "bnp_paribas",
     "bsn",
     "cimb",
+    "citibank",
     "deutsche_bank",
     "hong_leong_bank",
     "hsbc",
     "kfh",
     "maybank2e",
     "maybank2u",
+    "mbsb_bank",
     "ocbc",
     "pb_enterprise",
     "public_bank",
@@ -4308,13 +4471,6 @@ export const s_payment_method_details_kakao_pay = z.object({
   transaction_id: z.string().max(5000).nullable().optional(),
 })
 
-export const s_payment_method_details_konbini_store = z.object({
-  chain: z
-    .enum(["familymart", "lawson", "ministop", "seicomart"])
-    .nullable()
-    .optional(),
-})
-
 export const s_payment_method_details_kr_card = z.object({
   brand: z
     .enum([
@@ -4350,6 +4506,7 @@ export const s_payment_method_details_kr_card = z.object({
 
 export const s_payment_method_details_link = z.object({
   country: z.string().max(5000).nullable().optional(),
+  funding_source_group: z.string().max(5000).optional(),
 })
 
 export const s_payment_method_details_mb_way = z.record(z.string(), z.unknown())
@@ -4455,11 +4612,34 @@ export const s_payment_method_details_payment_record_afterpay_clearpay =
     reference: z.string().max(5000).nullable().optional(),
   })
 
+export const s_payment_method_details_payment_record_alipay = z.object({
+  buyer_id: z.string().max(5000).optional(),
+  fingerprint: z.string().max(5000).nullable().optional(),
+  transaction_id: z.string().max(5000).nullable().optional(),
+})
+
+export const s_payment_method_details_payment_record_au_becs_debit = z.object({
+  bsb_number: z.string().max(5000).nullable().optional(),
+  expected_debit_date: z.string().max(5000).optional(),
+  fingerprint: z.string().max(5000).nullable().optional(),
+  last4: z.string().max(5000).nullable().optional(),
+  mandate: z.string().max(5000).optional(),
+})
+
+export const s_payment_method_details_payment_record_bacs_debit = z.object({
+  expected_debit_date: z.string().max(5000).optional(),
+  fingerprint: z.string().max(5000).nullable().optional(),
+  last4: z.string().max(5000).nullable().optional(),
+  mandate: z.string().max(5000).nullable().optional(),
+  sort_code: z.string().max(5000).nullable().optional(),
+})
+
 export const s_payment_method_details_payment_record_billie = z.object({
   transaction_id: z.string().max(5000).nullable().optional(),
 })
 
 export const s_payment_method_details_payment_record_bizum = z.object({
+  buyer_id: z.string().max(5000).nullable().optional(),
   transaction_id: z.string().max(5000).nullable().optional(),
 })
 
@@ -4528,12 +4708,18 @@ export const s_payment_method_details_payment_record_kakao_pay = z.object({
 
 export const s_payment_method_details_payment_record_link = z.object({
   country: z.string().max(5000).nullable().optional(),
+  funding_source_group: z.string().max(5000).optional(),
 })
 
 export const s_payment_method_details_payment_record_mb_way = z.record(
   z.string(),
   z.unknown(),
 )
+
+export const s_payment_method_details_payment_record_momo = z.object({
+  fingerprint: z.string().max(5000).nullable().optional(),
+  mandate: z.string().max(5000).optional(),
+})
 
 export const s_payment_method_details_payment_record_multibanco = z.object({
   entity: z.string().max(5000).nullable().optional(),
@@ -4544,6 +4730,18 @@ export const s_payment_method_details_payment_record_naver_pay = z.object({
   buyer_id: z.string().max(5000).nullable().optional(),
   transaction_id: z.string().max(5000).nullable().optional(),
 })
+
+export const s_payment_method_details_payment_record_nz_bank_account = z.object(
+  {
+    account_holder_name: z.string().max(5000).nullable().optional(),
+    bank_code: z.string().max(5000),
+    bank_name: z.string().max(5000),
+    branch_code: z.string().max(5000),
+    expected_debit_date: z.string().max(5000).optional(),
+    last4: z.string().max(5000),
+    suffix: z.string().max(5000).nullable().optional(),
+  },
+)
 
 export const s_payment_method_details_payment_record_oxxo = z.object({
   number: z.string().max(5000).nullable().optional(),
@@ -4601,6 +4799,11 @@ export const s_payment_method_details_payment_record_paynow = z.object({
   reference: z.string().max(5000).nullable().optional(),
 })
 
+export const s_payment_method_details_payment_record_paypay = z.record(
+  z.string(),
+  z.unknown(),
+)
+
 export const s_payment_method_details_payment_record_payto = z.object({
   bsb_number: z.string().max(5000).nullable().optional(),
   last4: z.string().max(5000).nullable().optional(),
@@ -4640,6 +4843,14 @@ export const s_payment_method_details_payment_record_sepa_debit = z.object({
   mandate: z.string().max(5000).nullable().optional(),
 })
 
+export const s_payment_method_details_payment_record_sequra = z.object({
+  transaction_id: z.string().max(5000).nullable().optional(),
+})
+
+export const s_payment_method_details_payment_record_sunbit = z.object({
+  transaction_id: z.string().max(5000).nullable().optional(),
+})
+
 export const s_payment_method_details_payment_record_swish = z.object({
   fingerprint: z.string().max(5000).nullable().optional(),
   payment_reference: z.string().max(5000).nullable().optional(),
@@ -4672,6 +4883,8 @@ export const s_payment_method_details_paynow = z.object({
   reference: z.string().max(5000).nullable().optional(),
 })
 
+export const s_payment_method_details_paypay = z.record(z.string(), z.unknown())
+
 export const s_payment_method_details_payto = z.object({
   bsb_number: z.string().max(5000).nullable().optional(),
   last4: z.string().max(5000).nullable().optional(),
@@ -4681,6 +4894,7 @@ export const s_payment_method_details_payto = z.object({
 
 export const s_payment_method_details_pix = z.object({
   bank_transaction_id: z.string().max(5000).nullable().optional(),
+  fingerprint: z.string().max(5000).nullable().optional(),
   mandate: z.string().max(5000).optional(),
 })
 
@@ -4709,6 +4923,10 @@ export const s_payment_method_details_sepa_debit = z.object({
   fingerprint: z.string().max(5000).nullable().optional(),
   last4: z.string().max(5000).nullable().optional(),
   mandate: z.string().max(5000).nullable().optional(),
+})
+
+export const s_payment_method_details_sequra = z.object({
+  transaction_id: z.string().max(5000).nullable().optional(),
 })
 
 export const s_payment_method_details_stripe_account = z.record(
@@ -4794,14 +5012,17 @@ export const s_payment_method_fpx = z.object({
     "bank_muamalat",
     "bank_of_china",
     "bank_rakyat",
+    "bnp_paribas",
     "bsn",
     "cimb",
+    "citibank",
     "deutsche_bank",
     "hong_leong_bank",
     "hsbc",
     "kfh",
     "maybank2e",
     "maybank2u",
+    "mbsb_bank",
     "ocbc",
     "pb_enterprise",
     "public_bank",
@@ -4958,10 +5179,6 @@ export const s_payment_method_options_bancontact = z.object({
   setup_future_usage: z.enum(["none", "off_session"]).optional(),
 })
 
-export const s_payment_method_options_billie = z.object({
-  capture_method: z.literal("manual").optional(),
-})
-
 export const s_payment_method_options_bizum = z.record(z.string(), z.unknown())
 
 export const s_payment_method_options_boleto = z.object({
@@ -5093,6 +5310,8 @@ export const s_payment_method_options_paypal = z.object({
   setup_future_usage: z.enum(["none", "off_session"]).optional(),
 })
 
+export const s_payment_method_options_paypay = z.record(z.string(), z.unknown())
+
 export const s_payment_method_options_promptpay = z.object({
   setup_future_usage: z.literal("none").optional(),
 })
@@ -5104,10 +5323,16 @@ export const s_payment_method_options_revolut_pay = z.object({
 
 export const s_payment_method_options_satispay = z.object({
   capture_method: z.literal("manual").optional(),
+  setup_future_usage: z.enum(["none", "off_session", "on_session"]).optional(),
 })
 
 export const s_payment_method_options_scalapay = z.object({
   capture_method: z.literal("manual").optional(),
+})
+
+export const s_payment_method_options_sequra = z.object({
+  capture_method: z.literal("manual").optional(),
+  setup_future_usage: z.literal("none").optional(),
 })
 
 export const s_payment_method_options_sofort = z.object({
@@ -5116,6 +5341,11 @@ export const s_payment_method_options_sofort = z.object({
     .nullable()
     .optional(),
   setup_future_usage: z.enum(["none", "off_session"]).optional(),
+})
+
+export const s_payment_method_options_sunbit = z.object({
+  capture_method: z.literal("manual").optional(),
+  setup_future_usage: z.literal("none").optional(),
 })
 
 export const s_payment_method_options_twint = z.object({
@@ -5187,13 +5417,17 @@ export const s_payment_method_paypal = z.object({
   payer_id: z.string().max(5000).nullable().optional(),
 })
 
+export const s_payment_method_paypay = z.record(z.string(), z.unknown())
+
 export const s_payment_method_payto = z.object({
   bsb_number: z.string().max(5000).nullable().optional(),
   last4: z.string().max(5000).nullable().optional(),
   pay_id: z.string().max(5000).nullable().optional(),
 })
 
-export const s_payment_method_pix = z.record(z.string(), z.unknown())
+export const s_payment_method_pix = z.object({
+  fingerprint: z.string().max(5000).nullable().optional(),
+})
 
 export const s_payment_method_promptpay = z.record(z.string(), z.unknown())
 
@@ -5204,6 +5438,8 @@ export const s_payment_method_samsung_pay = z.record(z.string(), z.unknown())
 export const s_payment_method_satispay = z.record(z.string(), z.unknown())
 
 export const s_payment_method_scalapay = z.record(z.string(), z.unknown())
+
+export const s_payment_method_sequra = z.record(z.string(), z.unknown())
 
 export const s_payment_method_sofort = z.object({
   country: z.string().max(5000).nullable().optional(),
@@ -5671,6 +5907,7 @@ export const s_payment_pages_checkout_session_tax_id = z.object({
     "hk_br",
     "hr_oib",
     "hu_tin",
+    "ic_nif",
     "id_npwp",
     "il_vat",
     "in_gst",
@@ -5756,6 +5993,9 @@ export const s_payment_pages_private_card_payment_method_options_resource_restri
         ]),
       )
       .optional(),
+    funding_types_blocked: z
+      .array(z.enum(["credit", "debit", "prepaid"]))
+      .optional(),
   })
 
 export const s_payments_primitives_payment_records_resource_address = z.object({
@@ -5825,7 +6065,6 @@ export const s_payments_primitives_payment_records_resource_payment_method_card_
       .enum(["challenge", "frictionless"])
       .nullable()
       .optional(),
-    cryptogram: z.string().max(5000).nullable().optional(),
     electronic_commerce_indicator: z
       .enum(["01", "02", "03", "04", "05", "06", "07"])
       .nullable()
@@ -5836,6 +6075,7 @@ export const s_payments_primitives_payment_records_resource_payment_method_card_
       .enum([
         "attempt_acknowledged",
         "authenticated",
+        "data_share_only",
         "exempted",
         "failed",
         "not_supported",
@@ -5855,13 +6095,19 @@ export const s_payments_primitives_payment_records_resource_payment_method_card_
       ])
       .nullable()
       .optional(),
-    version: z.enum(["1.0.2", "2.1.0", "2.2.0"]).nullable().optional(),
+    version: z
+      .enum(["1.0.2", "2.1.0", "2.2.0", "2.3.0", "2.3.1"])
+      .nullable()
+      .optional(),
   })
 
 export const s_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet_resource_apple_pay =
   z.object({type: z.string().max(5000)})
 
 export const s_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet_resource_google_pay =
+  z.record(z.string(), z.unknown())
+
+export const s_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet_resource_link =
   z.record(z.string(), z.unknown())
 
 export const s_payments_primitives_payment_records_resource_payment_method_custom_details =
@@ -6025,6 +6271,11 @@ export const s_portal_flows_coupon_offer = z.object({
   coupon: z.string().max(5000),
 })
 
+export const s_portal_flows_flow_customer_update = z.record(
+  z.string(),
+  z.unknown(),
+)
+
 export const s_portal_flows_flow_subscription_update = z.object({
   subscription: z.string().max(5000),
 })
@@ -6055,22 +6306,6 @@ export const s_portal_payment_method_update = z.object({
 export const s_portal_resource_schedule_update_at_period_end_condition =
   z.object({type: z.enum(["decreasing_item_amount", "shortening_interval"])})
 
-export const s_portal_subscription_cancellation_reason = z.object({
-  enabled: PermissiveBoolean,
-  options: z.array(
-    z.enum([
-      "customer_service",
-      "low_quality",
-      "missing_features",
-      "other",
-      "switched_service",
-      "too_complex",
-      "too_expensive",
-      "unused",
-    ]),
-  ),
-})
-
 export const s_portal_subscription_update_product_adjustable_quantity =
   z.object({
     enabled: PermissiveBoolean,
@@ -6085,6 +6320,9 @@ export const s_price_tier = z.object({
   unit_amount_decimal: z.string().nullable().optional(),
   up_to: z.coerce.number().nullable().optional(),
 })
+
+export const s_product_catalog_impl_endpoints_trial_offer_resource_relative_duration =
+  z.object({iterations: z.coerce.number()})
 
 export const s_product_marketing_feature = z.object({
   name: z.string().max(5000).optional(),
@@ -6269,6 +6507,10 @@ export const s_setup_attempt_payment_method_details_bacs_debit = z.record(
   z.unknown(),
 )
 
+export const s_setup_attempt_payment_method_details_blik = z.object({
+  buyer_id: z.string().max(5000).nullable().optional(),
+})
+
 export const s_setup_attempt_payment_method_details_boleto = z.record(
   z.string(),
   z.unknown(),
@@ -6324,10 +6566,9 @@ export const s_setup_attempt_payment_method_details_payto = z.record(
   z.unknown(),
 )
 
-export const s_setup_attempt_payment_method_details_pix = z.record(
-  z.string(),
-  z.unknown(),
-)
+export const s_setup_attempt_payment_method_details_pix = z.object({
+  fingerprint: z.string().max(5000).nullable().optional(),
+})
 
 export const s_setup_attempt_payment_method_details_revolut_pay = z.record(
   z.string(),
@@ -6429,6 +6670,12 @@ export const s_setup_intent_payment_method_options_mandate_options_acss_debit =
 
 export const s_setup_intent_payment_method_options_mandate_options_bacs_debit =
   z.object({reference_prefix: z.string().max(5000).optional()})
+
+export const s_setup_intent_payment_method_options_mandate_options_blik =
+  z.object({
+    expires_at: z.coerce.number().nullable().optional(),
+    type: z.literal("off_session").nullable().optional(),
+  })
 
 export const s_setup_intent_payment_method_options_mandate_options_payto =
   z.object({
@@ -6799,6 +7046,19 @@ export const s_subscription_item_billing_thresholds = z.object({
   usage_gte: z.coerce.number().nullable().optional(),
 })
 
+export const s_subscription_payment_method_options_billie_company_details_registered_address =
+  z.object({
+    city: z.string().max(5000).nullable().optional(),
+    country: z.string().max(5000).nullable().optional(),
+    line1: z.string().max(5000).nullable().optional(),
+    line2: z.string().max(5000).nullable().optional(),
+    postal_code: z.string().max(5000).nullable().optional(),
+    state: z.string().max(5000).nullable().optional(),
+  })
+
+export const s_subscription_payment_method_options_mandate_options_blik =
+  z.object({expires_at: z.coerce.number().nullable().optional()})
+
 export const s_subscription_payment_method_options_mandate_options_pix =
   z.object({
     amount: z.coerce.number().nullable().optional(),
@@ -6832,6 +7092,28 @@ export const s_subscription_schedules_resource_invoice_item_period_resource_peri
     type: z.enum(["max_item_period_start", "phase_start", "timestamp"]),
   })
 
+export const s_subscription_schedules_resource_pause_schedule_outstanding_usage_through =
+  z.object({type: z.enum(["none", "pause_at"])})
+
+export const s_subscription_schedules_resource_pause_schedule_resume_settings =
+  z.object({
+    billing_cycle_anchor: z.enum(["resume_at", "unchanged"]),
+    payment_behavior: z.enum([
+      "resume_on_payment_attempt",
+      "resume_on_payment_success",
+    ]),
+    proration_behavior: z.enum(["always_invoice", "create_prorations", "none"]),
+  })
+
+export const s_subscription_schedules_resource_pause_schedule_status_error =
+  z.object({
+    code: z.string().max(5000).optional(),
+    message: z.string().max(5000),
+  })
+
+export const s_subscription_schedules_resource_pause_schedule_unused_time_from =
+  z.object({type: z.enum(["item_current_period_start", "none", "pause_at"])})
+
 export const s_subscriptions_resource_billing_cycle_anchor_config = z.object({
   day_of_month: z.coerce.number(),
   hour: z.coerce.number().nullable().optional(),
@@ -6855,22 +7137,37 @@ export const s_subscriptions_resource_pause_collection = z.object({
   resumes_at: z.coerce.number().nullable().optional(),
 })
 
+export const s_subscriptions_resource_paused_status_details_subscription =
+  z.object({
+    type: z.enum([
+      "final_payment_failure",
+      "first_payment_failure",
+      "pause_requested",
+      "system",
+      "trial_end_without_payment_method",
+    ]),
+  })
+
 export const s_subscriptions_resource_subscription_presentment_details =
   z.object({presentment_currency: z.string().max(5000)})
 
 export const s_subscriptions_resource_trial_settings_end_behavior = z.object({
+  billing_cycle_anchor: z.enum(["now", "unchanged"]).nullable().optional(),
   missing_payment_method: z.enum(["cancel", "create_invoice", "pause"]),
+})
+
+export const s_subscriptions_trials_resource_current_trial = z.object({
+  end_date: z.coerce.number(),
+  start_date: z.coerce.number(),
+  trial_offer: z.string().max(5000),
 })
 
 export const s_subscriptions_trials_resource_end_behavior = z.object({
   missing_payment_method: z.enum(["cancel", "create_invoice", "pause"]),
 })
 
-export const s_tax_code = z.object({
-  description: z.string().max(5000),
-  id: z.string().max(5000),
-  name: z.string().max(5000),
-  object: z.literal("tax_code"),
+export const s_tax_code_requirements = z.object({
+  performance_location: z.enum(["optional", "required"]),
 })
 
 export const s_tax_deducted_at_source = z.object({
@@ -6911,10 +7208,37 @@ export const s_tax_product_registrations_resource_country_options_simplified =
 export const s_tax_product_registrations_resource_country_options_thailand =
   z.object({type: z.literal("simplified")})
 
+export const s_tax_product_registrations_resource_country_options_us_admissions_tax =
+  z.object({jurisdiction: z.string().max(5000)})
+
+export const s_tax_product_registrations_resource_country_options_us_attendance_tax =
+  z.object({jurisdiction: z.string().max(5000)})
+
+export const s_tax_product_registrations_resource_country_options_us_entertainment_tax =
+  z.object({jurisdiction: z.string().max(5000)})
+
+export const s_tax_product_registrations_resource_country_options_us_gross_receipts_tax =
+  z.object({jurisdiction: z.string().max(5000)})
+
+export const s_tax_product_registrations_resource_country_options_us_hospitality_tax =
+  z.object({jurisdiction: z.string().max(5000)})
+
 export const s_tax_product_registrations_resource_country_options_us_local_amusement_tax =
   z.object({jurisdiction: z.string().max(5000)})
 
 export const s_tax_product_registrations_resource_country_options_us_local_lease_tax =
+  z.object({jurisdiction: z.string().max(5000)})
+
+export const s_tax_product_registrations_resource_country_options_us_luxury_tax =
+  z.object({jurisdiction: z.string().max(5000)})
+
+export const s_tax_product_registrations_resource_country_options_us_mass_transit_parking_tax =
+  z.object({jurisdiction: z.string().max(5000)})
+
+export const s_tax_product_registrations_resource_country_options_us_parking_tax =
+  z.object({jurisdiction: z.string().max(5000)})
+
+export const s_tax_product_registrations_resource_country_options_us_resort_tax =
   z.object({jurisdiction: z.string().max(5000)})
 
 export const s_tax_product_registrations_resource_country_options_us_state_sales_tax_election =
@@ -6926,6 +7250,9 @@ export const s_tax_product_registrations_resource_country_options_us_state_sales
       "single_local_use_tax",
     ]),
   })
+
+export const s_tax_product_registrations_resource_country_options_us_tourism_tax =
+  z.object({jurisdiction: z.string().max(5000)})
 
 export const s_tax_product_resource_customer_details_resource_tax_id = z.object(
   {
@@ -6983,6 +7310,7 @@ export const s_tax_product_resource_customer_details_resource_tax_id = z.object(
       "hk_br",
       "hr_oib",
       "hu_tin",
+      "ic_nif",
       "id_npwp",
       "il_vat",
       "in_gst",
@@ -7063,19 +7391,32 @@ export const s_tax_product_resource_line_item_tax_rate_details = z.object({
   display_name: z.string().max(5000),
   percentage_decimal: z.string().max(5000),
   tax_type: z.enum([
+    "admissions_tax",
     "amusement_tax",
+    "attendance_tax",
     "communications_tax",
+    "digital_excise_tax",
+    "entertainment_tax",
+    "gross_receipts_tax",
     "gst",
+    "hospitality_tax",
     "hst",
     "igst",
     "jct",
     "lease_tax",
+    "luxury_tax",
+    "mass_transit_parking_tax",
+    "parking_tax",
     "pst",
     "qst",
+    "recycling_fee",
+    "resort_tax",
     "retail_delivery_fee",
     "rst",
     "sales_tax",
     "service_tax",
+    "tourism_tax",
+    "utility_users_tax",
     "vat",
   ]),
 })
@@ -7132,6 +7473,11 @@ export const s_tax_product_resource_tax_transaction_shipping_cost = z.object({
   shipping_rate: z.string().max(5000).optional(),
   tax_behavior: z.enum(["exclusive", "inclusive"]),
   tax_code: z.string().max(5000),
+})
+
+export const s_tax_product_tax_details_resource_tax_details = z.object({
+  performance_location: z.string().max(5000).nullable().optional(),
+  tax_code: z.string().max(5000).nullable().optional(),
 })
 
 export const s_tax_rate_flat_amount = z.object({
@@ -7270,6 +7616,7 @@ export const s_three_d_secure_details = z.object({
     .enum([
       "attempt_acknowledged",
       "authenticated",
+      "data_share_only",
       "exempted",
       "failed",
       "not_supported",
@@ -7311,6 +7658,7 @@ export const s_three_d_secure_details_charge = z.object({
     .enum([
       "attempt_acknowledged",
       "authenticated",
+      "data_share_only",
       "exempted",
       "failed",
       "not_supported",
@@ -7337,10 +7685,77 @@ export const s_three_d_secure_details_charge = z.object({
     .optional(),
 })
 
+export const s_three_d_secure_standalone_resource_acquirer_details = z.object({
+  acquirer_bin: z.string().max(5000).optional(),
+  acquirer_country: z.string().max(5000).optional(),
+  acquirer_merchant_id: z.string().max(5000).optional(),
+  mcc: z.string().max(5000).optional(),
+  merchant_name: z.string().max(5000).optional(),
+  requestor_id: z.string().max(5000).optional(),
+})
+
+export const s_three_d_secure_standalone_resource_browser_details = z.object({
+  accept_header: z.string().max(5000),
+  color_depth: z.coerce.number().optional(),
+  ip_address: z.string().max(5000),
+  java_enabled: PermissiveBoolean.optional(),
+  javascript_enabled: PermissiveBoolean,
+  language: z.string().max(5000),
+  screen_height: z.coerce.number().optional(),
+  screen_width: z.coerce.number().optional(),
+  timezone_offset: z.coerce.number().optional(),
+  user_agent: z.string().max(5000),
+})
+
+export const s_three_d_secure_standalone_resource_cartes_bancaires = z.object({
+  avalgo: z.string().max(5000),
+  cb_exemption: z.string().max(5000).nullable().optional(),
+  cb_score: z.string().max(5000).nullable().optional(),
+})
+
+export const s_three_d_secure_standalone_resource_challenge_details = z.object({
+  type: z.enum(["mandated", "preferred"]),
+})
+
+export const s_three_d_secure_standalone_resource_data_share_details = z.object(
+  {type: z.enum(["ds_specific", "emv_standard"])},
+)
+
+export const s_three_d_secure_standalone_resource_expiry = z.object({
+  date: z.string().max(5000).optional(),
+  type: z.enum(["date", "never"]),
+})
+
+export const s_three_d_secure_standalone_resource_frictionless_details =
+  z.object({type: z.enum(["low_risk", "none"])})
+
+export const s_three_d_secure_standalone_resource_shipping_address = z.object({
+  city: z.string().max(5000).optional(),
+  country: z.string().max(5000).optional(),
+  line1: z.string().max(5000).optional(),
+  line2: z.string().max(5000).optional(),
+  postal_code: z.string().max(5000).optional(),
+  state: z.string().max(5000).optional(),
+})
+
+export const s_three_d_secure_standalone_resource_three_ri_details = z.object({
+  previous_authentication: z.string().max(5000),
+  type: z.enum([
+    "delayed_shipment",
+    "other_payment",
+    "recurring",
+    "split_shipment",
+  ]),
+})
+
 export const s_three_d_secure_usage = z.object({supported: PermissiveBoolean})
 
 export const s_token_card_networks = z.object({
   preferred: z.string().max(5000).nullable().optional(),
+})
+
+export const s_topup_resource_us_bank_account = z.object({
+  network: z.literal("ach"),
 })
 
 export const s_transfer_schedule = z.object({
@@ -7557,11 +7972,11 @@ export const s_us_bank_account_networks = z.object({
 })
 
 export const s_verification_session_redaction = z.object({
-  status: z.enum(["processing", "redacted"]),
+  status: z.enum(["processing", "redacted", "validated"]),
 })
 
 export const s_webhook_endpoint = z.object({
-  api_version: z.string().max(5000).nullable().optional(),
+  api_version: z.string().nullable().optional(),
   application: z.string().max(5000).nullable().optional(),
   created: z.coerce.number(),
   description: z.string().max(5000).nullable().optional(),
@@ -7594,6 +8009,11 @@ export const s_account_business_profile = z.object({
   monthly_estimated_revenue: s_account_monthly_estimated_revenue.optional(),
   name: z.string().max(5000).nullable().optional(),
   product_description: z.string().max(40000).nullable().optional(),
+  specified_commercial_transactions_act_url: z
+    .string()
+    .max(5000)
+    .nullable()
+    .optional(),
   support_address: s_address.nullable().optional(),
   support_email: z.string().max(5000).nullable().optional(),
   support_phone: z.string().max(5000).nullable().optional(),
@@ -7707,6 +8127,13 @@ export const s_account_payout_settings = z.object({
   statement_descriptor: z.string().max(5000).nullable().optional(),
 })
 
+export const s_account_paypay_site_settings = z.object({
+  accessible: s_account_paypay_site_accessible_settings.optional(),
+  in_development: s_account_paypay_site_in_development_settings.optional(),
+  restricted: s_account_paypay_site_restricted_settings.optional(),
+  type: z.enum(["accessible", "in_development", "restricted"]).optional(),
+})
+
 export const s_account_requirements = z.object({
   alternatives: z
     .array(s_account_requirements_alternative)
@@ -7759,6 +8186,40 @@ export const s_amazon_pay_underlying_payment_method_funding_details = z.object({
   type: z.literal("card").nullable().optional(),
 })
 
+export const s_apps_install = z.object({
+  account: z.string().max(5000),
+  app: z.string().max(5000),
+  approval_required: PermissiveBoolean,
+  auth_code: z.string().max(5000).nullable().optional(),
+  channel: z.enum([
+    "private_live",
+    "private_test",
+    "public",
+    "review",
+    "testing",
+  ]),
+  content_security_policy_granted:
+    s_app_service_resource_install_content_security_policy,
+  content_security_policy_pending:
+    s_app_service_resource_install_content_security_policy,
+  created: z.coerce.number(),
+  created_by: z.string().max(5000).nullable().optional(),
+  endpoints_granted: z.array(z.string().max(5000)),
+  endpoints_pending: z.array(z.string().max(5000)),
+  id: z.string().max(5000),
+  livemode: PermissiveBoolean,
+  object: z.literal("apps.install"),
+  permissions_granted: z.array(z.string().max(5000)),
+  permissions_pending: z.array(z.string().max(5000)),
+  status: z.enum([
+    "install_failed",
+    "installed",
+    "installing",
+    "uninstall_failed",
+    "uninstalling",
+  ]),
+})
+
 export const s_apps_secret = z.object({
   created: z.coerce.number(),
   deleted: PermissiveBoolean.optional(),
@@ -7804,6 +8265,11 @@ export const s_balance_settings_resource_settlement_timing = z.object({
   delay_days: z.coerce.number(),
   delay_days_override: z.coerce.number().optional(),
   start_of_day: s_balance_settings_resource_start_of_day.nullable().optional(),
+})
+
+export const s_bank_connections_resource_account_status_details = z.object({
+  active:
+    s_bank_connections_resource_account_status_details_api_resource_active_status_details.optional(),
 })
 
 export const s_bank_connections_resource_balance = z.object({
@@ -7859,6 +8325,15 @@ export const s_billing_details = z.object({
   tax_id: z.string().max(5000).nullable().optional(),
 })
 
+export const s_billing_feedback_option = z.object({
+  description: z.string().max(5000),
+  id: z.string().max(5000),
+  livemode: PermissiveBoolean,
+  object: z.literal("billing.feedback_option"),
+  status: z.enum(["active", "inactive"]),
+  status_transitions: s_feedback_options_status_transitions,
+})
+
 export const s_billing_meter = z.object({
   created: z.coerce.number(),
   customer_mapping: s_billing_meter_resource_customer_mapping_settings,
@@ -7884,6 +8359,10 @@ export const s_billing_meter_event_adjustment = z.object({
   object: z.literal("billing.meter_event_adjustment"),
   status: z.enum(["complete", "pending"]),
   type: z.literal("cancel"),
+})
+
+export const s_card_mandate_payment_method_details = z.object({
+  india: s_card_mandate_payment_method_details_india.optional(),
 })
 
 export const s_cash_balance = z.object({
@@ -7965,6 +8444,23 @@ export const s_checkout_customer_balance_bank_transfer_payment_method_options =
       .nullable()
       .optional(),
   })
+
+export const s_checkout_financial_connections_payment_method_options = z.object(
+  {
+    filters:
+      s_checkout_financial_connections_payment_method_options_filters.optional(),
+    permissions: z
+      .array(
+        z.enum(["balances", "ownership", "payment_method", "transactions"]),
+      )
+      .optional(),
+    prefetch: z
+      .array(z.enum(["balances", "ownership", "transactions"]))
+      .nullable()
+      .optional(),
+    return_url: z.string().max(5000).optional(),
+  },
+)
 
 export const s_checkout_payto_payment_method_options = z.object({
   mandate_options: s_mandate_options_payto.optional(),
@@ -8072,6 +8568,13 @@ export const s_connect_embedded_payment_disputes_config = z.object({
   enabled: PermissiveBoolean,
   features: s_connect_embedded_payment_disputes_features,
 })
+
+export const s_connect_embedded_payment_method_settings_config_claim = z.object(
+  {
+    enabled: PermissiveBoolean,
+    features: s_connect_embedded_payment_method_settings_features,
+  },
+)
 
 export const s_connect_embedded_payments_config_claim = z.object({
   enabled: PermissiveBoolean,
@@ -8196,6 +8699,8 @@ export const s_deleted_payment_source = z.union([
 ])
 
 export const s_dispute_enhanced_eligibility = z.object({
+  mastercard_compliance:
+    s_dispute_enhanced_eligibility_mastercard_compliance.optional(),
   visa_compelling_evidence_3:
     s_dispute_enhanced_eligibility_visa_compelling_evidence3.optional(),
   visa_compliance: s_dispute_enhanced_eligibility_visa_compliance.optional(),
@@ -8480,6 +8985,12 @@ export const s_insights_resources_payment_evaluation_shipping = z.object({
 })
 
 export const s_insights_resources_payment_evaluation_signals = z.object({
+  early_fraud_warning: s_insights_resources_payment_evaluation_signal_v2
+    .nullable()
+    .optional(),
+  fraudulent_dispute: s_insights_resources_payment_evaluation_signal_v2
+    .nullable()
+    .optional(),
   fraudulent_payment: s_insights_resources_payment_evaluation_signal_v2,
 })
 
@@ -8508,6 +9019,34 @@ export const s_invoice_payment_method_options_acss_debit = z.object({
     .enum(["automatic", "instant", "microdeposits"])
     .optional(),
 })
+
+export const s_invoice_payment_method_options_billie_company_details = z.object(
+  {
+    registered_address:
+      s_invoice_payment_method_options_billie_company_details_registered_address.optional(),
+    registered_name: z.string().max(5000).nullable().optional(),
+    registration_number: z.string().max(5000).nullable().optional(),
+    registration_type: z
+      .enum([
+        "ch_ein",
+        "de_hrb",
+        "dk_cvr",
+        "es_cif",
+        "fi_tunnus",
+        "fr_siren",
+        "fr_siret",
+        "it_rea",
+        "nl_kvk",
+        "no_org_number",
+        "no_pno",
+        "se_org_number",
+        "se_pno",
+        "uk_crn",
+      ])
+      .optional(),
+    vat: z.string().max(5000).nullable().optional(),
+  },
+)
 
 export const s_invoice_payment_method_options_card = z.object({
   installments: s_invoice_installments_card.optional(),
@@ -8560,6 +9099,10 @@ export const s_invoices_resource_invoice_rendering = z.object({
   template_version: z.coerce.number().nullable().optional(),
 })
 
+export const s_invoices_resource_status_details = z.object({
+  uncollectible: s_invoices_resource_uncollectible_status_details.optional(),
+})
+
 export const s_issuing_authorization_fleet_reported_breakdown = z.object({
   fuel: s_issuing_authorization_fleet_fuel_price_data.nullable().optional(),
   non_fuel: s_issuing_authorization_fleet_non_fuel_price_data
@@ -8603,6 +9146,7 @@ export const s_issuing_authorization_request = z.object({
     "not_allowed",
     "pin_blocked",
     "spending_controls",
+    "stripe_internal_error",
     "suspected_fraud",
     "verification_failed",
     "webhook_approved",
@@ -10002,30 +10546,6 @@ export const s_linked_account_options_common = z.object({
   return_url: z.string().max(5000).optional(),
 })
 
-export const s_mandate_payment_method_details = z.object({
-  acss_debit: s_mandate_acss_debit.optional(),
-  amazon_pay: s_mandate_amazon_pay.optional(),
-  au_becs_debit: s_mandate_au_becs_debit.optional(),
-  bacs_debit: s_mandate_bacs_debit.optional(),
-  card: s_card_mandate_payment_method_details.optional(),
-  cashapp: s_mandate_cashapp.optional(),
-  kakao_pay: s_mandate_kakao_pay.optional(),
-  klarna: s_mandate_klarna.optional(),
-  kr_card: s_mandate_kr_card.optional(),
-  link: s_mandate_link.optional(),
-  naver_pay: s_mandate_naver_pay.optional(),
-  nz_bank_account: s_mandate_nz_bank_account.optional(),
-  paypal: s_mandate_paypal.optional(),
-  payto: s_mandate_payto.optional(),
-  pix: s_mandate_pix.optional(),
-  revolut_pay: s_mandate_revolut_pay.optional(),
-  sepa_debit: s_mandate_sepa_debit.optional(),
-  twint: s_mandate_twint.optional(),
-  type: z.string().max(5000),
-  upi: s_mandate_upi.optional(),
-  us_bank_account: s_mandate_us_bank_account.optional(),
-})
-
 export const s_payment_flows_amount_details_client = z.object({
   tip: s_payment_flows_amount_details_client_resource_tip.optional(),
 })
@@ -10049,6 +10569,33 @@ export const s_payment_flows_installment_options = z.object({
 export const s_payment_flows_payment_intent_async_workflows_resource_inputs =
   z.object({
     tax: s_payment_flows_payment_intent_async_workflows_resource_inputs_resource_tax.optional(),
+  })
+
+export const s_payment_flows_private_payment_methods_billie_payment_method_options_resource_company_details =
+  z.object({
+    registered_address:
+      s_payment_flows_private_payment_methods_billie_payment_method_options_resource_company_details_resource_company_details_registered_address.optional(),
+    registered_name: z.string().max(5000).nullable().optional(),
+    registration_number: z.string().max(5000).nullable().optional(),
+    registration_type: z
+      .enum([
+        "ch_ein",
+        "de_hrb",
+        "dk_cvr",
+        "es_cif",
+        "fi_tunnus",
+        "fr_siren",
+        "fr_siret",
+        "it_rea",
+        "nl_kvk",
+        "no_org_number",
+        "no_pno",
+        "se_org_number",
+        "se_pno",
+        "uk_crn",
+      ])
+      .optional(),
+    vat: z.string().max(5000).nullable().optional(),
   })
 
 export const s_payment_intent_card_processing = z.object({
@@ -10101,6 +10648,12 @@ export const s_payment_intent_payment_method_options_bacs_debit = z.object({
     s_payment_intent_payment_method_options_mandate_options_bacs_debit.optional(),
   setup_future_usage: z.enum(["none", "off_session", "on_session"]).optional(),
   target_date: z.string().max(5000).optional(),
+})
+
+export const s_payment_intent_payment_method_options_blik = z.object({
+  mandate_options:
+    s_payment_intent_payment_method_options_mandate_options_blik.optional(),
+  setup_future_usage: z.enum(["none", "off_session"]).optional(),
 })
 
 export const s_payment_intent_payment_method_options_payto = z.object({
@@ -10230,7 +10783,8 @@ export const s_payment_method_custom = z.object({
 })
 
 export const s_payment_method_details_alma = z.object({
-  installments: s_alma_installments.optional(),
+  installments:
+    s_payment_flows_private_payment_methods_alma_details_resource_installments.optional(),
   transaction_id: z.string().max(5000).nullable().optional(),
 })
 
@@ -10325,7 +10879,9 @@ export const s_payment_method_details_interac_present = z.object({
 })
 
 export const s_payment_method_details_konbini = z.object({
-  store: s_payment_method_details_konbini_store.nullable().optional(),
+  store: s_payment_flows_private_payment_methods_konbini_details_resource_store
+    .nullable()
+    .optional(),
 })
 
 export const s_payment_method_details_mobilepay = z.object({
@@ -10556,6 +11112,7 @@ export const s_payments_primitives_payment_records_resource_payment_method_card_
     dynamic_last4: z.string().max(5000).optional(),
     google_pay:
       s_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet_resource_google_pay.optional(),
+    link: s_payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet_resource_link.optional(),
     type: z.string().max(5000),
   })
 
@@ -10649,18 +11206,18 @@ export const s_portal_resource_schedule_update_at_period_end = z.object({
   ),
 })
 
-export const s_portal_subscription_cancel = z.object({
-  cancellation_reason: s_portal_subscription_cancellation_reason,
-  enabled: PermissiveBoolean,
-  mode: z.enum(["at_period_end", "immediately"]),
-  proration_behavior: z.enum(["always_invoice", "create_prorations", "none"]),
-})
-
 export const s_portal_subscription_update_product = z.object({
   adjustable_quantity: s_portal_subscription_update_product_adjustable_quantity,
   prices: z.array(z.string().max(5000)),
   product: z.string().max(5000),
 })
+
+export const s_product_catalog_impl_endpoints_trial_offer_resource_trial_offer_duration =
+  z.object({
+    relative:
+      s_product_catalog_impl_endpoints_trial_offer_resource_relative_duration.optional(),
+    type: z.literal("relative"),
+  })
 
 export const s_product_feature = z.object({
   entitlement_feature: s_entitlements_feature,
@@ -10786,6 +11343,11 @@ export const s_setup_intent_payment_method_options_bacs_debit = z.object({
     s_setup_intent_payment_method_options_mandate_options_bacs_debit.optional(),
 })
 
+export const s_setup_intent_payment_method_options_blik = z.object({
+  mandate_options:
+    s_setup_intent_payment_method_options_mandate_options_blik.optional(),
+})
+
 export const s_setup_intent_payment_method_options_card = z.object({
   mandate_options: s_setup_intent_payment_method_options_card_mandate_options
     .nullable()
@@ -10908,6 +11470,38 @@ export const s_source_transaction = z.object({
   ]),
 })
 
+export const s_subscription_payment_method_options_billie_company_details =
+  z.object({
+    registered_address:
+      s_subscription_payment_method_options_billie_company_details_registered_address.optional(),
+    registered_name: z.string().max(5000).nullable().optional(),
+    registration_number: z.string().max(5000).nullable().optional(),
+    registration_type: z
+      .enum([
+        "ch_ein",
+        "de_hrb",
+        "dk_cvr",
+        "es_cif",
+        "fi_tunnus",
+        "fr_siren",
+        "fr_siret",
+        "it_rea",
+        "nl_kvk",
+        "no_org_number",
+        "no_pno",
+        "se_org_number",
+        "se_pno",
+        "uk_crn",
+      ])
+      .optional(),
+    vat: z.string().max(5000).nullable().optional(),
+  })
+
+export const s_subscription_payment_method_options_blik = z.object({
+  mandate_options:
+    s_subscription_payment_method_options_mandate_options_blik.optional(),
+})
+
 export const s_subscription_payment_method_options_card = z.object({
   mandate_options: s_invoice_mandate_options_card.optional(),
   network: z
@@ -10946,6 +11540,34 @@ export const s_subscription_schedule_add_invoice_item_period = z.object({
     s_subscription_schedules_resource_invoice_item_period_resource_period_start,
 })
 
+export const s_subscription_schedules_resource_pause_schedule_bill_for =
+  z.object({
+    outstanding_usage_through:
+      s_subscription_schedules_resource_pause_schedule_outstanding_usage_through,
+    unused_time_from:
+      s_subscription_schedules_resource_pause_schedule_unused_time_from,
+  })
+
+export const s_subscription_schedules_resource_pause_schedule_pause_status =
+  z.object({
+    error:
+      s_subscription_schedules_resource_pause_schedule_status_error.optional(),
+    type: z.enum(["error", "scheduled", "succeeded"]),
+  })
+
+export const s_subscription_schedules_resource_pause_schedule_resume_status =
+  z.object({
+    error:
+      s_subscription_schedules_resource_pause_schedule_status_error.optional(),
+    type: z.enum([
+      "error",
+      "pending",
+      "requires_action",
+      "scheduled",
+      "succeeded",
+    ]),
+  })
+
 export const s_subscriptions_resource_billing_mode = z.object({
   flexible: s_subscriptions_resource_billing_mode_flexible
     .nullable()
@@ -10963,12 +11585,35 @@ export const s_subscriptions_resource_billing_schedules_bill_until = z.object({
   type: z.enum(["duration", "timestamp"]),
 })
 
+export const s_subscriptions_resource_paused_status_details_public = z.object({
+  subscription: s_subscriptions_resource_paused_status_details_subscription,
+  transitioned_at: z.coerce.number(),
+  type: z.literal("subscription"),
+})
+
 export const s_subscriptions_resource_trial_settings_trial_settings = z.object({
   end_behavior: s_subscriptions_resource_trial_settings_end_behavior,
 })
 
 export const s_subscriptions_trials_resource_trial_settings = z.object({
   end_behavior: s_subscriptions_trials_resource_end_behavior,
+})
+
+export const s_tax_code = z.object({
+  description: z.string().max(5000),
+  id: z.string().max(5000),
+  name: z.string().max(5000),
+  object: z.literal("tax_code"),
+  requirements: s_tax_code_requirements.nullable().optional(),
+})
+
+export const s_tax_location = z.object({
+  address: s_address,
+  description: z.string().max(5000).nullable().optional(),
+  id: z.string().max(5000),
+  livemode: PermissiveBoolean,
+  object: z.literal("tax.location"),
+  type: z.literal("performance"),
 })
 
 export const s_tax_product_registrations_resource_country_options_canada =
@@ -10986,6 +11631,13 @@ export const s_tax_product_registrations_resource_country_options_default_inboun
   })
 
 export const s_tax_product_registrations_resource_country_options_europe =
+  z.object({
+    standard:
+      s_tax_product_registrations_resource_country_options_eu_standard.optional(),
+    type: z.enum(["ioss", "oss_non_union", "oss_union", "standard"]),
+  })
+
+export const s_tax_product_registrations_resource_country_options_spain =
   z.object({
     standard:
       s_tax_product_registrations_resource_country_options_eu_standard.optional(),
@@ -11012,7 +11664,7 @@ export const s_tax_product_resource_customer_details = z.object({
 export const s_tax_product_resource_line_item_tax_breakdown = z.object({
   amount: z.coerce.number(),
   jurisdiction: s_tax_product_resource_jurisdiction,
-  sourcing: z.enum(["destination", "origin"]),
+  sourcing: z.enum(["destination", "origin", "performance"]),
   tax_rate_details: s_tax_product_resource_line_item_tax_rate_details
     .nullable()
     .optional(),
@@ -11058,19 +11710,32 @@ export const s_tax_product_resource_tax_rate_details = z.object({
   state: z.string().max(5000).nullable().optional(),
   tax_type: z
     .enum([
+      "admissions_tax",
       "amusement_tax",
+      "attendance_tax",
       "communications_tax",
+      "digital_excise_tax",
+      "entertainment_tax",
+      "gross_receipts_tax",
       "gst",
+      "hospitality_tax",
       "hst",
       "igst",
       "jct",
       "lease_tax",
+      "luxury_tax",
+      "mass_transit_parking_tax",
+      "parking_tax",
       "pst",
       "qst",
+      "recycling_fee",
+      "resort_tax",
       "retail_delivery_fee",
       "rst",
       "sales_tax",
       "service_tax",
+      "tourism_tax",
+      "utility_users_tax",
       "vat",
     ])
     .nullable()
@@ -11113,17 +11778,21 @@ export const s_tax_rate = z.object({
     .enum([
       "amusement_tax",
       "communications_tax",
+      "digital_excise_tax",
       "gst",
       "hst",
       "igst",
       "jct",
       "lease_tax",
+      "mass_transit_parking_tax",
+      "parking_tax",
       "pst",
       "qst",
       "retail_delivery_fee",
       "rst",
       "sales_tax",
       "service_tax",
+      "utility_users_tax",
       "vat",
     ])
     .nullable()
@@ -11186,7 +11855,7 @@ export const s_terminal_configuration_configuration_resource_wifi_config =
   })
 
 export const s_terminal_location = z.object({
-  address: s_address,
+  address: s_address_api_resource_terminal,
   address_kana: s_legal_entity_japan_address.optional(),
   address_kanji: s_legal_entity_japan_address.optional(),
   configuration_overrides: z.string().max(5000).optional(),
@@ -11236,6 +11905,45 @@ export const s_terminal_reader_reader_resource_selection = z.object({
   text: z.string().max(5000).nullable().optional(),
 })
 
+export const s_three_d_secure_standalone_resource_channel = z.object({
+  browser: s_three_d_secure_standalone_resource_browser_details.optional(),
+  three_r_i: s_three_d_secure_standalone_resource_three_ri_details.optional(),
+  type: z.enum(["browser", "three_r_i"]),
+})
+
+export const s_three_d_secure_standalone_resource_flow_preference = z.object({
+  challenge: s_three_d_secure_standalone_resource_challenge_details.optional(),
+  data_share:
+    s_three_d_secure_standalone_resource_data_share_details.optional(),
+  frictionless:
+    s_three_d_secure_standalone_resource_frictionless_details.optional(),
+  type: z.enum(["challenge", "data_share", "frictionless"]),
+})
+
+export const s_three_d_secure_standalone_resource_installment = z.object({
+  amount: z.coerce.number().optional(),
+  expiry: s_three_d_secure_standalone_resource_expiry,
+  interval: z.literal("day"),
+  interval_count: z.coerce.number(),
+  number: z.coerce.number(),
+})
+
+export const s_three_d_secure_standalone_resource_network_details = z.object({
+  cartes_bancaires:
+    s_three_d_secure_standalone_resource_cartes_bancaires.optional(),
+})
+
+export const s_three_d_secure_standalone_resource_recurring = z.object({
+  amount: z.coerce.number().optional(),
+  expiry: s_three_d_secure_standalone_resource_expiry,
+  interval: z.literal("day"),
+  interval_count: z.coerce.number(),
+})
+
+export const s_topup_resource_payment_method_options = z.object({
+  us_bank_account: s_topup_resource_us_bank_account.nullable().optional(),
+})
+
 export const s_treasury_financial_accounts_resource_aba_toggle_settings =
   z.object({
     requested: PermissiveBoolean,
@@ -11248,7 +11956,9 @@ export const s_treasury_financial_accounts_resource_aba_toggle_settings =
 export const s_treasury_financial_accounts_resource_financial_address =
   z.object({
     aba: s_treasury_financial_accounts_resource_aba_record.optional(),
-    supported_networks: z.array(z.enum(["ach", "us_domestic_wire"])).optional(),
+    supported_networks: z
+      .array(z.enum(["ach", "rtp", "us_domestic_wire"]))
+      .optional(),
     type: z.literal("aba"),
   })
 
@@ -11306,6 +12016,12 @@ export const s_treasury_shared_resource_billing_details = z.object({
   name: z.string().max(5000).nullable().optional(),
 })
 
+export const s_account_paypay_payments_settings = z.object({
+  additional_files: z.array(z.string().max(5000)).optional(),
+  goods_type: z.enum(["digital_content", "other"]).optional(),
+  site: s_account_paypay_site_settings.optional(),
+})
+
 export const s_balance_amount_net = z.object({
   amount: z.coerce.number(),
   currency: z.string(),
@@ -11356,6 +12072,36 @@ export const s_billing_credit_grants_resource_applicability_config = z.object({
   scope: s_billing_credit_grants_resource_scope,
 })
 
+export const s_cancellation_details = z.object({
+  comment: z.string().max(5000).nullable().optional(),
+  feedback: z
+    .enum([
+      "customer_service",
+      "low_quality",
+      "missing_features",
+      "other",
+      "switched_service",
+      "too_complex",
+      "too_expensive",
+      "unused",
+    ])
+    .nullable()
+    .optional(),
+  feedback_option: z
+    .union([z.string().max(5000), s_billing_feedback_option])
+    .nullable()
+    .optional(),
+  reason: z
+    .enum([
+      "canceled_by_retention_policy",
+      "cancellation_requested",
+      "payment_disputed",
+      "payment_failed",
+    ])
+    .nullable()
+    .optional(),
+})
+
 export const s_card_generated_from_payment_method_details = z.object({
   card_present: s_payment_method_details_card_present.optional(),
   type: z.string().max(5000),
@@ -11369,7 +12115,8 @@ export const s_checkout_customer_balance_payment_method_options = z.object({
 })
 
 export const s_checkout_us_bank_account_payment_method_options = z.object({
-  financial_connections: s_linked_account_options_common.optional(),
+  financial_connections:
+    s_checkout_financial_connections_payment_method_options.optional(),
   setup_future_usage: z.enum(["none", "off_session", "on_session"]).optional(),
   target_date: z.string().max(5000).optional(),
   verification_method: z.enum(["automatic", "instant"]).optional(),
@@ -11427,6 +12174,8 @@ export const s_connect_embedded_account_session_create_components = z.object({
   notification_banner: s_connect_embedded_account_config_claim,
   payment_details: s_connect_embedded_payments_config_claim,
   payment_disputes: s_connect_embedded_payment_disputes_config,
+  payment_method_settings:
+    s_connect_embedded_payment_method_settings_config_claim,
   payments: s_connect_embedded_payments_config_claim,
   payout_details: s_connect_embedded_base_config_claim,
   payout_reconciliation_report: s_connect_embedded_base_config_claim,
@@ -11462,7 +12211,11 @@ export const s_customer_balance_resource_cash_balance_transaction_resource_funde
   })
 
 export const s_customer_session_resource_components = z.object({
+  active_entitlements:
+    s_customer_session_resource_components_resource_active_entitlements,
   buy_button: s_customer_session_resource_components_resource_buy_button,
+  customer_portal:
+    s_customer_session_resource_components_resource_customer_portal,
   customer_sheet:
     s_customer_session_resource_components_resource_customer_sheet,
   mobile_payment_element:
@@ -11529,6 +12282,7 @@ export const s_funding_instructions_bank_transfer_financial_address = z.object({
       z.enum([
         "ach",
         "bacs",
+        "chaps",
         "domestic_wire_us",
         "fps",
         "sepa",
@@ -11586,7 +12340,19 @@ export const s_insights_resources_payment_evaluation_outcome = z.object({
   payment_intent_id: z.string().max(5000).optional(),
   rejected: s_insights_resources_payment_evaluation_rejected.optional(),
   succeeded: s_insights_resources_payment_evaluation_succeeded.optional(),
-  type: z.enum(["failed", "merchant_blocked", "rejected", "succeeded"]),
+  type: z.enum([
+    "failed",
+    "merchant_blocked",
+    "rejected",
+    "rerouted",
+    "succeeded",
+  ]),
+})
+
+export const s_invoice_payment_method_options_billie = z.object({
+  company_details:
+    s_invoice_payment_method_options_billie_company_details.optional(),
+  reference: z.string().max(5000).nullable().optional(),
 })
 
 export const s_invoice_payment_method_options_customer_balance = z.object({
@@ -11625,7 +12391,11 @@ export const s_issuing_card_shipping = z.object({
   address_validation: s_issuing_card_shipping_address_validation
     .nullable()
     .optional(),
-  carrier: z.enum(["dhl", "fedex", "royal_mail", "usps"]).nullable().optional(),
+  business_name: z.string().max(5000).nullable().optional(),
+  carrier: z
+    .enum(["correos", "dhl", "fedex", "royal_mail", "usps"])
+    .nullable()
+    .optional(),
   customs: s_issuing_card_shipping_customs.nullable().optional(),
   eta: z.coerce.number().nullable().optional(),
   name: z.string().max(5000),
@@ -11692,6 +12462,31 @@ export const s_line_items_tax_amount = z.object({
     .nullable()
     .optional(),
   taxable_amount: z.coerce.number().nullable().optional(),
+})
+
+export const s_mandate_payment_method_details = z.object({
+  acss_debit: s_mandate_acss_debit.optional(),
+  amazon_pay: s_mandate_amazon_pay.optional(),
+  au_becs_debit: s_mandate_au_becs_debit.optional(),
+  bacs_debit: s_mandate_bacs_debit.optional(),
+  blik: s_mandate_blik.optional(),
+  card: s_card_mandate_payment_method_details.optional(),
+  cashapp: s_mandate_cashapp.optional(),
+  kakao_pay: s_mandate_kakao_pay.optional(),
+  klarna: s_mandate_klarna.optional(),
+  kr_card: s_mandate_kr_card.optional(),
+  link: s_mandate_link.optional(),
+  naver_pay: s_mandate_naver_pay.optional(),
+  nz_bank_account: s_mandate_nz_bank_account.optional(),
+  paypal: s_mandate_paypal.optional(),
+  payto: s_mandate_payto.optional(),
+  pix: s_mandate_pix.optional(),
+  revolut_pay: s_mandate_revolut_pay.optional(),
+  sepa_debit: s_mandate_sepa_debit.optional(),
+  twint: s_mandate_twint.optional(),
+  type: z.string().max(5000),
+  upi: s_mandate_upi.optional(),
+  us_bank_account: s_mandate_us_bank_account.optional(),
 })
 
 export const s_payment_flows_payment_intent_async_workflows = z.object({
@@ -11916,6 +12711,7 @@ export const s_payment_method_configuration = z.object({
   payco: s_payment_method_config_resource_payment_method_properties.optional(),
   paynow: s_payment_method_config_resource_payment_method_properties.optional(),
   paypal: s_payment_method_config_resource_payment_method_properties.optional(),
+  paypay: s_payment_method_config_resource_payment_method_properties.optional(),
   payto: s_payment_method_config_resource_payment_method_properties.optional(),
   pix: s_payment_method_config_resource_payment_method_properties.optional(),
   promptpay:
@@ -11930,6 +12726,7 @@ export const s_payment_method_configuration = z.object({
     s_payment_method_config_resource_payment_method_properties.optional(),
   sepa_debit:
     s_payment_method_config_resource_payment_method_properties.optional(),
+  sequra: s_payment_method_config_resource_payment_method_properties.optional(),
   sofort: s_payment_method_config_resource_payment_method_properties.optional(),
   sunbit: s_payment_method_config_resource_payment_method_properties.optional(),
   swish: s_payment_method_config_resource_payment_method_properties.optional(),
@@ -12019,6 +12816,13 @@ export const s_payment_method_domain = z.object({
   paypal: s_payment_method_domain_resource_payment_method_status,
 })
 
+export const s_payment_method_options_billie = z.object({
+  capture_method: z.literal("manual").optional(),
+  company_details:
+    s_payment_flows_private_payment_methods_billie_payment_method_options_resource_company_details.optional(),
+  reference: z.string().max(5000).nullable().optional(),
+})
+
 export const s_payment_method_options_customer_balance = z.object({
   bank_transfer:
     s_payment_method_options_customer_balance_bank_transfer.optional(),
@@ -12084,7 +12888,6 @@ export const s_payments_primitives_payment_records_resource_payment_method_card_
         .nullable()
         .optional(),
     country: z.string().max(5000).nullable().optional(),
-    description: z.string().max(5000).nullable().optional(),
     exp_month: z.coerce.number().nullable().optional(),
     exp_year: z.coerce.number().nullable().optional(),
     fingerprint: z.string().max(5000).nullable().optional(),
@@ -12092,12 +12895,10 @@ export const s_payments_primitives_payment_records_resource_payment_method_card_
       .enum(["credit", "debit", "prepaid", "unknown"])
       .nullable()
       .optional(),
-    iin: z.string().max(5000).nullable().optional(),
     installments:
       s_payments_primitives_payment_records_resource_payment_method_card_details_resource_installments
         .nullable()
         .optional(),
-    issuer: z.string().max(5000).nullable().optional(),
     last4: z.string().max(5000).nullable().optional(),
     network: z
       .enum([
@@ -12123,10 +12924,6 @@ export const s_payments_primitives_payment_records_resource_payment_method_card_
         .nullable()
         .optional(),
     network_transaction_id: z.string().max(5000).nullable().optional(),
-    stored_credential_usage: z
-      .enum(["recurring", "unscheduled"])
-      .nullable()
-      .optional(),
     three_d_secure:
       s_payments_primitives_payment_records_resource_payment_method_card_details_resource_three_d_secure
         .nullable()
@@ -12140,6 +12937,26 @@ export const s_payments_primitives_payment_records_resource_payment_method_card_
 export const s_portal_flows_flow_subscription_cancel = z.object({
   retention: s_portal_flows_retention.nullable().optional(),
   subscription: z.string().max(5000),
+})
+
+export const s_portal_subscription_cancellation_reason = z.object({
+  enabled: PermissiveBoolean,
+  feedback_options: z
+    .array(z.union([z.string().max(5000), s_billing_feedback_option]))
+    .nullable()
+    .optional(),
+  options: z.array(
+    z.enum([
+      "customer_service",
+      "low_quality",
+      "missing_features",
+      "other",
+      "switched_service",
+      "too_complex",
+      "too_expensive",
+      "unused",
+    ]),
+  ),
 })
 
 export const s_portal_subscription_update = z.object({
@@ -12246,6 +13063,30 @@ export const s_source_order = z.object({
   shipping: s_shipping.optional(),
 })
 
+export const s_subscription_payment_method_options_billie = z.object({
+  company_details:
+    s_subscription_payment_method_options_billie_company_details.optional(),
+})
+
+export const s_subscription_schedules_resource_pause_schedule_pause_settings =
+  z.object({
+    bill_for: s_subscription_schedules_resource_pause_schedule_bill_for,
+    invoicing_behavior: z.enum(["invoice", "pending_invoice_item"]),
+    type: z.literal("subscription"),
+  })
+
+export const s_subscription_schedules_resource_pause_schedule_resume = z.object(
+  {
+    resume_at: z.coerce.number(),
+    settings: s_subscription_schedules_resource_pause_schedule_resume_settings,
+    status: s_subscription_schedules_resource_pause_schedule_resume_status,
+  },
+)
+
+export const s_subscriptions_resource_status_details_public = z.object({
+  paused: s_subscriptions_resource_paused_status_details_public,
+})
+
 export const s_tax_association = z.object({
   calculation: z.string().max(5000),
   id: z.string().max(5000),
@@ -12264,6 +13105,7 @@ export const s_tax_calculation_line_item = z.object({
   livemode: PermissiveBoolean,
   metadata: z.record(z.string(), z.string().max(500)).nullable().optional(),
   object: z.literal("tax.calculation_line_item"),
+  performance_location: z.string().max(5000).nullable().optional(),
   product: z.string().max(5000).nullable().optional(),
   quantity: z.coerce.number(),
   reference: z.string().max(5000),
@@ -12277,19 +13119,49 @@ export const s_tax_calculation_line_item = z.object({
 
 export const s_tax_product_registrations_resource_country_options_united_states =
   z.object({
+    admissions_tax:
+      s_tax_product_registrations_resource_country_options_us_admissions_tax.optional(),
+    attendance_tax:
+      s_tax_product_registrations_resource_country_options_us_attendance_tax.optional(),
+    entertainment_tax:
+      s_tax_product_registrations_resource_country_options_us_entertainment_tax.optional(),
+    gross_receipts_tax:
+      s_tax_product_registrations_resource_country_options_us_gross_receipts_tax.optional(),
+    hospitality_tax:
+      s_tax_product_registrations_resource_country_options_us_hospitality_tax.optional(),
     local_amusement_tax:
       s_tax_product_registrations_resource_country_options_us_local_amusement_tax.optional(),
     local_lease_tax:
       s_tax_product_registrations_resource_country_options_us_local_lease_tax.optional(),
+    luxury_tax:
+      s_tax_product_registrations_resource_country_options_us_luxury_tax.optional(),
+    mass_transit_parking_tax:
+      s_tax_product_registrations_resource_country_options_us_mass_transit_parking_tax.optional(),
+    parking_tax:
+      s_tax_product_registrations_resource_country_options_us_parking_tax.optional(),
+    resort_tax:
+      s_tax_product_registrations_resource_country_options_us_resort_tax.optional(),
     state: z.string().max(5000),
     state_sales_tax:
       s_tax_product_registrations_resource_country_options_us_state_sales_tax.optional(),
+    tourism_tax:
+      s_tax_product_registrations_resource_country_options_us_tourism_tax.optional(),
     type: z.enum([
+      "admissions_tax",
+      "attendance_tax",
+      "entertainment_tax",
+      "gross_receipts_tax",
+      "hospitality_tax",
       "local_amusement_tax",
       "local_lease_tax",
+      "luxury_tax",
+      "mass_transit_parking_tax",
+      "parking_tax",
+      "resort_tax",
       "state_communications_tax",
       "state_retail_delivery_fee",
       "state_sales_tax",
+      "tourism_tax",
     ]),
   })
 
@@ -12418,6 +13290,34 @@ export const s_test_helpers_test_clock = z.object({
   object: z.literal("test_helpers.test_clock"),
   status: z.enum(["advancing", "internal_failure", "ready"]),
   status_details: s_billing_clocks_resource_status_details_status_details,
+})
+
+export const s_three_d_secure_standalone_resource_future_usage = z.object({
+  installment: s_three_d_secure_standalone_resource_installment.optional(),
+  recurring: s_three_d_secure_standalone_resource_recurring.optional(),
+  type: z.enum(["card_on_file", "installment", "recurring"]),
+})
+
+export const s_three_d_secure_standalone_resource_outcome_details = z.object({
+  acs_transaction_id: z.string().max(5000).optional(),
+  ares: z.string().max(5000).optional(),
+  ares_trans_status: z
+    .enum(["A", "C", "D", "I", "N", "R", "S", "U", "Y"])
+    .optional(),
+  cryptogram: z.string().max(5000).optional(),
+  ds_transaction_id: z.string().max(5000).optional(),
+  eci: z.string().max(5000).optional(),
+  network_details:
+    s_three_d_secure_standalone_resource_network_details.optional(),
+  protocol_version: z.enum(["2.1.0", "2.2.0", "2.3.1"]),
+  requestor_challenge_indicator: z
+    .enum(["01", "02", "03", "04", "05", "06"])
+    .optional(),
+  rreq: z.string().max(5000).optional(),
+  rreq_trans_status: z
+    .enum(["A", "C", "D", "I", "N", "R", "S", "U", "Y"])
+    .optional(),
+  three_ds_server_transaction_id: z.string().max(5000),
 })
 
 export const s_treasury_financial_accounts_resource_financial_addresses_features =
@@ -12570,11 +13470,14 @@ export const s_checkout_session_payment_method_options = z.object({
   satispay: s_checkout_satispay_payment_method_options.optional(),
   scalapay: s_checkout_scalapay_payment_method_options.optional(),
   sepa_debit: s_checkout_sepa_debit_payment_method_options.optional(),
+  sequra: s_checkout_sequra_payment_method_options.optional(),
   sofort: s_checkout_sofort_payment_method_options.optional(),
+  sunbit: s_checkout_sunbit_payment_method_options.optional(),
   swish: s_checkout_swish_payment_method_options.optional(),
   twint: s_checkout_twint_payment_method_options.optional(),
   upi: s_checkout_upi_payment_method_options.optional(),
   us_bank_account: s_checkout_us_bank_account_payment_method_options.optional(),
+  wechat_pay: s_checkout_wechat_pay_payment_method_options.optional(),
 })
 
 export const s_climate_order = z.object({
@@ -12618,6 +13521,8 @@ export const s_confirmation_tokens_resource_payment_method_options = z.object({
 })
 
 export const s_dispute_enhanced_evidence = z.object({
+  mastercard_compliance:
+    s_dispute_enhanced_evidence_mastercard_compliance.optional(),
   visa_compelling_evidence_3:
     s_dispute_enhanced_evidence_visa_compelling_evidence3.optional(),
   visa_compliance: s_dispute_enhanced_evidence_visa_compliance.optional(),
@@ -12660,6 +13565,8 @@ export const s_identity_verification_session = z.object({
 export const s_invoices_payment_method_options = z.object({
   acss_debit: s_invoice_payment_method_options_acss_debit.nullable().optional(),
   bancontact: s_invoice_payment_method_options_bancontact.nullable().optional(),
+  billie: s_invoice_payment_method_options_billie.nullable().optional(),
+  blik: s_invoice_payment_method_options_blik.nullable().optional(),
   card: s_invoice_payment_method_options_card.nullable().optional(),
   customer_balance: s_invoice_payment_method_options_customer_balance
     .nullable()
@@ -12969,6 +13876,12 @@ export const s_payment_intent_payment_method_options = z.object({
       s_payment_intent_type_specific_payment_method_options_client,
     ])
     .optional(),
+  paypay: z
+    .union([
+      s_payment_method_options_paypay,
+      s_payment_intent_type_specific_payment_method_options_client,
+    ])
+    .optional(),
   payto: z
     .union([
       s_payment_intent_payment_method_options_payto,
@@ -13017,9 +13930,21 @@ export const s_payment_intent_payment_method_options = z.object({
       s_payment_intent_type_specific_payment_method_options_client,
     ])
     .optional(),
+  sequra: z
+    .union([
+      s_payment_method_options_sequra,
+      s_payment_intent_type_specific_payment_method_options_client,
+    ])
+    .optional(),
   sofort: z
     .union([
       s_payment_method_options_sofort,
+      s_payment_intent_type_specific_payment_method_options_client,
+    ])
+    .optional(),
+  sunbit: z
+    .union([
+      s_payment_method_options_sunbit,
       s_payment_intent_type_specific_payment_method_options_client,
     ])
     .optional(),
@@ -13066,40 +13991,6 @@ export const s_payment_links_resource_shipping_option = z.object({
   shipping_rate: z.union([z.string().max(5000), s_shipping_rate]),
 })
 
-export const s_payment_method_details_card = z.object({
-  amount_authorized: z.coerce.number().nullable().optional(),
-  authorization_code: z.string().max(5000).nullable().optional(),
-  brand: z.string().max(5000).nullable().optional(),
-  capture_before: z.coerce.number().optional(),
-  checks: s_payment_method_details_card_checks.nullable().optional(),
-  country: z.string().max(5000).nullable().optional(),
-  exp_month: z.coerce.number(),
-  exp_year: z.coerce.number(),
-  extended_authorization:
-    s_payment_flows_private_payment_methods_card_details_api_resource_enterprise_features_extended_authorization_extended_authorization.optional(),
-  fingerprint: z.string().max(5000).nullable().optional(),
-  funding: z.string().max(5000).nullable().optional(),
-  incremental_authorization:
-    s_payment_flows_private_payment_methods_card_details_api_resource_enterprise_features_incremental_authorization_incremental_authorization.optional(),
-  installments: s_payment_method_details_card_installments
-    .nullable()
-    .optional(),
-  last4: z.string().max(5000).nullable().optional(),
-  mandate: z.string().max(5000).nullable().optional(),
-  multicapture:
-    s_payment_flows_private_payment_methods_card_details_api_resource_multicapture.optional(),
-  network: z.string().max(5000).nullable().optional(),
-  network_token: s_payment_method_details_card_network_token
-    .nullable()
-    .optional(),
-  network_transaction_id: z.string().max(5000).nullable().optional(),
-  overcapture:
-    s_payment_flows_private_payment_methods_card_details_api_resource_enterprise_features_overcapture_overcapture.optional(),
-  regulated_status: z.enum(["regulated", "unregulated"]).nullable().optional(),
-  three_d_secure: s_three_d_secure_details_charge.nullable().optional(),
-  wallet: s_payment_method_details_card_wallet.nullable().optional(),
-})
-
 export const s_payment_pages_checkout_session_shipping_cost = z.object({
   amount_subtotal: z.coerce.number(),
   amount_tax: z.coerce.number(),
@@ -13116,16 +14007,9 @@ export const s_payment_pages_checkout_session_shipping_option = z.object({
   shipping_rate: z.union([z.string().max(5000), s_shipping_rate]),
 })
 
-export const s_portal_features = z.object({
-  customer_update: s_portal_customer_update,
-  invoice_history: s_portal_invoice_list,
-  payment_method_update: s_portal_payment_method_update,
-  subscription_cancel: s_portal_subscription_cancel,
-  subscription_update: s_portal_subscription_update,
-})
-
 export const s_portal_flows_flow = z.object({
   after_completion: s_portal_flows_flow_after_completion,
+  customer_update: s_portal_flows_flow_customer_update.nullable().optional(),
   subscription_cancel: s_portal_flows_flow_subscription_cancel
     .nullable()
     .optional(),
@@ -13136,11 +14020,19 @@ export const s_portal_flows_flow = z.object({
     .nullable()
     .optional(),
   type: z.enum([
+    "customer_update",
     "payment_method_update",
     "subscription_cancel",
     "subscription_update",
     "subscription_update_confirm",
   ]),
+})
+
+export const s_portal_subscription_cancel = z.object({
+  cancellation_reason: s_portal_subscription_cancellation_reason,
+  enabled: PermissiveBoolean,
+  mode: z.enum(["at_period_end", "immediately"]),
+  proration_behavior: z.enum(["always_invoice", "create_prorations", "none"]),
 })
 
 export const s_setup_intent_payment_method_options = z.object({
@@ -13165,6 +14057,12 @@ export const s_setup_intent_payment_method_options = z.object({
   bizum: z
     .union([
       s_setup_intent_payment_method_options_bizum,
+      s_setup_intent_type_specific_payment_method_options_client,
+    ])
+    .optional(),
+  blik: z
+    .union([
+      s_setup_intent_payment_method_options_blik,
       s_setup_intent_type_specific_payment_method_options_client,
     ])
     .optional(),
@@ -13293,9 +14191,19 @@ export const s_source = z.object({
   wechat: s_source_type_wechat.optional(),
 })
 
+export const s_subscription_schedules_resource_pause_schedule_pause = z.object({
+  pause_at: z.coerce.number(),
+  settings: s_subscription_schedules_resource_pause_schedule_pause_settings
+    .nullable()
+    .optional(),
+  status: s_subscription_schedules_resource_pause_schedule_pause_status,
+})
+
 export const s_subscriptions_resource_payment_method_options = z.object({
   acss_debit: s_invoice_payment_method_options_acss_debit.nullable().optional(),
   bancontact: s_invoice_payment_method_options_bancontact.nullable().optional(),
+  billie: s_subscription_payment_method_options_billie.nullable().optional(),
+  blik: s_subscription_payment_method_options_blik.nullable().optional(),
   card: s_subscription_payment_method_options_card.nullable().optional(),
   customer_balance: s_invoice_payment_method_options_customer_balance
     .nullable()
@@ -13377,7 +14285,7 @@ export const s_tax_product_registrations_resource_country_options = z.object({
   ec: s_tax_product_registrations_resource_country_options_simplified.optional(),
   ee: s_tax_product_registrations_resource_country_options_europe.optional(),
   eg: s_tax_product_registrations_resource_country_options_simplified.optional(),
-  es: s_tax_product_registrations_resource_country_options_europe.optional(),
+  es: s_tax_product_registrations_resource_country_options_spain.optional(),
   et: s_tax_product_registrations_resource_country_options_default.optional(),
   fi: s_tax_product_registrations_resource_country_options_europe.optional(),
   fr: s_tax_product_registrations_resource_country_options_europe.optional(),
@@ -13472,26 +14380,6 @@ export const s_treasury_financial_account_features = z.object({
     s_treasury_financial_accounts_resource_outbound_transfers.optional(),
 })
 
-export const s_billing_portal_configuration = z.object({
-  active: PermissiveBoolean,
-  application: z
-    .union([z.string().max(5000), s_application, s_deleted_application])
-    .nullable()
-    .optional(),
-  business_profile: s_portal_business_profile,
-  created: z.coerce.number(),
-  default_return_url: z.string().max(5000).nullable().optional(),
-  features: s_portal_features,
-  id: z.string().max(5000),
-  is_default: PermissiveBoolean,
-  livemode: PermissiveBoolean,
-  login_page: s_portal_login_page,
-  metadata: z.record(z.string(), z.string().max(500)).nullable().optional(),
-  name: z.string().max(5000).nullable().optional(),
-  object: z.literal("billing_portal.configuration"),
-  updated: z.coerce.number(),
-})
-
 export const s_funding_instructions = z.object({
   bank_transfer: s_funding_instructions_bank_transfer,
   currency: z.string().max(5000),
@@ -13512,10 +14400,13 @@ export const s_invoices_payment_settings = z.object({
         "ach_debit",
         "acss_debit",
         "affirm",
+        "alipay",
         "amazon_pay",
         "au_becs_debit",
         "bacs_debit",
         "bancontact",
+        "billie",
+        "blik",
         "boleto",
         "card",
         "cashapp",
@@ -13533,6 +14424,7 @@ export const s_invoices_payment_settings = z.object({
         "konbini",
         "kr_card",
         "link",
+        "mb_way",
         "multibanco",
         "naver_pay",
         "nz_bank_account",
@@ -13545,6 +14437,7 @@ export const s_invoices_payment_settings = z.object({
         "pix",
         "promptpay",
         "revolut_pay",
+        "satispay",
         "sepa_credit_transfer",
         "sepa_debit",
         "sofort",
@@ -13600,6 +14493,14 @@ export const s_payment_intent_next_action = z.object({
     s_payment_intent_next_action_wechat_pay_redirect_to_ios_app.optional(),
 })
 
+export const s_portal_features = z.object({
+  customer_update: s_portal_customer_update,
+  invoice_history: s_portal_invoice_list,
+  payment_method_update: s_portal_payment_method_update,
+  subscription_cancel: s_portal_subscription_cancel,
+  subscription_update: s_portal_subscription_update,
+})
+
 export const s_source_mandate_notification = z.object({
   acss_debit: s_source_mandate_notification_acss_debit_data.optional(),
   amount: z.coerce.number().nullable().optional(),
@@ -13615,6 +14516,14 @@ export const s_source_mandate_notification = z.object({
   type: z.string().max(5000),
 })
 
+export const s_subscription_schedules_resource_pause_schedule = z.object({
+  key: z.string().max(5000),
+  pause: s_subscription_schedules_resource_pause_schedule_pause,
+  resume: s_subscription_schedules_resource_pause_schedule_resume
+    .nullable()
+    .optional(),
+})
+
 export const s_subscriptions_resource_payment_settings = z.object({
   payment_method_options: s_subscriptions_resource_payment_method_options
     .nullable()
@@ -13626,10 +14535,13 @@ export const s_subscriptions_resource_payment_settings = z.object({
         "ach_debit",
         "acss_debit",
         "affirm",
+        "alipay",
         "amazon_pay",
         "au_becs_debit",
         "bacs_debit",
         "bancontact",
+        "billie",
+        "blik",
         "boleto",
         "card",
         "cashapp",
@@ -13647,6 +14559,7 @@ export const s_subscriptions_resource_payment_settings = z.object({
         "konbini",
         "kr_card",
         "link",
+        "mb_way",
         "multibanco",
         "naver_pay",
         "nz_bank_account",
@@ -13659,6 +14572,7 @@ export const s_subscriptions_resource_payment_settings = z.object({
         "pix",
         "promptpay",
         "revolut_pay",
+        "satispay",
         "sepa_credit_transfer",
         "sepa_debit",
         "sofort",
@@ -13761,6 +14675,26 @@ export const s_treasury_financial_account = z.object({
   status: z.enum(["closed", "open"]),
   status_details: s_treasury_financial_accounts_resource_status_details,
   supported_currencies: z.array(z.string()),
+})
+
+export const s_billing_portal_configuration = z.object({
+  active: PermissiveBoolean,
+  application: z
+    .union([z.string().max(5000), s_application, s_deleted_application])
+    .nullable()
+    .optional(),
+  business_profile: s_portal_business_profile,
+  created: z.coerce.number(),
+  default_return_url: z.string().max(5000).nullable().optional(),
+  features: s_portal_features,
+  id: z.string().max(5000),
+  is_default: PermissiveBoolean,
+  livemode: PermissiveBoolean,
+  login_page: s_portal_login_page,
+  metadata: z.record(z.string(), z.string().max(500)).nullable().optional(),
+  name: z.string().max(5000).nullable().optional(),
+  object: z.literal("billing_portal.configuration"),
+  updated: z.coerce.number(),
 })
 
 export const s_billing_portal_session = z.object({
@@ -13947,6 +14881,7 @@ export const s_PostAccountSessionsRequestBody = z.object({
               PermissiveBoolean.optional(),
             dispute_management: PermissiveBoolean.optional(),
             refund_management: PermissiveBoolean.optional(),
+            smart_disputes_management: PermissiveBoolean.optional(),
           })
           .optional(),
       })
@@ -14038,6 +14973,7 @@ export const s_PostAccountSessionsRequestBody = z.object({
               PermissiveBoolean.optional(),
             dispute_management: PermissiveBoolean.optional(),
             refund_management: PermissiveBoolean.optional(),
+            smart_disputes_management: PermissiveBoolean.optional(),
           })
           .optional(),
       })
@@ -14051,6 +14987,17 @@ export const s_PostAccountSessionsRequestBody = z.object({
               PermissiveBoolean.optional(),
             dispute_management: PermissiveBoolean.optional(),
             refund_management: PermissiveBoolean.optional(),
+            smart_disputes_management: PermissiveBoolean.optional(),
+          })
+          .optional(),
+      })
+      .optional(),
+    payment_method_settings: z
+      .object({
+        enabled: PermissiveBoolean,
+        features: z
+          .object({
+            disable_stripe_user_authentication: PermissiveBoolean.optional(),
           })
           .optional(),
       })
@@ -14065,6 +15012,7 @@ export const s_PostAccountSessionsRequestBody = z.object({
               PermissiveBoolean.optional(),
             dispute_management: PermissiveBoolean.optional(),
             refund_management: PermissiveBoolean.optional(),
+            smart_disputes_management: PermissiveBoolean.optional(),
           })
           .optional(),
       })
@@ -14170,6 +15118,9 @@ export const s_PostAccountsRequestBody = z.object({
         .optional(),
       name: z.string().max(5000).optional(),
       product_description: z.string().max(40000).optional(),
+      specified_commercial_transactions_act_url: z
+        .union([z.string(), z.literal("")])
+        .optional(),
       support_address: z
         .object({
           city: z.string().max(100).optional(),
@@ -14228,6 +15179,9 @@ export const s_PostAccountsRequestBody = z.object({
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
       blik_payments: z
+        .object({requested: PermissiveBoolean.optional()})
+        .optional(),
+      blik_recurring_payments: z
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
       boleto_payments: z
@@ -14326,6 +15280,9 @@ export const s_PostAccountsRequestBody = z.object({
       paynow_payments: z
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
+      paypay_payments: z
+        .object({requested: PermissiveBoolean.optional()})
+        .optional(),
       payto_payments: z
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
@@ -14351,6 +15308,9 @@ export const s_PostAccountsRequestBody = z.object({
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
       sepa_debit_payments: z
+        .object({requested: PermissiveBoolean.optional()})
+        .optional(),
+      sequra_payments: z
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
       sofort_payments: z
@@ -14421,6 +15381,16 @@ export const s_PostAccountsRequestBody = z.object({
           town: z.string().max(5000).optional(),
         })
         .optional(),
+      administrative_address: z
+        .object({
+          city: z.string().max(100).optional(),
+          country: z.string().max(5000).optional(),
+          line1: z.string().max(200).optional(),
+          line2: z.string().max(200).optional(),
+          postal_code: z.string().max(5000).optional(),
+          state: z.string().max(5000).optional(),
+        })
+        .optional(),
       directors_provided: PermissiveBoolean.optional(),
       directorship_declaration: z
         .object({
@@ -14432,9 +15402,9 @@ export const s_PostAccountsRequestBody = z.object({
       executives_provided: PermissiveBoolean.optional(),
       export_license_id: z.string().max(5000).optional(),
       export_purpose_code: z.string().max(5000).optional(),
-      name: z.string().max(100).optional(),
-      name_kana: z.string().max(100).optional(),
-      name_kanji: z.string().max(100).optional(),
+      name: z.string().max(200).optional(),
+      name_kana: z.string().max(200).optional(),
+      name_kanji: z.string().max(200).optional(),
       owners_provided: PermissiveBoolean.optional(),
       ownership_declaration: z
         .object({
@@ -14451,6 +15421,16 @@ export const s_PostAccountsRequestBody = z.object({
         ])
         .optional(),
       phone: z.string().max(5000).optional(),
+      principal_place_of_business: z
+        .object({
+          city: z.string().max(100).optional(),
+          country: z.string().max(5000).optional(),
+          line1: z.string().max(200).optional(),
+          line2: z.string().max(200).optional(),
+          postal_code: z.string().max(5000).optional(),
+          state: z.string().max(5000).optional(),
+        })
+        .optional(),
       registration_date: z
         .union([
           z.object({
@@ -14550,14 +15530,6 @@ export const s_PostAccountsRequestBody = z.object({
         .optional(),
       proof_of_address: z
         .object({files: z.array(z.string().max(500)).optional()})
-        .optional(),
-      proof_of_registration: z
-        .object({
-          files: z.array(z.string().max(500)).optional(),
-          signer: z
-            .object({person: z.string().max(5000).optional()})
-            .optional(),
-        })
         .optional(),
       proof_of_ultimate_beneficial_ownership: z
         .object({
@@ -14782,6 +15754,32 @@ export const s_PostAccountsRequestBody = z.object({
           statement_descriptor: z.string().max(22).optional(),
         })
         .optional(),
+      paypay_payments: z
+        .object({
+          additional_files: z.array(z.string().max(5000)).optional(),
+          goods_type: z.enum(["digital_content", "other"]).optional(),
+          site: z
+            .object({
+              accessible: z.record(z.string(), z.unknown()).optional(),
+              in_development: z
+                .object({
+                  password: z.string().max(5000),
+                  username: z.string().max(5000).optional(),
+                })
+                .optional(),
+              restricted: z
+                .object({payment_flow_file: z.string().max(5000).optional()})
+                .optional(),
+              type: z
+                .enum(["accessible", "in_development", "restricted"])
+                .optional(),
+            })
+            .optional(),
+        })
+        .optional(),
+      sepa_debit_payments: z
+        .object({creditor_id: z.string().optional()})
+        .optional(),
       treasury: z
         .object({
           tos_acceptance: z
@@ -14837,6 +15835,9 @@ export const s_PostAccountsAccountRequestBody = z.object({
         .optional(),
       name: z.string().max(5000).optional(),
       product_description: z.string().max(40000).optional(),
+      specified_commercial_transactions_act_url: z
+        .union([z.string(), z.literal("")])
+        .optional(),
       support_address: z
         .object({
           city: z.string().max(100).optional(),
@@ -14895,6 +15896,9 @@ export const s_PostAccountsAccountRequestBody = z.object({
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
       blik_payments: z
+        .object({requested: PermissiveBoolean.optional()})
+        .optional(),
+      blik_recurring_payments: z
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
       boleto_payments: z
@@ -14993,6 +15997,9 @@ export const s_PostAccountsAccountRequestBody = z.object({
       paynow_payments: z
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
+      paypay_payments: z
+        .object({requested: PermissiveBoolean.optional()})
+        .optional(),
       payto_payments: z
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
@@ -15018,6 +16025,9 @@ export const s_PostAccountsAccountRequestBody = z.object({
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
       sepa_debit_payments: z
+        .object({requested: PermissiveBoolean.optional()})
+        .optional(),
+      sequra_payments: z
         .object({requested: PermissiveBoolean.optional()})
         .optional(),
       sofort_payments: z
@@ -15088,6 +16098,16 @@ export const s_PostAccountsAccountRequestBody = z.object({
           town: z.string().max(5000).optional(),
         })
         .optional(),
+      administrative_address: z
+        .object({
+          city: z.string().max(100).optional(),
+          country: z.string().max(5000).optional(),
+          line1: z.string().max(200).optional(),
+          line2: z.string().max(200).optional(),
+          postal_code: z.string().max(5000).optional(),
+          state: z.string().max(5000).optional(),
+        })
+        .optional(),
       directors_provided: PermissiveBoolean.optional(),
       directorship_declaration: z
         .object({
@@ -15099,9 +16119,9 @@ export const s_PostAccountsAccountRequestBody = z.object({
       executives_provided: PermissiveBoolean.optional(),
       export_license_id: z.string().max(5000).optional(),
       export_purpose_code: z.string().max(5000).optional(),
-      name: z.string().max(100).optional(),
-      name_kana: z.string().max(100).optional(),
-      name_kanji: z.string().max(100).optional(),
+      name: z.string().max(200).optional(),
+      name_kana: z.string().max(200).optional(),
+      name_kanji: z.string().max(200).optional(),
       owners_provided: PermissiveBoolean.optional(),
       ownership_declaration: z
         .object({
@@ -15118,6 +16138,16 @@ export const s_PostAccountsAccountRequestBody = z.object({
         ])
         .optional(),
       phone: z.string().max(5000).optional(),
+      principal_place_of_business: z
+        .object({
+          city: z.string().max(100).optional(),
+          country: z.string().max(5000).optional(),
+          line1: z.string().max(200).optional(),
+          line2: z.string().max(200).optional(),
+          postal_code: z.string().max(5000).optional(),
+          state: z.string().max(5000).optional(),
+        })
+        .optional(),
       registration_date: z
         .union([
           z.object({
@@ -15437,6 +16467,32 @@ export const s_PostAccountsAccountRequestBody = z.object({
           statement_descriptor: z.string().max(22).optional(),
         })
         .optional(),
+      paypay_payments: z
+        .object({
+          additional_files: z.array(z.string().max(5000)).optional(),
+          goods_type: z.enum(["digital_content", "other"]).optional(),
+          site: z
+            .object({
+              accessible: z.record(z.string(), z.unknown()).optional(),
+              in_development: z
+                .object({
+                  password: z.string().max(5000),
+                  username: z.string().max(5000).optional(),
+                })
+                .optional(),
+              restricted: z
+                .object({payment_flow_file: z.string().max(5000).optional()})
+                .optional(),
+              type: z
+                .enum(["accessible", "in_development", "restricted"])
+                .optional(),
+            })
+            .optional(),
+        })
+        .optional(),
+      sepa_debit_payments: z
+        .object({creditor_id: z.string().optional()})
+        .optional(),
       treasury: z
         .object({
           tos_acceptance: z
@@ -15608,7 +16664,6 @@ export const s_card: z.ZodType<t_card> = z.object({
   fingerprint: z.string().max(5000).nullable().optional(),
   funding: z.string().max(5000),
   id: z.string().max(5000),
-  iin: z.string().max(5000).optional(),
   last4: z.string().max(5000),
   metadata: z.record(z.string(), z.string().max(500)).nullable().optional(),
   name: z.string().max(5000).nullable().optional(),
@@ -16518,7 +17573,20 @@ export const s_PostAccountsAccountPersonsPersonRequestBody = z.object({
 
 export const s_PostAccountsAccountRejectRequestBody = z.object({
   expand: z.array(z.string().max(5000)).optional(),
-  reason: z.string().max(5000),
+  payouts_action: z.enum(["none", "pause"]).optional(),
+  reason: z.enum([
+    "credit",
+    "fraud_no_intent_to_fulfill",
+    "fraud_other",
+    "fraud_payment_method_casher",
+    "fraud_payment_method_tester",
+    "other",
+    "terms_of_service",
+  ]),
+})
+
+export const s_PostAccountsAccountUnrejectRequestBody = z.object({
+  expand: z.array(z.string().max(5000)).optional(),
 })
 
 export const s_PostApplePayDomainsRequestBody = z.object({
@@ -16586,6 +17654,24 @@ export const s_PostApplicationFeesIdRefundsRequestBody = z.object({
   amount: z.coerce.number().optional(),
   expand: z.array(z.string().max(5000)).optional(),
   metadata: z.record(z.string(), z.string()).optional(),
+})
+
+export const s_PostAppsInstallsRequestBody = z.object({
+  app: z.string().max(5000),
+  channel: z
+    .enum(["private_live", "private_test", "public", "testing"])
+    .optional(),
+  code_challenge: z.string().max(5000).optional(),
+  code_challenge_method: z.string().max(5000).optional(),
+  expand: z.array(z.string().max(5000)).optional(),
+})
+
+export const s_PostAppsInstallsIdRequestBody = z.object({
+  expand: z.array(z.string().max(5000)).optional(),
+})
+
+export const s_PostAppsInstallsIdUninstallRequestBody = z.object({
+  expand: z.array(z.string().max(5000)).optional(),
 })
 
 export const s_PostAppsSecretsRequestBody = z.object({
@@ -16669,6 +17755,8 @@ export const s_balance_transaction: z.ZodType<t_balance_transaction> = z.object(
       "issuing_authorization_hold",
       "issuing_authorization_release",
       "issuing_dispute",
+      "issuing_dispute_provisional_credit",
+      "issuing_dispute_provisional_credit_reversal",
       "issuing_transaction",
       "obligation_outbound",
       "obligation_reversal_inbound",
@@ -16695,6 +17783,7 @@ export const s_balance_transaction: z.ZodType<t_balance_transaction> = z.object(
       "stripe_fee",
       "stripe_fx_fee",
       "tax_fee",
+      "tax_fund",
       "topup",
       "topup_reversal",
       "transfer",
@@ -16930,6 +18019,20 @@ export const s_PostBillingCreditGrantsIdVoidRequestBody = z.object({
   expand: z.array(z.string().max(5000)).optional(),
 })
 
+export const s_PostBillingFeedbackOptionsRequestBody = z.object({
+  description: z.string().max(100),
+  expand: z.array(z.string().max(5000)).optional(),
+})
+
+export const s_PostBillingFeedbackOptionsIdRequestBody = z.object({
+  description: z.string().max(100).optional(),
+  expand: z.array(z.string().max(5000)).optional(),
+})
+
+export const s_PostBillingFeedbackOptionsIdDeactivateRequestBody = z.object({
+  expand: z.array(z.string().max(5000)).optional(),
+})
+
 export const s_PostBillingMeterEventAdjustmentsRequestBody = z.object({
   cancel: z.object({identifier: z.string().max(100).optional()}).optional(),
   event_name: z.string().max(100),
@@ -17015,6 +18118,9 @@ export const s_PostBillingPortalConfigurationsRequestBody = z.object({
         cancellation_reason: z
           .object({
             enabled: PermissiveBoolean,
+            feedback_options: z
+              .union([z.array(z.string().max(5000)), z.literal("")])
+              .optional(),
             options: z.union([
               z.array(
                 z.enum([
@@ -17143,6 +18249,9 @@ export const s_PostBillingPortalConfigurationsConfigurationRequestBody =
             cancellation_reason: z
               .object({
                 enabled: PermissiveBoolean,
+                feedback_options: z
+                  .union([z.array(z.string().max(5000)), z.literal("")])
+                  .optional(),
                 options: z
                   .union([
                     z.array(
@@ -17282,6 +18391,7 @@ export const s_PostBillingPortalSessionsRequestBody = z.object({
         })
         .optional(),
       type: z.enum([
+        "customer_update",
         "payment_method_update",
         "subscription_cancel",
         "subscription_update",
@@ -17451,12 +18561,17 @@ export const s_PostChargesRequestBody = z.object({
         address_state: z.string().max(5000).optional(),
         address_zip: z.string().max(5000).optional(),
         cvc: z.string().max(5000).optional(),
+        encrypted: z.string().max(5000).optional(),
         exp_month: z.coerce.number(),
         exp_year: z.coerce.number(),
         metadata: z.record(z.string(), z.string()).optional(),
         name: z.string().max(5000).optional(),
+        network_token: z
+          .object({number: z.string().max(5000).optional()})
+          .optional(),
         number: z.string().max(5000),
         object: z.literal("card").optional(),
+        swipe_data: z.string().max(5000).optional(),
       }),
       z.string().max(5000),
     ])
@@ -17560,7 +18675,11 @@ export const s_dispute: z.ZodType<t_dispute> = z.object({
   created: z.coerce.number(),
   currency: z.string(),
   enhanced_eligibility_types: z.array(
-    z.enum(["visa_compelling_evidence_3", "visa_compliance"]),
+    z.enum([
+      "mastercard_compliance",
+      "visa_compelling_evidence_3",
+      "visa_compliance",
+    ]),
   ),
   evidence: z.lazy(() => s_dispute_evidence),
   evidence_details: s_dispute_evidence_details,
@@ -17606,6 +18725,9 @@ export const s_PostChargesChargeDisputeRequestBody = z.object({
       enhanced_evidence: z
         .union([
           z.object({
+            mastercard_compliance: z
+              .object({fee_acknowledged: PermissiveBoolean.optional()})
+              .optional(),
             visa_compelling_evidence_3: z
               .object({
                 disputed_transaction: z
@@ -17765,6 +18887,11 @@ export const s_refund: z.ZodType<t_refund> = z.object({
     .optional(),
   created: z.coerce.number(),
   currency: z.string(),
+  customer: z
+    .union([z.string().max(5000), z.lazy(() => s_customer), s_deleted_customer])
+    .nullable()
+    .optional(),
+  customer_account: z.string().max(5000).nullable().optional(),
   description: z.string().max(5000).optional(),
   destination_details: s_refund_destination_details.optional(),
   failure_balance_transaction: z
@@ -17778,6 +18905,10 @@ export const s_refund: z.ZodType<t_refund> = z.object({
   object: z.literal("refund"),
   payment_intent: z
     .union([z.string().max(5000), z.lazy(() => s_payment_intent)])
+    .nullable()
+    .optional(),
+  payment_method: z
+    .union([z.string().max(5000), z.lazy(() => s_payment_method)])
     .nullable()
     .optional(),
   pending_reason: z
@@ -17839,6 +18970,10 @@ export const s_checkout_session: z.ZodType<t_checkout_session> = z.object({
     .nullable()
     .optional(),
   allow_promotion_codes: PermissiveBoolean.nullable().optional(),
+  allowed_payment_method_types: z
+    .array(z.string().max(5000))
+    .nullable()
+    .optional(),
   amount_subtotal: z.coerce.number().nullable().optional(),
   amount_total: z.coerce.number().nullable().optional(),
   automatic_tax: z.lazy(() => s_payment_pages_checkout_session_automatic_tax),
@@ -18022,7 +19157,7 @@ export const s_checkout_session: z.ZodType<t_checkout_session> = z.object({
     .nullable()
     .optional(),
   ui_mode: z
-    .enum(["elements", "embedded_page", "hosted_page"])
+    .enum(["elements", "embedded_page", "form", "hosted_page"])
     .nullable()
     .optional(),
   url: z.string().max(5000).nullable().optional(),
@@ -18044,6 +19179,68 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
     })
     .optional(),
   allow_promotion_codes: PermissiveBoolean.optional(),
+  allowed_payment_method_types: z
+    .array(
+      z.enum([
+        "acss_debit",
+        "affirm",
+        "afterpay_clearpay",
+        "alipay",
+        "alma",
+        "amazon_pay",
+        "au_becs_debit",
+        "bacs_debit",
+        "bancontact",
+        "billie",
+        "bizum",
+        "blik",
+        "boleto",
+        "card",
+        "cashapp",
+        "crypto",
+        "customer_balance",
+        "eps",
+        "fpx",
+        "giropay",
+        "grabpay",
+        "ideal",
+        "kakao_pay",
+        "klarna",
+        "konbini",
+        "kr_card",
+        "link",
+        "mb_way",
+        "mobilepay",
+        "multibanco",
+        "naver_pay",
+        "nz_bank_account",
+        "oxxo",
+        "p24",
+        "pay_by_bank",
+        "payco",
+        "paynow",
+        "paypal",
+        "paypay",
+        "payto",
+        "pix",
+        "promptpay",
+        "revolut_pay",
+        "samsung_pay",
+        "satispay",
+        "scalapay",
+        "sepa_debit",
+        "sequra",
+        "sofort",
+        "sunbit",
+        "swish",
+        "twint",
+        "upi",
+        "us_bank_account",
+        "wechat_pay",
+        "zip",
+      ]),
+    )
+    .optional(),
   automatic_tax: z
     .object({
       enabled: PermissiveBoolean,
@@ -18139,7 +19336,7 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
           .optional(),
         key: z.string().max(200),
         label: z.object({
-          custom: z.string().max(50),
+          custom: z.string().max(100),
           type: z.literal("custom"),
         }),
         numeric: z
@@ -18236,6 +19433,7 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -18244,6 +19442,7 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -18311,7 +19510,6 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
             minimum: z.coerce.number().optional(),
           })
           .optional(),
-        dynamic_tax_rates: z.array(z.string().max(5000)).optional(),
         metadata: z.record(z.string(), z.string()).optional(),
         price: z.string().max(5000).optional(),
         price_data: z
@@ -18325,6 +19523,12 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
                 metadata: z.record(z.string(), z.string()).optional(),
                 name: z.string().max(5000),
                 tax_code: z.string().max(5000).optional(),
+                tax_details: z
+                  .object({
+                    performance_location: z.string().max(5000).optional(),
+                    tax_code: z.union([z.string(), z.literal("")]).optional(),
+                  })
+                  .optional(),
                 unit_label: z.string().max(12).optional(),
               })
               .optional(),
@@ -18545,10 +19749,20 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
         })
         .optional(),
       bancontact: z
-        .object({setup_future_usage: z.literal("none").optional()})
+        .object({
+          setup_future_usage: z.enum(["none", "off_session"]).optional(),
+        })
         .optional(),
       billie: z
         .object({capture_method: z.literal("manual").optional()})
+        .optional(),
+      blik: z
+        .object({
+          mandate_options: z
+            .object({expires_at: z.coerce.number().optional()})
+            .optional(),
+          setup_future_usage: z.enum(["", "none", "off_session"]).optional(),
+        })
         .optional(),
       boleto: z
         .object({
@@ -18586,6 +19800,9 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
                     "visa",
                   ]),
                 )
+                .optional(),
+              funding_types_blocked: z
+                .array(z.enum(["credit", "debit", "prepaid"]))
                 .optional(),
             })
             .optional(),
@@ -18734,7 +19951,10 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
         .optional(),
       pay_by_bank: z.record(z.string(), z.unknown()).optional(),
       payco: z
-        .object({capture_method: z.literal("manual").optional()})
+        .object({
+          capture_method: z.literal("manual").optional(),
+          setup_future_usage: z.literal("none").optional(),
+        })
         .optional(),
       paynow: z
         .object({setup_future_usage: z.literal("none").optional()})
@@ -18855,7 +20075,10 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
         })
         .optional(),
       samsung_pay: z
-        .object({capture_method: z.literal("manual").optional()})
+        .object({
+          capture_method: z.literal("manual").optional(),
+          setup_future_usage: z.literal("none").optional(),
+        })
         .optional(),
       satispay: z
         .object({capture_method: z.literal("manual").optional()})
@@ -18878,8 +20101,17 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
           target_date: z.string().max(5000).optional(),
         })
         .optional(),
+      sequra: z
+        .object({capture_method: z.literal("manual").optional()})
+        .optional(),
       sofort: z
         .object({setup_future_usage: z.literal("none").optional()})
+        .optional(),
+      sunbit: z
+        .object({
+          capture_method: z.literal("manual").optional(),
+          setup_future_usage: z.literal("none").optional(),
+        })
         .optional(),
       swish: z.object({reference: z.string().max(5000).optional()}).optional(),
       twint: z
@@ -18936,66 +20168,6 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
         })
         .optional(),
     })
-    .optional(),
-  payment_method_types: z
-    .array(
-      z.enum([
-        "acss_debit",
-        "affirm",
-        "afterpay_clearpay",
-        "alipay",
-        "alma",
-        "amazon_pay",
-        "au_becs_debit",
-        "bacs_debit",
-        "bancontact",
-        "billie",
-        "bizum",
-        "blik",
-        "boleto",
-        "card",
-        "cashapp",
-        "crypto",
-        "customer_balance",
-        "eps",
-        "fpx",
-        "giropay",
-        "grabpay",
-        "ideal",
-        "kakao_pay",
-        "klarna",
-        "konbini",
-        "kr_card",
-        "link",
-        "mb_way",
-        "mobilepay",
-        "multibanco",
-        "naver_pay",
-        "nz_bank_account",
-        "oxxo",
-        "p24",
-        "pay_by_bank",
-        "payco",
-        "paynow",
-        "paypal",
-        "payto",
-        "pix",
-        "promptpay",
-        "revolut_pay",
-        "samsung_pay",
-        "satispay",
-        "scalapay",
-        "sepa_debit",
-        "sofort",
-        "sunbit",
-        "swish",
-        "twint",
-        "upi",
-        "us_bank_account",
-        "wechat_pay",
-        "zip",
-      ]),
-    )
     .optional(),
   permissions: z
     .object({
@@ -19339,6 +20511,15 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
     .object({
       application_fee_percent: z.coerce.number().optional(),
       billing_cycle_anchor: z.coerce.number().optional(),
+      billing_cycle_anchor_config: z
+        .object({
+          day_of_month: z.coerce.number(),
+          hour: z.coerce.number().optional(),
+          minute: z.coerce.number().optional(),
+          month: z.coerce.number().optional(),
+          second: z.coerce.number().optional(),
+        })
+        .optional(),
       billing_mode: z
         .object({
           flexible: z
@@ -19398,7 +20579,9 @@ export const s_PostCheckoutSessionsRequestBody = z.object({
       required: z.enum(["if_supported", "never"]).optional(),
     })
     .optional(),
-  ui_mode: z.enum(["elements", "embedded_page", "hosted_page"]).optional(),
+  ui_mode: z
+    .enum(["elements", "embedded_page", "form", "hosted_page"])
+    .optional(),
   wallet_options: z
     .object({
       link: z
@@ -19453,6 +20636,12 @@ export const s_PostCheckoutSessionsSessionRequestBody = z.object({
                 metadata: z.record(z.string(), z.string()).optional(),
                 name: z.string().max(5000),
                 tax_code: z.string().max(5000).optional(),
+                tax_details: z
+                  .object({
+                    performance_location: z.string().max(5000).optional(),
+                    tax_code: z.union([z.string(), z.literal("")]).optional(),
+                  })
+                  .optional(),
                 unit_label: z.string().max(12).optional(),
               })
               .optional(),
@@ -19604,6 +20793,7 @@ export const s_confirmation_token: z.ZodType<t_confirmation_token> = z.object({
   mandate_data: s_confirmation_tokens_resource_mandate_data
     .nullable()
     .optional(),
+  metadata: z.record(z.string(), z.string().max(500)).nullable().optional(),
   object: z.literal("confirmation_token"),
   payment_intent: z.string().max(5000).nullable().optional(),
   payment_method_options: s_confirmation_tokens_resource_payment_method_options
@@ -19815,7 +21005,9 @@ export const s_PostCreditNotesIdVoidRequestBody = z.object({
 
 export const s_PostCustomerSessionsRequestBody = z.object({
   components: z.object({
+    active_entitlements: z.object({enabled: PermissiveBoolean}).optional(),
     buy_button: z.object({enabled: PermissiveBoolean}).optional(),
+    customer_portal: z.object({enabled: PermissiveBoolean}).optional(),
     customer_sheet: z
       .object({
         enabled: PermissiveBoolean,
@@ -20106,6 +21298,7 @@ export const s_PostCustomersRequestBody = z.object({
           "hk_br",
           "hr_oib",
           "hu_tin",
+          "ic_nif",
           "id_npwp",
           "il_vat",
           "in_gst",
@@ -20217,12 +21410,17 @@ export const s_PostCustomersCustomerRequestBody = z.object({
         address_state: z.string().max(5000).optional(),
         address_zip: z.string().max(5000).optional(),
         cvc: z.string().max(5000).optional(),
+        encrypted: z.string().max(5000).optional(),
         exp_month: z.coerce.number(),
         exp_year: z.coerce.number(),
         metadata: z.record(z.string(), z.string()).optional(),
         name: z.string().max(5000).optional(),
+        network_token: z
+          .object({number: z.string().max(5000).optional()})
+          .optional(),
         number: z.string().max(5000),
         object: z.literal("card").optional(),
+        swipe_data: z.string().max(5000).optional(),
       }),
       z.string().max(5000),
     ])
@@ -20392,12 +21590,17 @@ export const s_PostCustomersCustomerBankAccountsRequestBody = z.object({
         address_state: z.string().max(5000).optional(),
         address_zip: z.string().max(5000).optional(),
         cvc: z.string().max(5000).optional(),
+        encrypted: z.string().max(5000).optional(),
         exp_month: z.coerce.number(),
         exp_year: z.coerce.number(),
         metadata: z.record(z.string(), z.string()).optional(),
         name: z.string().max(5000).optional(),
+        network_token: z
+          .object({number: z.string().max(5000).optional()})
+          .optional(),
         number: z.string().max(5000),
         object: z.literal("card").optional(),
+        swipe_data: z.string().max(5000).optional(),
       }),
       z.string().max(5000),
     ])
@@ -20484,12 +21687,17 @@ export const s_PostCustomersCustomerCardsRequestBody = z.object({
         address_state: z.string().max(5000).optional(),
         address_zip: z.string().max(5000).optional(),
         cvc: z.string().max(5000).optional(),
+        encrypted: z.string().max(5000).optional(),
         exp_month: z.coerce.number(),
         exp_year: z.coerce.number(),
         metadata: z.record(z.string(), z.string()).optional(),
         name: z.string().max(5000).optional(),
+        network_token: z
+          .object({number: z.string().max(5000).optional()})
+          .optional(),
         number: z.string().max(5000),
         object: z.literal("card").optional(),
+        swipe_data: z.string().max(5000).optional(),
       }),
       z.string().max(5000),
     ])
@@ -20707,6 +21915,7 @@ export const s_payment_method: z.ZodType<t_payment_method> = z.object({
   payco: s_payment_method_payco.optional(),
   paynow: s_payment_method_paynow.optional(),
   paypal: s_payment_method_paypal.optional(),
+  paypay: s_payment_method_paypay.optional(),
   payto: s_payment_method_payto.optional(),
   pix: s_payment_method_pix.optional(),
   promptpay: s_payment_method_promptpay.optional(),
@@ -20716,6 +21925,7 @@ export const s_payment_method: z.ZodType<t_payment_method> = z.object({
   satispay: s_payment_method_satispay.optional(),
   scalapay: s_payment_method_scalapay.optional(),
   sepa_debit: z.lazy(() => s_payment_method_sepa_debit.optional()),
+  sequra: s_payment_method_sequra.optional(),
   sofort: s_payment_method_sofort.optional(),
   sunbit: s_payment_method_sunbit.optional(),
   swish: s_payment_method_swish.optional(),
@@ -20762,6 +21972,7 @@ export const s_payment_method: z.ZodType<t_payment_method> = z.object({
     "payco",
     "paynow",
     "paypal",
+    "paypay",
     "payto",
     "pix",
     "promptpay",
@@ -20770,6 +21981,7 @@ export const s_payment_method: z.ZodType<t_payment_method> = z.object({
     "satispay",
     "scalapay",
     "sepa_debit",
+    "sequra",
     "sofort",
     "sunbit",
     "swish",
@@ -20811,12 +22023,17 @@ export const s_PostCustomersCustomerSourcesRequestBody = z.object({
         address_state: z.string().max(5000).optional(),
         address_zip: z.string().max(5000).optional(),
         cvc: z.string().max(5000).optional(),
+        encrypted: z.string().max(5000).optional(),
         exp_month: z.coerce.number(),
         exp_year: z.coerce.number(),
         metadata: z.record(z.string(), z.string()).optional(),
         name: z.string().max(5000).optional(),
+        network_token: z
+          .object({number: z.string().max(5000).optional()})
+          .optional(),
         number: z.string().max(5000),
         object: z.literal("card").optional(),
+        swipe_data: z.string().max(5000).optional(),
       }),
       z.string().max(5000),
     ])
@@ -20973,6 +22190,7 @@ export const s_subscription: z.ZodType<t_subscription> = z.object({
     "trialing",
     "unpaid",
   ]),
+  status_details: s_subscriptions_resource_status_details_public.optional(),
   test_clock: z
     .union([z.string().max(5000), s_test_helpers_test_clock])
     .nullable()
@@ -21094,6 +22312,16 @@ export const s_PostCustomersCustomerSubscriptionsRequestBody = z.object({
       account_tax_ids: z
         .union([z.array(z.string().max(5000)), z.literal("")])
         .optional(),
+      custom_fields: z
+        .union([
+          z.array(
+            z.object({name: z.string().max(40), value: z.string().max(140)}),
+          ),
+          z.literal(""),
+        ])
+        .optional(),
+      description: z.string().max(1500).optional(),
+      footer: z.string().max(5000).optional(),
       issuer: z
         .object({
           account: z.string().optional(),
@@ -21108,6 +22336,7 @@ export const s_PostCustomersCustomerSubscriptionsRequestBody = z.object({
         billing_thresholds: z
           .union([z.object({usage_gte: z.coerce.number()}), z.literal("")])
           .optional(),
+        current_trial: z.object({trial_offer: z.string().max(5000)}).optional(),
         discounts: z
           .union([
             z.array(
@@ -21181,6 +22410,65 @@ export const s_PostCustomersCustomerSubscriptionsRequestBody = z.object({
             .union([
               z.object({
                 preferred_language: z.enum(["de", "en", "fr", "nl"]).optional(),
+              }),
+              z.literal(""),
+            ])
+            .optional(),
+          billie: z
+            .union([
+              z.object({
+                company_details: z
+                  .union([
+                    z.object({
+                      registered_address: z
+                        .union([
+                          z.object({
+                            city: z.string().max(5000).optional(),
+                            country: z.string().max(5000).optional(),
+                            line1: z.string().max(5000).optional(),
+                            line2: z.string().max(5000).optional(),
+                            postal_code: z.string().max(5000).optional(),
+                            state: z.string().max(5000).optional(),
+                          }),
+                          z.literal(""),
+                        ])
+                        .optional(),
+                      registered_name: z.string().max(5000).optional(),
+                      registration_number: z.string().max(5000).optional(),
+                      registration_type: z
+                        .enum([
+                          "",
+                          "ch_ein",
+                          "de_hrb",
+                          "dk_cvr",
+                          "es_cif",
+                          "fi_tunnus",
+                          "fr_siren",
+                          "fr_siret",
+                          "it_rea",
+                          "nl_kvk",
+                          "no_org_number",
+                          "no_pno",
+                          "se_org_number",
+                          "se_pno",
+                          "uk_crn",
+                        ])
+                        .optional(),
+                      vat: z.string().max(5000).optional(),
+                    }),
+                    z.literal(""),
+                  ])
+                  .optional(),
+              }),
+              z.literal(""),
+            ])
+            .optional(),
+          blik: z
+            .union([
+              z.object({
+                mandate_options: z
+                  .object({expires_at: z.coerce.number().optional()})
+                  .optional(),
               }),
               z.literal(""),
             ])
@@ -21351,10 +22639,13 @@ export const s_PostCustomersCustomerSubscriptionsRequestBody = z.object({
               "ach_debit",
               "acss_debit",
               "affirm",
+              "alipay",
               "amazon_pay",
               "au_becs_debit",
               "bacs_debit",
               "bancontact",
+              "billie",
+              "blik",
               "boleto",
               "card",
               "cashapp",
@@ -21372,6 +22663,7 @@ export const s_PostCustomersCustomerSubscriptionsRequestBody = z.object({
               "konbini",
               "kr_card",
               "link",
+              "mb_way",
               "multibanco",
               "naver_pay",
               "nz_bank_account",
@@ -21384,6 +22676,7 @@ export const s_PostCustomersCustomerSubscriptionsRequestBody = z.object({
               "pix",
               "promptpay",
               "revolut_pay",
+              "satispay",
               "sepa_credit_transfer",
               "sepa_debit",
               "sofort",
@@ -21426,7 +22719,10 @@ export const s_PostCustomersCustomerSubscriptionsRequestBody = z.object({
   trial_settings: z
     .object({
       end_behavior: z.object({
-        missing_payment_method: z.enum(["cancel", "create_invoice", "pause"]),
+        billing_cycle_anchor: z.enum(["now", "unchanged"]).optional(),
+        missing_payment_method: z
+          .enum(["cancel", "create_invoice", "pause"])
+          .optional(),
       }),
     })
     .optional(),
@@ -21534,6 +22830,7 @@ export const s_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBod
             "unused",
           ])
           .optional(),
+        feedback_option: z.string().max(5000).optional(),
       })
       .optional(),
     collection_method: z
@@ -21563,6 +22860,16 @@ export const s_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBod
         account_tax_ids: z
           .union([z.array(z.string().max(5000)), z.literal("")])
           .optional(),
+        custom_fields: z
+          .union([
+            z.array(
+              z.object({name: z.string().max(40), value: z.string().max(140)}),
+            ),
+            z.literal(""),
+          ])
+          .optional(),
+        description: z.union([z.string().max(1500), z.literal("")]).optional(),
+        footer: z.union([z.string().max(5000), z.literal("")]).optional(),
         issuer: z
           .object({
             account: z.string().optional(),
@@ -21578,6 +22885,9 @@ export const s_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBod
             .union([z.object({usage_gte: z.coerce.number()}), z.literal("")])
             .optional(),
           clear_usage: PermissiveBoolean.optional(),
+          current_trial: z
+            .object({trial_offer: z.string().max(5000)})
+            .optional(),
           deleted: PermissiveBoolean.optional(),
           discounts: z
             .union([
@@ -21665,6 +22975,65 @@ export const s_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBod
                 z.object({
                   preferred_language: z
                     .enum(["de", "en", "fr", "nl"])
+                    .optional(),
+                }),
+                z.literal(""),
+              ])
+              .optional(),
+            billie: z
+              .union([
+                z.object({
+                  company_details: z
+                    .union([
+                      z.object({
+                        registered_address: z
+                          .union([
+                            z.object({
+                              city: z.string().max(5000).optional(),
+                              country: z.string().max(5000).optional(),
+                              line1: z.string().max(5000).optional(),
+                              line2: z.string().max(5000).optional(),
+                              postal_code: z.string().max(5000).optional(),
+                              state: z.string().max(5000).optional(),
+                            }),
+                            z.literal(""),
+                          ])
+                          .optional(),
+                        registered_name: z.string().max(5000).optional(),
+                        registration_number: z.string().max(5000).optional(),
+                        registration_type: z
+                          .enum([
+                            "",
+                            "ch_ein",
+                            "de_hrb",
+                            "dk_cvr",
+                            "es_cif",
+                            "fi_tunnus",
+                            "fr_siren",
+                            "fr_siret",
+                            "it_rea",
+                            "nl_kvk",
+                            "no_org_number",
+                            "no_pno",
+                            "se_org_number",
+                            "se_pno",
+                            "uk_crn",
+                          ])
+                          .optional(),
+                        vat: z.string().max(5000).optional(),
+                      }),
+                      z.literal(""),
+                    ])
+                    .optional(),
+                }),
+                z.literal(""),
+              ])
+              .optional(),
+            blik: z
+              .union([
+                z.object({
+                  mandate_options: z
+                    .object({expires_at: z.coerce.number().optional()})
                     .optional(),
                 }),
                 z.literal(""),
@@ -21840,10 +23209,13 @@ export const s_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBod
                 "ach_debit",
                 "acss_debit",
                 "affirm",
+                "alipay",
                 "amazon_pay",
                 "au_becs_debit",
                 "bacs_debit",
                 "bancontact",
+                "billie",
+                "blik",
                 "boleto",
                 "card",
                 "cashapp",
@@ -21861,6 +23233,7 @@ export const s_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBod
                 "konbini",
                 "kr_card",
                 "link",
+                "mb_way",
                 "multibanco",
                 "naver_pay",
                 "nz_bank_account",
@@ -21873,6 +23246,7 @@ export const s_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBod
                 "pix",
                 "promptpay",
                 "revolut_pay",
+                "satispay",
                 "sepa_credit_transfer",
                 "sepa_debit",
                 "sofort",
@@ -21918,7 +23292,10 @@ export const s_PostCustomersCustomerSubscriptionsSubscriptionExposedIdRequestBod
     trial_settings: z
       .object({
         end_behavior: z.object({
-          missing_payment_method: z.enum(["cancel", "create_invoice", "pause"]),
+          billing_cycle_anchor: z.enum(["now", "unchanged"]).optional(),
+          missing_payment_method: z
+            .enum(["cancel", "create_invoice", "pause"])
+            .optional(),
         }),
       })
       .optional(),
@@ -21993,6 +23370,7 @@ export const s_tax_id: z.ZodType<t_tax_id> = z.object({
     "hk_br",
     "hr_oib",
     "hu_tin",
+    "ic_nif",
     "id_npwp",
     "il_vat",
     "in_gst",
@@ -22118,6 +23496,7 @@ export const s_PostCustomersCustomerTaxIdsRequestBody = z.object({
     "hk_br",
     "hr_oib",
     "hu_tin",
+    "ic_nif",
     "id_npwp",
     "il_vat",
     "in_gst",
@@ -22204,6 +23583,9 @@ export const s_PostDisputesDisputeRequestBody = z.object({
       enhanced_evidence: z
         .union([
           z.object({
+            mastercard_compliance: z
+              .object({fee_acknowledged: PermissiveBoolean.optional()})
+              .optional(),
             visa_compelling_evidence_3: z
               .object({
                 disputed_transaction: z
@@ -22502,6 +23884,8 @@ export const s_financial_connections_account: z.ZodType<t_financial_connections_
       .nullable()
       .optional(),
     status: z.enum(["active", "disconnected", "inactive"]),
+    status_details:
+      s_bank_connections_resource_account_status_details.optional(),
     subcategory: z.enum([
       "checking",
       "credit_card",
@@ -22561,8 +23945,17 @@ export const s_PostFinancialConnectionsSessionsRequestBody = z.object({
           ]),
         )
         .optional(),
-      countries: z.array(z.string().max(5000)).optional(),
+      country: z.string().max(5000).optional(),
+      require_payment_method_support: z
+        .enum(["all", "at_least_one", "none"])
+        .optional(),
     })
+    .optional(),
+  limits: z
+    .object({accounts: z.union([z.coerce.number(), z.literal("")])})
+    .optional(),
+  manual_entry: z
+    .object({mode: z.enum(["automatic", "disabled"]).optional()})
     .optional(),
   permissions: z.array(
     z.enum(["balances", "ownership", "payment_method", "transactions"]),
@@ -22588,11 +23981,15 @@ export const s_financial_connections_session: z.ZodType<t_financial_connections_
         .max(5000)
         .regex(new RegExp("^/v1/financial_connections/accounts")),
     }),
+    bank_account_token: z.lazy(() => s_token.optional()),
     client_secret: z.string().max(5000).nullable().optional(),
     filters:
       s_bank_connections_resource_link_account_session_filters.optional(),
     id: z.string().max(5000),
+    limits: s_bank_connections_resource_link_account_session_limits.optional(),
     livemode: PermissiveBoolean,
+    manual_entry:
+      s_bank_connections_resource_link_account_session_manual_entry.optional(),
     object: z.literal("financial_connections.session"),
     permissions: z.array(
       z.enum(["balances", "ownership", "payment_method", "transactions"]),
@@ -22737,11 +24134,15 @@ export const s_invoiceitem: z.ZodType<t_invoiceitem> = z.object({
     .array(z.union([z.string().max(5000), z.lazy(() => s_discount)]))
     .nullable()
     .optional(),
+  frozen_fields: z
+    .array(z.enum(["discounts", "pricing", "quantity"]))
+    .optional(),
   id: z.string().max(5000),
   invoice: z
     .union([z.string().max(5000), z.lazy(() => s_invoice)])
     .nullable()
     .optional(),
+  invoicing_rules: z.array(s_invoicing_rule).optional(),
   livemode: PermissiveBoolean,
   metadata: z.record(z.string(), z.string().max(500)).nullable().optional(),
   net_amount: z.coerce.number().optional(),
@@ -22830,6 +24231,7 @@ export const s_PostInvoiceitemsInvoiceitemRequestBody = z.object({
     ])
     .optional(),
   expand: z.array(z.string().max(5000)).optional(),
+  invoicing_rules: z.literal("").optional(),
   metadata: z
     .union([z.record(z.string(), z.string()), z.literal("")])
     .optional(),
@@ -23004,6 +24406,7 @@ export const s_invoice: z.ZodType<t_invoice> = z.object({
     .enum(["draft", "open", "paid", "uncollectible", "void"])
     .nullable()
     .optional(),
+  status_details: s_invoices_resource_status_details.optional(),
   status_transitions: s_invoices_resource_status_transitions,
   subtotal: z.coerce.number(),
   subtotal_excluding_tax: z.coerce.number().nullable().optional(),
@@ -23122,6 +24525,59 @@ export const s_PostInvoicesRequestBody = z.object({
               }),
               z.literal(""),
             ])
+            .optional(),
+          billie: z
+            .union([
+              z.object({
+                company_details: z
+                  .union([
+                    z.object({
+                      registered_address: z
+                        .union([
+                          z.object({
+                            city: z.string().max(5000).optional(),
+                            country: z.string().max(5000).optional(),
+                            line1: z.string().max(5000).optional(),
+                            line2: z.string().max(5000).optional(),
+                            postal_code: z.string().max(5000).optional(),
+                            state: z.string().max(5000).optional(),
+                          }),
+                          z.literal(""),
+                        ])
+                        .optional(),
+                      registered_name: z.string().max(5000).optional(),
+                      registration_number: z.string().max(5000).optional(),
+                      registration_type: z
+                        .enum([
+                          "",
+                          "ch_ein",
+                          "de_hrb",
+                          "dk_cvr",
+                          "es_cif",
+                          "fi_tunnus",
+                          "fr_siren",
+                          "fr_siret",
+                          "it_rea",
+                          "nl_kvk",
+                          "no_org_number",
+                          "no_pno",
+                          "se_org_number",
+                          "se_pno",
+                          "uk_crn",
+                        ])
+                        .optional(),
+                      vat: z.string().max(5000).optional(),
+                    }),
+                    z.literal(""),
+                  ])
+                  .optional(),
+                reference: z.string().max(5000).optional(),
+              }),
+              z.literal(""),
+            ])
+            .optional(),
+          blik: z
+            .union([z.record(z.string(), z.unknown()), z.literal("")])
             .optional(),
           card: z
             .union([
@@ -23265,10 +24721,13 @@ export const s_PostInvoicesRequestBody = z.object({
               "ach_debit",
               "acss_debit",
               "affirm",
+              "alipay",
               "amazon_pay",
               "au_becs_debit",
               "bacs_debit",
               "bancontact",
+              "billie",
+              "blik",
               "boleto",
               "card",
               "cashapp",
@@ -23286,6 +24745,7 @@ export const s_PostInvoicesRequestBody = z.object({
               "konbini",
               "kr_card",
               "link",
+              "mb_way",
               "multibanco",
               "naver_pay",
               "nz_bank_account",
@@ -23298,6 +24758,7 @@ export const s_PostInvoicesRequestBody = z.object({
               "pix",
               "promptpay",
               "revolut_pay",
+              "satispay",
               "sepa_credit_transfer",
               "sepa_debit",
               "sofort",
@@ -23516,6 +24977,7 @@ export const s_PostInvoicesCreatePreviewRequestBody = z.object({
               "hk_br",
               "hr_oib",
               "hu_tin",
+              "ic_nif",
               "id_npwp",
               "il_vat",
               "in_gst",
@@ -23866,7 +25328,10 @@ export const s_PostInvoicesCreatePreviewRequestBody = z.object({
   subscription_details: z
     .object({
       billing_cycle_anchor: z
-        .union([z.enum(["now", "unchanged"]), z.coerce.number()])
+        .object({
+          timestamp: z.coerce.number().optional(),
+          type: z.enum(["now", "timestamp", "unchanged"]),
+        })
         .optional(),
       billing_mode: z
         .object({
@@ -23927,6 +25392,9 @@ export const s_PostInvoicesCreatePreviewRequestBody = z.object({
               .union([z.object({usage_gte: z.coerce.number()}), z.literal("")])
               .optional(),
             clear_usage: PermissiveBoolean.optional(),
+            current_trial: z
+              .object({trial_offer: z.string().max(5000)})
+              .optional(),
             deleted: PermissiveBoolean.optional(),
             discounts: z
               .union([
@@ -23966,6 +25434,29 @@ export const s_PostInvoicesCreatePreviewRequestBody = z.object({
               .optional(),
           }),
         )
+        .optional(),
+      metadata: z
+        .union([z.record(z.string(), z.string()), z.literal("")])
+        .optional(),
+      pause: z
+        .object({
+          bill_for: z
+            .object({
+              outstanding_usage_through: z
+                .object({type: z.enum(["none", "now"])})
+                .optional(),
+              unused_time_from: z
+                .object({
+                  type: z.enum(["item_current_period_start", "none", "now"]),
+                })
+                .optional(),
+            })
+            .optional(),
+          invoicing_behavior: z
+            .enum(["invoice", "pending_invoice_item"])
+            .optional(),
+          type: z.literal("subscription").optional(),
+        })
         .optional(),
       proration_behavior: z
         .enum(["always_invoice", "create_prorations", "none"])
@@ -24067,6 +25558,59 @@ export const s_PostInvoicesInvoiceRequestBody = z.object({
               }),
               z.literal(""),
             ])
+            .optional(),
+          billie: z
+            .union([
+              z.object({
+                company_details: z
+                  .union([
+                    z.object({
+                      registered_address: z
+                        .union([
+                          z.object({
+                            city: z.string().max(5000).optional(),
+                            country: z.string().max(5000).optional(),
+                            line1: z.string().max(5000).optional(),
+                            line2: z.string().max(5000).optional(),
+                            postal_code: z.string().max(5000).optional(),
+                            state: z.string().max(5000).optional(),
+                          }),
+                          z.literal(""),
+                        ])
+                        .optional(),
+                      registered_name: z.string().max(5000).optional(),
+                      registration_number: z.string().max(5000).optional(),
+                      registration_type: z
+                        .enum([
+                          "",
+                          "ch_ein",
+                          "de_hrb",
+                          "dk_cvr",
+                          "es_cif",
+                          "fi_tunnus",
+                          "fr_siren",
+                          "fr_siret",
+                          "it_rea",
+                          "nl_kvk",
+                          "no_org_number",
+                          "no_pno",
+                          "se_org_number",
+                          "se_pno",
+                          "uk_crn",
+                        ])
+                        .optional(),
+                      vat: z.string().max(5000).optional(),
+                    }),
+                    z.literal(""),
+                  ])
+                  .optional(),
+                reference: z.string().max(5000).optional(),
+              }),
+              z.literal(""),
+            ])
+            .optional(),
+          blik: z
+            .union([z.record(z.string(), z.unknown()), z.literal("")])
             .optional(),
           card: z
             .union([
@@ -24210,10 +25754,13 @@ export const s_PostInvoicesInvoiceRequestBody = z.object({
               "ach_debit",
               "acss_debit",
               "affirm",
+              "alipay",
               "amazon_pay",
               "au_becs_debit",
               "bacs_debit",
               "bancontact",
+              "billie",
+              "blik",
               "boleto",
               "card",
               "cashapp",
@@ -24231,6 +25778,7 @@ export const s_PostInvoicesInvoiceRequestBody = z.object({
               "konbini",
               "kr_card",
               "link",
+              "mb_way",
               "multibanco",
               "naver_pay",
               "nz_bank_account",
@@ -24243,6 +25791,7 @@ export const s_PostInvoicesInvoiceRequestBody = z.object({
               "pix",
               "promptpay",
               "revolut_pay",
+              "satispay",
               "sepa_credit_transfer",
               "sepa_debit",
               "sofort",
@@ -24400,6 +25949,12 @@ export const s_PostInvoicesInvoiceAddLinesRequestBody = z.object({
               metadata: z.record(z.string(), z.string()).optional(),
               name: z.string().max(5000),
               tax_code: z.string().max(5000).optional(),
+              tax_details: z
+                .object({
+                  performance_location: z.string().max(5000).optional(),
+                  tax_code: z.union([z.string(), z.literal("")]).optional(),
+                })
+                .optional(),
               unit_label: z.string().max(12).optional(),
             })
             .optional(),
@@ -24421,7 +25976,7 @@ export const s_PostInvoicesInvoiceAddLinesRequestBody = z.object({
               tax_rate_data: z.object({
                 country: z.string().max(5000).optional(),
                 description: z.string().max(5000).optional(),
-                display_name: z.string().max(100),
+                display_name: z.string().max(200),
                 inclusive: PermissiveBoolean,
                 jurisdiction: z.string().max(200).optional(),
                 jurisdiction_level: z
@@ -24440,17 +25995,21 @@ export const s_PostInvoicesInvoiceAddLinesRequestBody = z.object({
                   .enum([
                     "amusement_tax",
                     "communications_tax",
+                    "digital_excise_tax",
                     "gst",
                     "hst",
                     "igst",
                     "jct",
                     "lease_tax",
+                    "mass_transit_parking_tax",
+                    "parking_tax",
                     "pst",
                     "qst",
                     "retail_delivery_fee",
                     "rst",
                     "sales_tax",
                     "service_tax",
+                    "utility_users_tax",
                     "vat",
                   ])
                   .optional(),
@@ -24573,6 +26132,12 @@ export const s_PostInvoicesInvoiceLinesLineItemIdRequestBody = z.object({
           metadata: z.record(z.string(), z.string()).optional(),
           name: z.string().max(5000),
           tax_code: z.string().max(5000).optional(),
+          tax_details: z
+            .object({
+              performance_location: z.string().max(5000).optional(),
+              tax_code: z.union([z.string(), z.literal("")]).optional(),
+            })
+            .optional(),
           unit_label: z.string().max(12).optional(),
         })
         .optional(),
@@ -24594,7 +26159,7 @@ export const s_PostInvoicesInvoiceLinesLineItemIdRequestBody = z.object({
           tax_rate_data: z.object({
             country: z.string().max(5000).optional(),
             description: z.string().max(5000).optional(),
-            display_name: z.string().max(100),
+            display_name: z.string().max(200),
             inclusive: PermissiveBoolean,
             jurisdiction: z.string().max(200).optional(),
             jurisdiction_level: z
@@ -24613,17 +26178,21 @@ export const s_PostInvoicesInvoiceLinesLineItemIdRequestBody = z.object({
               .enum([
                 "amusement_tax",
                 "communications_tax",
+                "digital_excise_tax",
                 "gst",
                 "hst",
                 "igst",
                 "jct",
                 "lease_tax",
+                "mass_transit_parking_tax",
+                "parking_tax",
                 "pst",
                 "qst",
                 "retail_delivery_fee",
                 "rst",
                 "sales_tax",
                 "service_tax",
+                "utility_users_tax",
                 "vat",
               ])
               .optional(),
@@ -24727,6 +26296,12 @@ export const s_PostInvoicesInvoiceUpdateLinesRequestBody = z.object({
               metadata: z.record(z.string(), z.string()).optional(),
               name: z.string().max(5000),
               tax_code: z.string().max(5000).optional(),
+              tax_details: z
+                .object({
+                  performance_location: z.string().max(5000).optional(),
+                  tax_code: z.union([z.string(), z.literal("")]).optional(),
+                })
+                .optional(),
               unit_label: z.string().max(12).optional(),
             })
             .optional(),
@@ -24748,7 +26323,7 @@ export const s_PostInvoicesInvoiceUpdateLinesRequestBody = z.object({
               tax_rate_data: z.object({
                 country: z.string().max(5000).optional(),
                 description: z.string().max(5000).optional(),
-                display_name: z.string().max(100),
+                display_name: z.string().max(200),
                 inclusive: PermissiveBoolean,
                 jurisdiction: z.string().max(200).optional(),
                 jurisdiction_level: z
@@ -24767,17 +26342,21 @@ export const s_PostInvoicesInvoiceUpdateLinesRequestBody = z.object({
                   .enum([
                     "amusement_tax",
                     "communications_tax",
+                    "digital_excise_tax",
                     "gst",
                     "hst",
                     "igst",
                     "jct",
                     "lease_tax",
+                    "mass_transit_parking_tax",
+                    "parking_tax",
                     "pst",
                     "qst",
                     "retail_delivery_fee",
                     "rst",
                     "sales_tax",
                     "service_tax",
+                    "utility_users_tax",
                     "vat",
                   ])
                   .optional(),
@@ -26985,6 +28564,7 @@ export const s_PostIssuingCardsRequestBody = z.object({
           ]),
         })
         .optional(),
+      business_name: z.string().max(50).optional(),
       customs: z
         .object({eori_number: z.string().max(5000).optional()})
         .optional(),
@@ -27956,6 +29536,7 @@ export const s_PostIssuingCardsCardRequestBody = z.object({
           ]),
         })
         .optional(),
+      business_name: z.string().max(50).optional(),
       customs: z
         .object({eori_number: z.string().max(5000).optional()})
         .optional(),
@@ -29457,8 +31038,17 @@ export const s_PostLinkAccountSessionsRequestBody = z.object({
           ]),
         )
         .optional(),
-      countries: z.array(z.string().max(5000)).optional(),
+      country: z.string().max(5000).optional(),
+      require_payment_method_support: z
+        .enum(["all", "at_least_one", "none"])
+        .optional(),
     })
+    .optional(),
+  limits: z
+    .object({accounts: z.union([z.coerce.number(), z.literal("")])})
+    .optional(),
+  manual_entry: z
+    .object({mode: z.enum(["automatic", "disabled"]).optional()})
     .optional(),
   permissions: z.array(
     z.enum(["balances", "ownership", "payment_method", "transactions"]),
@@ -29537,6 +31127,112 @@ export const s_payment_attempt_record: z.ZodType<t_payment_attempt_record> =
   })
 
 export const s_payment_intent: z.ZodType<t_payment_intent> = z.object({
+  allowed_payment_method_types: z
+    .array(
+      z.enum([
+        "acss_debit",
+        "affirm",
+        "afterpay_clearpay",
+        "alipay",
+        "alma",
+        "amazon_pay",
+        "au_becs_debit",
+        "bacs_debit",
+        "bancontact",
+        "billie",
+        "bizum",
+        "blik",
+        "boku_promptpay",
+        "boleto",
+        "capchase_pay",
+        "card",
+        "card_present",
+        "cashapp",
+        "check_scan",
+        "click_to_pay",
+        "crypto",
+        "customer_balance",
+        "demo_pay",
+        "duitnow",
+        "dummy_auth_push",
+        "dummy_passthrough_card",
+        "edenred",
+        "eps",
+        "fpx",
+        "gcash",
+        "getbalance",
+        "gift_card",
+        "giropay",
+        "gopay",
+        "grabpay",
+        "id_bank_transfer",
+        "ideal",
+        "interac_present",
+        "kakao_pay",
+        "klarna",
+        "knet",
+        "konbini",
+        "kr_card",
+        "kr_market",
+        "kriya",
+        "link",
+        "mb_way",
+        "mobilepay",
+        "momo",
+        "mondu",
+        "multibanco",
+        "naver_pay",
+        "netbanking",
+        "ng_bank",
+        "ng_bank_transfer",
+        "ng_card",
+        "ng_market",
+        "ng_ussd",
+        "ng_wallet",
+        "nz_bank_account",
+        "octopus",
+        "oxxo",
+        "p24",
+        "paper_check",
+        "pay_by_bank",
+        "payco",
+        "paynow",
+        "paypal",
+        "paypay",
+        "payto",
+        "pix",
+        "promptpay",
+        "qris",
+        "rechnung",
+        "revolut_pay",
+        "samsung_pay",
+        "satispay",
+        "scalapay",
+        "sepa_debit",
+        "sequra",
+        "shop_pay",
+        "shopeepay",
+        "sofort",
+        "south_korea_market",
+        "stripe_balance",
+        "sunbit",
+        "swish",
+        "tamara",
+        "test_pay",
+        "touch_n_go",
+        "truemoney",
+        "twint",
+        "upi",
+        "us_bank_account",
+        "us_cash_voucher",
+        "vipps",
+        "wechat_pay",
+        "wero",
+        "zip",
+      ]),
+    )
+    .nullable()
+    .optional(),
   amount: z.coerce.number().optional(),
   amount_capturable: z.coerce.number().optional(),
   amount_details: z
@@ -29620,6 +31316,7 @@ export const s_payment_intent: z.ZodType<t_payment_intent> = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -29628,6 +31325,7 @@ export const s_payment_intent: z.ZodType<t_payment_intent> = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -29672,6 +31370,10 @@ export const s_payment_intent: z.ZodType<t_payment_intent> = z.object({
     .nullable()
     .optional(),
   payment_method_types: z.array(z.string().max(5000)).optional(),
+  payment_record: z
+    .union([z.string().max(5000), z.lazy(() => s_payment_record)])
+    .nullable()
+    .optional(),
   presentment_details:
     s_payment_flows_payment_intent_presentment_details.optional(),
   processing: s_payment_intent_processing.nullable().optional(),
@@ -29704,6 +31406,111 @@ export const s_payment_intent: z.ZodType<t_payment_intent> = z.object({
 })
 
 export const s_PostPaymentIntentsRequestBody = z.object({
+  allowed_payment_method_types: z
+    .array(
+      z.enum([
+        "acss_debit",
+        "affirm",
+        "afterpay_clearpay",
+        "alipay",
+        "alma",
+        "amazon_pay",
+        "au_becs_debit",
+        "bacs_debit",
+        "bancontact",
+        "billie",
+        "bizum",
+        "blik",
+        "boku_promptpay",
+        "boleto",
+        "capchase_pay",
+        "card",
+        "card_present",
+        "cashapp",
+        "check_scan",
+        "click_to_pay",
+        "crypto",
+        "customer_balance",
+        "demo_pay",
+        "duitnow",
+        "dummy_auth_push",
+        "dummy_passthrough_card",
+        "edenred",
+        "eps",
+        "fpx",
+        "gcash",
+        "getbalance",
+        "gift_card",
+        "giropay",
+        "gopay",
+        "grabpay",
+        "id_bank_transfer",
+        "ideal",
+        "interac_present",
+        "kakao_pay",
+        "klarna",
+        "knet",
+        "konbini",
+        "kr_card",
+        "kr_market",
+        "kriya",
+        "link",
+        "mb_way",
+        "mobilepay",
+        "momo",
+        "mondu",
+        "multibanco",
+        "naver_pay",
+        "netbanking",
+        "ng_bank",
+        "ng_bank_transfer",
+        "ng_card",
+        "ng_market",
+        "ng_ussd",
+        "ng_wallet",
+        "nz_bank_account",
+        "octopus",
+        "oxxo",
+        "p24",
+        "paper_check",
+        "pay_by_bank",
+        "payco",
+        "paynow",
+        "paypal",
+        "paypay",
+        "payto",
+        "pix",
+        "promptpay",
+        "qris",
+        "rechnung",
+        "revolut_pay",
+        "samsung_pay",
+        "satispay",
+        "scalapay",
+        "sepa_debit",
+        "sequra",
+        "shop_pay",
+        "shopeepay",
+        "sofort",
+        "south_korea_market",
+        "stripe_balance",
+        "sunbit",
+        "swish",
+        "tamara",
+        "test_pay",
+        "touch_n_go",
+        "truemoney",
+        "twint",
+        "upi",
+        "us_bank_account",
+        "us_cash_voucher",
+        "vipps",
+        "wechat_pay",
+        "wero",
+        "zip",
+      ]),
+    )
+    .optional(),
   amount: z.coerce.number(),
   amount_details: z
     .object({
@@ -29827,6 +31634,7 @@ export const s_PostPaymentIntentsRequestBody = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -29835,6 +31643,7 @@ export const s_PostPaymentIntentsRequestBody = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -29996,14 +31805,17 @@ export const s_PostPaymentIntentsRequestBody = z.object({
             "bank_muamalat",
             "bank_of_china",
             "bank_rakyat",
+            "bnp_paribas",
             "bsn",
             "cimb",
+            "citibank",
             "deutsche_bank",
             "hong_leong_bank",
             "hsbc",
             "kfh",
             "maybank2e",
             "maybank2u",
+            "mbsb_bank",
             "ocbc",
             "pb_enterprise",
             "public_bank",
@@ -30115,6 +31927,7 @@ export const s_PostPaymentIntentsRequestBody = z.object({
       payco: z.record(z.string(), z.unknown()).optional(),
       paynow: z.record(z.string(), z.unknown()).optional(),
       paypal: z.record(z.string(), z.unknown()).optional(),
+      paypay: z.record(z.string(), z.unknown()).optional(),
       payto: z
         .object({
           account_number: z.string().max(5000).optional(),
@@ -30132,6 +31945,7 @@ export const s_PostPaymentIntentsRequestBody = z.object({
       satispay: z.record(z.string(), z.unknown()).optional(),
       scalapay: z.record(z.string(), z.unknown()).optional(),
       sepa_debit: z.object({iban: z.string().max(5000)}).optional(),
+      sequra: z.record(z.string(), z.unknown()).optional(),
       sofort: z
         .object({country: z.enum(["AT", "BE", "DE", "ES", "IT", "NL"])})
         .optional(),
@@ -30176,6 +31990,7 @@ export const s_PostPaymentIntentsRequestBody = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -30184,6 +31999,7 @@ export const s_PostPaymentIntentsRequestBody = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -30329,7 +32145,52 @@ export const s_PostPaymentIntentsRequestBody = z.object({
         .optional(),
       billie: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            company_details: z
+              .union([
+                z.object({
+                  registered_address: z
+                    .union([
+                      z.object({
+                        city: z.string().max(5000).optional(),
+                        country: z.string().max(5000).optional(),
+                        line1: z.string().max(5000).optional(),
+                        line2: z.string().max(5000).optional(),
+                        postal_code: z.string().max(5000).optional(),
+                        state: z.string().max(5000).optional(),
+                      }),
+                      z.literal(""),
+                    ])
+                    .optional(),
+                  registered_name: z.string().max(5000).optional(),
+                  registration_number: z.string().max(5000).optional(),
+                  registration_type: z
+                    .enum([
+                      "",
+                      "ch_ein",
+                      "de_hrb",
+                      "dk_cvr",
+                      "es_cif",
+                      "fi_tunnus",
+                      "fr_siren",
+                      "fr_siret",
+                      "it_rea",
+                      "nl_kvk",
+                      "no_org_number",
+                      "no_pno",
+                      "se_org_number",
+                      "se_pno",
+                      "uk_crn",
+                    ])
+                    .optional(),
+                  vat: z.string().max(5000).optional(),
+                }),
+                z.literal(""),
+              ])
+              .optional(),
+            reference: z.string().max(5000).optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
@@ -30340,7 +32201,10 @@ export const s_PostPaymentIntentsRequestBody = z.object({
         .union([
           z.object({
             code: z.string().max(5000).optional(),
-            setup_future_usage: z.enum(["", "none"]).optional(),
+            mandate_options: z
+              .object({expires_at: z.coerce.number().optional()})
+              .optional(),
+            setup_future_usage: z.enum(["", "none", "off_session"]).optional(),
           }),
           z.literal(""),
         ])
@@ -30763,7 +32627,10 @@ export const s_PostPaymentIntentsRequestBody = z.object({
         .optional(),
       payco: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
@@ -30808,6 +32675,9 @@ export const s_PostPaymentIntentsRequestBody = z.object({
           }),
           z.literal(""),
         ])
+        .optional(),
+      paypay: z
+        .union([z.record(z.string(), z.unknown()), z.literal("")])
         .optional(),
       payto: z
         .union([
@@ -30906,13 +32776,21 @@ export const s_PostPaymentIntentsRequestBody = z.object({
         .optional(),
       samsung_pay: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
       satispay: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z
+              .enum(["", "none", "off_session", "on_session"])
+              .optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
@@ -30940,6 +32818,15 @@ export const s_PostPaymentIntentsRequestBody = z.object({
           z.literal(""),
         ])
         .optional(),
+      sequra: z
+        .union([
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
+          }),
+          z.literal(""),
+        ])
+        .optional(),
       sofort: z
         .union([
           z.object({
@@ -30947,6 +32834,15 @@ export const s_PostPaymentIntentsRequestBody = z.object({
               .enum(["", "de", "en", "es", "fr", "it", "nl", "pl"])
               .optional(),
             setup_future_usage: z.enum(["", "none", "off_session"]).optional(),
+          }),
+          z.literal(""),
+        ])
+        .optional(),
+      sunbit: z
+        .union([
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
           }),
           z.literal(""),
         ])
@@ -31058,9 +32954,11 @@ export const s_PostPaymentIntentsRequestBody = z.object({
         .optional(),
     })
     .optional(),
-  payment_method_types: z.array(z.string().max(5000)).optional(),
   radar_options: z
-    .object({session: z.string().max(5000).optional()})
+    .object({
+      referrer: z.union([z.string().max(5000), z.literal("")]).optional(),
+      session: z.string().max(5000).optional(),
+    })
     .optional(),
   receipt_email: z.string().optional(),
   return_url: z.string().optional(),
@@ -31106,6 +33004,111 @@ export const s_PostPaymentIntentsRequestBody = z.object({
 })
 
 export const s_PostPaymentIntentsIntentRequestBody = z.object({
+  allowed_payment_method_types: z
+    .array(
+      z.enum([
+        "acss_debit",
+        "affirm",
+        "afterpay_clearpay",
+        "alipay",
+        "alma",
+        "amazon_pay",
+        "au_becs_debit",
+        "bacs_debit",
+        "bancontact",
+        "billie",
+        "bizum",
+        "blik",
+        "boku_promptpay",
+        "boleto",
+        "capchase_pay",
+        "card",
+        "card_present",
+        "cashapp",
+        "check_scan",
+        "click_to_pay",
+        "crypto",
+        "customer_balance",
+        "demo_pay",
+        "duitnow",
+        "dummy_auth_push",
+        "dummy_passthrough_card",
+        "edenred",
+        "eps",
+        "fpx",
+        "gcash",
+        "getbalance",
+        "gift_card",
+        "giropay",
+        "gopay",
+        "grabpay",
+        "id_bank_transfer",
+        "ideal",
+        "interac_present",
+        "kakao_pay",
+        "klarna",
+        "knet",
+        "konbini",
+        "kr_card",
+        "kr_market",
+        "kriya",
+        "link",
+        "mb_way",
+        "mobilepay",
+        "momo",
+        "mondu",
+        "multibanco",
+        "naver_pay",
+        "netbanking",
+        "ng_bank",
+        "ng_bank_transfer",
+        "ng_card",
+        "ng_market",
+        "ng_ussd",
+        "ng_wallet",
+        "nz_bank_account",
+        "octopus",
+        "oxxo",
+        "p24",
+        "paper_check",
+        "pay_by_bank",
+        "payco",
+        "paynow",
+        "paypal",
+        "paypay",
+        "payto",
+        "pix",
+        "promptpay",
+        "qris",
+        "rechnung",
+        "revolut_pay",
+        "samsung_pay",
+        "satispay",
+        "scalapay",
+        "sepa_debit",
+        "sequra",
+        "shop_pay",
+        "shopeepay",
+        "sofort",
+        "south_korea_market",
+        "stripe_balance",
+        "sunbit",
+        "swish",
+        "tamara",
+        "test_pay",
+        "touch_n_go",
+        "truemoney",
+        "twint",
+        "upi",
+        "us_bank_account",
+        "us_cash_voucher",
+        "vipps",
+        "wechat_pay",
+        "wero",
+        "zip",
+      ]),
+    )
+    .optional(),
   amount: z.coerce.number().optional(),
   amount_details: z
     .union([
@@ -31228,6 +33231,7 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
           "payco",
           "paynow",
           "paypal",
+          "paypay",
           "payto",
           "pix",
           "promptpay",
@@ -31236,6 +33240,7 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
           "satispay",
           "scalapay",
           "sepa_debit",
+          "sequra",
           "sofort",
           "sunbit",
           "swish",
@@ -31384,14 +33389,17 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
             "bank_muamalat",
             "bank_of_china",
             "bank_rakyat",
+            "bnp_paribas",
             "bsn",
             "cimb",
+            "citibank",
             "deutsche_bank",
             "hong_leong_bank",
             "hsbc",
             "kfh",
             "maybank2e",
             "maybank2u",
+            "mbsb_bank",
             "ocbc",
             "pb_enterprise",
             "public_bank",
@@ -31503,6 +33511,7 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
       payco: z.record(z.string(), z.unknown()).optional(),
       paynow: z.record(z.string(), z.unknown()).optional(),
       paypal: z.record(z.string(), z.unknown()).optional(),
+      paypay: z.record(z.string(), z.unknown()).optional(),
       payto: z
         .object({
           account_number: z.string().max(5000).optional(),
@@ -31520,6 +33529,7 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
       satispay: z.record(z.string(), z.unknown()).optional(),
       scalapay: z.record(z.string(), z.unknown()).optional(),
       sepa_debit: z.object({iban: z.string().max(5000)}).optional(),
+      sequra: z.record(z.string(), z.unknown()).optional(),
       sofort: z
         .object({country: z.enum(["AT", "BE", "DE", "ES", "IT", "NL"])})
         .optional(),
@@ -31564,6 +33574,7 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -31572,6 +33583,7 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -31717,7 +33729,52 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
         .optional(),
       billie: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            company_details: z
+              .union([
+                z.object({
+                  registered_address: z
+                    .union([
+                      z.object({
+                        city: z.string().max(5000).optional(),
+                        country: z.string().max(5000).optional(),
+                        line1: z.string().max(5000).optional(),
+                        line2: z.string().max(5000).optional(),
+                        postal_code: z.string().max(5000).optional(),
+                        state: z.string().max(5000).optional(),
+                      }),
+                      z.literal(""),
+                    ])
+                    .optional(),
+                  registered_name: z.string().max(5000).optional(),
+                  registration_number: z.string().max(5000).optional(),
+                  registration_type: z
+                    .enum([
+                      "",
+                      "ch_ein",
+                      "de_hrb",
+                      "dk_cvr",
+                      "es_cif",
+                      "fi_tunnus",
+                      "fr_siren",
+                      "fr_siret",
+                      "it_rea",
+                      "nl_kvk",
+                      "no_org_number",
+                      "no_pno",
+                      "se_org_number",
+                      "se_pno",
+                      "uk_crn",
+                    ])
+                    .optional(),
+                  vat: z.string().max(5000).optional(),
+                }),
+                z.literal(""),
+              ])
+              .optional(),
+            reference: z.string().max(5000).optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
@@ -31728,7 +33785,10 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
         .union([
           z.object({
             code: z.string().max(5000).optional(),
-            setup_future_usage: z.enum(["", "none"]).optional(),
+            mandate_options: z
+              .object({expires_at: z.coerce.number().optional()})
+              .optional(),
+            setup_future_usage: z.enum(["", "none", "off_session"]).optional(),
           }),
           z.literal(""),
         ])
@@ -32151,7 +34211,10 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
         .optional(),
       payco: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
@@ -32196,6 +34259,9 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
           }),
           z.literal(""),
         ])
+        .optional(),
+      paypay: z
+        .union([z.record(z.string(), z.unknown()), z.literal("")])
         .optional(),
       payto: z
         .union([
@@ -32294,13 +34360,21 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
         .optional(),
       samsung_pay: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
       satispay: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z
+              .enum(["", "none", "off_session", "on_session"])
+              .optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
@@ -32328,6 +34402,15 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
           z.literal(""),
         ])
         .optional(),
+      sequra: z
+        .union([
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
+          }),
+          z.literal(""),
+        ])
+        .optional(),
       sofort: z
         .union([
           z.object({
@@ -32335,6 +34418,15 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
               .enum(["", "de", "en", "es", "fr", "it", "nl", "pl"])
               .optional(),
             setup_future_usage: z.enum(["", "none", "off_session"]).optional(),
+          }),
+          z.literal(""),
+        ])
+        .optional(),
+      sunbit: z
+        .union([
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
           }),
           z.literal(""),
         ])
@@ -32446,7 +34538,6 @@ export const s_PostPaymentIntentsIntentRequestBody = z.object({
         .optional(),
     })
     .optional(),
-  payment_method_types: z.array(z.string().max(5000)).optional(),
   receipt_email: z.union([z.string(), z.literal("")]).optional(),
   setup_future_usage: z.enum(["", "off_session", "on_session"]).optional(),
   shipping: z
@@ -32610,6 +34701,111 @@ export const s_PostPaymentIntentsIntentCaptureRequestBody = z.object({
 })
 
 export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
+  allowed_payment_method_types: z
+    .array(
+      z.enum([
+        "acss_debit",
+        "affirm",
+        "afterpay_clearpay",
+        "alipay",
+        "alma",
+        "amazon_pay",
+        "au_becs_debit",
+        "bacs_debit",
+        "bancontact",
+        "billie",
+        "bizum",
+        "blik",
+        "boku_promptpay",
+        "boleto",
+        "capchase_pay",
+        "card",
+        "card_present",
+        "cashapp",
+        "check_scan",
+        "click_to_pay",
+        "crypto",
+        "customer_balance",
+        "demo_pay",
+        "duitnow",
+        "dummy_auth_push",
+        "dummy_passthrough_card",
+        "edenred",
+        "eps",
+        "fpx",
+        "gcash",
+        "getbalance",
+        "gift_card",
+        "giropay",
+        "gopay",
+        "grabpay",
+        "id_bank_transfer",
+        "ideal",
+        "interac_present",
+        "kakao_pay",
+        "klarna",
+        "knet",
+        "konbini",
+        "kr_card",
+        "kr_market",
+        "kriya",
+        "link",
+        "mb_way",
+        "mobilepay",
+        "momo",
+        "mondu",
+        "multibanco",
+        "naver_pay",
+        "netbanking",
+        "ng_bank",
+        "ng_bank_transfer",
+        "ng_card",
+        "ng_market",
+        "ng_ussd",
+        "ng_wallet",
+        "nz_bank_account",
+        "octopus",
+        "oxxo",
+        "p24",
+        "paper_check",
+        "pay_by_bank",
+        "payco",
+        "paynow",
+        "paypal",
+        "paypay",
+        "payto",
+        "pix",
+        "promptpay",
+        "qris",
+        "rechnung",
+        "revolut_pay",
+        "samsung_pay",
+        "satispay",
+        "scalapay",
+        "sepa_debit",
+        "sequra",
+        "shop_pay",
+        "shopeepay",
+        "sofort",
+        "south_korea_market",
+        "stripe_balance",
+        "sunbit",
+        "swish",
+        "tamara",
+        "test_pay",
+        "touch_n_go",
+        "truemoney",
+        "twint",
+        "upi",
+        "us_bank_account",
+        "us_cash_voucher",
+        "vipps",
+        "wechat_pay",
+        "wero",
+        "zip",
+      ]),
+    )
+    .optional(),
   amount_details: z
     .union([
       z.object({
@@ -32728,6 +34924,7 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
           "payco",
           "paynow",
           "paypal",
+          "paypay",
           "payto",
           "pix",
           "promptpay",
@@ -32736,6 +34933,7 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
           "satispay",
           "scalapay",
           "sepa_debit",
+          "sequra",
           "sofort",
           "sunbit",
           "swish",
@@ -32908,14 +35106,17 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
             "bank_muamalat",
             "bank_of_china",
             "bank_rakyat",
+            "bnp_paribas",
             "bsn",
             "cimb",
+            "citibank",
             "deutsche_bank",
             "hong_leong_bank",
             "hsbc",
             "kfh",
             "maybank2e",
             "maybank2u",
+            "mbsb_bank",
             "ocbc",
             "pb_enterprise",
             "public_bank",
@@ -33027,6 +35228,7 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
       payco: z.record(z.string(), z.unknown()).optional(),
       paynow: z.record(z.string(), z.unknown()).optional(),
       paypal: z.record(z.string(), z.unknown()).optional(),
+      paypay: z.record(z.string(), z.unknown()).optional(),
       payto: z
         .object({
           account_number: z.string().max(5000).optional(),
@@ -33044,6 +35246,7 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
       satispay: z.record(z.string(), z.unknown()).optional(),
       scalapay: z.record(z.string(), z.unknown()).optional(),
       sepa_debit: z.object({iban: z.string().max(5000)}).optional(),
+      sequra: z.record(z.string(), z.unknown()).optional(),
       sofort: z
         .object({country: z.enum(["AT", "BE", "DE", "ES", "IT", "NL"])})
         .optional(),
@@ -33088,6 +35291,7 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -33096,6 +35300,7 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -33241,7 +35446,52 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
         .optional(),
       billie: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            company_details: z
+              .union([
+                z.object({
+                  registered_address: z
+                    .union([
+                      z.object({
+                        city: z.string().max(5000).optional(),
+                        country: z.string().max(5000).optional(),
+                        line1: z.string().max(5000).optional(),
+                        line2: z.string().max(5000).optional(),
+                        postal_code: z.string().max(5000).optional(),
+                        state: z.string().max(5000).optional(),
+                      }),
+                      z.literal(""),
+                    ])
+                    .optional(),
+                  registered_name: z.string().max(5000).optional(),
+                  registration_number: z.string().max(5000).optional(),
+                  registration_type: z
+                    .enum([
+                      "",
+                      "ch_ein",
+                      "de_hrb",
+                      "dk_cvr",
+                      "es_cif",
+                      "fi_tunnus",
+                      "fr_siren",
+                      "fr_siret",
+                      "it_rea",
+                      "nl_kvk",
+                      "no_org_number",
+                      "no_pno",
+                      "se_org_number",
+                      "se_pno",
+                      "uk_crn",
+                    ])
+                    .optional(),
+                  vat: z.string().max(5000).optional(),
+                }),
+                z.literal(""),
+              ])
+              .optional(),
+            reference: z.string().max(5000).optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
@@ -33252,7 +35502,10 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
         .union([
           z.object({
             code: z.string().max(5000).optional(),
-            setup_future_usage: z.enum(["", "none"]).optional(),
+            mandate_options: z
+              .object({expires_at: z.coerce.number().optional()})
+              .optional(),
+            setup_future_usage: z.enum(["", "none", "off_session"]).optional(),
           }),
           z.literal(""),
         ])
@@ -33675,7 +35928,10 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
         .optional(),
       payco: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
@@ -33720,6 +35976,9 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
           }),
           z.literal(""),
         ])
+        .optional(),
+      paypay: z
+        .union([z.record(z.string(), z.unknown()), z.literal("")])
         .optional(),
       payto: z
         .union([
@@ -33818,13 +36077,21 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
         .optional(),
       samsung_pay: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
       satispay: z
         .union([
-          z.object({capture_method: z.enum(["", "manual"]).optional()}),
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z
+              .enum(["", "none", "off_session", "on_session"])
+              .optional(),
+          }),
           z.literal(""),
         ])
         .optional(),
@@ -33852,6 +36119,15 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
           z.literal(""),
         ])
         .optional(),
+      sequra: z
+        .union([
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
+          }),
+          z.literal(""),
+        ])
+        .optional(),
       sofort: z
         .union([
           z.object({
@@ -33859,6 +36135,15 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
               .enum(["", "de", "en", "es", "fr", "it", "nl", "pl"])
               .optional(),
             setup_future_usage: z.enum(["", "none", "off_session"]).optional(),
+          }),
+          z.literal(""),
+        ])
+        .optional(),
+      sunbit: z
+        .union([
+          z.object({
+            capture_method: z.enum(["", "manual"]).optional(),
+            setup_future_usage: z.literal("none").optional(),
           }),
           z.literal(""),
         ])
@@ -33970,9 +36255,11 @@ export const s_PostPaymentIntentsIntentConfirmRequestBody = z.object({
         .optional(),
     })
     .optional(),
-  payment_method_types: z.array(z.string().max(5000)).optional(),
   radar_options: z
-    .object({session: z.string().max(5000).optional()})
+    .object({
+      referrer: z.union([z.string().max(5000), z.literal("")]).optional(),
+      session: z.string().max(5000).optional(),
+    })
     .optional(),
   receipt_email: z.union([z.string(), z.literal("")]).optional(),
   return_url: z.string().optional(),
@@ -34197,11 +36484,13 @@ export const s_payment_link: z.ZodType<t_payment_link> = z.object({
         "pay_by_bank",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
         "satispay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -34283,7 +36572,7 @@ export const s_PostPaymentLinksRequestBody = z.object({
           .optional(),
         key: z.string().max(200),
         label: z.object({
-          custom: z.string().max(50),
+          custom: z.string().max(100),
           type: z.literal("custom"),
         }),
         numeric: z
@@ -34390,6 +36679,12 @@ export const s_PostPaymentLinksRequestBody = z.object({
               metadata: z.record(z.string(), z.string()).optional(),
               name: z.string().max(5000),
               tax_code: z.string().max(5000).optional(),
+              tax_details: z
+                .object({
+                  performance_location: z.string().max(5000).optional(),
+                  tax_code: z.union([z.string(), z.literal("")]).optional(),
+                })
+                .optional(),
               unit_label: z.string().max(12).optional(),
             })
             .optional(),
@@ -34513,11 +36808,13 @@ export const s_PostPaymentLinksRequestBody = z.object({
         "pay_by_bank",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
         "satispay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -34836,6 +37133,12 @@ export const s_PostPaymentLinksPaymentLinkRequestBody = z.object({
     })
     .optional(),
   allow_promotion_codes: PermissiveBoolean.optional(),
+  application_fee_amount: z
+    .union([z.coerce.number(), z.literal("")])
+    .optional(),
+  application_fee_percent: z
+    .union([z.coerce.number(), z.literal("")])
+    .optional(),
   automatic_tax: z
     .object({
       enabled: PermissiveBoolean,
@@ -34848,6 +37151,15 @@ export const s_PostPaymentLinksPaymentLinkRequestBody = z.object({
     })
     .optional(),
   billing_address_collection: z.enum(["auto", "required"]).optional(),
+  consent_collection: z
+    .object({
+      payment_method_reuse_agreement: z
+        .object({position: z.enum(["auto", "hidden"])})
+        .optional(),
+      promotions: z.enum(["auto", "none"]).optional(),
+      terms_of_service: z.enum(["none", "required"]).optional(),
+    })
+    .optional(),
   custom_fields: z
     .union([
       z.array(
@@ -34865,7 +37177,7 @@ export const s_PostPaymentLinksPaymentLinkRequestBody = z.object({
             .optional(),
           key: z.string().max(200),
           label: z.object({
-            custom: z.string().max(50),
+            custom: z.string().max(100),
             type: z.literal("custom"),
           }),
           numeric: z
@@ -34988,6 +37300,7 @@ export const s_PostPaymentLinksPaymentLinkRequestBody = z.object({
       z.literal(""),
     ])
     .optional(),
+  on_behalf_of: z.union([z.string(), z.literal("")]).optional(),
   optional_items: z
     .union([
       z.array(
@@ -35012,6 +37325,7 @@ export const s_PostPaymentLinksPaymentLinkRequestBody = z.object({
       metadata: z
         .union([z.record(z.string(), z.string()), z.literal("")])
         .optional(),
+      setup_future_usage: z.enum(["", "off_session", "on_session"]).optional(),
       statement_descriptor: z
         .union([z.string().max(22), z.literal("")])
         .optional(),
@@ -35089,11 +37403,13 @@ export const s_PostPaymentLinksPaymentLinkRequestBody = z.object({
           "pay_by_bank",
           "paynow",
           "paypal",
+          "paypay",
           "payto",
           "pix",
           "promptpay",
           "satispay",
           "sepa_debit",
+          "sequra",
           "sofort",
           "sunbit",
           "swish",
@@ -35363,6 +37679,12 @@ export const s_PostPaymentLinksPaymentLinkRequestBody = z.object({
       z.literal(""),
     ])
     .optional(),
+  shipping_options: z
+    .union([
+      z.array(z.object({shipping_rate: z.string().max(5000).optional()})),
+      z.literal(""),
+    ])
+    .optional(),
   submit_type: z
     .enum(["auto", "book", "donate", "pay", "subscribe"])
     .optional(),
@@ -35403,6 +37725,15 @@ export const s_PostPaymentLinksPaymentLinkRequestBody = z.object({
       enabled: PermissiveBoolean,
       required: z.enum(["if_supported", "never"]).optional(),
     })
+    .optional(),
+  transfer_data: z
+    .union([
+      z.object({
+        amount: z.union([z.coerce.number(), z.literal("")]).optional(),
+        destination: z.string(),
+      }),
+      z.literal(""),
+    ])
     .optional(),
 })
 
@@ -35718,6 +38049,13 @@ export const s_PostPaymentMethodConfigurationsRequestBody = z.object({
         .optional(),
     })
     .optional(),
+  paypay: z
+    .object({
+      display_preference: z
+        .object({preference: z.enum(["none", "off", "on"]).optional()})
+        .optional(),
+    })
+    .optional(),
   payto: z
     .object({
       display_preference: z
@@ -35768,6 +38106,13 @@ export const s_PostPaymentMethodConfigurationsRequestBody = z.object({
     })
     .optional(),
   sepa_debit: z
+    .object({
+      display_preference: z
+        .object({preference: z.enum(["none", "off", "on"]).optional()})
+        .optional(),
+    })
+    .optional(),
+  sequra: z
     .object({
       display_preference: z
         .object({preference: z.enum(["none", "off", "on"]).optional()})
@@ -36145,6 +38490,13 @@ export const s_PostPaymentMethodConfigurationsConfigurationRequestBody =
           .optional(),
       })
       .optional(),
+    paypay: z
+      .object({
+        display_preference: z
+          .object({preference: z.enum(["none", "off", "on"]).optional()})
+          .optional(),
+      })
+      .optional(),
     payto: z
       .object({
         display_preference: z
@@ -36195,6 +38547,13 @@ export const s_PostPaymentMethodConfigurationsConfigurationRequestBody =
       })
       .optional(),
     sepa_debit: z
+      .object({
+        display_preference: z
+          .object({preference: z.enum(["none", "off", "on"]).optional()})
+          .optional(),
+      })
+      .optional(),
+    sequra: z
       .object({
         display_preference: z
           .object({preference: z.enum(["none", "off", "on"]).optional()})
@@ -36397,14 +38756,17 @@ export const s_PostPaymentMethodsRequestBody = z.object({
         "bank_muamalat",
         "bank_of_china",
         "bank_rakyat",
+        "bnp_paribas",
         "bsn",
         "cimb",
+        "citibank",
         "deutsche_bank",
         "hong_leong_bank",
         "hsbc",
         "kfh",
         "maybank2e",
         "maybank2u",
+        "mbsb_bank",
         "ocbc",
         "pb_enterprise",
         "public_bank",
@@ -36517,6 +38879,7 @@ export const s_PostPaymentMethodsRequestBody = z.object({
   payment_method: z.string().max(5000).optional(),
   paynow: z.record(z.string(), z.unknown()).optional(),
   paypal: z.record(z.string(), z.unknown()).optional(),
+  paypay: z.record(z.string(), z.unknown()).optional(),
   payto: z
     .object({
       account_number: z.string().max(5000).optional(),
@@ -36534,6 +38897,7 @@ export const s_PostPaymentMethodsRequestBody = z.object({
   satispay: z.record(z.string(), z.unknown()).optional(),
   scalapay: z.record(z.string(), z.unknown()).optional(),
   sepa_debit: z.object({iban: z.string().max(5000)}).optional(),
+  sequra: z.record(z.string(), z.unknown()).optional(),
   sofort: z
     .object({country: z.enum(["AT", "BE", "DE", "ES", "IT", "NL"])})
     .optional(),
@@ -36581,6 +38945,7 @@ export const s_PostPaymentMethodsRequestBody = z.object({
       "payco",
       "paynow",
       "paypal",
+      "paypay",
       "payto",
       "pix",
       "promptpay",
@@ -36589,6 +38954,7 @@ export const s_PostPaymentMethodsRequestBody = z.object({
       "satispay",
       "scalapay",
       "sepa_debit",
+      "sequra",
       "sofort",
       "sunbit",
       "swish",
@@ -36664,13 +39030,6 @@ export const s_PostPaymentMethodsPaymentMethodRequestBody = z.object({
   metadata: z
     .union([z.record(z.string(), z.string()), z.literal("")])
     .optional(),
-  payto: z
-    .object({
-      account_number: z.string().max(5000).optional(),
-      bsb_number: z.string().max(5000).optional(),
-      pay_id: z.string().max(5000).optional(),
-    })
-    .optional(),
   us_bank_account: z
     .object({
       account_holder_type: z.enum(["company", "individual"]).optional(),
@@ -36689,8 +39048,49 @@ export const s_PostPaymentMethodsPaymentMethodDetachRequestBody = z.object({
   expand: z.array(z.string().max(5000)).optional(),
 })
 
+export const s_payment_record: z.ZodType<t_payment_record> = z.object({
+  amount: s_payments_primitives_payment_records_resource_amount,
+  amount_authorized: s_payments_primitives_payment_records_resource_amount,
+  amount_canceled: s_payments_primitives_payment_records_resource_amount,
+  amount_failed: s_payments_primitives_payment_records_resource_amount,
+  amount_guaranteed: s_payments_primitives_payment_records_resource_amount,
+  amount_refunded: s_payments_primitives_payment_records_resource_amount,
+  amount_requested: s_payments_primitives_payment_records_resource_amount,
+  application: z.string().max(5000).nullable().optional(),
+  created: z.coerce.number(),
+  customer_details:
+    s_payments_primitives_payment_records_resource_customer_details
+      .nullable()
+      .optional(),
+  customer_presence: z
+    .enum(["off_session", "on_session"])
+    .nullable()
+    .optional(),
+  description: z.string().max(5000).nullable().optional(),
+  id: z.string().max(5000),
+  latest_payment_attempt_record: z.string().max(5000).nullable().optional(),
+  livemode: PermissiveBoolean,
+  metadata: z.record(z.string(), z.string().max(500)),
+  object: z.literal("payment_record"),
+  payment_method_details: z
+    .lazy(
+      () =>
+        s_payments_primitives_payment_records_resource_payment_method_details,
+    )
+    .nullable()
+    .optional(),
+  processor_details:
+    s_payments_primitives_payment_records_resource_processor_details,
+  reported_by: z.enum(["self", "stripe"]),
+  shipping_details:
+    s_payments_primitives_payment_records_resource_shipping_details
+      .nullable()
+      .optional(),
+})
+
 export const s_PostPaymentRecordsReportPaymentRequestBody = z.object({
   amount_requested: z.object({currency: z.string(), value: z.coerce.number()}),
+  canceled: z.object({canceled_at: z.coerce.number()}).optional(),
   customer_details: z
     .object({
       customer: z.string().max(5000).optional(),
@@ -36708,7 +39108,7 @@ export const s_PostPaymentRecordsReportPaymentRequestBody = z.object({
   metadata: z
     .union([z.record(z.string(), z.string()), z.literal("")])
     .optional(),
-  outcome: z.enum(["failed", "guaranteed"]).optional(),
+  outcome: z.enum(["canceled", "failed", "guaranteed"]).optional(),
   payment_method_details: z.object({
     billing_details: z
       .object({
@@ -36760,47 +39160,8 @@ export const s_PostPaymentRecordsReportPaymentRequestBody = z.object({
     .optional(),
 })
 
-export const s_payment_record: z.ZodType<t_payment_record> = z.object({
-  amount: s_payments_primitives_payment_records_resource_amount,
-  amount_authorized: s_payments_primitives_payment_records_resource_amount,
-  amount_canceled: s_payments_primitives_payment_records_resource_amount,
-  amount_failed: s_payments_primitives_payment_records_resource_amount,
-  amount_guaranteed: s_payments_primitives_payment_records_resource_amount,
-  amount_refunded: s_payments_primitives_payment_records_resource_amount,
-  amount_requested: s_payments_primitives_payment_records_resource_amount,
-  application: z.string().max(5000).nullable().optional(),
-  created: z.coerce.number(),
-  customer_details:
-    s_payments_primitives_payment_records_resource_customer_details
-      .nullable()
-      .optional(),
-  customer_presence: z
-    .enum(["off_session", "on_session"])
-    .nullable()
-    .optional(),
-  description: z.string().max(5000).nullable().optional(),
-  id: z.string().max(5000),
-  latest_payment_attempt_record: z.string().max(5000).nullable().optional(),
-  livemode: PermissiveBoolean,
-  metadata: z.record(z.string(), z.string().max(500)),
-  object: z.literal("payment_record"),
-  payment_method_details: z
-    .lazy(
-      () =>
-        s_payments_primitives_payment_records_resource_payment_method_details,
-    )
-    .nullable()
-    .optional(),
-  processor_details:
-    s_payments_primitives_payment_records_resource_processor_details,
-  reported_by: z.enum(["self", "stripe"]),
-  shipping_details:
-    s_payments_primitives_payment_records_resource_shipping_details
-      .nullable()
-      .optional(),
-})
-
 export const s_PostPaymentRecordsIdReportPaymentAttemptRequestBody = z.object({
+  canceled: z.object({canceled_at: z.coerce.number()}).optional(),
   description: z.string().max(5000).optional(),
   expand: z.array(z.string().max(5000)).optional(),
   failed: z.object({failed_at: z.coerce.number()}).optional(),
@@ -36809,7 +39170,7 @@ export const s_PostPaymentRecordsIdReportPaymentAttemptRequestBody = z.object({
   metadata: z
     .union([z.record(z.string(), z.string()), z.literal("")])
     .optional(),
-  outcome: z.enum(["failed", "guaranteed"]).optional(),
+  outcome: z.enum(["canceled", "failed", "guaranteed"]).optional(),
   payment_method_details: z
     .object({
       billing_details: z
@@ -36932,7 +39293,7 @@ export const s_PostPaymentRecordsIdReportRefundRequestBody = z.object({
     custom: z.object({refund_reference: z.string().max(5000)}).optional(),
     type: z.literal("custom"),
   }),
-  refunded: z.object({refunded_at: z.coerce.number()}),
+  refunded: z.object({refunded_at: z.coerce.number()}).optional(),
 })
 
 export const s_payout: z.ZodType<t_payout> = z.object({
@@ -37068,6 +39429,12 @@ export const s_PostPlansRequestBody = z.object({
         name: z.string().max(5000),
         statement_descriptor: z.string().max(22).optional(),
         tax_code: z.string().max(5000).optional(),
+        tax_details: z
+          .object({
+            performance_location: z.string().max(5000).optional(),
+            tax_code: z.union([z.string(), z.literal("")]).optional(),
+          })
+          .optional(),
         unit_label: z.string().max(12).optional(),
       }),
       z.string().max(5000),
@@ -37190,6 +39557,12 @@ export const s_PostPricesRequestBody = z.object({
       name: z.string().max(5000),
       statement_descriptor: z.string().max(22).optional(),
       tax_code: z.string().max(5000).optional(),
+      tax_details: z
+        .object({
+          performance_location: z.string().max(5000).optional(),
+          tax_code: z.union([z.string(), z.literal("")]).optional(),
+        })
+        .optional(),
       unit_label: z.string().max(12).optional(),
     })
     .optional(),
@@ -37268,6 +39641,43 @@ export const s_PostPricesPriceRequestBody = z.object({
   transfer_lookup_key: PermissiveBoolean.optional(),
 })
 
+export const s_product_catalog_trial_offer: z.ZodType<t_product_catalog_trial_offer> =
+  z.object({
+    active: PermissiveBoolean,
+    duration:
+      s_product_catalog_impl_endpoints_trial_offer_resource_trial_offer_duration,
+    end_behavior: z.lazy(
+      () =>
+        s_product_catalog_impl_endpoints_trial_offer_resource_trial_offer_end_behavior,
+    ),
+    id: z.string().max(5000),
+    livemode: PermissiveBoolean,
+    nickname: z.string().max(255).nullable().optional(),
+    object: z.literal("product_catalog.trial_offer"),
+    price: z.union([
+      z.string().max(5000),
+      z.lazy(() => s_price),
+      s_deleted_price,
+    ]),
+  })
+
+export const s_PostProductCatalogTrialOffersRequestBody = z.object({
+  active: PermissiveBoolean.optional(),
+  duration: z.object({
+    relative: z.object({iterations: z.coerce.number()}).optional(),
+    type: z.literal("relative"),
+  }),
+  end_behavior: z.object({transition: z.object({price: z.string().max(5000)})}),
+  expand: z.array(z.string().max(5000)).optional(),
+  nickname: z.string().max(255).optional(),
+  price: z.string().max(5000),
+})
+
+export const s_PostProductCatalogTrialOffersIdRequestBody = z.object({
+  active: PermissiveBoolean.optional(),
+  expand: z.array(z.string().max(5000)).optional(),
+})
+
 export const s_product: z.ZodType<t_product> = z.object({
   active: PermissiveBoolean,
   created: z.coerce.number(),
@@ -37288,6 +39698,9 @@ export const s_product: z.ZodType<t_product> = z.object({
   statement_descriptor: z.string().max(5000).nullable().optional(),
   tax_code: z
     .union([z.string().max(5000), s_tax_code])
+    .nullable()
+    .optional(),
+  tax_details: s_tax_product_tax_details_resource_tax_details
     .nullable()
     .optional(),
   unit_label: z.string().max(5000).nullable().optional(),
@@ -37373,6 +39786,12 @@ export const s_PostProductsRequestBody = z.object({
   shippable: PermissiveBoolean.optional(),
   statement_descriptor: z.string().max(22).optional(),
   tax_code: z.string().optional(),
+  tax_details: z
+    .object({
+      performance_location: z.string().max(5000).optional(),
+      tax_code: z.union([z.string(), z.literal("")]).optional(),
+    })
+    .optional(),
   unit_label: z.string().max(12).optional(),
   url: z.string().max(5000).optional(),
 })
@@ -37404,6 +39823,15 @@ export const s_PostProductsIdRequestBody = z.object({
   shippable: PermissiveBoolean.optional(),
   statement_descriptor: z.string().max(22).optional(),
   tax_code: z.union([z.string(), z.literal("")]).optional(),
+  tax_details: z
+    .union([
+      z.object({
+        performance_location: z.string().max(5000).optional(),
+        tax_code: z.union([z.string(), z.literal("")]).optional(),
+      }),
+      z.literal(""),
+    ])
+    .optional(),
   unit_label: z.union([z.string().max(12), z.literal("")]).optional(),
   url: z.union([z.string(), z.literal("")]).optional(),
 })
@@ -37605,7 +40033,17 @@ export const s_PostQuotesRequestBody = z.object({
   header: z.union([z.string().max(50), z.literal("")]).optional(),
   invoice_settings: z
     .object({
+      custom_fields: z
+        .union([
+          z.array(
+            z.object({name: z.string().max(40), value: z.string().max(140)}),
+          ),
+          z.literal(""),
+        ])
+        .optional(),
       days_until_due: z.coerce.number().optional(),
+      description: z.union([z.string().max(500), z.literal("")]).optional(),
+      footer: z.union([z.string().max(5000), z.literal("")]).optional(),
       issuer: z
         .object({
           account: z.string().optional(),
@@ -37738,7 +40176,17 @@ export const s_PostQuotesQuoteRequestBody = z.object({
   header: z.union([z.string().max(50), z.literal("")]).optional(),
   invoice_settings: z
     .object({
+      custom_fields: z
+        .union([
+          z.array(
+            z.object({name: z.string().max(40), value: z.string().max(140)}),
+          ),
+          z.literal(""),
+        ])
+        .optional(),
       days_until_due: z.coerce.number().optional(),
+      description: z.union([z.string().max(500), z.literal("")]).optional(),
+      footer: z.union([z.string().max(5000), z.literal("")]).optional(),
       issuer: z
         .object({
           account: z.string().optional(),
@@ -38758,6 +41206,112 @@ export const s_setup_attempt: z.ZodType<t_setup_attempt> = z.object({
 })
 
 export const s_setup_intent: z.ZodType<t_setup_intent> = z.object({
+  allowed_payment_method_types: z
+    .array(
+      z.enum([
+        "acss_debit",
+        "affirm",
+        "afterpay_clearpay",
+        "alipay",
+        "alma",
+        "amazon_pay",
+        "au_becs_debit",
+        "bacs_debit",
+        "bancontact",
+        "billie",
+        "bizum",
+        "blik",
+        "boku_promptpay",
+        "boleto",
+        "capchase_pay",
+        "card",
+        "card_present",
+        "cashapp",
+        "check_scan",
+        "click_to_pay",
+        "crypto",
+        "customer_balance",
+        "demo_pay",
+        "duitnow",
+        "dummy_auth_push",
+        "dummy_passthrough_card",
+        "edenred",
+        "eps",
+        "fpx",
+        "gcash",
+        "getbalance",
+        "gift_card",
+        "giropay",
+        "gopay",
+        "grabpay",
+        "id_bank_transfer",
+        "ideal",
+        "interac_present",
+        "kakao_pay",
+        "klarna",
+        "knet",
+        "konbini",
+        "kr_card",
+        "kr_market",
+        "kriya",
+        "link",
+        "mb_way",
+        "mobilepay",
+        "momo",
+        "mondu",
+        "multibanco",
+        "naver_pay",
+        "netbanking",
+        "ng_bank",
+        "ng_bank_transfer",
+        "ng_card",
+        "ng_market",
+        "ng_ussd",
+        "ng_wallet",
+        "nz_bank_account",
+        "octopus",
+        "oxxo",
+        "p24",
+        "paper_check",
+        "pay_by_bank",
+        "payco",
+        "paynow",
+        "paypal",
+        "paypay",
+        "payto",
+        "pix",
+        "promptpay",
+        "qris",
+        "rechnung",
+        "revolut_pay",
+        "samsung_pay",
+        "satispay",
+        "scalapay",
+        "sepa_debit",
+        "sequra",
+        "shop_pay",
+        "shopeepay",
+        "sofort",
+        "south_korea_market",
+        "stripe_balance",
+        "sunbit",
+        "swish",
+        "tamara",
+        "test_pay",
+        "touch_n_go",
+        "truemoney",
+        "twint",
+        "upi",
+        "us_bank_account",
+        "us_cash_voucher",
+        "vipps",
+        "wechat_pay",
+        "wero",
+        "zip",
+      ]),
+    )
+    .nullable()
+    .optional(),
   application: z
     .union([z.string().max(5000), s_application])
     .nullable()
@@ -38819,6 +41373,7 @@ export const s_setup_intent: z.ZodType<t_setup_intent> = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -38827,6 +41382,7 @@ export const s_setup_intent: z.ZodType<t_setup_intent> = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -38893,6 +41449,111 @@ export const s_setup_intent: z.ZodType<t_setup_intent> = z.object({
 })
 
 export const s_PostSetupIntentsRequestBody = z.object({
+  allowed_payment_method_types: z
+    .array(
+      z.enum([
+        "acss_debit",
+        "affirm",
+        "afterpay_clearpay",
+        "alipay",
+        "alma",
+        "amazon_pay",
+        "au_becs_debit",
+        "bacs_debit",
+        "bancontact",
+        "billie",
+        "bizum",
+        "blik",
+        "boku_promptpay",
+        "boleto",
+        "capchase_pay",
+        "card",
+        "card_present",
+        "cashapp",
+        "check_scan",
+        "click_to_pay",
+        "crypto",
+        "customer_balance",
+        "demo_pay",
+        "duitnow",
+        "dummy_auth_push",
+        "dummy_passthrough_card",
+        "edenred",
+        "eps",
+        "fpx",
+        "gcash",
+        "getbalance",
+        "gift_card",
+        "giropay",
+        "gopay",
+        "grabpay",
+        "id_bank_transfer",
+        "ideal",
+        "interac_present",
+        "kakao_pay",
+        "klarna",
+        "knet",
+        "konbini",
+        "kr_card",
+        "kr_market",
+        "kriya",
+        "link",
+        "mb_way",
+        "mobilepay",
+        "momo",
+        "mondu",
+        "multibanco",
+        "naver_pay",
+        "netbanking",
+        "ng_bank",
+        "ng_bank_transfer",
+        "ng_card",
+        "ng_market",
+        "ng_ussd",
+        "ng_wallet",
+        "nz_bank_account",
+        "octopus",
+        "oxxo",
+        "p24",
+        "paper_check",
+        "pay_by_bank",
+        "payco",
+        "paynow",
+        "paypal",
+        "paypay",
+        "payto",
+        "pix",
+        "promptpay",
+        "qris",
+        "rechnung",
+        "revolut_pay",
+        "samsung_pay",
+        "satispay",
+        "scalapay",
+        "sepa_debit",
+        "sequra",
+        "shop_pay",
+        "shopeepay",
+        "sofort",
+        "south_korea_market",
+        "stripe_balance",
+        "sunbit",
+        "swish",
+        "tamara",
+        "test_pay",
+        "touch_n_go",
+        "truemoney",
+        "twint",
+        "upi",
+        "us_bank_account",
+        "us_cash_voucher",
+        "vipps",
+        "wechat_pay",
+        "wero",
+        "zip",
+      ]),
+    )
+    .optional(),
   attach_to_self: PermissiveBoolean.optional(),
   automatic_payment_methods: z
     .object({
@@ -38945,6 +41606,7 @@ export const s_PostSetupIntentsRequestBody = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -38953,6 +41615,7 @@ export const s_PostSetupIntentsRequestBody = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -39088,14 +41751,17 @@ export const s_PostSetupIntentsRequestBody = z.object({
             "bank_muamalat",
             "bank_of_china",
             "bank_rakyat",
+            "bnp_paribas",
             "bsn",
             "cimb",
+            "citibank",
             "deutsche_bank",
             "hong_leong_bank",
             "hsbc",
             "kfh",
             "maybank2e",
             "maybank2u",
+            "mbsb_bank",
             "ocbc",
             "pb_enterprise",
             "public_bank",
@@ -39207,6 +41873,7 @@ export const s_PostSetupIntentsRequestBody = z.object({
       payco: z.record(z.string(), z.unknown()).optional(),
       paynow: z.record(z.string(), z.unknown()).optional(),
       paypal: z.record(z.string(), z.unknown()).optional(),
+      paypay: z.record(z.string(), z.unknown()).optional(),
       payto: z
         .object({
           account_number: z.string().max(5000).optional(),
@@ -39224,6 +41891,7 @@ export const s_PostSetupIntentsRequestBody = z.object({
       satispay: z.record(z.string(), z.unknown()).optional(),
       scalapay: z.record(z.string(), z.unknown()).optional(),
       sepa_debit: z.object({iban: z.string().max(5000)}).optional(),
+      sequra: z.record(z.string(), z.unknown()).optional(),
       sofort: z
         .object({country: z.enum(["AT", "BE", "DE", "ES", "IT", "NL"])})
         .optional(),
@@ -39268,6 +41936,7 @@ export const s_PostSetupIntentsRequestBody = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -39276,6 +41945,7 @@ export const s_PostSetupIntentsRequestBody = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -39348,6 +42018,14 @@ export const s_PostSetupIntentsRequestBody = z.object({
         })
         .optional(),
       bizum: z.record(z.string(), z.unknown()).optional(),
+      blik: z
+        .object({
+          code: z.string().max(5000).optional(),
+          mandate_options: z
+            .object({expires_at: z.coerce.number().optional()})
+            .optional(),
+        })
+        .optional(),
       card: z
         .object({
           mandate_options: z
@@ -39643,7 +42321,6 @@ export const s_PostSetupIntentsRequestBody = z.object({
         .optional(),
     })
     .optional(),
-  payment_method_types: z.array(z.string().max(5000)).optional(),
   return_url: z.string().optional(),
   single_use: z
     .object({amount: z.coerce.number(), currency: z.string()})
@@ -39653,6 +42330,114 @@ export const s_PostSetupIntentsRequestBody = z.object({
 })
 
 export const s_PostSetupIntentsIntentRequestBody = z.object({
+  allowed_payment_method_types: z
+    .union([
+      z.array(
+        z.enum([
+          "acss_debit",
+          "affirm",
+          "afterpay_clearpay",
+          "alipay",
+          "alma",
+          "amazon_pay",
+          "au_becs_debit",
+          "bacs_debit",
+          "bancontact",
+          "billie",
+          "bizum",
+          "blik",
+          "boku_promptpay",
+          "boleto",
+          "capchase_pay",
+          "card",
+          "card_present",
+          "cashapp",
+          "check_scan",
+          "click_to_pay",
+          "crypto",
+          "customer_balance",
+          "demo_pay",
+          "duitnow",
+          "dummy_auth_push",
+          "dummy_passthrough_card",
+          "edenred",
+          "eps",
+          "fpx",
+          "gcash",
+          "getbalance",
+          "gift_card",
+          "giropay",
+          "gopay",
+          "grabpay",
+          "id_bank_transfer",
+          "ideal",
+          "interac_present",
+          "kakao_pay",
+          "klarna",
+          "knet",
+          "konbini",
+          "kr_card",
+          "kr_market",
+          "kriya",
+          "link",
+          "mb_way",
+          "mobilepay",
+          "momo",
+          "mondu",
+          "multibanco",
+          "naver_pay",
+          "netbanking",
+          "ng_bank",
+          "ng_bank_transfer",
+          "ng_card",
+          "ng_market",
+          "ng_ussd",
+          "ng_wallet",
+          "nz_bank_account",
+          "octopus",
+          "oxxo",
+          "p24",
+          "paper_check",
+          "pay_by_bank",
+          "payco",
+          "paynow",
+          "paypal",
+          "paypay",
+          "payto",
+          "pix",
+          "promptpay",
+          "qris",
+          "rechnung",
+          "revolut_pay",
+          "samsung_pay",
+          "satispay",
+          "scalapay",
+          "sepa_debit",
+          "sequra",
+          "shop_pay",
+          "shopeepay",
+          "sofort",
+          "south_korea_market",
+          "stripe_balance",
+          "sunbit",
+          "swish",
+          "tamara",
+          "test_pay",
+          "touch_n_go",
+          "truemoney",
+          "twint",
+          "upi",
+          "us_bank_account",
+          "us_cash_voucher",
+          "vipps",
+          "wechat_pay",
+          "wero",
+          "zip",
+        ]),
+      ),
+      z.literal(""),
+    ])
+    .optional(),
   attach_to_self: PermissiveBoolean.optional(),
   customer: z.string().max(5000).optional(),
   customer_account: z.string().max(5000).optional(),
@@ -39698,6 +42483,7 @@ export const s_PostSetupIntentsIntentRequestBody = z.object({
           "payco",
           "paynow",
           "paypal",
+          "paypay",
           "payto",
           "pix",
           "promptpay",
@@ -39706,6 +42492,7 @@ export const s_PostSetupIntentsIntentRequestBody = z.object({
           "satispay",
           "scalapay",
           "sepa_debit",
+          "sequra",
           "sofort",
           "sunbit",
           "swish",
@@ -39829,14 +42616,17 @@ export const s_PostSetupIntentsIntentRequestBody = z.object({
             "bank_muamalat",
             "bank_of_china",
             "bank_rakyat",
+            "bnp_paribas",
             "bsn",
             "cimb",
+            "citibank",
             "deutsche_bank",
             "hong_leong_bank",
             "hsbc",
             "kfh",
             "maybank2e",
             "maybank2u",
+            "mbsb_bank",
             "ocbc",
             "pb_enterprise",
             "public_bank",
@@ -39948,6 +42738,7 @@ export const s_PostSetupIntentsIntentRequestBody = z.object({
       payco: z.record(z.string(), z.unknown()).optional(),
       paynow: z.record(z.string(), z.unknown()).optional(),
       paypal: z.record(z.string(), z.unknown()).optional(),
+      paypay: z.record(z.string(), z.unknown()).optional(),
       payto: z
         .object({
           account_number: z.string().max(5000).optional(),
@@ -39965,6 +42756,7 @@ export const s_PostSetupIntentsIntentRequestBody = z.object({
       satispay: z.record(z.string(), z.unknown()).optional(),
       scalapay: z.record(z.string(), z.unknown()).optional(),
       sepa_debit: z.object({iban: z.string().max(5000)}).optional(),
+      sequra: z.record(z.string(), z.unknown()).optional(),
       sofort: z
         .object({country: z.enum(["AT", "BE", "DE", "ES", "IT", "NL"])})
         .optional(),
@@ -40009,6 +42801,7 @@ export const s_PostSetupIntentsIntentRequestBody = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -40017,6 +42810,7 @@ export const s_PostSetupIntentsIntentRequestBody = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -40089,6 +42883,14 @@ export const s_PostSetupIntentsIntentRequestBody = z.object({
         })
         .optional(),
       bizum: z.record(z.string(), z.unknown()).optional(),
+      blik: z
+        .object({
+          code: z.string().max(5000).optional(),
+          mandate_options: z
+            .object({expires_at: z.coerce.number().optional()})
+            .optional(),
+        })
+        .optional(),
       card: z
         .object({
           mandate_options: z
@@ -40384,7 +43186,6 @@ export const s_PostSetupIntentsIntentRequestBody = z.object({
         .optional(),
     })
     .optional(),
-  payment_method_types: z.array(z.string().max(5000)).optional(),
 })
 
 export const s_PostSetupIntentsIntentCancelRequestBody = z.object({
@@ -40395,6 +43196,111 @@ export const s_PostSetupIntentsIntentCancelRequestBody = z.object({
 })
 
 export const s_PostSetupIntentsIntentConfirmRequestBody = z.object({
+  allowed_payment_method_types: z
+    .array(
+      z.enum([
+        "acss_debit",
+        "affirm",
+        "afterpay_clearpay",
+        "alipay",
+        "alma",
+        "amazon_pay",
+        "au_becs_debit",
+        "bacs_debit",
+        "bancontact",
+        "billie",
+        "bizum",
+        "blik",
+        "boku_promptpay",
+        "boleto",
+        "capchase_pay",
+        "card",
+        "card_present",
+        "cashapp",
+        "check_scan",
+        "click_to_pay",
+        "crypto",
+        "customer_balance",
+        "demo_pay",
+        "duitnow",
+        "dummy_auth_push",
+        "dummy_passthrough_card",
+        "edenred",
+        "eps",
+        "fpx",
+        "gcash",
+        "getbalance",
+        "gift_card",
+        "giropay",
+        "gopay",
+        "grabpay",
+        "id_bank_transfer",
+        "ideal",
+        "interac_present",
+        "kakao_pay",
+        "klarna",
+        "knet",
+        "konbini",
+        "kr_card",
+        "kr_market",
+        "kriya",
+        "link",
+        "mb_way",
+        "mobilepay",
+        "momo",
+        "mondu",
+        "multibanco",
+        "naver_pay",
+        "netbanking",
+        "ng_bank",
+        "ng_bank_transfer",
+        "ng_card",
+        "ng_market",
+        "ng_ussd",
+        "ng_wallet",
+        "nz_bank_account",
+        "octopus",
+        "oxxo",
+        "p24",
+        "paper_check",
+        "pay_by_bank",
+        "payco",
+        "paynow",
+        "paypal",
+        "paypay",
+        "payto",
+        "pix",
+        "promptpay",
+        "qris",
+        "rechnung",
+        "revolut_pay",
+        "samsung_pay",
+        "satispay",
+        "scalapay",
+        "sepa_debit",
+        "sequra",
+        "shop_pay",
+        "shopeepay",
+        "sofort",
+        "south_korea_market",
+        "stripe_balance",
+        "sunbit",
+        "swish",
+        "tamara",
+        "test_pay",
+        "touch_n_go",
+        "truemoney",
+        "twint",
+        "upi",
+        "us_bank_account",
+        "us_cash_voucher",
+        "vipps",
+        "wechat_pay",
+        "wero",
+        "zip",
+      ]),
+    )
+    .optional(),
   client_secret: z.string().max(5000).optional(),
   confirmation_token: z.string().max(5000).optional(),
   expand: z.array(z.string().max(5000)).optional(),
@@ -40526,14 +43432,17 @@ export const s_PostSetupIntentsIntentConfirmRequestBody = z.object({
             "bank_muamalat",
             "bank_of_china",
             "bank_rakyat",
+            "bnp_paribas",
             "bsn",
             "cimb",
+            "citibank",
             "deutsche_bank",
             "hong_leong_bank",
             "hsbc",
             "kfh",
             "maybank2e",
             "maybank2u",
+            "mbsb_bank",
             "ocbc",
             "pb_enterprise",
             "public_bank",
@@ -40645,6 +43554,7 @@ export const s_PostSetupIntentsIntentConfirmRequestBody = z.object({
       payco: z.record(z.string(), z.unknown()).optional(),
       paynow: z.record(z.string(), z.unknown()).optional(),
       paypal: z.record(z.string(), z.unknown()).optional(),
+      paypay: z.record(z.string(), z.unknown()).optional(),
       payto: z
         .object({
           account_number: z.string().max(5000).optional(),
@@ -40662,6 +43572,7 @@ export const s_PostSetupIntentsIntentConfirmRequestBody = z.object({
       satispay: z.record(z.string(), z.unknown()).optional(),
       scalapay: z.record(z.string(), z.unknown()).optional(),
       sepa_debit: z.object({iban: z.string().max(5000)}).optional(),
+      sequra: z.record(z.string(), z.unknown()).optional(),
       sofort: z
         .object({country: z.enum(["AT", "BE", "DE", "ES", "IT", "NL"])})
         .optional(),
@@ -40706,6 +43617,7 @@ export const s_PostSetupIntentsIntentConfirmRequestBody = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -40714,6 +43626,7 @@ export const s_PostSetupIntentsIntentConfirmRequestBody = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -40786,6 +43699,14 @@ export const s_PostSetupIntentsIntentConfirmRequestBody = z.object({
         })
         .optional(),
       bizum: z.record(z.string(), z.unknown()).optional(),
+      blik: z
+        .object({
+          code: z.string().max(5000).optional(),
+          mandate_options: z
+            .object({expires_at: z.coerce.number().optional()})
+            .optional(),
+        })
+        .optional(),
       card: z
         .object({
           mandate_options: z
@@ -41378,6 +44299,9 @@ export const s_subscription_item: z.ZodType<t_subscription_item> = z.object({
   created: z.coerce.number(),
   current_period_end: z.coerce.number(),
   current_period_start: z.coerce.number(),
+  current_trial: s_subscriptions_trials_resource_current_trial
+    .nullable()
+    .optional(),
   discounts: z.array(z.union([z.string().max(5000), z.lazy(() => s_discount)])),
   id: z.string().max(5000),
   metadata: z.record(z.string(), z.string().max(500)),
@@ -41392,6 +44316,7 @@ export const s_PostSubscriptionItemsRequestBody = z.object({
   billing_thresholds: z
     .union([z.object({usage_gte: z.coerce.number()}), z.literal("")])
     .optional(),
+  current_trial: z.object({trial_offer: z.string().max(5000)}).optional(),
   discounts: z
     .union([
       z.array(
@@ -41459,6 +44384,7 @@ export const s_PostSubscriptionItemsItemRequestBody = z.object({
   billing_thresholds: z
     .union([z.object({usage_gte: z.coerce.number()}), z.literal("")])
     .optional(),
+  current_trial: z.object({trial_offer: z.string().max(5000)}).optional(),
   discounts: z
     .union([
       z.array(
@@ -41533,6 +44459,9 @@ export const s_subscription_schedule: z.ZodType<t_subscription_schedule> =
     livemode: PermissiveBoolean,
     metadata: z.record(z.string(), z.string().max(500)).nullable().optional(),
     object: z.literal("subscription_schedule"),
+    pause_schedules: z
+      .array(s_subscription_schedules_resource_pause_schedule)
+      .optional(),
     phases: z.array(z.lazy(() => s_subscription_schedule_phase_configuration)),
     released_at: z.coerce.number().nullable().optional(),
     released_subscription: z.string().max(5000).nullable().optional(),
@@ -41600,7 +44529,22 @@ export const s_PostSubscriptionSchedulesRequestBody = z.object({
           account_tax_ids: z
             .union([z.array(z.string().max(5000)), z.literal("")])
             .optional(),
+          custom_fields: z
+            .union([
+              z.array(
+                z.object({
+                  name: z.string().max(40),
+                  value: z.string().max(140),
+                }),
+              ),
+              z.literal(""),
+            ])
+            .optional(),
           days_until_due: z.coerce.number().optional(),
+          description: z
+            .union([z.string().max(1500), z.literal("")])
+            .optional(),
+          footer: z.union([z.string().max(5000), z.literal("")]).optional(),
           issuer: z
             .object({
               account: z.string().optional(),
@@ -41626,6 +44570,77 @@ export const s_PostSubscriptionSchedulesRequestBody = z.object({
   from_subscription: z.string().max(5000).optional(),
   metadata: z
     .union([z.record(z.string(), z.string()), z.literal("")])
+    .optional(),
+  pause_schedules: z
+    .array(
+      z.object({
+        key: z.string().max(40).optional(),
+        pause: z
+          .object({
+            pause_at: z.object({
+              timestamp: z.coerce.number().optional(),
+              type: z.enum(["now", "timestamp"]),
+            }),
+            settings: z
+              .object({
+                bill_for: z
+                  .object({
+                    outstanding_usage_through: z
+                      .object({type: z.enum(["none", "pause_at"]).optional()})
+                      .optional(),
+                    unused_time_from: z
+                      .object({
+                        type: z
+                          .enum([
+                            "item_current_period_start",
+                            "none",
+                            "pause_at",
+                          ])
+                          .optional(),
+                      })
+                      .optional(),
+                  })
+                  .optional(),
+                invoicing_behavior: z
+                  .enum(["invoice", "pending_invoice_item"])
+                  .optional(),
+                type: z.literal("subscription").optional(),
+              })
+              .optional(),
+          })
+          .optional(),
+        resume: z
+          .object({
+            resume_at: z.object({
+              duration: z
+                .object({
+                  interval: z.enum(["day", "month", "week", "year"]),
+                  interval_count: z.coerce.number().optional(),
+                })
+                .optional(),
+              timestamp: z.coerce.number().optional(),
+              type: z.enum(["duration", "now", "timestamp"]),
+            }),
+            settings: z
+              .object({
+                billing_cycle_anchor: z
+                  .enum(["resume_at", "unchanged"])
+                  .optional(),
+                payment_behavior: z
+                  .enum([
+                    "resume_on_payment_attempt",
+                    "resume_on_payment_success",
+                  ])
+                  .optional(),
+                proration_behavior: z
+                  .enum(["always_invoice", "create_prorations", "none"])
+                  .optional(),
+              })
+              .optional(),
+          })
+          .optional(),
+      }),
+    )
     .optional(),
   phases: z
     .array(
@@ -41738,7 +44753,22 @@ export const s_PostSubscriptionSchedulesRequestBody = z.object({
             account_tax_ids: z
               .union([z.array(z.string().max(5000)), z.literal("")])
               .optional(),
+            custom_fields: z
+              .union([
+                z.array(
+                  z.object({
+                    name: z.string().max(40),
+                    value: z.string().max(140),
+                  }),
+                ),
+                z.literal(""),
+              ])
+              .optional(),
             days_until_due: z.coerce.number().optional(),
+            description: z
+              .union([z.string().max(1500), z.literal("")])
+              .optional(),
+            footer: z.union([z.string().max(5000), z.literal("")]).optional(),
             issuer: z
               .object({
                 account: z.string().optional(),
@@ -41841,7 +44871,22 @@ export const s_PostSubscriptionSchedulesScheduleRequestBody = z.object({
           account_tax_ids: z
             .union([z.array(z.string().max(5000)), z.literal("")])
             .optional(),
+          custom_fields: z
+            .union([
+              z.array(
+                z.object({
+                  name: z.string().max(40),
+                  value: z.string().max(140),
+                }),
+              ),
+              z.literal(""),
+            ])
+            .optional(),
           days_until_due: z.coerce.number().optional(),
+          description: z
+            .union([z.string().max(1500), z.literal("")])
+            .optional(),
+          footer: z.union([z.string().max(5000), z.literal("")]).optional(),
           issuer: z
             .object({
               account: z.string().optional(),
@@ -41866,6 +44911,87 @@ export const s_PostSubscriptionSchedulesScheduleRequestBody = z.object({
   expand: z.array(z.string().max(5000)).optional(),
   metadata: z
     .union([z.record(z.string(), z.string()), z.literal("")])
+    .optional(),
+  pause_schedules: z
+    .union([
+      z.array(
+        z.object({
+          key: z.string().max(40).optional(),
+          pause: z
+            .object({
+              pause_at: z
+                .object({
+                  timestamp: z.coerce.number().optional(),
+                  type: z.enum(["now", "timestamp"]),
+                })
+                .optional(),
+              settings: z
+                .object({
+                  bill_for: z
+                    .object({
+                      outstanding_usage_through: z
+                        .object({type: z.enum(["none", "pause_at"]).optional()})
+                        .optional(),
+                      unused_time_from: z
+                        .object({
+                          type: z
+                            .enum([
+                              "item_current_period_start",
+                              "none",
+                              "pause_at",
+                            ])
+                            .optional(),
+                        })
+                        .optional(),
+                    })
+                    .optional(),
+                  invoicing_behavior: z
+                    .enum(["invoice", "pending_invoice_item"])
+                    .optional(),
+                  type: z.literal("subscription").optional(),
+                })
+                .optional(),
+            })
+            .optional(),
+          resume: z
+            .union([
+              z.object({
+                resume_at: z
+                  .object({
+                    duration: z
+                      .object({
+                        interval: z.enum(["day", "month", "week", "year"]),
+                        interval_count: z.coerce.number().optional(),
+                      })
+                      .optional(),
+                    timestamp: z.coerce.number().optional(),
+                    type: z.enum(["duration", "now", "timestamp"]),
+                  })
+                  .optional(),
+                settings: z
+                  .object({
+                    billing_cycle_anchor: z
+                      .enum(["resume_at", "unchanged"])
+                      .optional(),
+                    payment_behavior: z
+                      .enum([
+                        "resume_on_payment_attempt",
+                        "resume_on_payment_success",
+                      ])
+                      .optional(),
+                    proration_behavior: z
+                      .enum(["always_invoice", "create_prorations", "none"])
+                      .optional(),
+                  })
+                  .optional(),
+              }),
+              z.literal(""),
+            ])
+            .optional(),
+        }),
+      ),
+      z.literal(""),
+    ])
     .optional(),
   phases: z
     .array(
@@ -41977,7 +45103,22 @@ export const s_PostSubscriptionSchedulesScheduleRequestBody = z.object({
             account_tax_ids: z
               .union([z.array(z.string().max(5000)), z.literal("")])
               .optional(),
+            custom_fields: z
+              .union([
+                z.array(
+                  z.object({
+                    name: z.string().max(40),
+                    value: z.string().max(140),
+                  }),
+                ),
+                z.literal(""),
+              ])
+              .optional(),
             days_until_due: z.coerce.number().optional(),
+            description: z
+              .union([z.string().max(1500), z.literal("")])
+              .optional(),
+            footer: z.union([z.string().max(5000), z.literal("")]).optional(),
             issuer: z
               .object({
                 account: z.string().optional(),
@@ -42212,6 +45353,16 @@ export const s_PostSubscriptionsRequestBody = z.object({
       account_tax_ids: z
         .union([z.array(z.string().max(5000)), z.literal("")])
         .optional(),
+      custom_fields: z
+        .union([
+          z.array(
+            z.object({name: z.string().max(40), value: z.string().max(140)}),
+          ),
+          z.literal(""),
+        ])
+        .optional(),
+      description: z.string().max(1500).optional(),
+      footer: z.string().max(5000).optional(),
       issuer: z
         .object({
           account: z.string().optional(),
@@ -42226,6 +45377,7 @@ export const s_PostSubscriptionsRequestBody = z.object({
         billing_thresholds: z
           .union([z.object({usage_gte: z.coerce.number()}), z.literal("")])
           .optional(),
+        current_trial: z.object({trial_offer: z.string().max(5000)}).optional(),
         discounts: z
           .union([
             z.array(
@@ -42300,6 +45452,65 @@ export const s_PostSubscriptionsRequestBody = z.object({
             .union([
               z.object({
                 preferred_language: z.enum(["de", "en", "fr", "nl"]).optional(),
+              }),
+              z.literal(""),
+            ])
+            .optional(),
+          billie: z
+            .union([
+              z.object({
+                company_details: z
+                  .union([
+                    z.object({
+                      registered_address: z
+                        .union([
+                          z.object({
+                            city: z.string().max(5000).optional(),
+                            country: z.string().max(5000).optional(),
+                            line1: z.string().max(5000).optional(),
+                            line2: z.string().max(5000).optional(),
+                            postal_code: z.string().max(5000).optional(),
+                            state: z.string().max(5000).optional(),
+                          }),
+                          z.literal(""),
+                        ])
+                        .optional(),
+                      registered_name: z.string().max(5000).optional(),
+                      registration_number: z.string().max(5000).optional(),
+                      registration_type: z
+                        .enum([
+                          "",
+                          "ch_ein",
+                          "de_hrb",
+                          "dk_cvr",
+                          "es_cif",
+                          "fi_tunnus",
+                          "fr_siren",
+                          "fr_siret",
+                          "it_rea",
+                          "nl_kvk",
+                          "no_org_number",
+                          "no_pno",
+                          "se_org_number",
+                          "se_pno",
+                          "uk_crn",
+                        ])
+                        .optional(),
+                      vat: z.string().max(5000).optional(),
+                    }),
+                    z.literal(""),
+                  ])
+                  .optional(),
+              }),
+              z.literal(""),
+            ])
+            .optional(),
+          blik: z
+            .union([
+              z.object({
+                mandate_options: z
+                  .object({expires_at: z.coerce.number().optional()})
+                  .optional(),
               }),
               z.literal(""),
             ])
@@ -42470,10 +45681,13 @@ export const s_PostSubscriptionsRequestBody = z.object({
               "ach_debit",
               "acss_debit",
               "affirm",
+              "alipay",
               "amazon_pay",
               "au_becs_debit",
               "bacs_debit",
               "bancontact",
+              "billie",
+              "blik",
               "boleto",
               "card",
               "cashapp",
@@ -42491,6 +45705,7 @@ export const s_PostSubscriptionsRequestBody = z.object({
               "konbini",
               "kr_card",
               "link",
+              "mb_way",
               "multibanco",
               "naver_pay",
               "nz_bank_account",
@@ -42503,6 +45718,7 @@ export const s_PostSubscriptionsRequestBody = z.object({
               "pix",
               "promptpay",
               "revolut_pay",
+              "satispay",
               "sepa_credit_transfer",
               "sepa_debit",
               "sofort",
@@ -42545,7 +45761,10 @@ export const s_PostSubscriptionsRequestBody = z.object({
   trial_settings: z
     .object({
       end_behavior: z.object({
-        missing_payment_method: z.enum(["cancel", "create_invoice", "pause"]),
+        billing_cycle_anchor: z.enum(["now", "unchanged"]).optional(),
+        missing_payment_method: z
+          .enum(["cancel", "create_invoice", "pause"])
+          .optional(),
       }),
     })
     .optional(),
@@ -42568,6 +45787,7 @@ export const s_DeleteSubscriptionsSubscriptionExposedIdRequestBody = z.object({
           "unused",
         ])
         .optional(),
+      feedback_option: z.string().max(5000).optional(),
     })
     .optional(),
   expand: z.array(z.string().max(5000)).optional(),
@@ -42635,7 +45855,9 @@ export const s_PostSubscriptionsSubscriptionExposedIdRequestBody = z.object({
         .optional(),
     })
     .optional(),
-  billing_cycle_anchor: z.enum(["now", "unchanged"]).optional(),
+  billing_cycle_anchor: z
+    .object({type: z.enum(["now", "unchanged"])})
+    .optional(),
   billing_schedules: z
     .union([
       z.array(
@@ -42699,6 +45921,7 @@ export const s_PostSubscriptionsSubscriptionExposedIdRequestBody = z.object({
           "unused",
         ])
         .optional(),
+      feedback_option: z.string().max(5000).optional(),
     })
     .optional(),
   collection_method: z
@@ -42729,6 +45952,16 @@ export const s_PostSubscriptionsSubscriptionExposedIdRequestBody = z.object({
       account_tax_ids: z
         .union([z.array(z.string().max(5000)), z.literal("")])
         .optional(),
+      custom_fields: z
+        .union([
+          z.array(
+            z.object({name: z.string().max(40), value: z.string().max(140)}),
+          ),
+          z.literal(""),
+        ])
+        .optional(),
+      description: z.union([z.string().max(1500), z.literal("")]).optional(),
+      footer: z.union([z.string().max(5000), z.literal("")]).optional(),
       issuer: z
         .object({
           account: z.string().optional(),
@@ -42744,6 +45977,7 @@ export const s_PostSubscriptionsSubscriptionExposedIdRequestBody = z.object({
           .union([z.object({usage_gte: z.coerce.number()}), z.literal("")])
           .optional(),
         clear_usage: PermissiveBoolean.optional(),
+        current_trial: z.object({trial_offer: z.string().max(5000)}).optional(),
         deleted: PermissiveBoolean.optional(),
         discounts: z
           .union([
@@ -42835,6 +46069,65 @@ export const s_PostSubscriptionsSubscriptionExposedIdRequestBody = z.object({
               z.literal(""),
             ])
             .optional(),
+          billie: z
+            .union([
+              z.object({
+                company_details: z
+                  .union([
+                    z.object({
+                      registered_address: z
+                        .union([
+                          z.object({
+                            city: z.string().max(5000).optional(),
+                            country: z.string().max(5000).optional(),
+                            line1: z.string().max(5000).optional(),
+                            line2: z.string().max(5000).optional(),
+                            postal_code: z.string().max(5000).optional(),
+                            state: z.string().max(5000).optional(),
+                          }),
+                          z.literal(""),
+                        ])
+                        .optional(),
+                      registered_name: z.string().max(5000).optional(),
+                      registration_number: z.string().max(5000).optional(),
+                      registration_type: z
+                        .enum([
+                          "",
+                          "ch_ein",
+                          "de_hrb",
+                          "dk_cvr",
+                          "es_cif",
+                          "fi_tunnus",
+                          "fr_siren",
+                          "fr_siret",
+                          "it_rea",
+                          "nl_kvk",
+                          "no_org_number",
+                          "no_pno",
+                          "se_org_number",
+                          "se_pno",
+                          "uk_crn",
+                        ])
+                        .optional(),
+                      vat: z.string().max(5000).optional(),
+                    }),
+                    z.literal(""),
+                  ])
+                  .optional(),
+              }),
+              z.literal(""),
+            ])
+            .optional(),
+          blik: z
+            .union([
+              z.object({
+                mandate_options: z
+                  .object({expires_at: z.coerce.number().optional()})
+                  .optional(),
+              }),
+              z.literal(""),
+            ])
+            .optional(),
           card: z
             .union([
               z.object({
@@ -43001,10 +46294,13 @@ export const s_PostSubscriptionsSubscriptionExposedIdRequestBody = z.object({
               "ach_debit",
               "acss_debit",
               "affirm",
+              "alipay",
               "amazon_pay",
               "au_becs_debit",
               "bacs_debit",
               "bancontact",
+              "billie",
+              "blik",
               "boleto",
               "card",
               "cashapp",
@@ -43022,6 +46318,7 @@ export const s_PostSubscriptionsSubscriptionExposedIdRequestBody = z.object({
               "konbini",
               "kr_card",
               "link",
+              "mb_way",
               "multibanco",
               "naver_pay",
               "nz_bank_account",
@@ -43034,6 +46331,7 @@ export const s_PostSubscriptionsSubscriptionExposedIdRequestBody = z.object({
               "pix",
               "promptpay",
               "revolut_pay",
+              "satispay",
               "sepa_credit_transfer",
               "sepa_debit",
               "sofort",
@@ -43079,7 +46377,10 @@ export const s_PostSubscriptionsSubscriptionExposedIdRequestBody = z.object({
   trial_settings: z
     .object({
       end_behavior: z.object({
-        missing_payment_method: z.enum(["cancel", "create_invoice", "pause"]),
+        billing_cycle_anchor: z.enum(["now", "unchanged"]).optional(),
+        missing_payment_method: z
+          .enum(["cancel", "create_invoice", "pause"])
+          .optional(),
       }),
     })
     .optional(),
@@ -43097,9 +46398,30 @@ export const s_PostSubscriptionsSubscriptionMigrateRequestBody = z.object({
   expand: z.array(z.string().max(5000)).optional(),
 })
 
-export const s_PostSubscriptionsSubscriptionResumeRequestBody = z.object({
-  billing_cycle_anchor: z.enum(["now", "unchanged"]).optional(),
+export const s_PostSubscriptionsSubscriptionPauseRequestBody = z.object({
+  bill_for: z
+    .object({
+      outstanding_usage_through: z
+        .object({type: z.enum(["none", "now"])})
+        .optional(),
+      unused_time_from: z
+        .object({type: z.enum(["item_current_period_start", "none", "now"])})
+        .optional(),
+    })
+    .optional(),
   expand: z.array(z.string().max(5000)).optional(),
+  invoicing_behavior: z.enum(["invoice", "pending_invoice_item"]).optional(),
+  type: z.literal("subscription").optional(),
+})
+
+export const s_PostSubscriptionsSubscriptionResumeRequestBody = z.object({
+  billing_cycle_anchor: z
+    .object({type: z.enum(["now", "unchanged"])})
+    .optional(),
+  expand: z.array(z.string().max(5000)).optional(),
+  payment_behavior: z
+    .enum(["resume_on_payment_attempt", "resume_on_payment_success"])
+    .optional(),
   proration_behavior: z
     .enum(["always_invoice", "create_prorations", "none"])
     .optional(),
@@ -43182,6 +46504,7 @@ export const s_PostTaxCalculationsRequestBody = z.object({
               "hk_br",
               "hr_oib",
               "hu_tin",
+              "ic_nif",
               "id_npwp",
               "il_vat",
               "in_gst",
@@ -43260,6 +46583,7 @@ export const s_PostTaxCalculationsRequestBody = z.object({
     z.object({
       amount: z.coerce.number(),
       metadata: z.record(z.string(), z.string()).optional(),
+      performance_location: z.string().max(5000).optional(),
       product: z.string().max(5000).optional(),
       quantity: z.coerce.number().optional(),
       reference: z.string().max(500).optional(),
@@ -43288,6 +46612,20 @@ export const s_PostTaxCalculationsRequestBody = z.object({
     })
     .optional(),
   tax_date: z.coerce.number().optional(),
+})
+
+export const s_PostTaxLocationsRequestBody = z.object({
+  address: z.object({
+    city: z.union([z.string().max(5000), z.literal("")]).optional(),
+    country: z.string().max(5000),
+    line1: z.union([z.string().max(5000), z.literal("")]).optional(),
+    line2: z.union([z.string().max(5000), z.literal("")]).optional(),
+    postal_code: z.union([z.string().max(5000), z.literal("")]).optional(),
+    state: z.union([z.string().max(5000), z.literal("")]).optional(),
+  }),
+  description: z.string().max(5000).optional(),
+  expand: z.array(z.string().max(5000)).optional(),
+  type: z.literal("performance"),
 })
 
 export const s_PostTaxRegistrationsRequestBody = z.object({
@@ -44045,12 +47383,33 @@ export const s_PostTaxRegistrationsRequestBody = z.object({
     ug: z.object({type: z.literal("simplified")}).optional(),
     us: z
       .object({
+        admissions_tax: z
+          .object({jurisdiction: z.string().max(5000)})
+          .optional(),
+        attendance_tax: z
+          .object({jurisdiction: z.string().max(5000)})
+          .optional(),
+        entertainment_tax: z
+          .object({jurisdiction: z.string().max(5000)})
+          .optional(),
+        gross_receipts_tax: z
+          .object({jurisdiction: z.string().max(5000)})
+          .optional(),
+        hospitality_tax: z
+          .object({jurisdiction: z.string().max(5000)})
+          .optional(),
         local_amusement_tax: z
           .object({jurisdiction: z.string().max(5000)})
           .optional(),
         local_lease_tax: z
           .object({jurisdiction: z.string().max(5000)})
           .optional(),
+        luxury_tax: z.object({jurisdiction: z.string().max(5000)}).optional(),
+        mass_transit_parking_tax: z
+          .object({jurisdiction: z.string().max(5000)})
+          .optional(),
+        parking_tax: z.object({jurisdiction: z.string().max(5000)}).optional(),
+        resort_tax: z.object({jurisdiction: z.string().max(5000)}).optional(),
         state: z.string().max(5000),
         state_sales_tax: z
           .object({
@@ -44066,12 +47425,23 @@ export const s_PostTaxRegistrationsRequestBody = z.object({
             ),
           })
           .optional(),
+        tourism_tax: z.object({jurisdiction: z.string().max(5000)}).optional(),
         type: z.enum([
+          "admissions_tax",
+          "attendance_tax",
+          "entertainment_tax",
+          "gross_receipts_tax",
+          "hospitality_tax",
           "local_amusement_tax",
           "local_lease_tax",
+          "luxury_tax",
+          "mass_transit_parking_tax",
+          "parking_tax",
+          "resort_tax",
           "state_communications_tax",
           "state_retail_delivery_fee",
           "state_sales_tax",
+          "tourism_tax",
         ]),
       })
       .optional(),
@@ -44247,6 +47617,7 @@ export const s_PostTaxIdsRequestBody = z.object({
     "hk_br",
     "hr_oib",
     "hu_tin",
+    "ic_nif",
     "id_npwp",
     "il_vat",
     "in_gst",
@@ -44329,17 +47700,21 @@ export const s_PostTaxRatesRequestBody = z.object({
     .enum([
       "amusement_tax",
       "communications_tax",
+      "digital_excise_tax",
       "gst",
       "hst",
       "igst",
       "jct",
       "lease_tax",
+      "mass_transit_parking_tax",
+      "parking_tax",
       "pst",
       "qst",
       "retail_delivery_fee",
       "rst",
       "sales_tax",
       "service_tax",
+      "utility_users_tax",
       "vat",
     ])
     .optional(),
@@ -44360,17 +47735,21 @@ export const s_PostTaxRatesTaxRateRequestBody = z.object({
     .enum([
       "amusement_tax",
       "communications_tax",
+      "digital_excise_tax",
       "gst",
       "hst",
       "igst",
       "jct",
       "lease_tax",
+      "mass_transit_parking_tax",
+      "parking_tax",
       "pst",
       "qst",
       "retail_delivery_fee",
       "rst",
       "sales_tax",
       "service_tax",
+      "utility_users_tax",
       "vat",
     ])
     .optional(),
@@ -45317,14 +48696,17 @@ export const s_PostTestHelpersConfirmationTokensRequestBody = z.object({
             "bank_muamalat",
             "bank_of_china",
             "bank_rakyat",
+            "bnp_paribas",
             "bsn",
             "cimb",
+            "citibank",
             "deutsche_bank",
             "hong_leong_bank",
             "hsbc",
             "kfh",
             "maybank2e",
             "maybank2u",
+            "mbsb_bank",
             "ocbc",
             "pb_enterprise",
             "public_bank",
@@ -45436,6 +48818,7 @@ export const s_PostTestHelpersConfirmationTokensRequestBody = z.object({
       payco: z.record(z.string(), z.unknown()).optional(),
       paynow: z.record(z.string(), z.unknown()).optional(),
       paypal: z.record(z.string(), z.unknown()).optional(),
+      paypay: z.record(z.string(), z.unknown()).optional(),
       payto: z
         .object({
           account_number: z.string().max(5000).optional(),
@@ -45453,6 +48836,7 @@ export const s_PostTestHelpersConfirmationTokensRequestBody = z.object({
       satispay: z.record(z.string(), z.unknown()).optional(),
       scalapay: z.record(z.string(), z.unknown()).optional(),
       sepa_debit: z.object({iban: z.string().max(5000)}).optional(),
+      sequra: z.record(z.string(), z.unknown()).optional(),
       sofort: z
         .object({country: z.enum(["AT", "BE", "DE", "ES", "IT", "NL"])})
         .optional(),
@@ -45497,6 +48881,7 @@ export const s_PostTestHelpersConfirmationTokensRequestBody = z.object({
         "payco",
         "paynow",
         "paypal",
+        "paypay",
         "payto",
         "pix",
         "promptpay",
@@ -45505,6 +48890,7 @@ export const s_PostTestHelpersConfirmationTokensRequestBody = z.object({
         "satispay",
         "scalapay",
         "sepa_debit",
+        "sequra",
         "sofort",
         "sunbit",
         "swish",
@@ -47501,7 +50887,7 @@ export const s_PostTestHelpersTreasuryReceivedCreditsRequestBody = z.object({
         .optional(),
     })
     .optional(),
-  network: z.enum(["ach", "us_domestic_wire"]),
+  network: z.enum(["ach", "rtp", "us_domestic_wire"]),
 })
 
 export const s_treasury_received_credit: z.ZodType<t_treasury_received_credit> =
@@ -47528,7 +50914,7 @@ export const s_treasury_received_credit: z.ZodType<t_treasury_received_credit> =
       () => s_treasury_received_credits_resource_linked_flows,
     ),
     livemode: PermissiveBoolean,
-    network: z.enum(["ach", "card", "stripe", "us_domestic_wire"]),
+    network: z.enum(["ach", "card", "rtp", "stripe", "us_domestic_wire"]),
     object: z.literal("treasury.received_credit"),
     reversal_details: s_treasury_received_credits_resource_reversal_details
       .nullable()
@@ -47596,6 +50982,246 @@ export const s_treasury_received_debit: z.ZodType<t_treasury_received_debit> =
       .optional(),
   })
 
+export const s_three_d_secure_authentication: z.ZodType<t_three_d_secure_authentication> =
+  z.object({
+    acquirer_details:
+      s_three_d_secure_standalone_resource_acquirer_details.optional(),
+    amount: z.coerce.number().optional(),
+    challenge_url: z.string().max(5000).optional(),
+    channel: s_three_d_secure_standalone_resource_channel,
+    created: z.coerce.number(),
+    currency: z.string().optional(),
+    directory_server: z.enum([
+      "american_express",
+      "cartes_bancaires",
+      "discover",
+      "mastercard",
+      "visa",
+    ]),
+    fingerprinting_url: z.string().max(5000).optional(),
+    flow_preference:
+      s_three_d_secure_standalone_resource_flow_preference.optional(),
+    future_usage: s_three_d_secure_standalone_resource_future_usage.optional(),
+    id: z.string().max(5000),
+    livemode: PermissiveBoolean,
+    message_category: z.enum([
+      "non_payment_authentication",
+      "payment_authentication",
+    ]),
+    metadata: z.record(z.string(), z.string().max(500)).nullable().optional(),
+    object: z.literal("three_d_secure.authentication"),
+    outcome: z
+      .enum([
+        "abandoned",
+        "attempt_acknowledged",
+        "authenticated",
+        "canceled",
+        "denied",
+        "informational",
+        "internal_error",
+        "not_supported",
+        "not_triggered",
+        "processing_error",
+        "rejected",
+      ])
+      .optional(),
+    outcome_details:
+      s_three_d_secure_standalone_resource_outcome_details.optional(),
+    payment_method: z.union([
+      z.string().max(5000),
+      z.lazy(() => s_payment_method),
+    ]),
+    reason: z
+      .enum([
+        "cardholder_authentication",
+        "issuer_requested",
+        "liability_shift",
+        "processing_costs",
+        "regulatory_compliance",
+      ])
+      .optional(),
+    shipping_address:
+      s_three_d_secure_standalone_resource_shipping_address.optional(),
+    status: z.enum([
+      "canceled",
+      "error",
+      "failed",
+      "requires_challenge",
+      "requires_submission",
+      "succeeded",
+    ]),
+  })
+
+export const s_PostThreeDSecureAuthenticationsRequestBody = z.object({
+  acquirer_details: z
+    .object({
+      acquirer_bin: z.string().max(11),
+      acquirer_country: z.string().max(5000),
+      acquirer_merchant_id: z.string().max(35),
+      mcc: z.string().max(5000).optional(),
+      merchant_name: z.string().max(40).optional(),
+      requestor_id: z.string().max(35).optional(),
+    })
+    .optional(),
+  amount: z.coerce.number().optional(),
+  channel: z.object({
+    browser: z
+      .object({
+        accept_header: z.string().max(2048),
+        color_depth: z.coerce.number().optional(),
+        device_id: z.string().max(64).optional(),
+        ip_address: z.string().max(45),
+        java_enabled: PermissiveBoolean.optional(),
+        javascript_enabled: PermissiveBoolean,
+        language: z.string().max(35),
+        screen_height: z.coerce.number().optional(),
+        screen_width: z.coerce.number().optional(),
+        timezone_offset: z.coerce.number().optional(),
+        user_agent: z.string().max(2048),
+      })
+      .optional(),
+    three_r_i: z
+      .object({
+        previous_authentication: z.string().max(5000),
+        type: z.enum([
+          "delayed_shipment",
+          "other_payment",
+          "recurring",
+          "split_shipment",
+        ]),
+      })
+      .optional(),
+    type: z.enum(["browser", "three_r_i"]),
+  }),
+  currency: z.string().optional(),
+  directory_server: z
+    .enum([
+      "american_express",
+      "cartes_bancaires",
+      "discover",
+      "mastercard",
+      "visa",
+    ])
+    .optional(),
+  expand: z.array(z.string().max(5000)).optional(),
+  flow_preference: z
+    .object({
+      challenge: z.object({type: z.enum(["mandated", "preferred"])}).optional(),
+      data_share: z
+        .object({type: z.enum(["ds_specific", "emv_standard"])})
+        .optional(),
+      frictionless: z.object({type: z.enum(["low_risk", "none"])}).optional(),
+      type: z.enum(["challenge", "data_share", "frictionless"]),
+    })
+    .optional(),
+  future_usage: z
+    .object({
+      installment: z
+        .object({
+          amount: z.coerce.number(),
+          expiry: z.object({
+            date: z.string().max(5000).optional(),
+            type: z.enum(["date", "never"]),
+          }),
+          interval: z.literal("day").optional(),
+          interval_count: z.coerce.number().optional(),
+          number: z.coerce.number(),
+        })
+        .optional(),
+      recurring: z
+        .object({
+          amount: z.coerce.number(),
+          expiry: z.object({
+            date: z.string().max(5000).optional(),
+            type: z.enum(["date", "never"]),
+          }),
+          interval: z.literal("day").optional(),
+          interval_count: z.coerce.number().optional(),
+        })
+        .optional(),
+      type: z.enum(["card_on_file", "installment", "recurring"]),
+    })
+    .optional(),
+  message_category: z.enum([
+    "non_payment_authentication",
+    "payment_authentication",
+  ]),
+  metadata: z
+    .union([z.record(z.string(), z.string()), z.literal("")])
+    .optional(),
+  payment_method: z.string().max(255).optional(),
+  payment_method_data: z
+    .object({
+      billing_details: z
+        .object({
+          address: z
+            .object({
+              city: z.string().max(50).optional(),
+              country: z.string().max(5000).optional(),
+              line1: z.string().max(50).optional(),
+              line2: z.string().max(50).optional(),
+              postal_code: z.string().max(16).optional(),
+              state: z.string().max(3).optional(),
+            })
+            .optional(),
+          email: z.string().optional(),
+          name: z.string().max(5000).optional(),
+          phone: z.string().optional(),
+        })
+        .optional(),
+      card: z.union([
+        z.object({
+          cvc: z.string().max(5000).optional(),
+          exp_month: z.coerce.number(),
+          exp_year: z.coerce.number(),
+          number: z.string().max(5000),
+        }),
+        z.object({token: z.string().max(5000)}),
+      ]),
+      type: z.literal("card"),
+    })
+    .optional(),
+  reason: z
+    .enum([
+      "cardholder_authentication",
+      "issuer_requested",
+      "liability_shift",
+      "processing_costs",
+      "regulatory_compliance",
+    ])
+    .optional(),
+  shipping_address: z
+    .object({
+      city: z.string().max(50).optional(),
+      country: z.string().max(5000).optional(),
+      line1: z.string().max(50).optional(),
+      line2: z.string().max(50).optional(),
+      postal_code: z.string().max(16).optional(),
+      state: z.string().max(3).optional(),
+    })
+    .optional(),
+  submit: z
+    .enum(["always", "if_fingerprinting_not_supported", "never"])
+    .optional(),
+})
+
+export const s_PostThreeDSecureAuthenticationsAuthenticationCancelRequestBody =
+  z.object({
+    expand: z.array(z.string().max(5000)).optional(),
+    metadata: z
+      .union([z.record(z.string(), z.string()), z.literal("")])
+      .optional(),
+  })
+
+export const s_PostThreeDSecureAuthenticationsAuthenticationSubmitRequestBody =
+  z.object({
+    expand: z.array(z.string().max(5000)).optional(),
+    fingerprinting_result: z.string().max(5000).optional(),
+    metadata: z
+      .union([z.record(z.string(), z.string()), z.literal("")])
+      .optional(),
+  })
+
 export const s_PostTokensRequestBody = z.object({
   account: z
     .object({
@@ -47636,6 +51262,16 @@ export const s_PostTokensRequestBody = z.object({
               town: z.string().max(5000).optional(),
             })
             .optional(),
+          administrative_address: z
+            .object({
+              city: z.string().max(100).optional(),
+              country: z.string().max(5000).optional(),
+              line1: z.string().max(200).optional(),
+              line2: z.string().max(200).optional(),
+              postal_code: z.string().max(5000).optional(),
+              state: z.string().max(5000).optional(),
+            })
+            .optional(),
           directors_provided: PermissiveBoolean.optional(),
           directorship_declaration: z
             .object({
@@ -47647,9 +51283,9 @@ export const s_PostTokensRequestBody = z.object({
           executives_provided: PermissiveBoolean.optional(),
           export_license_id: z.string().max(5000).optional(),
           export_purpose_code: z.string().max(5000).optional(),
-          name: z.string().max(100).optional(),
-          name_kana: z.string().max(100).optional(),
-          name_kanji: z.string().max(100).optional(),
+          name: z.string().max(200).optional(),
+          name_kana: z.string().max(200).optional(),
+          name_kanji: z.string().max(200).optional(),
           owners_provided: PermissiveBoolean.optional(),
           ownership_declaration: z
             .object({
@@ -47667,6 +51303,16 @@ export const s_PostTokensRequestBody = z.object({
             ])
             .optional(),
           phone: z.string().max(5000).optional(),
+          principal_place_of_business: z
+            .object({
+              city: z.string().max(100).optional(),
+              country: z.string().max(5000).optional(),
+              line1: z.string().max(200).optional(),
+              line2: z.string().max(200).optional(),
+              postal_code: z.string().max(5000).optional(),
+              state: z.string().max(5000).optional(),
+            })
+            .optional(),
           registration_date: z
             .union([
               z.object({
@@ -48106,9 +51752,17 @@ export const s_topup: z.ZodType<t_topup> = z.object({
   failure_code: z.string().max(5000).nullable().optional(),
   failure_message: z.string().max(5000).nullable().optional(),
   id: z.string().max(5000),
+  initiated_by: z.enum(["stripe", "user"]).nullable().optional(),
   livemode: PermissiveBoolean,
   metadata: z.record(z.string(), z.string().max(500)),
   object: z.literal("topup"),
+  payment_method: z
+    .union([z.string().max(5000), z.lazy(() => s_payment_method)])
+    .nullable()
+    .optional(),
+  payment_method_options: s_topup_resource_payment_method_options
+    .nullable()
+    .optional(),
   source: s_source.nullable().optional(),
   statement_descriptor: z.string().max(5000).nullable().optional(),
   status: z.enum(["canceled", "failed", "pending", "reversed", "succeeded"]),
@@ -48122,6 +51776,10 @@ export const s_PostTopupsRequestBody = z.object({
   expand: z.array(z.string().max(5000)).optional(),
   metadata: z
     .union([z.record(z.string(), z.string()), z.literal("")])
+    .optional(),
+  payment_method: z.string().max(5000).optional(),
+  payment_method_options: z
+    .object({us_bank_account: z.object({network: z.literal("ach")}).optional()})
     .optional(),
   source: z.string().max(5000).optional(),
   statement_descriptor: z.string().max(15).optional(),
@@ -48752,6 +52410,10 @@ export const s_PostWebhookEndpointsRequestBody = z.object({
       "2026-03-25.dahlia",
       "2026-04-22.dahlia",
       "2026-05-27.dahlia",
+      "2026-06-24.dahlia",
+      "2026-07-29.dahlia",
+      "2026-08-26.dahlia",
+      "2026-09-30.endive",
     ])
     .optional(),
   connect: PermissiveBoolean.optional(),
@@ -48768,10 +52430,19 @@ export const s_PostWebhookEndpointsRequestBody = z.object({
       "application_fee.created",
       "application_fee.refund.updated",
       "application_fee.refunded",
+      "apps.install.created",
+      "apps.install.deleted",
+      "apps.install.updated",
       "balance.available",
       "balance_settings.updated",
       "billing.alert.triggered",
+      "billing.credit_balance_transaction.created",
       "billing.credit_grant.created",
+      "billing.credit_grant.updated",
+      "billing.meter.created",
+      "billing.meter.deactivated",
+      "billing.meter.reactivated",
+      "billing.meter.updated",
       "billing_portal.configuration.created",
       "billing_portal.configuration.updated",
       "billing_portal.session.created",
@@ -48835,11 +52506,16 @@ export const s_PostWebhookEndpointsRequestBody = z.object({
       "financial_connections.account.created",
       "financial_connections.account.deactivated",
       "financial_connections.account.disconnected",
+      "financial_connections.account.expected_deactivation_date_updated",
       "financial_connections.account.reactivated",
       "financial_connections.account.refreshed_balance",
       "financial_connections.account.refreshed_ownership",
       "financial_connections.account.refreshed_transactions",
+      "financial_connections.account.supported_payment_method_types_updated",
       "financial_connections.account.upcoming_account_number_expiry",
+      "financial_connections.account.upcoming_deactivation",
+      "financial_connections.authorization.expected_deactivation_date_updated",
+      "financial_connections.authorization.upcoming_deactivation",
       "identity.verification_session.canceled",
       "identity.verification_session.created",
       "identity.verification_session.processing",
@@ -49038,10 +52714,19 @@ export const s_PostWebhookEndpointsWebhookEndpointRequestBody = z.object({
         "application_fee.created",
         "application_fee.refund.updated",
         "application_fee.refunded",
+        "apps.install.created",
+        "apps.install.deleted",
+        "apps.install.updated",
         "balance.available",
         "balance_settings.updated",
         "billing.alert.triggered",
+        "billing.credit_balance_transaction.created",
         "billing.credit_grant.created",
+        "billing.credit_grant.updated",
+        "billing.meter.created",
+        "billing.meter.deactivated",
+        "billing.meter.reactivated",
+        "billing.meter.updated",
         "billing_portal.configuration.created",
         "billing_portal.configuration.updated",
         "billing_portal.session.created",
@@ -49105,11 +52790,16 @@ export const s_PostWebhookEndpointsWebhookEndpointRequestBody = z.object({
         "financial_connections.account.created",
         "financial_connections.account.deactivated",
         "financial_connections.account.disconnected",
+        "financial_connections.account.expected_deactivation_date_updated",
         "financial_connections.account.reactivated",
         "financial_connections.account.refreshed_balance",
         "financial_connections.account.refreshed_ownership",
         "financial_connections.account.refreshed_transactions",
+        "financial_connections.account.supported_payment_method_types_updated",
         "financial_connections.account.upcoming_account_number_expiry",
+        "financial_connections.account.upcoming_deactivation",
+        "financial_connections.authorization.expected_deactivation_date_updated",
+        "financial_connections.authorization.upcoming_deactivation",
         "identity.verification_session.canceled",
         "identity.verification_session.created",
         "identity.verification_session.processing",
@@ -49298,6 +52988,7 @@ export const s_legal_entity_company: z.ZodType<t_legal_entity_company> =
     address: s_address.optional(),
     address_kana: s_legal_entity_japan_address.nullable().optional(),
     address_kanji: s_legal_entity_japan_address.nullable().optional(),
+    administrative_address: s_address.optional(),
     directors_provided: PermissiveBoolean.optional(),
     directorship_declaration: s_legal_entity_directorship_declaration
       .nullable()
@@ -49317,6 +53008,7 @@ export const s_legal_entity_company: z.ZodType<t_legal_entity_company> =
       ])
       .optional(),
     phone: z.string().max(5000).nullable().optional(),
+    principal_place_of_business: s_address.optional(),
     registration_date: s_legal_entity_registration_date.optional(),
     representative_declaration: s_legal_entity_representative_declaration
       .nullable()
@@ -49366,6 +53058,7 @@ export const s_account_settings: z.ZodType<t_account_settings> = z.object({
   invoices: z.lazy(() => s_account_invoices_settings.optional()),
   payments: s_account_payments_settings,
   payouts: s_account_payout_settings.optional(),
+  paypay_payments: s_account_paypay_payments_settings.optional(),
   sepa_debit_payments: s_account_sepa_debit_payments_settings.optional(),
   treasury: s_account_treasury_settings.optional(),
 })
@@ -49462,7 +53155,7 @@ export const s_payment_method_details: z.ZodType<t_payment_method_details> =
     acss_debit: s_payment_method_details_acss_debit.optional(),
     affirm: s_payment_method_details_affirm.optional(),
     afterpay_clearpay: s_payment_method_details_afterpay_clearpay.optional(),
-    alipay: s_payment_flows_private_payment_methods_alipay_details.optional(),
+    alipay: s_payment_method_details_alipay.optional(),
     alma: s_payment_method_details_alma.optional(),
     amazon_pay: s_payment_method_details_amazon_pay.optional(),
     au_becs_debit: s_payment_method_details_au_becs_debit.optional(),
@@ -49472,7 +53165,7 @@ export const s_payment_method_details: z.ZodType<t_payment_method_details> =
     bizum: s_payment_method_details_bizum.optional(),
     blik: s_payment_method_details_blik.optional(),
     boleto: s_payment_method_details_boleto.optional(),
-    card: s_payment_method_details_card.optional(),
+    card: z.lazy(() => s_payment_method_details_card.optional()),
     card_present: s_payment_method_details_card_present.optional(),
     cashapp: s_payment_method_details_cashapp.optional(),
     crypto: s_payment_method_details_crypto.optional(),
@@ -49499,6 +53192,7 @@ export const s_payment_method_details: z.ZodType<t_payment_method_details> =
     payco: s_payment_method_details_payco.optional(),
     paynow: s_payment_method_details_paynow.optional(),
     paypal: s_payment_method_details_paypal.optional(),
+    paypay: s_payment_method_details_paypay.optional(),
     payto: s_payment_method_details_payto.optional(),
     pix: s_payment_method_details_pix.optional(),
     promptpay: s_payment_method_details_promptpay.optional(),
@@ -49507,6 +53201,7 @@ export const s_payment_method_details: z.ZodType<t_payment_method_details> =
     satispay: s_payment_method_details_satispay.optional(),
     scalapay: s_payment_method_details_scalapay.optional(),
     sepa_debit: s_payment_method_details_sepa_debit.optional(),
+    sequra: s_payment_method_details_sequra.optional(),
     sofort: z.lazy(() => s_payment_method_details_sofort.optional()),
     stripe_account: s_payment_method_details_stripe_account.optional(),
     sunbit: s_payment_method_details_sunbit.optional(),
@@ -49682,6 +53377,7 @@ export const s_confirmation_tokens_resource_payment_method_preview: z.ZodType<t_
     payco: s_payment_method_payco.optional(),
     paynow: s_payment_method_paynow.optional(),
     paypal: s_payment_method_paypal.optional(),
+    paypay: s_payment_method_paypay.optional(),
     payto: s_payment_method_payto.optional(),
     pix: s_payment_method_pix.optional(),
     promptpay: s_payment_method_promptpay.optional(),
@@ -49690,6 +53386,7 @@ export const s_confirmation_tokens_resource_payment_method_preview: z.ZodType<t_
     satispay: s_payment_method_satispay.optional(),
     scalapay: s_payment_method_scalapay.optional(),
     sepa_debit: z.lazy(() => s_payment_method_sepa_debit.optional()),
+    sequra: s_payment_method_sequra.optional(),
     sofort: s_payment_method_sofort.optional(),
     sunbit: s_payment_method_sunbit.optional(),
     swish: s_payment_method_swish.optional(),
@@ -49736,6 +53433,7 @@ export const s_confirmation_tokens_resource_payment_method_preview: z.ZodType<t_
       "payco",
       "paynow",
       "paypal",
+      "paypay",
       "payto",
       "pix",
       "promptpay",
@@ -49744,6 +53442,7 @@ export const s_confirmation_tokens_resource_payment_method_preview: z.ZodType<t_
       "satispay",
       "scalapay",
       "sepa_debit",
+      "sequra",
       "sofort",
       "sunbit",
       "swish",
@@ -49927,12 +53626,19 @@ export const s_subscriptions_resource_subscription_invoice_settings: z.ZodType<t
       )
       .nullable()
       .optional(),
+    custom_fields: z
+      .array(s_invoice_setting_custom_field)
+      .nullable()
+      .optional(),
+    description: z.string().max(5000).nullable().optional(),
+    footer: z.string().max(5000).nullable().optional(),
     issuer: z.lazy(() => s_connect_account_reference),
   })
 
 export const s_subscriptions_resource_pending_update: z.ZodType<t_subscriptions_resource_pending_update> =
   z.object({
     billing_cycle_anchor: z.coerce.number().nullable().optional(),
+    cancel_at_period_end: PermissiveBoolean.nullable().optional(),
     discount: z
       .lazy(() => s_discount)
       .nullable()
@@ -50126,11 +53832,12 @@ export const s_payments_primitives_payment_records_resource_payment_method_detai
     affirm: s_payment_method_details_payment_record_affirm.optional(),
     afterpay_clearpay:
       s_payment_method_details_payment_record_afterpay_clearpay.optional(),
-    alipay: s_payment_flows_private_payment_methods_alipay_details.optional(),
+    alipay: s_payment_method_details_payment_record_alipay.optional(),
     alma: s_payment_method_details_payment_record_alma.optional(),
     amazon_pay: s_payment_method_details_payment_record_amazon_pay.optional(),
-    au_becs_debit: s_payment_method_details_au_becs_debit.optional(),
-    bacs_debit: s_payment_method_details_bacs_debit.optional(),
+    au_becs_debit:
+      s_payment_method_details_payment_record_au_becs_debit.optional(),
+    bacs_debit: s_payment_method_details_payment_record_bacs_debit.optional(),
     bancontact: z.lazy(() =>
       s_payment_method_details_payment_record_bancontact.optional(),
     ),
@@ -50164,9 +53871,11 @@ export const s_payments_primitives_payment_records_resource_payment_method_detai
     link: s_payment_method_details_payment_record_link.optional(),
     mb_way: s_payment_method_details_payment_record_mb_way.optional(),
     mobilepay: s_payment_method_details_payment_record_mobilepay.optional(),
+    momo: s_payment_method_details_payment_record_momo.optional(),
     multibanco: s_payment_method_details_payment_record_multibanco.optional(),
     naver_pay: s_payment_method_details_payment_record_naver_pay.optional(),
-    nz_bank_account: s_payment_method_details_nz_bank_account.optional(),
+    nz_bank_account:
+      s_payment_method_details_payment_record_nz_bank_account.optional(),
     oxxo: s_payment_method_details_payment_record_oxxo.optional(),
     p24: s_payment_method_details_payment_record_p24.optional(),
     pay_by_bank: s_payment_method_details_payment_record_pay_by_bank.optional(),
@@ -50174,6 +53883,7 @@ export const s_payments_primitives_payment_records_resource_payment_method_detai
     payment_method: z.string().max(5000).nullable().optional(),
     paynow: s_payment_method_details_payment_record_paynow.optional(),
     paypal: s_payment_method_details_paypal.optional(),
+    paypay: s_payment_method_details_payment_record_paypay.optional(),
     payto: s_payment_method_details_payment_record_payto.optional(),
     pix: s_payment_method_details_payment_record_pix.optional(),
     promptpay: s_payment_method_details_payment_record_promptpay.optional(),
@@ -50182,11 +53892,12 @@ export const s_payments_primitives_payment_records_resource_payment_method_detai
     satispay: s_payment_method_details_payment_record_satispay.optional(),
     scalapay: s_payment_method_details_payment_record_scalapay.optional(),
     sepa_debit: s_payment_method_details_payment_record_sepa_debit.optional(),
+    sequra: s_payment_method_details_payment_record_sequra.optional(),
     sofort: z.lazy(() =>
       s_payment_method_details_payment_record_sofort.optional(),
     ),
     stripe_account: s_payment_method_details_stripe_account.optional(),
-    sunbit: s_payment_method_details_sunbit.optional(),
+    sunbit: s_payment_method_details_payment_record_sunbit.optional(),
     swish: s_payment_method_details_payment_record_swish.optional(),
     twint: s_payment_method_details_payment_record_twint.optional(),
     type: z.string().max(5000),
@@ -50244,6 +53955,14 @@ export const s_payment_links_resource_transfer_data: z.ZodType<t_payment_links_r
     destination: z.union([z.string().max(5000), z.lazy(() => s_account)]),
   })
 
+export const s_product_catalog_impl_endpoints_trial_offer_resource_trial_offer_end_behavior: z.ZodType<t_product_catalog_impl_endpoints_trial_offer_resource_trial_offer_end_behavior> =
+  z.object({
+    transition: z.lazy(() =>
+      s_product_catalog_impl_endpoints_trial_offer_resource_transition.optional(),
+    ),
+    type: z.literal("transition"),
+  })
+
 export const s_quotes_resource_automatic_tax: z.ZodType<t_quotes_resource_automatic_tax> =
   z.object({
     enabled: PermissiveBoolean,
@@ -50275,7 +53994,13 @@ export const s_quotes_resource_from_quote: z.ZodType<t_quotes_resource_from_quot
 
 export const s_invoice_setting_quote_setting: z.ZodType<t_invoice_setting_quote_setting> =
   z.object({
+    custom_fields: z
+      .array(s_invoice_setting_custom_field)
+      .nullable()
+      .optional(),
     days_until_due: z.coerce.number().nullable().optional(),
+    description: z.string().max(5000).nullable().optional(),
+    footer: z.string().max(5000).nullable().optional(),
     issuer: z.lazy(() => s_connect_account_reference),
   })
 
@@ -50327,6 +54052,7 @@ export const s_setup_attempt_payment_method_details: z.ZodType<t_setup_attempt_p
     bancontact: z.lazy(() =>
       s_setup_attempt_payment_method_details_bancontact.optional(),
     ),
+    blik: s_setup_attempt_payment_method_details_blik.optional(),
     boleto: s_setup_attempt_payment_method_details_boleto.optional(),
     card: s_setup_attempt_payment_method_details_card.optional(),
     card_present: z.lazy(() =>
@@ -50347,6 +54073,8 @@ export const s_setup_attempt_payment_method_details: z.ZodType<t_setup_attempt_p
     payto: s_setup_attempt_payment_method_details_payto.optional(),
     pix: s_setup_attempt_payment_method_details_pix.optional(),
     revolut_pay: s_setup_attempt_payment_method_details_revolut_pay.optional(),
+    satispay:
+      s_payment_flows_private_payment_methods_satispay_setup_attempt_details.optional(),
     sepa_debit: s_setup_attempt_payment_method_details_sepa_debit.optional(),
     sofort: z.lazy(() =>
       s_setup_attempt_payment_method_details_sofort.optional(),
@@ -50433,6 +54161,7 @@ export const s_subscription_schedule_phase_configuration: z.ZodType<t_subscripti
       .lazy(() => s_subscription_transfer_data)
       .nullable()
       .optional(),
+    trial: PermissiveBoolean.optional(),
     trial_end: z.coerce.number().nullable().optional(),
   })
 
@@ -50672,6 +54401,49 @@ export const s_payment_method_details_bancontact: z.ZodType<t_payment_method_det
     iban_last4: z.string().max(5000).nullable().optional(),
     preferred_language: z.enum(["de", "en", "fr", "nl"]).nullable().optional(),
     verified_name: z.string().max(5000).nullable().optional(),
+  })
+
+export const s_payment_method_details_card: z.ZodType<t_payment_method_details_card> =
+  z.object({
+    amount_authorized: z.coerce.number().nullable().optional(),
+    authorization_code: z.string().max(5000).nullable().optional(),
+    brand: z.string().max(5000).nullable().optional(),
+    capture_before: z.coerce.number().optional(),
+    checks: s_payment_method_details_card_checks.nullable().optional(),
+    country: z.string().max(5000).nullable().optional(),
+    electronic_commerce_indicator: z.string().max(5000).nullable().optional(),
+    exp_month: z.coerce.number(),
+    exp_year: z.coerce.number(),
+    extended_authorization:
+      s_payment_flows_private_payment_methods_card_details_api_resource_enterprise_features_extended_authorization_extended_authorization.optional(),
+    fingerprint: z.string().max(5000).nullable().optional(),
+    funding: z.string().max(5000).nullable().optional(),
+    incremental_authorization:
+      s_payment_flows_private_payment_methods_card_details_api_resource_enterprise_features_incremental_authorization_incremental_authorization.optional(),
+    installments: s_payment_method_details_card_installments
+      .nullable()
+      .optional(),
+    last4: z.string().max(5000).nullable().optional(),
+    mandate: z
+      .union([z.string().max(5000), z.lazy(() => s_mandate)])
+      .nullable()
+      .optional(),
+    multicapture:
+      s_payment_flows_private_payment_methods_card_details_api_resource_multicapture.optional(),
+    network: z.string().max(5000).nullable().optional(),
+    network_token: s_payment_method_details_card_network_token
+      .nullable()
+      .optional(),
+    network_transaction_id: z.string().max(5000).nullable().optional(),
+    overcapture:
+      s_payment_flows_private_payment_methods_card_details_api_resource_enterprise_features_overcapture_overcapture.optional(),
+    regulated_status: z
+      .enum(["regulated", "unregulated"])
+      .nullable()
+      .optional(),
+    three_d_secure: s_three_d_secure_details_charge.nullable().optional(),
+    transaction_link_id: z.string().max(22).nullable().optional(),
+    wallet: s_payment_method_details_card_wallet.nullable().optional(),
   })
 
 export const s_payment_method_details_ideal: z.ZodType<t_payment_method_details_ideal> =
@@ -51134,6 +54906,15 @@ export const s_payment_links_resource_invoice_settings: z.ZodType<t_payment_link
 export const s_payment_links_resource_subscription_data_invoice_settings: z.ZodType<t_payment_links_resource_subscription_data_invoice_settings> =
   z.object({issuer: z.lazy(() => s_connect_account_reference)})
 
+export const s_product_catalog_impl_endpoints_trial_offer_resource_transition: z.ZodType<t_product_catalog_impl_endpoints_trial_offer_resource_transition> =
+  z.object({
+    price: z.union([
+      z.string().max(5000),
+      z.lazy(() => s_price),
+      s_deleted_price,
+    ]),
+  })
+
 export const s_quotes_resource_recurring: z.ZodType<t_quotes_resource_recurring> =
   z.object({
     amount_subtotal: z.coerce.number(),
@@ -51312,7 +55093,13 @@ export const s_invoice_setting_subscription_schedule_setting: z.ZodType<t_invoic
       )
       .nullable()
       .optional(),
+    custom_fields: z
+      .array(s_invoice_setting_custom_field)
+      .nullable()
+      .optional(),
     days_until_due: z.coerce.number().nullable().optional(),
+    description: z.string().max(5000).nullable().optional(),
+    footer: z.string().max(5000).nullable().optional(),
     issuer: z.lazy(() => s_connect_account_reference),
   })
 
@@ -51374,7 +55161,13 @@ export const s_invoice_setting_subscription_schedule_phase_setting: z.ZodType<t_
       )
       .nullable()
       .optional(),
+    custom_fields: z
+      .array(s_invoice_setting_custom_field)
+      .nullable()
+      .optional(),
     days_until_due: z.coerce.number().nullable().optional(),
+    description: z.string().max(5000).nullable().optional(),
+    footer: z.string().max(5000).nullable().optional(),
     issuer: z
       .lazy(() => s_connect_account_reference)
       .nullable()

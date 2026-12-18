@@ -27,6 +27,14 @@ export interface Res<Status extends StatusCode, JsonBody> extends Response {
   json: () => Promise<JsonBody>
 }
 
+export interface BlobRes<Status extends StatusCode> extends Response {
+  readonly status: Status
+  json: never
+  text: never
+  formData: never
+  clone(): BlobRes<Status>
+}
+
 export interface AbstractFetchClientConfig {
   basePath: string
   defaultHeaders?: Record<string, string>
@@ -34,8 +42,11 @@ export interface AbstractFetchClientConfig {
 }
 
 // fetch HeadersInit type
+export type HeaderValue = string | readonly string[] | undefined
+
 export type HeadersInit =
   | string[][]
   | readonly (readonly [string, string])[]
-  | Record<string, string | ReadonlyArray<string>>
+  | Iterable<readonly [string, string]>
+  | Record<string, HeaderValue>
   | Headers

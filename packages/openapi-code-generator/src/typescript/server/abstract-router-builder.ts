@@ -25,6 +25,7 @@ export abstract class AbstractRouterBuilder implements ICompilable {
     },
   }
 
+  protected routerUsesQueryOperation = false
   private readonly statements: string[] = []
 
   protected constructor(
@@ -51,6 +52,7 @@ export abstract class AbstractRouterBuilder implements ICompilable {
         },
       },
     )
+    this.routerUsesQueryOperation ||= builder.method === "QUERY"
     const result = this.buildOperation(builder)
     this.statements.push(result)
   }

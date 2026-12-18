@@ -141,6 +141,20 @@ export const s_actions_hosted_runner_machine_spec = z.object({
   storage_gb: z.coerce.number(),
 })
 
+export const s_actions_hosted_runner_pool_image = z.object({
+  id: z.string(),
+  size_gb: z.coerce.number(),
+  display_name: z.string(),
+  source: z.enum(["github", "partner", "custom"]),
+  version: z.string().optional(),
+})
+
+export const s_actions_policy_workflow_path_condition = z.object({
+  workflow_path: z
+    .object({include: z.array(z.string()), exclude: z.array(z.string())})
+    .optional(),
+})
+
 export const s_actions_public_key = z.object({
   key_id: z.string(),
   key: z.string(),
@@ -148,6 +162,72 @@ export const s_actions_public_key = z.object({
   url: z.string().optional(),
   title: z.string().optional(),
   created_at: z.string().optional(),
+})
+
+export const s_actions_rule_params_actor = z.object({
+  id: z.coerce.number(),
+  type: z.enum([
+    "User",
+    "Bot",
+    "Team",
+    "BusinessTeam",
+    "EnterpriseTeam",
+    "IntegrationInstallation",
+    "App",
+    "RepositoryRole",
+  ]),
+})
+
+export const s_actions_rule_require_lockfile = z.object({
+  type: z.literal("require_lockfile"),
+})
+
+export const s_actions_rule_restrict_action_events = z.object({
+  type: z.literal("restrict_action_events"),
+  parameters: z
+    .object({
+      allowed_events: z.array(
+        z.enum([
+          "branch_protection_rule",
+          "check_run",
+          "check_suite",
+          "create",
+          "delete",
+          "deployment",
+          "deployment_status",
+          "discussion",
+          "discussion_comment",
+          "fork",
+          "gollum",
+          "image_version",
+          "issue_comment",
+          "issues",
+          "label",
+          "merge_group",
+          "milestone",
+          "page_build",
+          "project",
+          "project_card",
+          "project_column",
+          "public",
+          "pull_request",
+          "pull_request_review",
+          "pull_request_review_comment",
+          "pull_request_target",
+          "push",
+          "registry_package",
+          "release",
+          "repository_dispatch",
+          "schedule",
+          "status",
+          "watch",
+          "workflow_call",
+          "workflow_dispatch",
+          "workflow_run",
+        ]),
+      ),
+    })
+    .optional(),
 })
 
 export const s_actions_secret = z.object({
@@ -262,6 +342,7 @@ export const s_api_overview = z.object({
   hooks: z.array(z.string()).optional(),
   github_enterprise_importer: z.array(z.string()).optional(),
   web: z.array(z.string()).optional(),
+  shared_ingress: z.array(z.string()).optional(),
   api: z.array(z.string()).optional(),
   git: z.array(z.string()).optional(),
   packages: z.array(z.string()).optional(),
@@ -272,12 +353,14 @@ export const s_api_overview = z.object({
   codespaces: z.array(z.string()).optional(),
   dependabot: z.array(z.string()).optional(),
   copilot: z.array(z.string()).optional(),
+  commit_signing_keys: z.array(z.string()).optional(),
   domains: z
     .object({
       website: z.array(z.string()).optional(),
       codespaces: z.array(z.string()).optional(),
       copilot: z.array(z.string()).optional(),
       packages: z.array(z.string()).optional(),
+      storage: z.array(z.string()).optional(),
       actions: z.array(z.string()).optional(),
       actions_inbound: z
         .object({
@@ -332,6 +415,10 @@ export const s_app_permissions = z.object({
   organization_custom_properties: z.enum(["read", "write", "admin"]).optional(),
   organization_copilot_seat_management: z.enum(["read", "write"]).optional(),
   organization_copilot_agent_settings: z.enum(["read", "write"]).optional(),
+  organization_copilot_requests: z.literal("read").optional(),
+  organization_external_properties_for_repos: z
+    .enum(["read", "write", "admin"])
+    .optional(),
   organization_announcement_banners: z.enum(["read", "write"]).optional(),
   organization_events: z.literal("read").optional(),
   organization_hooks: z.enum(["read", "write"]).optional(),
@@ -432,6 +519,71 @@ export const s_basic_error = z.object({
   documentation_url: z.string().optional(),
   url: z.string().optional(),
   status: z.string().optional(),
+})
+
+export const s_billing_ai_credit_usage_report_org = z.object({
+  timePeriod: z.object({
+    year: z.coerce.number(),
+    month: z.coerce.number().optional(),
+    day: z.coerce.number().optional(),
+  }),
+  organization: z.string(),
+  user: z.string().optional(),
+  product: z.string().optional(),
+  model: z.string().optional(),
+  usageItems: z.array(
+    z.object({
+      product: z.string(),
+      sku: z.string(),
+      model: z.string(),
+      unitType: z.string(),
+      pricePerUnit: z.coerce.number(),
+      grossQuantity: z.coerce.number(),
+      grossAmount: z.coerce.number(),
+      discountQuantity: z.coerce.number(),
+      discountAmount: z.coerce.number(),
+      netQuantity: z.coerce.number(),
+      netAmount: z.coerce.number(),
+      tokenInput: z.coerce.number().min(0).optional(),
+      tokenOutput: z.coerce.number().min(0).optional(),
+      tokenImageInput: z.coerce.number().min(0).optional(),
+      tokenImageOutput: z.coerce.number().min(0).optional(),
+      tokenCacheRead: z.coerce.number().min(0).optional(),
+      tokenCacheWrite: z.coerce.number().min(0).optional(),
+    }),
+  ),
+})
+
+export const s_billing_ai_credit_usage_report_user = z.object({
+  timePeriod: z.object({
+    year: z.coerce.number(),
+    month: z.coerce.number().optional(),
+    day: z.coerce.number().optional(),
+  }),
+  user: z.string(),
+  product: z.string().optional(),
+  model: z.string().optional(),
+  usageItems: z.array(
+    z.object({
+      product: z.string(),
+      sku: z.string(),
+      model: z.string(),
+      unitType: z.string(),
+      pricePerUnit: z.coerce.number(),
+      grossQuantity: z.coerce.number(),
+      grossAmount: z.coerce.number(),
+      discountQuantity: z.coerce.number(),
+      discountAmount: z.coerce.number(),
+      netQuantity: z.coerce.number(),
+      netAmount: z.coerce.number(),
+      tokenInput: z.coerce.number().min(0).optional(),
+      tokenOutput: z.coerce.number().min(0).optional(),
+      tokenImageInput: z.coerce.number().min(0).optional(),
+      tokenImageOutput: z.coerce.number().min(0).optional(),
+      tokenCacheRead: z.coerce.number().min(0).optional(),
+      tokenCacheWrite: z.coerce.number().min(0).optional(),
+    }),
+  ),
 })
 
 export const s_billing_premium_request_usage_report_org = z.object({
@@ -599,13 +751,27 @@ export const s_budget = z.object({
   budget_type: z.union([z.literal("SkuPricing"), z.literal("ProductPricing")]),
   budget_amount: z.coerce.number(),
   prevent_further_usage: PermissiveBoolean,
-  budget_scope: z.string(),
+  budget_scope: z.enum([
+    "enterprise",
+    "organization",
+    "repository",
+    "cost_center",
+    "multi_user_customer",
+    "multi_user_cost_center",
+    "user",
+  ]),
   budget_entity_name: z.string().optional(),
+  user: z.string().optional(),
+  consumed_amount: z.coerce.number().optional(),
+  budget_thresholds: z
+    .record(z.string(), z.object({userCount: z.coerce.number()}))
+    .optional(),
   budget_product_sku: z.string(),
   budget_alerting: z.object({
     will_alert: PermissiveBoolean,
     alert_recipients: z.array(z.string()),
   }),
+  expires_at: z.iso.date().optional(),
 })
 
 export const s_campaign_state = z.enum(["open", "closed"])
@@ -633,20 +799,6 @@ export const s_check_immutable_releases = z.object({
   enforced_by_owner: PermissiveBoolean,
 })
 
-export const s_classroom_assignment_grade = z.object({
-  assignment_name: z.string(),
-  assignment_url: z.string(),
-  starter_code_url: z.string(),
-  github_username: z.string(),
-  roster_identifier: z.string(),
-  student_repository_name: z.string(),
-  student_repository_url: z.string(),
-  submission_timestamp: z.string(),
-  points_awarded: z.coerce.number(),
-  points_available: z.coerce.number(),
-  group_name: z.string().optional(),
-})
-
 export const s_code_frequency_stat = z.array(z.coerce.number())
 
 export const s_code_of_conduct = z.object({
@@ -662,6 +814,28 @@ export const s_code_of_conduct_simple = z.object({
   key: z.string(),
   name: z.string(),
   html_url: z.string().nullable(),
+})
+
+export const s_code_quality_finding_location = z.object({
+  path: z.string(),
+  start_line: z.coerce.number().optional(),
+  start_column: z.coerce.number().optional(),
+  end_line: z.coerce.number().optional(),
+  end_column: z.coerce.number().optional(),
+})
+
+export const s_code_quality_finding_message = z.object({
+  text: z.string(),
+  markdown: z.string(),
+})
+
+export const s_code_quality_finding_rule = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  help: z.string().optional(),
+  severity: z.enum(["error", "warning", "note", "none"]),
+  category: z.enum(["none", "maintainability", "reliability"]),
 })
 
 export const s_code_quality_setup = z.object({
@@ -683,6 +857,7 @@ export const s_code_quality_setup = z.object({
   runner_label: z.string().nullable().optional(),
   updated_at: z.iso.datetime({offset: true}).nullable().optional(),
   schedule: z.literal("weekly").nullable().optional(),
+  ai_findings_option: z.enum(["disabled", "on_push"]).nullable().optional(),
 })
 
 export const s_code_quality_setup_update = z.intersection(
@@ -702,6 +877,7 @@ export const s_code_quality_setup_update = z.intersection(
         ]),
       )
       .optional(),
+    ai_findings_option: z.enum(["disabled", "on_push"]).optional(),
   }),
   z.union([
     z.object({state: z.enum(["configured", "not-configured"])}),
@@ -719,12 +895,35 @@ export const s_code_quality_setup_update = z.intersection(
         ]),
       ),
     }),
+    z.object({ai_findings_option: z.enum(["disabled", "on_push"])}),
   ]),
 )
 
 export const s_code_quality_setup_update_response = z.object({
   run_id: z.coerce.number().optional(),
   run_url: z.string().optional(),
+})
+
+export const s_code_scanning_ai_scan_enablement = z.object({
+  pr_scan: z.enum(["enabled", "disabled"]),
+  repository_scan: z.enum(["enabled", "disabled"]).optional(),
+  scheduled_repository_scan: z.enum(["enabled", "disabled"]).optional(),
+})
+
+export const s_code_scanning_ai_scan_enablement_update = z.object({
+  pr_scan: z.enum(["enabled", "disabled"]).optional(),
+  repository_scan: z.enum(["enabled", "disabled"]).optional(),
+  scheduled_repository_scan: z.enum(["enabled", "disabled"]).optional(),
+})
+
+export const s_code_scanning_ai_scan_org_enablement_update = z.object({
+  pr_scan: z.enum(["enabled", "disabled"]).optional(),
+  repository_scan: z.enum(["enabled", "disabled"]).optional(),
+})
+
+export const s_code_scanning_ai_scan_org_settings = z.object({
+  pr_scan: z.enum(["enabled", "disabled"]),
+  repository_scan: z.enum(["enabled", "disabled"]).optional(),
 })
 
 export const s_code_scanning_alert_assignees = z.array(z.string())
@@ -741,7 +940,7 @@ export const s_code_scanning_alert_dismissed_comment = z
   .nullable()
 
 export const s_code_scanning_alert_dismissed_reason = z
-  .enum(["false positive", "won't fix", "used in tests"])
+  .enum(["false positive", "won't fix", "used in tests", "mitigated"])
   .nullable()
 
 export const s_code_scanning_alert_environment = z.string()
@@ -977,7 +1176,7 @@ export const s_code_security_configuration = z.object({
   id: z.coerce.number().optional(),
   name: z.string().optional(),
   target_type: z.enum(["global", "organization", "enterprise"]).optional(),
-  description: z.string().optional(),
+  description: z.string().nullable().optional(),
   advanced_security: z
     .enum(["enabled", "disabled", "code_security", "secret_protection"])
     .optional(),
@@ -989,6 +1188,9 @@ export const s_code_security_configuration = z.object({
     .object({labeled_runners: PermissiveBoolean.optional()})
     .optional(),
   dependabot_alerts: z.enum(["enabled", "disabled", "not_set"]).optional(),
+  dependabot_reachability: z
+    .enum(["enabled", "disabled", "not_set"])
+    .optional(),
   dependabot_security_updates: z
     .enum(["enabled", "disabled", "not_set"])
     .optional(),
@@ -1046,6 +1248,9 @@ export const s_code_security_configuration = z.object({
   secret_scanning_generic_secrets: z
     .enum(["enabled", "disabled", "not_set"])
     .optional(),
+  secret_scanning_generic_secrets_push_protection: z
+    .enum(["enabled", "disabled", "not_set"])
+    .optional(),
   secret_scanning_delegated_alert_dismissal: z
     .enum(["enabled", "disabled", "not_set"])
     .optional(),
@@ -1055,7 +1260,9 @@ export const s_code_security_configuration = z.object({
   private_vulnerability_reporting: z
     .enum(["enabled", "disabled", "not_set"])
     .optional(),
-  enforcement: z.enum(["enforced", "unenforced"]).optional(),
+  enforcement: z
+    .enum(["enforced", "unenforced", "enterprise_enforced"])
+    .optional(),
   url: z.string().optional(),
   html_url: z.string().optional(),
   created_at: z.iso.datetime({offset: true}).optional(),
@@ -1168,6 +1375,11 @@ export const s_commit_activity = z.object({
   days: z.array(z.coerce.number()),
   total: z.coerce.number(),
   week: z.coerce.number(),
+})
+
+export const s_community_health_file = z.object({
+  url: z.string(),
+  html_url: z.string(),
 })
 
 export const s_concurrency_group = z.object({
@@ -1334,140 +1546,10 @@ export const s_contributor = z.object({
   user_view_type: z.string().optional(),
 })
 
-export const s_copilot_dotcom_chat = z
-  .intersection(
-    z.object({
-      total_engaged_users: z.coerce.number().optional(),
-      models: z
-        .array(
-          z.object({
-            name: z.string().optional(),
-            is_custom_model: PermissiveBoolean.optional(),
-            custom_model_training_date: z.string().nullable().optional(),
-            total_engaged_users: z.coerce.number().optional(),
-            total_chats: z.coerce.number().optional(),
-          }),
-        )
-        .optional(),
-    }),
-    z.record(z.string(), z.unknown()),
-  )
-  .nullable()
-
-export const s_copilot_dotcom_pull_requests = z
-  .intersection(
-    z.object({
-      total_engaged_users: z.coerce.number().optional(),
-      repositories: z
-        .array(
-          z.object({
-            name: z.string().optional(),
-            total_engaged_users: z.coerce.number().optional(),
-            models: z
-              .array(
-                z.object({
-                  name: z.string().optional(),
-                  is_custom_model: PermissiveBoolean.optional(),
-                  custom_model_training_date: z.string().nullable().optional(),
-                  total_pr_summaries_created: z.coerce.number().optional(),
-                  total_engaged_users: z.coerce.number().optional(),
-                }),
-              )
-              .optional(),
-          }),
-        )
-        .optional(),
-    }),
-    z.record(z.string(), z.unknown()),
-  )
-  .nullable()
-
-export const s_copilot_ide_chat = z
-  .intersection(
-    z.object({
-      total_engaged_users: z.coerce.number().optional(),
-      editors: z
-        .array(
-          z.object({
-            name: z.string().optional(),
-            total_engaged_users: z.coerce.number().optional(),
-            models: z
-              .array(
-                z.object({
-                  name: z.string().optional(),
-                  is_custom_model: PermissiveBoolean.optional(),
-                  custom_model_training_date: z.string().nullable().optional(),
-                  total_engaged_users: z.coerce.number().optional(),
-                  total_chats: z.coerce.number().optional(),
-                  total_chat_insertion_events: z.coerce.number().optional(),
-                  total_chat_copy_events: z.coerce.number().optional(),
-                }),
-              )
-              .optional(),
-          }),
-        )
-        .optional(),
-    }),
-    z.record(z.string(), z.unknown()),
-  )
-  .nullable()
-
-export const s_copilot_ide_code_completions = z
-  .intersection(
-    z.object({
-      total_engaged_users: z.coerce.number().optional(),
-      languages: z
-        .array(
-          z.object({
-            name: z.string().optional(),
-            total_engaged_users: z.coerce.number().optional(),
-          }),
-        )
-        .optional(),
-      editors: z
-        .array(
-          z.intersection(
-            z.object({
-              name: z.string().optional(),
-              total_engaged_users: z.coerce.number().optional(),
-              models: z
-                .array(
-                  z.object({
-                    name: z.string().optional(),
-                    is_custom_model: PermissiveBoolean.optional(),
-                    custom_model_training_date: z
-                      .string()
-                      .nullable()
-                      .optional(),
-                    total_engaged_users: z.coerce.number().optional(),
-                    languages: z
-                      .array(
-                        z.object({
-                          name: z.string().optional(),
-                          total_engaged_users: z.coerce.number().optional(),
-                          total_code_suggestions: z.coerce.number().optional(),
-                          total_code_acceptances: z.coerce.number().optional(),
-                          total_code_lines_suggested: z.coerce
-                            .number()
-                            .optional(),
-                          total_code_lines_accepted: z.coerce
-                            .number()
-                            .optional(),
-                        }),
-                      )
-                      .optional(),
-                  }),
-                )
-                .optional(),
-            }),
-            z.record(z.string(), z.unknown()),
-          ),
-        )
-        .optional(),
-    }),
-    z.record(z.string(), z.unknown()),
-  )
-  .nullable()
+export const s_copilot_code_review_request = z.object({
+  node_id: z.string(),
+  state: z.literal("PENDING"),
+})
 
 export const s_copilot_organization_content_exclusion_details = z.record(
   z.string(),
@@ -1511,6 +1593,40 @@ export const s_copilot_usage_metrics_28_day_report = z.object({
   report_end_day: z.iso.date(),
 })
 
+export const s_create_budget = z.object({
+  message: z.string(),
+  budget: z.object({
+    id: z.string().optional(),
+    budget_scope: z
+      .enum([
+        "enterprise",
+        "organization",
+        "repository",
+        "cost_center",
+        "multi_user_customer",
+        "multi_user_cost_center",
+        "user",
+      ])
+      .optional(),
+    budget_entity_name: z.string().optional(),
+    user: z.string().optional(),
+    consumed_amount: z.coerce.number().optional(),
+    budget_amount: z.coerce.number().min(0).optional(),
+    prevent_further_usage: PermissiveBoolean.optional(),
+    budget_product_sku: z.string().optional(),
+    budget_type: z
+      .union([z.literal("ProductPricing"), z.literal("SkuPricing")])
+      .optional(),
+    budget_alerting: z
+      .object({
+        will_alert: PermissiveBoolean.optional(),
+        alert_recipients: z.array(z.string()).optional(),
+      })
+      .optional(),
+    expires_at: z.iso.date().optional(),
+  }),
+})
+
 export const s_create_event = z.object({
   ref: z.string(),
   ref_type: z.string(),
@@ -1549,6 +1665,30 @@ export const s_custom_property = z.object({
     .enum(["org_actors", "org_and_repo_actors"])
     .nullable()
     .optional(),
+  regex: z.string().nullable().optional(),
+  require_explicit_values: PermissiveBoolean.optional(),
+})
+
+export const s_custom_property_batch_item_payload = z.object({
+  property_name: z.string(),
+  value_type: z.enum([
+    "string",
+    "single_select",
+    "multi_select",
+    "true_false",
+    "url",
+  ]),
+  required: PermissiveBoolean.optional(),
+  default_value: z
+    .union([z.string().nullable(), z.array(z.string())])
+    .optional(),
+  description: z.string().nullable().optional(),
+  allowed_values: z.array(z.string()).nullable().optional(),
+  values_editable_by: z
+    .enum(["org_actors", "org_and_repo_actors"])
+    .nullable()
+    .optional(),
+  regex: z.string().nullable().optional(),
   require_explicit_values: PermissiveBoolean.optional(),
 })
 
@@ -1562,8 +1702,7 @@ export const s_custom_property_set_payload = z.object({
   ]),
   required: PermissiveBoolean.optional(),
   default_value: z
-    .union([z.string(), z.array(z.string())])
-    .nullable()
+    .union([z.string().nullable(), z.array(z.string())])
     .optional(),
   description: z.string().nullable().optional(),
   allowed_values: z.array(z.string()).nullable().optional(),
@@ -1571,12 +1710,13 @@ export const s_custom_property_set_payload = z.object({
     .enum(["org_actors", "org_and_repo_actors"])
     .nullable()
     .optional(),
+  regex: z.string().nullable().optional(),
   require_explicit_values: PermissiveBoolean.optional(),
 })
 
 export const s_custom_property_value = z.object({
   property_name: z.string(),
-  value: z.union([z.string(), z.array(z.string())]).nullable(),
+  value: z.union([z.string().nullable(), z.array(z.string())]),
 })
 
 export const s_cvss_severities = z
@@ -1629,10 +1769,44 @@ export const s_dependabot_public_key = z.object({
   key: z.string(),
 })
 
+export const s_dependabot_runner_settings = z.object({
+  runner_type: z.enum(["standard", "labeled"]),
+  runner_labels: z.array(z.string()),
+  runner_group: z.string().nullable(),
+})
+
+export const s_dependabot_runner_settings_update = z.object({
+  runner_type: z.enum(["standard", "labeled"]),
+  runner_labels: z.array(z.string()).min(1).max(1).optional(),
+  runner_group: z.string().nullable().optional(),
+})
+
 export const s_dependabot_secret = z.object({
   name: z.string(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
+})
+
+export const s_dependabot_update_job = z.object({
+  job_id: z.coerce.number(),
+  update_config_id: z.coerce.number(),
+  status: z.enum([
+    "queued",
+    "in_progress",
+    "completed",
+    "completed_with_errors",
+    "failed",
+    "cancelled",
+  ]),
+  finished_at: z.iso.datetime({offset: true}).nullable(),
+  trigger: z.enum(["api", "schedule", "button", "config_change", "unknown"]),
+  package_ecosystem: z.string().nullable(),
+  directories: z.array(z.string()),
+  target_branch: z.string(),
+  multi_ecosystem_group: z.string().nullable(),
+  pull_requests: z.array(z.coerce.number()),
+  errors: z.array(z.object({type: z.string(), message: z.string()})),
+  html_url: z.string(),
 })
 
 export const s_dependency_graph_diff = z.array(
@@ -1787,6 +1961,33 @@ export const s_enterprise = z.object({
   avatar_url: z.string(),
 })
 
+export const s_enterprise_copilot_code_review_policy = z.object({
+  policy_state: z
+    .enum([
+      "enabled_for_all_organizations",
+      "disabled_for_all_organizations",
+      "configured_by_organization_admins",
+    ])
+    .nullable(),
+})
+
+export const s_enterprise_ruleset_conditions_organization_id_target = z.object({
+  organization_id: z.object({
+    organization_ids: z.array(z.coerce.number()).optional(),
+  }),
+})
+
+export const s_enterprise_ruleset_conditions_organization_name_target =
+  z.object({
+    organization_name: z.object({
+      include: z.array(z.string()).optional(),
+      exclude: z.array(z.string()).optional(),
+    }),
+  })
+
+export const s_enterprise_ruleset_conditions_organization_property_spec =
+  z.object({name: z.string(), property_values: z.array(z.string())})
+
 export const s_enterprise_team = z.object({
   id: z.coerce.number(),
   name: z.string(),
@@ -1805,6 +2006,8 @@ export const s_enterprise_team = z.object({
     .enum(["notifications_enabled", "notifications_disabled"])
     .optional(),
 })
+
+export const s_external_property = z.object({property_name: z.string()})
 
 export const s_file_commit = z.object({
   content: z
@@ -1878,8 +2081,12 @@ export const s_get_budget = z.object({
     "organization",
     "repository",
     "cost_center",
+    "multi_user_customer",
+    "multi_user_cost_center",
+    "user",
   ]),
   budget_entity_name: z.string(),
+  user: z.string().optional(),
   budget_amount: z.coerce.number(),
   prevent_further_usage: PermissiveBoolean,
   budget_product_sku: z.string(),
@@ -1888,6 +2095,9 @@ export const s_get_budget = z.object({
     will_alert: PermissiveBoolean.optional(),
     alert_recipients: z.array(z.string()).optional(),
   }),
+  consumed_amount: z.coerce.number().optional(),
+  budget_thresholds: z.record(z.string(), z.array(z.string())).optional(),
+  has_next_page: PermissiveBoolean.optional(),
 })
 
 export const s_git_commit = z.object({
@@ -1944,6 +2154,12 @@ export const s_git_tree = z.object({
       url: z.string().optional(),
     }),
   ),
+})
+
+export const s_git_user = z.object({
+  name: z.string().optional(),
+  email: z.string().optional(),
+  date: z.iso.datetime({offset: true}).optional(),
 })
 
 export const s_gitignore_template = z.object({
@@ -2130,6 +2346,31 @@ export const s_interaction_group = z.enum([
   "collaborators_only",
 ])
 
+export const s_interaction_limit_pull_request_bypass_list = z.object({
+  users: z.array(z.string()),
+})
+
+export const s_issue_artifact = z.object({
+  id: z.coerce.number(),
+  html_url: z.string().optional(),
+  number: z.coerce.number(),
+  type: z.string(),
+  name: z.string(),
+  body: z.string(),
+  body_html: z.string().nullable(),
+  description: z.string(),
+  creator: z.object({login: z.string(), id: z.coerce.number()}).nullable(),
+  updated_by_actor: z
+    .object({login: z.string(), id: z.coerce.number()})
+    .nullable(),
+  created_at: z.iso.datetime({offset: true}).nullable(),
+  updated_at: z.iso.datetime({offset: true}).nullable(),
+})
+
+export const s_issue_comment_minimized = z.object({
+  reason: z.string().nullable(),
+})
+
 export const s_issue_dependencies_summary = z.object({
   blocked_by: z.coerce.number(),
   blocking: z.coerce.number(),
@@ -2143,6 +2384,13 @@ export const s_issue_event_dismissed_review = z.object({
   dismissal_message: z.string().nullable(),
   dismissal_commit_id: z.string().nullable().optional(),
 })
+
+export const s_issue_event_intent = z
+  .object({
+    rationale: z.string().nullable().optional(),
+    confidence: z.enum(["LOW", "MEDIUM", "HIGH"]).nullable().optional(),
+  })
+  .nullable()
 
 export const s_issue_event_label = z.object({
   name: z.string().nullable(),
@@ -2168,8 +2416,16 @@ export const s_issue_field = z
     node_id: z.string(),
     name: z.string(),
     description: z.string().nullable().optional(),
-    data_type: z.enum(["text", "date", "single_select", "number"]),
-    visibility: z.enum(["organization_members_only", "all"]).optional(),
+    data_type: z.enum([
+      "text",
+      "date",
+      "single_select",
+      "multi_select",
+      "number",
+    ]),
+    visibility: z
+      .enum(["organization_members_only", "all", "restricted"])
+      .optional(),
     options: z
       .array(
         z.object({
@@ -2203,13 +2459,62 @@ export const s_issue_field = z
 
 export const s_issue_field_value = z.object({
   issue_field_id: z.coerce.number(),
+  issue_field_name: z.string().optional(),
   node_id: z.string(),
-  data_type: z.enum(["text", "single_select", "number", "date"]),
+  data_type: z.enum([
+    "text",
+    "single_select",
+    "multi_select",
+    "number",
+    "date",
+  ]),
   value: z.union([z.string(), z.coerce.number(), z.coerce.number()]).nullable(),
   single_select_option: z
     .object({id: z.coerce.number(), name: z.string(), color: z.string()})
     .nullable()
     .optional(),
+  multi_select_options: z
+    .array(
+      z.object({id: z.coerce.number(), name: z.string(), color: z.string()}),
+    )
+    .nullable()
+    .optional(),
+})
+
+export const s_issue_suggestion = z.object({
+  id: z.coerce.number(),
+  issue_id: z.coerce.number(),
+  action: z.enum([
+    "set_type",
+    "add_label",
+    "add_field",
+    "add_assignee",
+    "close_issue",
+  ]),
+  state: z.enum([
+    "pending",
+    "applied",
+    "approved",
+    "dismissed",
+    "replaced",
+    "invalidated",
+  ]),
+  target_id: z.coerce.number().nullable(),
+  target_value: z
+    .union([
+      z.string(),
+      z.coerce.number(),
+      PermissiveBoolean,
+      z.array(z.string()),
+    ])
+    .nullable(),
+  rationale: z.string().nullable(),
+  confidence: z.enum(["LOW", "MEDIUM", "HIGH"]).nullable(),
+  actor_id: z.coerce.number().nullable(),
+  issue_event_id: z.coerce.number().nullable(),
+  resolved_by: z.coerce.number().nullable(),
+  created_at: z.iso.datetime({offset: true}),
+  updated_at: z.iso.datetime({offset: true}),
 })
 
 export const s_issue_type = z
@@ -2234,6 +2539,45 @@ export const s_issue_type = z
     created_at: z.iso.datetime({offset: true}).optional(),
     updated_at: z.iso.datetime({offset: true}).optional(),
     is_enabled: PermissiveBoolean.optional(),
+  })
+  .nullable()
+
+export const s_issue_type_request = z.object({
+  name: z.string(),
+  is_enabled: PermissiveBoolean,
+  description: z.string().nullable().optional(),
+  color: z
+    .enum([
+      "gray",
+      "blue",
+      "green",
+      "yellow",
+      "orange",
+      "red",
+      "pink",
+      "purple",
+    ])
+    .nullable()
+    .optional(),
+})
+
+export const s_issue_type_webhook = z
+  .object({
+    id: z.coerce.number(),
+    name: z.string(),
+    color: z
+      .enum([
+        "gray",
+        "blue",
+        "green",
+        "yellow",
+        "orange",
+        "red",
+        "pink",
+        "purple",
+      ])
+      .nullable()
+      .optional(),
   })
   .nullable()
 
@@ -2307,16 +2651,6 @@ export const s_key_simple = z.object({
   key: z.string(),
   created_at: z.iso.datetime({offset: true}).optional(),
   last_used: z.iso.datetime({offset: true}).nullable().optional(),
-})
-
-export const s_label = z.object({
-  id: z.coerce.number(),
-  node_id: z.string(),
-  url: z.string(),
-  name: z.string(),
-  description: z.string().nullable(),
-  color: z.string(),
-  default: PermissiveBoolean,
 })
 
 export const s_language = z.record(z.string(), z.coerce.number())
@@ -2407,176 +2741,6 @@ export const s_network_settings = z.object({
   region: z.string(),
 })
 
-export const s_nullable_actions_hosted_runner_pool_image = z
-  .object({
-    id: z.string(),
-    size_gb: z.coerce.number(),
-    display_name: z.string(),
-    source: z.enum(["github", "partner", "custom"]),
-    version: z.string().optional(),
-  })
-  .nullable()
-
-export const s_nullable_alert_updated_at = z.iso
-  .datetime({offset: true})
-  .nullable()
-
-export const s_nullable_code_of_conduct_simple = z
-  .object({
-    url: z.string(),
-    key: z.string(),
-    name: z.string(),
-    html_url: z.string().nullable(),
-  })
-  .nullable()
-
-export const s_nullable_codespace_machine = z
-  .object({
-    name: z.string(),
-    display_name: z.string(),
-    operating_system: z.string(),
-    storage_in_bytes: z.coerce.number(),
-    memory_in_bytes: z.coerce.number(),
-    cpus: z.coerce.number(),
-    prebuild_availability: z.enum(["none", "ready", "in_progress"]).nullable(),
-  })
-  .nullable()
-
-export const s_nullable_collaborator = z
-  .object({
-    login: z.string(),
-    id: z.coerce.number(),
-    email: z.string().nullable().optional(),
-    name: z.string().nullable().optional(),
-    node_id: z.string(),
-    avatar_url: z.string(),
-    gravatar_id: z.string().nullable(),
-    url: z.string(),
-    html_url: z.string(),
-    followers_url: z.string(),
-    following_url: z.string(),
-    gists_url: z.string(),
-    starred_url: z.string(),
-    subscriptions_url: z.string(),
-    organizations_url: z.string(),
-    repos_url: z.string(),
-    events_url: z.string(),
-    received_events_url: z.string(),
-    type: z.string(),
-    site_admin: PermissiveBoolean,
-    permissions: z
-      .object({
-        pull: PermissiveBoolean,
-        triage: PermissiveBoolean.optional(),
-        push: PermissiveBoolean,
-        maintain: PermissiveBoolean.optional(),
-        admin: PermissiveBoolean,
-      })
-      .optional(),
-    role_name: z.string(),
-    user_view_type: z.string().optional(),
-  })
-  .nullable()
-
-export const s_nullable_community_health_file = z
-  .object({url: z.string(), html_url: z.string()})
-  .nullable()
-
-export const s_nullable_git_user = z
-  .object({
-    name: z.string().optional(),
-    email: z.string().optional(),
-    date: z.iso.datetime({offset: true}).optional(),
-  })
-  .nullable()
-
-export const s_nullable_license_simple = z
-  .object({
-    key: z.string(),
-    name: z.string(),
-    url: z.string().nullable(),
-    spdx_id: z.string().nullable(),
-    node_id: z.string(),
-    html_url: z.string().optional(),
-  })
-  .nullable()
-
-export const s_nullable_organization_simple = z
-  .object({
-    login: z.string(),
-    id: z.coerce.number(),
-    node_id: z.string(),
-    url: z.string(),
-    repos_url: z.string(),
-    events_url: z.string(),
-    hooks_url: z.string(),
-    issues_url: z.string(),
-    members_url: z.string(),
-    public_members_url: z.string(),
-    avatar_url: z.string(),
-    description: z.string().nullable(),
-  })
-  .nullable()
-
-export const s_nullable_simple_commit = z
-  .object({
-    id: z.string(),
-    tree_id: z.string(),
-    message: z.string(),
-    timestamp: z.iso.datetime({offset: true}),
-    author: z.object({name: z.string(), email: z.email()}).nullable(),
-    committer: z.object({name: z.string(), email: z.email()}).nullable(),
-  })
-  .nullable()
-
-export const s_nullable_simple_user = z
-  .object({
-    name: z.string().nullable().optional(),
-    email: z.string().nullable().optional(),
-    login: z.string(),
-    id: z.coerce.number(),
-    node_id: z.string(),
-    avatar_url: z.string(),
-    gravatar_id: z.string().nullable(),
-    url: z.string(),
-    html_url: z.string(),
-    followers_url: z.string(),
-    following_url: z.string(),
-    gists_url: z.string(),
-    starred_url: z.string(),
-    subscriptions_url: z.string(),
-    organizations_url: z.string(),
-    repos_url: z.string(),
-    events_url: z.string(),
-    received_events_url: z.string(),
-    type: z.string(),
-    site_admin: PermissiveBoolean,
-    starred_at: z.string().optional(),
-    user_view_type: z.string().optional(),
-  })
-  .nullable()
-
-export const s_nullable_team_simple = z
-  .object({
-    id: z.coerce.number(),
-    node_id: z.string(),
-    url: z.string(),
-    members_url: z.string(),
-    name: z.string(),
-    description: z.string().nullable(),
-    permission: z.string(),
-    privacy: z.string().optional(),
-    notification_setting: z.string().optional(),
-    html_url: z.string(),
-    repositories_url: z.string(),
-    slug: z.string(),
-    ldap_dn: z.string().optional(),
-    type: z.enum(["enterprise", "organization"]),
-    organization_id: z.coerce.number().optional(),
-    enterprise_id: z.coerce.number().optional(),
-  })
-  .nullable()
-
 export const s_oidc_custom_property_inclusion = z.object({
   custom_property_name: z.string(),
   inclusion_source: z.enum(["organization", "enterprise"]),
@@ -2645,6 +2809,7 @@ export const s_org_private_registry_configuration = z.object({
       "oidc_jfrog",
       "oidc_cloudsmith",
       "oidc_gcp",
+      "anonymous",
     ])
     .optional(),
   url: z.string().optional(),
@@ -2699,6 +2864,7 @@ export const s_org_private_registry_configuration_with_selected_repositories =
         "oidc_jfrog",
         "oidc_cloudsmith",
         "oidc_gcp",
+        "anonymous",
       ])
       .optional(),
     url: z.string().optional(),
@@ -2742,11 +2908,45 @@ export const s_organization_actions_variable = z.object({
   selected_repositories_url: z.string().optional(),
 })
 
+export const s_organization_copilot_code_review_policy = z.object({
+  configured_state: z.enum(["enabled", "disabled"]).nullable(),
+  effective_state: z.enum(["enabled", "disabled"]),
+  editable: PermissiveBoolean,
+  managed_by: z.enum(["enterprise", "organization"]),
+})
+
+export const s_organization_copilot_code_review_runner = z.object({
+  runner_type: z.enum(["standard", "labeled"]),
+  runner_labels: z.array(z.string()),
+  runner_group_name: z.string().nullable(),
+  allow_repository_customization: PermissiveBoolean,
+  configured_by: z.enum(["code_review", "coding_agent"]),
+})
+
+export const s_organization_copilot_code_review_settings = z.object({
+  default_review_effort: z.object({
+    configured: z.string().nullable(),
+    effective: z.string(),
+    github_default: z.string(),
+    editable: PermissiveBoolean,
+    managed_by: z.enum(["enterprise", "organization"]),
+  }),
+  available_review_efforts: z.array(z.string()),
+})
+
 export const s_organization_create_issue_field = z.object({
   name: z.string(),
   description: z.string().nullable().optional(),
-  data_type: z.enum(["text", "date", "single_select", "number"]),
-  visibility: z.enum(["organization_members_only", "all"]).optional(),
+  data_type: z.enum([
+    "text",
+    "date",
+    "single_select",
+    "multi_select",
+    "number",
+  ]),
+  visibility: z
+    .enum(["organization_members_only", "all", "restricted"])
+    .optional(),
   options: z
     .array(
       z.object({
@@ -2769,31 +2969,17 @@ export const s_organization_create_issue_field = z.object({
     .optional(),
 })
 
-export const s_organization_create_issue_type = z.object({
-  name: z.string(),
-  is_enabled: PermissiveBoolean,
-  description: z.string().nullable().optional(),
-  color: z
-    .enum([
-      "gray",
-      "blue",
-      "green",
-      "yellow",
-      "orange",
-      "red",
-      "pink",
-      "purple",
-    ])
-    .nullable()
-    .optional(),
-})
-
 export const s_organization_dependabot_secret = z.object({
   name: z.string(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
   visibility: z.enum(["all", "private", "selected"]),
   selected_repositories_url: z.string().optional(),
+})
+
+export const s_organization_external_property_installation = z.object({
+  display_name: z.string(),
+  installation: z.object({id: z.coerce.number()}),
 })
 
 export const s_organization_full = z.object({
@@ -2810,10 +2996,10 @@ export const s_organization_full = z.object({
   avatar_url: z.string(),
   description: z.string().nullable(),
   name: z.string().optional(),
-  company: z.string().optional(),
-  blog: z.string().optional(),
-  location: z.string().optional(),
-  email: z.email().optional(),
+  company: z.string().nullable().optional(),
+  blog: z.string().nullable().optional(),
+  location: z.string().nullable().optional(),
+  email: z.email().nullable().optional(),
   twitter_username: z.string().nullable().optional(),
   is_verified: PermissiveBoolean.optional(),
   has_organization_projects: PermissiveBoolean,
@@ -2896,7 +3082,9 @@ export const s_organization_simple = z.object({
 export const s_organization_update_issue_field = z.object({
   name: z.string().optional(),
   description: z.string().nullable().optional(),
-  visibility: z.enum(["organization_members_only", "all"]).optional(),
+  visibility: z
+    .enum(["organization_members_only", "all", "restricted"])
+    .optional(),
   options: z
     .array(
       z.object({
@@ -2916,25 +3104,6 @@ export const s_organization_update_issue_field = z.object({
         priority: z.coerce.number(),
       }),
     )
-    .optional(),
-})
-
-export const s_organization_update_issue_type = z.object({
-  name: z.string(),
-  is_enabled: PermissiveBoolean,
-  description: z.string().nullable().optional(),
-  color: z
-    .enum([
-      "gray",
-      "blue",
-      "green",
-      "yellow",
-      "orange",
-      "red",
-      "pink",
-      "purple",
-    ])
-    .nullable()
     .optional(),
 })
 
@@ -3095,6 +3264,12 @@ export const s_participation_stats = z.object({
   owner: z.array(z.coerce.number()),
 })
 
+export const s_planning_status = z.object({
+  id: z.coerce.number(),
+  name: z.string(),
+  category: z.string(),
+})
+
 export const s_porter_author = z.object({
   id: z.coerce.number(),
   remote_id: z.string(),
@@ -3168,14 +3343,14 @@ export const s_private_user = z.object({
 })
 
 export const s_projects_v2_field_iteration_configuration = z.object({
-  start_date: z.iso.date().optional(),
-  duration: z.coerce.number().optional(),
+  start_date: z.iso.date(),
+  duration: z.coerce.number(),
   iterations: z
     .array(
       z.object({
-        title: z.string().optional(),
-        start_date: z.iso.date().optional(),
-        duration: z.coerce.number().optional(),
+        title: z.string(),
+        start_date: z.iso.date(),
+        duration: z.coerce.number(),
       }),
     )
     .optional(),
@@ -3293,6 +3468,47 @@ export const s_public_user = z.object({
   collaborators: z.coerce.number().optional(),
 })
 
+export const s_pull_request_artifact = z.object({
+  id: z.coerce.number(),
+  number: z.coerce.number(),
+  name: z.string(),
+  type: z.string(),
+  body: z.string(),
+  creator: z.object({login: z.string(), id: z.coerce.number()}),
+  updated_by_actor: z
+    .object({login: z.string(), id: z.coerce.number()})
+    .nullable(),
+  commit_oid: z.string().nullable(),
+  created_at: z.iso.datetime({offset: true}).nullable(),
+  updated_at: z.iso.datetime({offset: true}).nullable(),
+})
+
+export const s_pull_request_artifact_version = z.object({
+  version: z.coerce.number(),
+  name: z.string(),
+  body: z.string(),
+  commit_oid: z.string().nullable(),
+  actor: z.object({login: z.string(), id: z.coerce.number()}).nullable(),
+  created_at: z.iso.datetime({offset: true}).nullable(),
+})
+
+export const s_pull_request_merge_async_result = z.object({
+  status: z.enum(["pending", "merged", "enqueued", "failed"]),
+  details: z.union([
+    z.object({
+      message: z.string(),
+      uuid: z.string(),
+      merge_method: z.enum(["default", "merge", "squash", "rebase"]),
+      merge_action: z.enum(["default", "merge_queue", "direct_merge"]),
+      expected_head_sha: z.string(),
+      bypass_rules: PermissiveBoolean.optional().default(false),
+    }),
+    z.object({message: z.string()}),
+    z.object({message: z.string()}),
+    z.object({message: z.string(), sha: z.string()}),
+  ]),
+})
+
 export const s_pull_request_merge_result = z.object({
   sha: z.string(),
   merged: PermissiveBoolean,
@@ -3313,6 +3529,35 @@ export const s_pull_request_minimal = z.object({
     sha: z.string(),
     repo: z.object({id: z.coerce.number(), url: z.string(), name: z.string()}),
   }),
+})
+
+export const s_pull_request_stack = z
+  .object({
+    base: z.object({ref: z.string(), sha: z.string()}),
+    size: z.coerce.number().optional(),
+    position: z.coerce.number().optional(),
+    id: z.coerce.number().optional(),
+    number: z.coerce.number().optional(),
+  })
+  .nullable()
+
+export const s_pull_request_stack_minimal = z.object({
+  id: z.coerce.number(),
+  number: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  base: z.object({ref: z.string()}),
+  open: PermissiveBoolean,
+  created_at: z.iso.datetime({offset: true}),
+  pull_requests: z.array(
+    z.object({
+      number: z.coerce.number(),
+      state: z.enum(["open", "closed"]),
+      draft: PermissiveBoolean,
+      merged_at: z.iso.datetime({offset: true}).nullable(),
+      head: z.object({ref: z.string(), sha: z.string()}),
+    }),
+  ),
 })
 
 export const s_push_event = z.object({
@@ -3366,6 +3611,52 @@ export const s_repo_codespaces_secret = z.object({
   updated_at: z.iso.datetime({offset: true}),
 })
 
+export const s_repository_advisory_description_validation_error = z.object({
+  message: z.string(),
+  documentation_url: z.string(),
+  errors: z
+    .array(
+      z.object({
+        resource: z.string().optional(),
+        field: z.string().optional(),
+        message: z.string().optional(),
+        code: z.string(),
+        index: z.coerce.number().optional(),
+        value: z
+          .union([
+            z.string().nullable(),
+            z.coerce.number().nullable(),
+            z.array(z.string()).nullable(),
+          ])
+          .optional(),
+        section: z.string().optional(),
+        option: z.string().optional(),
+      }),
+    )
+    .optional(),
+})
+
+export const s_repository_copilot_code_review_settings = z.object({
+  review_effort: z.object({
+    configured: z.string().nullable(),
+    effective: z.string(),
+  }),
+  available_review_efforts: z.array(z.string()),
+  severity_filter: z.enum(["no_filter", "low", "low_and_medium"]),
+  custom_instructions_enabled: PermissiveBoolean,
+  mcp_enabled: PermissiveBoolean,
+  cross_repo_context_enabled: PermissiveBoolean,
+})
+
+export const s_repository_external_property_payload = z.object({
+  repository_name: z.string(),
+  value: z.string().nullable(),
+})
+
+export const s_repository_hash_algorithm = z.object({
+  hash_algorithm: z.enum(["sha1", "sha256"]),
+})
+
 export const s_repository_rule_branch_name_pattern = z.object({
   type: z.literal("branch_name_pattern"),
   parameters: z
@@ -3375,6 +3666,23 @@ export const s_repository_rule_branch_name_pattern = z.object({
       operator: z.enum(["starts_with", "ends_with", "contains", "regex"]),
       pattern: z.string(),
     })
+    .optional(),
+})
+
+export const s_repository_rule_code_coverage = z.object({
+  type: z.literal("code_coverage"),
+  parameters: z
+    .object({
+      max_coverage_drop: z.coerce.number().min(0).max(100).optional(),
+      minimum_coverage: z.coerce.number().min(0).max(100).optional(),
+    })
+    .optional(),
+})
+
+export const s_repository_rule_code_quality = z.object({
+  type: z.literal("code_quality"),
+  parameters: z
+    .object({severity: z.enum(["errors", "warnings", "notes", "all"])})
     .optional(),
 })
 
@@ -3447,7 +3755,16 @@ export const s_repository_rule_file_extension_restriction = z.object({
 
 export const s_repository_rule_file_path_restriction = z.object({
   type: z.literal("file_path_restriction"),
-  parameters: z.object({restricted_file_paths: z.array(z.string())}).optional(),
+  parameters: z
+    .object({
+      ignored_file_paths: z.array(z.string()).optional(),
+      restricted_file_paths: z.array(z.string()),
+    })
+    .optional(),
+})
+
+export const s_repository_rule_license_compliance_scanning = z.object({
+  type: z.literal("license_compliance_scanning"),
 })
 
 export const s_repository_rule_max_file_path_length = z.object({
@@ -3460,7 +3777,10 @@ export const s_repository_rule_max_file_path_length = z.object({
 export const s_repository_rule_max_file_size = z.object({
   type: z.literal("max_file_size"),
   parameters: z
-    .object({max_file_size: z.coerce.number().min(1).max(100)})
+    .object({
+      ignored_file_paths: z.array(z.string()).optional(),
+      max_file_size: z.coerce.number().min(1).max(100),
+    })
     .optional(),
 })
 
@@ -3481,6 +3801,11 @@ export const s_repository_rule_merge_queue = z.object({
 
 export const s_repository_rule_non_fast_forward = z.object({
   type: z.literal("non_fast_forward"),
+})
+
+export const s_repository_rule_params_actor = z.object({
+  id: z.coerce.number(),
+  type: z.enum(["User", "Team", "IntegrationInstallation", "RepositoryRole"]),
 })
 
 export const s_repository_rule_params_code_scanning_tool = z.object({
@@ -3654,34 +3979,73 @@ export const s_root = z.object({
   user_search_url: z.string(),
 })
 
-export const s_rule_suite = z.object({
-  id: z.coerce.number().optional(),
-  actor_id: z.coerce.number().nullable().optional(),
-  actor_name: z.string().nullable().optional(),
-  before_sha: z.string().optional(),
-  after_sha: z.string().optional(),
-  ref: z.string().optional(),
-  repository_id: z.coerce.number().optional(),
-  repository_name: z.string().optional(),
-  pushed_at: z.iso.datetime({offset: true}).optional(),
-  result: z.enum(["pass", "fail", "bypass"]).optional(),
-  evaluation_result: z.enum(["pass", "fail", "bypass"]).nullable().optional(),
-  rule_evaluations: z
+export const s_rule_suite_pull_request = z.object({
+  pull_request: z
+    .object({
+      id: z.coerce.number().optional(),
+      number: z.coerce.number().optional(),
+      user: z
+        .object({
+          id: z.coerce.number().optional(),
+          login: z.string().optional(),
+          type: z.string().optional(),
+        })
+        .optional(),
+      reviews: z
+        .array(
+          z.object({
+            id: z.coerce.number().optional(),
+            user: z
+              .object({
+                id: z.coerce.number().optional(),
+                login: z.string().optional(),
+                type: z.string().optional(),
+              })
+              .optional(),
+            state: z.string().optional(),
+          }),
+        )
+        .optional(),
+      proof_of_presence: z
+        .object({
+          state: z.string().optional(),
+          code: z.string().optional(),
+          base_sha: z.string().optional(),
+          head_sha: z.string().optional(),
+          required_level: z.string().optional(),
+          verified_level: z.string().optional(),
+          verified_at: z.string().optional(),
+          verifier: z
+            .object({
+              id: z.coerce.number().optional(),
+              login: z.string().optional(),
+              type: z.string().optional(),
+            })
+            .nullable()
+            .optional(),
+        })
+        .nullable()
+        .optional(),
+    })
+    .optional(),
+})
+
+export const s_rule_suite_required_status_checks = z.object({
+  checks: z
     .array(
       z.object({
-        rule_source: z
+        id: z.coerce.number().optional(),
+        context: z.string().optional(),
+        state: z.string().optional(),
+        type: z.string().optional(),
+        app: z
           .object({
-            type: z.string().optional(),
-            id: z.coerce.number().nullable().optional(),
-            name: z.string().nullable().optional(),
+            id: z.coerce.number().optional(),
+            slug: z.string().optional(),
+            name: z.string().optional(),
           })
+          .nullable()
           .optional(),
-        enforcement: z
-          .enum(["active", "evaluate", "deleted ruleset"])
-          .optional(),
-        result: z.enum(["pass", "fail"]).optional(),
-        rule_type: z.string().optional(),
-        details: z.string().nullable().optional(),
       }),
     )
     .optional(),
@@ -3772,13 +4136,68 @@ export const s_search_result_text_matches = z.array(
 
 export const s_secret_scanning_alert_assignee = z.string().nullable()
 
+export const s_secret_scanning_alert_metadata = z.array(
+  z.object({key: z.string(), value: z.string()}),
+)
+
 export const s_secret_scanning_alert_resolution = z
   .enum(["false_positive", "wont_fix", "revoked", "used_in_tests"])
   .nullable()
 
 export const s_secret_scanning_alert_resolution_comment = z.string().nullable()
 
+export const s_secret_scanning_alert_resolution_response = z
+  .enum([
+    "false_positive",
+    "wont_fix",
+    "revoked",
+    "used_in_tests",
+    "pattern_edited",
+    "pattern_deleted",
+    "hidden_by_config",
+  ])
+  .nullable()
+
 export const s_secret_scanning_alert_state = z.enum(["open", "resolved"])
+
+export const s_secret_scanning_custom_pattern_to_create = z.object({
+  name: z.string(),
+  pattern: z.string(),
+  start_delimiter: z.string().optional().default("\\A|[^0-9A-Za-z]"),
+  end_delimiter: z.string().optional().default("\\z|[^0-9A-Za-z]"),
+  must_match: z.array(z.string()).optional(),
+  must_not_match: z.array(z.string()).optional(),
+})
+
+export const s_secret_scanning_custom_pattern_validation_error = z.object({
+  code: z
+    .enum([
+      "invalid",
+      "unprocessable",
+      "start_delimiter",
+      "end_delimiter",
+      "name",
+      "must_match",
+      "must_not_match",
+      "custom_pattern_version_mismatch",
+      "invalid_state",
+      "dry_run_in_progress",
+    ])
+    .optional(),
+  message: z.string().optional(),
+})
+
+export const s_secret_scanning_location_actions_log = z.object({
+  path: z.string(),
+  start_line: z.coerce.number(),
+  end_line: z.coerce.number(),
+  start_column: z.coerce.number(),
+  end_column: z.coerce.number(),
+  commit_sha: z.string().nullable().optional(),
+  workflow_run_id: z.coerce.number().nullable().optional(),
+  job_id: z.coerce.number().optional(),
+  html_url: z.string().nullable().optional(),
+})
 
 export const s_secret_scanning_location_commit = z.object({
   path: z.string(),
@@ -3867,7 +4286,7 @@ export const s_secret_scanning_pattern_override = z.object({
   false_positives: z.coerce.number().optional(),
   false_positive_rate: z.coerce.number().optional(),
   bypass_rate: z.coerce.number().optional(),
-  default_setting: z.enum(["disabled", "enabled"]).optional(),
+  default_setting: z.enum(["not-set", "disabled", "enabled"]).optional(),
   enterprise_setting: z
     .enum(["not-set", "disabled", "enabled"])
     .nullable()
@@ -3991,38 +4410,6 @@ export const s_sha_pinning_required = PermissiveBoolean
 
 export const s_short_blob = z.object({url: z.string(), sha: z.string()})
 
-export const s_simple_classroom = z.object({
-  id: z.coerce.number(),
-  name: z.string(),
-  archived: PermissiveBoolean,
-  url: z.string(),
-})
-
-export const s_simple_classroom_organization = z.object({
-  id: z.coerce.number(),
-  login: z.string(),
-  node_id: z.string(),
-  html_url: z.string(),
-  name: z.string().nullable(),
-  avatar_url: z.string(),
-})
-
-export const s_simple_classroom_repository = z.object({
-  id: z.coerce.number(),
-  full_name: z.string(),
-  html_url: z.string(),
-  node_id: z.string(),
-  private: PermissiveBoolean,
-  default_branch: z.string(),
-})
-
-export const s_simple_classroom_user = z.object({
-  id: z.coerce.number(),
-  login: z.string(),
-  avatar_url: z.string(),
-  html_url: z.string(),
-})
-
 export const s_simple_commit = z.object({
   id: z.string(),
   tree_id: z.string(),
@@ -4083,6 +4470,12 @@ export const s_ssh_signing_key = z.object({
   created_at: z.iso.datetime({offset: true}),
 })
 
+export const s_stargazer_history = z.object({
+  days: z.array(z.coerce.number()),
+  total: z.coerce.number(),
+  week: z.coerce.number(),
+})
+
 export const s_status_check_policy = z.object({
   url: z.string(),
   strict: PermissiveBoolean,
@@ -4107,6 +4500,33 @@ export const s_tag = z.object({
   node_id: z.string(),
 })
 
+export const s_team_member = z.object({
+  name: z.string().nullable().optional(),
+  email: z.string().nullable().optional(),
+  login: z.string(),
+  id: z.coerce.number(),
+  node_id: z.string(),
+  avatar_url: z.string(),
+  gravatar_id: z.string().nullable(),
+  url: z.string(),
+  html_url: z.string(),
+  followers_url: z.string(),
+  following_url: z.string(),
+  gists_url: z.string(),
+  starred_url: z.string(),
+  subscriptions_url: z.string(),
+  organizations_url: z.string(),
+  repos_url: z.string(),
+  events_url: z.string(),
+  received_events_url: z.string(),
+  type: z.string(),
+  site_admin: PermissiveBoolean,
+  starred_at: z.string().optional(),
+  user_view_type: z.string().optional(),
+  role: z.enum(["member", "maintainer"]).optional(),
+  inherited: PermissiveBoolean.optional(),
+})
+
 export const s_team_membership = z.object({
   url: z.string(),
   role: z.enum(["member", "maintainer"]).default("member"),
@@ -4127,10 +4547,10 @@ export const s_team_organization = z.object({
   avatar_url: z.string(),
   description: z.string().nullable(),
   name: z.string().optional(),
-  company: z.string().optional(),
-  blog: z.string().optional(),
-  location: z.string().optional(),
-  email: z.email().optional(),
+  company: z.string().nullable().optional(),
+  blog: z.string().nullable().optional(),
+  location: z.string().nullable().optional(),
+  email: z.email().nullable().optional(),
   twitter_username: z.string().nullable().optional(),
   is_verified: PermissiveBoolean.optional(),
   has_organization_projects: PermissiveBoolean,
@@ -4239,6 +4659,144 @@ export const s_traffic = z.object({
   timestamp: z.iso.datetime({offset: true}),
   uniques: z.coerce.number(),
   count: z.coerce.number(),
+})
+
+export const s_update_budget = z.object({
+  message: z.string(),
+  budget: z.object({
+    id: z.string().optional(),
+    budget_scope: z
+      .enum([
+        "enterprise",
+        "organization",
+        "repository",
+        "cost_center",
+        "multi_user_customer",
+        "multi_user_cost_center",
+        "user",
+      ])
+      .optional(),
+    budget_entity_name: z.string().optional(),
+    user: z.string().optional(),
+    consumed_amount: z.coerce.number().optional(),
+    budget_amount: z.coerce.number().min(0).optional(),
+    prevent_further_usage: PermissiveBoolean.optional(),
+    budget_product_sku: z.string().optional(),
+    budget_type: z
+      .union([z.literal("ProductPricing"), z.literal("SkuPricing")])
+      .optional(),
+    budget_alerting: z
+      .object({
+        will_alert: PermissiveBoolean.optional(),
+        alert_recipients: z.array(z.string()).optional(),
+      })
+      .optional(),
+    expires_at: z.iso.date().optional(),
+  }),
+})
+
+export const s_user_create_issue_field = z.object({
+  name: z.string(),
+  description: z.string().nullable().optional(),
+  data_type: z.enum([
+    "text",
+    "date",
+    "single_select",
+    "multi_select",
+    "number",
+  ]),
+  visibility: z.enum(["restricted", "all"]).optional(),
+  options: z
+    .array(
+      z.object({
+        name: z.string(),
+        description: z.string().nullable().optional(),
+        color: z.enum([
+          "gray",
+          "blue",
+          "green",
+          "yellow",
+          "orange",
+          "red",
+          "pink",
+          "purple",
+        ]),
+        priority: z.coerce.number(),
+      }),
+    )
+    .nullable()
+    .optional(),
+})
+
+export const s_user_issue_field = z
+  .object({
+    id: z.coerce.number(),
+    node_id: z.string(),
+    name: z.string(),
+    description: z.string().nullable().optional(),
+    data_type: z.enum([
+      "text",
+      "date",
+      "single_select",
+      "multi_select",
+      "number",
+    ]),
+    visibility: z.enum(["restricted", "all"]).optional(),
+    options: z
+      .array(
+        z.object({
+          id: z.coerce.number(),
+          name: z.string(),
+          description: z.string().nullable().optional(),
+          color: z
+            .enum([
+              "gray",
+              "blue",
+              "green",
+              "yellow",
+              "orange",
+              "red",
+              "pink",
+              "purple",
+            ])
+            .nullable()
+            .optional(),
+          priority: z.coerce.number().nullable().optional(),
+          created_at: z.iso.datetime({offset: true}).optional(),
+          updated_at: z.iso.datetime({offset: true}).optional(),
+        }),
+      )
+      .nullable()
+      .optional(),
+    created_at: z.iso.datetime({offset: true}).optional(),
+    updated_at: z.iso.datetime({offset: true}).optional(),
+  })
+  .nullable()
+
+export const s_user_update_issue_field = z.object({
+  name: z.string().optional(),
+  description: z.string().nullable().optional(),
+  visibility: z.enum(["restricted", "all"]).optional(),
+  options: z
+    .array(
+      z.object({
+        id: z.coerce.number().optional(),
+        name: z.string(),
+        description: z.string().nullable().optional(),
+        color: z.enum([
+          "gray",
+          "blue",
+          "green",
+          "yellow",
+          "orange",
+          "red",
+          "pink",
+          "purple",
+        ]),
+        priority: z.coerce.number(),
+      }),
+    )
+    .optional(),
 })
 
 export const s_validation_error = z.object({
@@ -4380,7 +4938,7 @@ export const s_actions_hosted_runner = z.object({
   id: z.coerce.number(),
   name: z.string(),
   runner_group_id: z.coerce.number().optional(),
-  image_details: s_nullable_actions_hosted_runner_pool_image,
+  image_details: s_actions_hosted_runner_pool_image.nullable(),
   machine_size_details: s_actions_hosted_runner_machine_spec,
   status: z.enum(["Ready", "Provisioning", "Shutdown", "Deleting", "Stuck"]),
   platform: z.string(),
@@ -4399,11 +4957,23 @@ export const s_actions_organization_permissions = z.object({
   sha_pinning_required: s_sha_pinning_required.optional(),
 })
 
+export const s_actions_policy_repo_conditions = z.union([
+  z.record(z.string(), z.unknown()),
+  s_actions_policy_workflow_path_condition,
+])
+
 export const s_actions_repository_permissions = z.object({
   enabled: s_actions_enabled,
   allowed_actions: s_allowed_actions.optional(),
   selected_actions_url: s_selected_actions_url.optional(),
   sha_pinning_required: s_sha_pinning_required.optional(),
+})
+
+export const s_actions_rule_restrict_actions_actors = z.object({
+  type: z.literal("restrict_actions_actors"),
+  parameters: z
+    .object({allowed_actors: z.array(s_actions_rule_params_actor)})
+    .optional(),
 })
 
 export const s_actions_set_default_workflow_permissions = z.object({
@@ -4428,7 +4998,7 @@ export const s_activity = z.object({
     "pr_merge",
     "merge_queue_merge",
   ]),
-  actor: s_nullable_simple_user,
+  actor: s_simple_user.nullable(),
 })
 
 export const s_auto_merge = z
@@ -4466,7 +5036,7 @@ export const s_base_gist = z.object({
   description: z.string().nullable(),
   comments: z.coerce.number(),
   comments_enabled: PermissiveBoolean.optional(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   comments_url: z.string(),
   owner: s_simple_user.optional(),
   truncated: PermissiveBoolean.optional(),
@@ -4474,18 +5044,20 @@ export const s_base_gist = z.object({
   history: z.array(z.unknown()).optional(),
 })
 
-export const s_classroom = z.object({
-  id: z.coerce.number(),
-  name: z.string(),
-  archived: PermissiveBoolean,
-  organization: s_simple_classroom_organization,
-  url: z.string(),
-})
-
 export const s_clone_traffic = z.object({
   count: z.coerce.number(),
   uniques: z.coerce.number(),
   clones: z.array(s_traffic),
+})
+
+export const s_code_quality_finding = z.object({
+  number: z.coerce.number(),
+  state: z.enum(["open", "dismissed"]),
+  url: z.string(),
+  rule: s_code_quality_finding_rule,
+  location: s_code_quality_finding_location,
+  message: s_code_quality_finding_message,
+  created_at: z.iso.datetime({offset: true}).optional(),
 })
 
 export const s_code_scanning_alert_instance = z.object({
@@ -4562,6 +5134,7 @@ export const s_code_security_configuration_for_repository = z.object({
       "failed",
       "updating",
       "removed_by_enterprise",
+      "enterprise_enforced",
     ])
     .optional(),
   configuration: s_code_security_configuration.optional(),
@@ -4584,8 +5157,8 @@ export const s_commit = z.object({
   comments_url: z.string(),
   commit: z.object({
     url: z.string(),
-    author: s_nullable_git_user,
-    committer: s_nullable_git_user,
+    author: s_git_user.nullable(),
+    committer: s_git_user.nullable(),
     message: z.string(),
     comment_count: z.coerce.number(),
     tree: z.object({sha: z.string(), url: z.string()}),
@@ -4620,7 +5193,7 @@ export const s_commit_comment = z.object({
   position: z.coerce.number().nullable(),
   line: z.coerce.number().nullable(),
   commit_id: z.string(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
   author_association: s_author_association,
@@ -4639,7 +5212,7 @@ export const s_commit_comment_event = z.object({
     position: z.coerce.number().nullable().optional(),
     line: z.coerce.number().nullable().optional(),
     commit_id: z.string().optional(),
-    user: s_nullable_simple_user.optional(),
+    user: s_simple_user.nullable().optional(),
     created_at: z.iso.datetime({offset: true}).optional(),
     updated_at: z.iso.datetime({offset: true}).optional(),
     reactions: s_reaction_rollup.optional(),
@@ -4651,20 +5224,20 @@ export const s_community_profile = z.object({
   description: z.string().nullable(),
   documentation: z.string().nullable(),
   files: z.object({
-    code_of_conduct: s_nullable_code_of_conduct_simple,
-    code_of_conduct_file: s_nullable_community_health_file,
-    license: s_nullable_license_simple,
-    contributing: s_nullable_community_health_file,
-    readme: s_nullable_community_health_file,
-    issue_template: s_nullable_community_health_file,
-    pull_request_template: s_nullable_community_health_file,
+    code_of_conduct: s_code_of_conduct_simple.nullable(),
+    code_of_conduct_file: s_community_health_file.nullable(),
+    license: s_license_simple.nullable(),
+    contributing: s_community_health_file.nullable(),
+    readme: s_community_health_file.nullable(),
+    issue_template: s_community_health_file.nullable(),
+    pull_request_template: s_community_health_file.nullable(),
   }),
   updated_at: z.iso.datetime({offset: true}).nullable(),
   content_reports_enabled: PermissiveBoolean.optional(),
 })
 
 export const s_contributor_activity = z.object({
-  author: s_nullable_simple_user,
+  author: s_simple_user.nullable(),
   total: z.coerce.number(),
   weeks: z.array(
     z.object({
@@ -4674,6 +5247,25 @@ export const s_contributor_activity = z.object({
       c: z.coerce.number().optional(),
     }),
   ),
+})
+
+export const s_copilot_code_review_request_denied = s_basic_error.extend({
+  failure_reason: z
+    .enum([
+      "ACTOR_INELIGIBLE",
+      "REPOSITORY_INELIGIBLE",
+      "APP_NOT_INSTALLED",
+      "NO_QUOTA_REMAINING",
+      "LICENSED_ORGANIZATION_UNAVAILABLE",
+      "INVALID_REVIEW_EFFORT",
+      "REQUEST_FAILED",
+      "REQUEST_CONFLICT",
+      "REVIEWER_UNAVAILABLE",
+      "REQUEST_UNAVAILABLE",
+      "ACTOR_FLAGGED",
+      "RATE_LIMITED",
+    ])
+    .optional(),
 })
 
 export const s_copilot_organization_details = z.intersection(
@@ -4689,7 +5281,7 @@ export const s_copilot_organization_details = z.intersection(
       "disabled",
       "unconfigured",
     ]),
-    plan_type: z.enum(["business", "enterprise"]).optional(),
+    plan_type: z.enum(["business", "enterprise", "access"]).optional(),
   }),
   z.record(z.string(), z.unknown()),
 )
@@ -4765,28 +5357,20 @@ export const s_copilot_space_collaborator = z.union([
     members_url: z.string().optional(),
     repositories_url: z.string().optional(),
     organization_id: z.coerce.number().optional(),
-    parent: z.unknown().nullable().optional(),
+    parent: z.null().optional(),
   }),
 ])
-
-export const s_copilot_usage_metrics_day = z.intersection(
-  z.object({
-    date: z.iso.date(),
-    total_active_users: z.coerce.number().optional(),
-    total_engaged_users: z.coerce.number().optional(),
-    copilot_ide_code_completions: s_copilot_ide_code_completions.optional(),
-    copilot_ide_chat: s_copilot_ide_chat.optional(),
-    copilot_dotcom_chat: s_copilot_dotcom_chat.optional(),
-    copilot_dotcom_pull_requests: s_copilot_dotcom_pull_requests.optional(),
-  }),
-  z.record(z.string(), z.unknown()),
-)
 
 export const s_dependabot_alert_security_vulnerability = z.object({
   package: s_dependabot_alert_package,
   severity: z.enum(["low", "medium", "high", "critical"]),
   vulnerable_version_range: z.string(),
   first_patched_version: z.object({identifier: z.string()}).nullable(),
+})
+
+export const s_dependabot_multi_ecosystem_group_update = z.object({
+  multi_ecosystem_group: z.string(),
+  jobs: z.array(s_dependabot_update_job),
 })
 
 export const s_dependency = z.object({
@@ -4804,118 +5388,17 @@ export const s_deployment_protection_rule = z.object({
   app: s_custom_deployment_rule_app,
 })
 
-export const s_discussion = z.object({
-  active_lock_reason: z.string().nullable(),
-  answer_chosen_at: z.string().nullable(),
-  answer_chosen_by: z
-    .object({
-      avatar_url: z.string().optional(),
-      deleted: PermissiveBoolean.optional(),
-      email: z.string().nullable().optional(),
-      events_url: z.string().optional(),
-      followers_url: z.string().optional(),
-      following_url: z.string().optional(),
-      gists_url: z.string().optional(),
-      gravatar_id: z.string().optional(),
-      html_url: z.string().optional(),
-      id: z.coerce.number(),
-      login: z.string(),
-      name: z.string().optional(),
-      node_id: z.string().optional(),
-      organizations_url: z.string().optional(),
-      received_events_url: z.string().optional(),
-      repos_url: z.string().optional(),
-      site_admin: PermissiveBoolean.optional(),
-      starred_url: z.string().optional(),
-      subscriptions_url: z.string().optional(),
-      type: z.enum(["Bot", "User", "Organization"]).optional(),
-      url: z.string().optional(),
-      user_view_type: z.string().optional(),
-    })
-    .nullable(),
-  answer_html_url: z.string().nullable(),
-  author_association: z
-    .enum([
-      "COLLABORATOR",
-      "CONTRIBUTOR",
-      "FIRST_TIMER",
-      "FIRST_TIME_CONTRIBUTOR",
-      "MANNEQUIN",
-      "MEMBER",
-      "NONE",
-      "OWNER",
-    ])
-    .optional(),
-  body: z.string(),
-  category: z.object({
-    created_at: z.iso.datetime({offset: true}),
-    description: z.string(),
-    emoji: z.string(),
-    id: z.coerce.number(),
-    is_answerable: PermissiveBoolean,
-    name: z.string(),
-    node_id: z.string().optional(),
-    repository_id: z.coerce.number(),
-    slug: z.string(),
-    updated_at: z.string(),
-  }),
-  comments: z.coerce.number(),
-  created_at: z.iso.datetime({offset: true}),
-  html_url: z.string(),
-  id: z.coerce.number(),
-  locked: PermissiveBoolean,
-  node_id: z.string(),
-  number: z.coerce.number(),
-  reactions: z
-    .object({
-      "+1": z.coerce.number(),
-      "-1": z.coerce.number(),
-      confused: z.coerce.number(),
-      eyes: z.coerce.number(),
-      heart: z.coerce.number(),
-      hooray: z.coerce.number(),
-      laugh: z.coerce.number(),
-      rocket: z.coerce.number(),
-      total_count: z.coerce.number(),
-      url: z.string(),
-    })
-    .optional(),
-  repository_url: z.string(),
-  state: z.enum(["open", "closed", "locked", "converting", "transferring"]),
-  state_reason: z
-    .enum(["resolved", "outdated", "duplicate", "reopened"])
-    .nullable(),
-  timeline_url: z.string().optional(),
-  title: z.string(),
-  updated_at: z.iso.datetime({offset: true}),
-  user: z
-    .object({
-      avatar_url: z.string().optional(),
-      deleted: PermissiveBoolean.optional(),
-      email: z.string().nullable().optional(),
-      events_url: z.string().optional(),
-      followers_url: z.string().optional(),
-      following_url: z.string().optional(),
-      gists_url: z.string().optional(),
-      gravatar_id: z.string().optional(),
-      html_url: z.string().optional(),
-      id: z.coerce.number(),
-      login: z.string(),
-      name: z.string().optional(),
-      node_id: z.string().optional(),
-      organizations_url: z.string().optional(),
-      received_events_url: z.string().optional(),
-      repos_url: z.string().optional(),
-      site_admin: PermissiveBoolean.optional(),
-      starred_url: z.string().optional(),
-      subscriptions_url: z.string().optional(),
-      type: z.enum(["Bot", "User", "Organization"]).optional(),
-      url: z.string().optional(),
-      user_view_type: z.string().optional(),
-    })
-    .nullable(),
-  labels: z.array(s_label).optional(),
-})
+export const s_enterprise_ruleset_conditions_organization_property_target =
+  z.object({
+    organization_property: z.object({
+      include: z
+        .array(s_enterprise_ruleset_conditions_organization_property_spec)
+        .optional(),
+      exclude: z
+        .array(s_enterprise_ruleset_conditions_organization_property_spec)
+        .optional(),
+    }),
+  })
 
 export const s_environment_approvals = z.object({
   environments: z.array(
@@ -5035,7 +5518,7 @@ export const s_fork_event = z.object({
     archived: PermissiveBoolean.optional(),
     disabled: PermissiveBoolean.optional(),
     open_issues_count: z.coerce.number().optional(),
-    license: s_nullable_license_simple.optional(),
+    license: s_license_simple.nullable().optional(),
     allow_forking: PermissiveBoolean.optional(),
     is_template: PermissiveBoolean.optional(),
     web_commit_signoff_required: PermissiveBoolean.optional(),
@@ -5051,6 +5534,14 @@ export const s_fork_event = z.object({
 
 export const s_get_all_budgets = z.object({
   budgets: z.array(s_budget),
+  user: z.string().optional(),
+  effective_budget: z
+    .object({
+      id: z.string(),
+      budget_amount: z.coerce.number(),
+      consumed_amount: z.coerce.number(),
+    })
+    .optional(),
   has_next_page: PermissiveBoolean.optional(),
   total_count: z.coerce.number().optional(),
 })
@@ -5060,7 +5551,7 @@ export const s_gist_comment = z.object({
   node_id: z.string(),
   url: z.string(),
   body: z.string().max(65535),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
   author_association: s_author_association,
@@ -5069,7 +5560,7 @@ export const s_gist_comment = z.object({
 export const s_gist_commit = z.object({
   url: z.string(),
   version: z.string(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   change_status: z.object({
     total: z.coerce.number().optional(),
     additions: z.coerce.number().optional(),
@@ -5079,7 +5570,7 @@ export const s_gist_commit = z.object({
 })
 
 export const s_gist_history = z.object({
-  user: s_nullable_simple_user.optional(),
+  user: s_simple_user.nullable().optional(),
   version: z.string().optional(),
   committed_at: z.iso.datetime({offset: true}).optional(),
   change_status: z
@@ -5122,7 +5613,7 @@ export const s_installation = z.object({
   has_multiple_single_files: PermissiveBoolean.optional(),
   single_file_paths: z.array(z.string()).optional(),
   app_slug: z.string(),
-  suspended_by: s_nullable_simple_user,
+  suspended_by: s_simple_user.nullable(),
   suspended_at: z.iso.datetime({offset: true}).nullable(),
   contact_email: z.string().nullable().optional(),
 })
@@ -5174,6 +5665,18 @@ export const s_interaction_limit_response = z.object({
   expires_at: z.iso.datetime({offset: true}),
 })
 
+export const s_label = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  color: z.string(),
+  default: PermissiveBoolean,
+  archived_at: z.iso.datetime({offset: true}).nullable(),
+  archived_by: s_simple_user.nullable(),
+})
+
 export const s_label_search_result_item = z.object({
   id: z.coerce.number(),
   node_id: z.string(),
@@ -5182,6 +5685,8 @@ export const s_label_search_result_item = z.object({
   color: z.string(),
   default: PermissiveBoolean,
   description: z.string().nullable(),
+  archived_at: z.iso.datetime({offset: true}).nullable(),
+  archived_by: s_simple_user.nullable(),
   score: z.coerce.number(),
   text_matches: s_search_result_text_matches.optional(),
 })
@@ -5203,7 +5708,7 @@ export const s_license_content = z.object({
     html: z.string().nullable(),
     self: z.string(),
   }),
-  license: s_nullable_license_simple,
+  license: s_license_simple.nullable(),
 })
 
 export const s_marketplace_purchase = z.object({
@@ -5250,7 +5755,7 @@ export const s_milestone = z.object({
   state: z.enum(["open", "closed"]).default("open"),
   title: z.string(),
   description: z.string().nullable(),
-  creator: s_nullable_simple_user,
+  creator: s_simple_user.nullable(),
   open_issues: z.coerce.number(),
   closed_issues: z.coerce.number(),
   created_at: z.iso.datetime({offset: true}),
@@ -5371,397 +5876,6 @@ export const s_minimal_repository = z.object({
   custom_properties: z.record(z.string(), z.unknown()).optional(),
 })
 
-export const s_nullable_integration = z
-  .object({
-    id: z.coerce.number(),
-    slug: z.string().optional(),
-    node_id: z.string(),
-    client_id: z.string().optional(),
-    owner: z.union([s_simple_user, s_enterprise]),
-    name: z.string(),
-    description: z.string().nullable(),
-    external_url: z.string(),
-    html_url: z.string(),
-    created_at: z.iso.datetime({offset: true}),
-    updated_at: z.iso.datetime({offset: true}),
-    permissions: z.intersection(
-      z.object({
-        issues: z.string().optional(),
-        checks: z.string().optional(),
-        metadata: z.string().optional(),
-        contents: z.string().optional(),
-        deployments: z.string().optional(),
-      }),
-      z.record(z.string(), z.string()),
-    ),
-    events: z.array(z.string()),
-    installations_count: z.coerce.number().optional(),
-  })
-  .nullable()
-
-export const s_nullable_milestone = z
-  .object({
-    url: z.string(),
-    html_url: z.string(),
-    labels_url: z.string(),
-    id: z.coerce.number(),
-    node_id: z.string(),
-    number: z.coerce.number(),
-    state: z.enum(["open", "closed"]).default("open"),
-    title: z.string(),
-    description: z.string().nullable(),
-    creator: s_nullable_simple_user,
-    open_issues: z.coerce.number(),
-    closed_issues: z.coerce.number(),
-    created_at: z.iso.datetime({offset: true}),
-    updated_at: z.iso.datetime({offset: true}),
-    closed_at: z.iso.datetime({offset: true}).nullable(),
-    due_on: z.iso.datetime({offset: true}).nullable(),
-  })
-  .nullable()
-
-export const s_nullable_minimal_repository = z
-  .object({
-    id: z.coerce.number(),
-    node_id: z.string(),
-    name: z.string(),
-    full_name: z.string(),
-    owner: s_simple_user,
-    private: PermissiveBoolean,
-    html_url: z.string(),
-    description: z.string().nullable(),
-    fork: PermissiveBoolean,
-    url: z.string(),
-    archive_url: z.string(),
-    assignees_url: z.string(),
-    blobs_url: z.string(),
-    branches_url: z.string(),
-    collaborators_url: z.string(),
-    comments_url: z.string(),
-    commits_url: z.string(),
-    compare_url: z.string(),
-    contents_url: z.string(),
-    contributors_url: z.string(),
-    deployments_url: z.string(),
-    downloads_url: z.string(),
-    events_url: z.string(),
-    forks_url: z.string(),
-    git_commits_url: z.string(),
-    git_refs_url: z.string(),
-    git_tags_url: z.string(),
-    git_url: z.string().optional(),
-    issue_comment_url: z.string(),
-    issue_events_url: z.string(),
-    issues_url: z.string(),
-    keys_url: z.string(),
-    labels_url: z.string(),
-    languages_url: z.string(),
-    merges_url: z.string(),
-    milestones_url: z.string(),
-    notifications_url: z.string(),
-    pulls_url: z.string(),
-    releases_url: z.string(),
-    ssh_url: z.string().optional(),
-    stargazers_url: z.string(),
-    statuses_url: z.string(),
-    subscribers_url: z.string(),
-    subscription_url: z.string(),
-    tags_url: z.string(),
-    teams_url: z.string(),
-    trees_url: z.string(),
-    clone_url: z.string().optional(),
-    mirror_url: z.string().nullable().optional(),
-    hooks_url: z.string(),
-    svn_url: z.string().optional(),
-    homepage: z.string().nullable().optional(),
-    language: z.string().nullable().optional(),
-    forks_count: z.coerce.number().optional(),
-    stargazers_count: z.coerce.number().optional(),
-    watchers_count: z.coerce.number().optional(),
-    size: z.coerce.number().optional(),
-    default_branch: z.string().optional(),
-    open_issues_count: z.coerce.number().optional(),
-    is_template: PermissiveBoolean.optional(),
-    topics: z.array(z.string()).optional(),
-    has_issues: PermissiveBoolean.optional(),
-    has_projects: PermissiveBoolean.optional(),
-    has_wiki: PermissiveBoolean.optional(),
-    has_pages: PermissiveBoolean.optional(),
-    has_downloads: PermissiveBoolean.optional(),
-    has_discussions: PermissiveBoolean.optional(),
-    has_pull_requests: PermissiveBoolean.optional(),
-    pull_request_creation_policy: z
-      .enum(["all", "collaborators_only"])
-      .optional(),
-    archived: PermissiveBoolean.optional(),
-    disabled: PermissiveBoolean.optional(),
-    visibility: z.string().optional(),
-    pushed_at: z.iso.datetime({offset: true}).nullable().optional(),
-    created_at: z.iso.datetime({offset: true}).nullable().optional(),
-    updated_at: z.iso.datetime({offset: true}).nullable().optional(),
-    permissions: z
-      .object({
-        admin: PermissiveBoolean.optional(),
-        maintain: PermissiveBoolean.optional(),
-        push: PermissiveBoolean.optional(),
-        triage: PermissiveBoolean.optional(),
-        pull: PermissiveBoolean.optional(),
-      })
-      .optional(),
-    role_name: z.string().optional(),
-    temp_clone_token: z.string().optional(),
-    delete_branch_on_merge: PermissiveBoolean.optional(),
-    subscribers_count: z.coerce.number().optional(),
-    network_count: z.coerce.number().optional(),
-    code_of_conduct: s_code_of_conduct.optional(),
-    license: z
-      .object({
-        key: z.string().optional(),
-        name: z.string().optional(),
-        spdx_id: z.string().optional(),
-        url: z.string().nullable().optional(),
-        node_id: z.string().optional(),
-      })
-      .nullable()
-      .optional(),
-    forks: z.coerce.number().optional(),
-    open_issues: z.coerce.number().optional(),
-    watchers: z.coerce.number().optional(),
-    allow_forking: PermissiveBoolean.optional(),
-    web_commit_signoff_required: PermissiveBoolean.optional(),
-    security_and_analysis: s_security_and_analysis.optional(),
-    custom_properties: z.record(z.string(), z.unknown()).optional(),
-  })
-  .nullable()
-
-export const s_nullable_pinned_issue_comment = z
-  .object({
-    pinned_at: z.iso.datetime({offset: true}),
-    pinned_by: s_nullable_simple_user,
-  })
-  .nullable()
-
-export const s_nullable_projects_v2_status_update = z
-  .object({
-    id: z.coerce.number(),
-    node_id: z.string(),
-    project_node_id: z.string().optional(),
-    creator: s_simple_user.optional(),
-    created_at: z.iso.datetime({offset: true}),
-    updated_at: z.iso.datetime({offset: true}),
-    status: z
-      .enum(["INACTIVE", "ON_TRACK", "AT_RISK", "OFF_TRACK", "COMPLETE"])
-      .nullable()
-      .optional(),
-    start_date: z.iso.date().optional(),
-    target_date: z.iso.date().optional(),
-    body: z.string().nullable().optional(),
-  })
-  .nullable()
-
-export const s_nullable_repository = z
-  .object({
-    id: z.coerce.number(),
-    node_id: z.string(),
-    name: z.string(),
-    full_name: z.string(),
-    license: s_nullable_license_simple,
-    forks: z.coerce.number(),
-    permissions: z
-      .object({
-        admin: PermissiveBoolean,
-        pull: PermissiveBoolean,
-        triage: PermissiveBoolean.optional(),
-        push: PermissiveBoolean,
-        maintain: PermissiveBoolean.optional(),
-      })
-      .optional(),
-    owner: s_simple_user,
-    private: PermissiveBoolean.default(false),
-    html_url: z.string(),
-    description: z.string().nullable(),
-    fork: PermissiveBoolean,
-    url: z.string(),
-    archive_url: z.string(),
-    assignees_url: z.string(),
-    blobs_url: z.string(),
-    branches_url: z.string(),
-    collaborators_url: z.string(),
-    comments_url: z.string(),
-    commits_url: z.string(),
-    compare_url: z.string(),
-    contents_url: z.string(),
-    contributors_url: z.string(),
-    deployments_url: z.string(),
-    downloads_url: z.string(),
-    events_url: z.string(),
-    forks_url: z.string(),
-    git_commits_url: z.string(),
-    git_refs_url: z.string(),
-    git_tags_url: z.string(),
-    git_url: z.string(),
-    issue_comment_url: z.string(),
-    issue_events_url: z.string(),
-    issues_url: z.string(),
-    keys_url: z.string(),
-    labels_url: z.string(),
-    languages_url: z.string(),
-    merges_url: z.string(),
-    milestones_url: z.string(),
-    notifications_url: z.string(),
-    pulls_url: z.string(),
-    releases_url: z.string(),
-    ssh_url: z.string(),
-    stargazers_url: z.string(),
-    statuses_url: z.string(),
-    subscribers_url: z.string(),
-    subscription_url: z.string(),
-    tags_url: z.string(),
-    teams_url: z.string(),
-    trees_url: z.string(),
-    clone_url: z.string(),
-    mirror_url: z.string().nullable(),
-    hooks_url: z.string(),
-    svn_url: z.string(),
-    homepage: z.string().nullable(),
-    language: z.string().nullable(),
-    forks_count: z.coerce.number(),
-    stargazers_count: z.coerce.number(),
-    watchers_count: z.coerce.number(),
-    size: z.coerce.number(),
-    default_branch: z.string(),
-    open_issues_count: z.coerce.number(),
-    is_template: PermissiveBoolean.optional().default(false),
-    topics: z.array(z.string()).optional(),
-    has_issues: PermissiveBoolean.default(true),
-    has_projects: PermissiveBoolean.default(true),
-    has_wiki: PermissiveBoolean.default(true),
-    has_pages: PermissiveBoolean,
-    has_downloads: PermissiveBoolean.default(true),
-    has_discussions: PermissiveBoolean.optional().default(false),
-    has_pull_requests: PermissiveBoolean.optional().default(true),
-    pull_request_creation_policy: z
-      .enum(["all", "collaborators_only"])
-      .optional(),
-    archived: PermissiveBoolean.default(false),
-    disabled: PermissiveBoolean,
-    visibility: z.string().optional().default("public"),
-    pushed_at: z.iso.datetime({offset: true}).nullable(),
-    created_at: z.iso.datetime({offset: true}).nullable(),
-    updated_at: z.iso.datetime({offset: true}).nullable(),
-    allow_rebase_merge: PermissiveBoolean.optional().default(true),
-    temp_clone_token: z.string().optional(),
-    allow_squash_merge: PermissiveBoolean.optional().default(true),
-    allow_auto_merge: PermissiveBoolean.optional().default(false),
-    delete_branch_on_merge: PermissiveBoolean.optional().default(false),
-    allow_update_branch: PermissiveBoolean.optional().default(false),
-    use_squash_pr_title_as_default: PermissiveBoolean.optional().default(false),
-    squash_merge_commit_title: z
-      .enum(["PR_TITLE", "COMMIT_OR_PR_TITLE"])
-      .optional(),
-    squash_merge_commit_message: z
-      .enum(["PR_BODY", "COMMIT_MESSAGES", "BLANK"])
-      .optional(),
-    merge_commit_title: z.enum(["PR_TITLE", "MERGE_MESSAGE"]).optional(),
-    merge_commit_message: z.enum(["PR_BODY", "PR_TITLE", "BLANK"]).optional(),
-    allow_merge_commit: PermissiveBoolean.optional().default(true),
-    allow_forking: PermissiveBoolean.optional(),
-    web_commit_signoff_required: PermissiveBoolean.optional().default(false),
-    open_issues: z.coerce.number(),
-    watchers: z.coerce.number(),
-    master_branch: z.string().optional(),
-    starred_at: z.string().optional(),
-    anonymous_access_enabled: PermissiveBoolean.optional(),
-    code_search_index_status: z
-      .object({
-        lexical_search_ok: PermissiveBoolean.optional(),
-        lexical_commit_sha: z.string().optional(),
-      })
-      .optional(),
-  })
-  .nullable()
-
-export const s_nullable_scoped_installation = z
-  .object({
-    permissions: s_app_permissions,
-    repository_selection: z.enum(["all", "selected"]),
-    single_file_name: z.string().nullable(),
-    has_multiple_single_files: PermissiveBoolean.optional(),
-    single_file_paths: z.array(z.string()).optional(),
-    repositories_url: z.string(),
-    account: s_simple_user,
-  })
-  .nullable()
-
-export const s_nullable_secret_scanning_first_detected_location = z
-  .union([
-    s_secret_scanning_location_commit,
-    s_secret_scanning_location_wiki_commit,
-    s_secret_scanning_location_issue_title,
-    s_secret_scanning_location_issue_body,
-    s_secret_scanning_location_issue_comment,
-    s_secret_scanning_location_discussion_title,
-    s_secret_scanning_location_discussion_body,
-    s_secret_scanning_location_discussion_comment,
-    s_secret_scanning_location_pull_request_title,
-    s_secret_scanning_location_pull_request_body,
-    s_secret_scanning_location_pull_request_comment,
-    s_secret_scanning_location_pull_request_review,
-    s_secret_scanning_location_pull_request_review_comment,
-  ])
-  .nullable()
-
-export const s_nullable_simple_repository = z
-  .object({
-    id: z.coerce.number(),
-    node_id: z.string(),
-    name: z.string(),
-    full_name: z.string(),
-    owner: s_simple_user,
-    private: PermissiveBoolean,
-    html_url: z.string(),
-    description: z.string().nullable(),
-    fork: PermissiveBoolean,
-    url: z.string(),
-    archive_url: z.string(),
-    assignees_url: z.string(),
-    blobs_url: z.string(),
-    branches_url: z.string(),
-    collaborators_url: z.string(),
-    comments_url: z.string(),
-    commits_url: z.string(),
-    compare_url: z.string(),
-    contents_url: z.string(),
-    contributors_url: z.string(),
-    deployments_url: z.string(),
-    downloads_url: z.string(),
-    events_url: z.string(),
-    forks_url: z.string(),
-    git_commits_url: z.string(),
-    git_refs_url: z.string(),
-    git_tags_url: z.string(),
-    issue_comment_url: z.string(),
-    issue_events_url: z.string(),
-    issues_url: z.string(),
-    keys_url: z.string(),
-    labels_url: z.string(),
-    languages_url: z.string(),
-    merges_url: z.string(),
-    milestones_url: z.string(),
-    notifications_url: z.string(),
-    pulls_url: z.string(),
-    releases_url: z.string(),
-    stargazers_url: z.string(),
-    statuses_url: z.string(),
-    subscribers_url: z.string(),
-    subscription_url: z.string(),
-    tags_url: z.string(),
-    teams_url: z.string(),
-    trees_url: z.string(),
-    hooks_url: z.string(),
-  })
-  .nullable()
-
 export const s_org_membership = z.object({
   url: z.string(),
   state: z.enum(["active", "pending"]),
@@ -5773,7 +5887,7 @@ export const s_org_membership = z.object({
     .optional(),
   organization_url: z.string(),
   organization: s_organization_simple,
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   permissions: z.object({can_create_repository: PermissiveBoolean}).optional(),
 })
 
@@ -5841,7 +5955,7 @@ export const s_organization_role = z.object({
   name: z.string(),
   description: z.string().nullable().optional(),
   base_role: z
-    .enum(["read", "triage", "write", "maintain", "admin"])
+    .enum(["read", "triage", "moderate", "write", "maintain", "admin"])
     .nullable()
     .optional(),
   source: z
@@ -5849,7 +5963,7 @@ export const s_organization_role = z.object({
     .nullable()
     .optional(),
   permissions: z.array(z.string()),
-  organization: s_nullable_simple_user,
+  organization: s_simple_user.nullable(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
 })
@@ -5879,11 +5993,16 @@ export const s_page_build = z.object({
   url: z.string(),
   status: z.string(),
   error: z.object({message: z.string().nullable()}),
-  pusher: s_nullable_simple_user,
+  pusher: s_simple_user.nullable(),
   commit: z.string(),
   duration: z.coerce.number(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
+})
+
+export const s_pinned_issue_comment = z.object({
+  pinned_at: z.iso.datetime({offset: true}),
+  pinned_by: s_simple_user.nullable(),
 })
 
 export const s_private_vulnerability_report_create = z.object({
@@ -5914,7 +6033,7 @@ export const s_projects_v2_draft_issue = z.object({
   node_id: z.string(),
   title: z.string(),
   body: z.string().nullable().optional(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
 })
@@ -5968,6 +6087,22 @@ export const s_projects_v2_item_with_content = z.object({
   fields: z.array(z.record(z.string(), z.unknown())).optional(),
 })
 
+export const s_projects_v2_status_update = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  project_node_id: z.string().optional(),
+  creator: s_simple_user.optional(),
+  created_at: z.iso.datetime({offset: true}),
+  updated_at: z.iso.datetime({offset: true}),
+  status: z
+    .enum(["INACTIVE", "ON_TRACK", "AT_RISK", "OFF_TRACK", "COMPLETE"])
+    .nullable()
+    .optional(),
+  start_date: z.iso.date().optional(),
+  target_date: z.iso.date().optional(),
+  body: z.string().nullable().optional(),
+})
+
 export const s_projects_v2_view = z.object({
   id: z.coerce.number(),
   number: z.coerce.number(),
@@ -5991,22 +6126,14 @@ export const s_projects_v2_view = z.object({
   vertical_group_by: z.array(z.coerce.number()),
 })
 
-export const s_pull_request_event = z.object({
-  action: z.string(),
-  number: z.coerce.number(),
-  pull_request: s_pull_request_minimal,
-  assignee: s_simple_user.optional(),
-  assignees: z.array(s_simple_user).optional(),
-  label: s_label.optional(),
-  labels: z.array(s_label).optional(),
-})
-
 export const s_pull_request_review = z.object({
   id: z.coerce.number(),
   node_id: z.string(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   body: z.string(),
   state: z.string(),
+  is_copilot_code_review: PermissiveBoolean.optional(),
+  copilot_code_review_effort: z.string().nullable().optional(),
   html_url: z.string(),
   pull_request_url: z.string(),
   _links: z.object({
@@ -6021,6 +6148,26 @@ export const s_pull_request_review = z.object({
 })
 
 export const s_pull_request_review_comment = z.object({
+  is_copilot_code_review: PermissiveBoolean.optional(),
+  copilot_code_review_severity: z
+    .enum(["low", "medium", "high"])
+    .nullable()
+    .optional(),
+  copilot_code_review_sources: z
+    .array(
+      z.object({
+        kind: z.enum(["SKILL", "MCP", "CUSTOM_INSTRUCTIONS", "CUSTOM_AGENT"]),
+        name: z.string(),
+        path: z.string().optional(),
+        contributor_id: z.string().optional(),
+        scope: z
+          .enum(["REPOSITORY", "ORGANIZATION", "ENTERPRISE", "PLUGIN"])
+          .optional(),
+        plugin_name: z.string().optional(),
+      }),
+    )
+    .max(16)
+    .optional(),
   url: z.string(),
   pull_request_review_id: z.coerce.number().nullable(),
   id: z.coerce.number(),
@@ -6032,7 +6179,7 @@ export const s_pull_request_review_comment = z.object({
   commit_id: z.string(),
   original_commit_id: z.string(),
   in_reply_to_id: z.coerce.number().optional(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   body: z.string(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
@@ -6128,7 +6275,7 @@ export const s_pull_request_review_event = z.object({
   review: z.object({
     id: z.coerce.number().optional(),
     node_id: z.string().optional(),
-    user: s_nullable_simple_user.optional(),
+    user: s_simple_user.nullable().optional(),
     body: z.string().optional(),
     commit_id: z.string().optional(),
     submitted_at: z.string().nullable().optional(),
@@ -6146,6 +6293,16 @@ export const s_pull_request_review_event = z.object({
   pull_request: s_pull_request_minimal,
 })
 
+export const s_pull_request_stack_pull_request = s_pull_request_minimal.extend({
+  node_id: z.string(),
+  title: z.string(),
+  state: z.enum(["open", "closed"]),
+  merged_at: z.iso.datetime({offset: true}).nullable(),
+  draft: PermissiveBoolean,
+  html_url: z.string(),
+  user: s_simple_user.nullable(),
+})
+
 export const s_rate_limit_overview = z.object({
   resources: z.object({
     core: s_rate_limit,
@@ -6154,12 +6311,12 @@ export const s_rate_limit_overview = z.object({
     code_search: s_rate_limit.optional(),
     source_import: s_rate_limit.optional(),
     integration_manifest: s_rate_limit.optional(),
-    code_scanning_upload: s_rate_limit.optional(),
     actions_runner_registration: s_rate_limit.optional(),
     scim: s_rate_limit.optional(),
     dependency_snapshots: s_rate_limit.optional(),
     dependency_sbom: s_rate_limit.optional(),
     code_scanning_autofix: s_rate_limit.optional(),
+    copilot_usage_records: s_rate_limit.optional(),
   }),
   rate: s_rate_limit,
 })
@@ -6167,7 +6324,7 @@ export const s_rate_limit_overview = z.object({
 export const s_reaction = z.object({
   id: z.coerce.number(),
   node_id: z.string(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   content: z.enum([
     "+1",
     "-1",
@@ -6195,7 +6352,7 @@ export const s_release_asset = z.object({
   download_count: z.coerce.number(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
-  uploader: s_nullable_simple_user,
+  uploader: s_simple_user.nullable(),
 })
 
 export const s_repo_search_result_item = z.object({
@@ -6203,7 +6360,7 @@ export const s_repo_search_result_item = z.object({
   node_id: z.string(),
   name: z.string(),
   full_name: z.string(),
-  owner: s_nullable_simple_user,
+  owner: s_simple_user.nullable(),
   private: PermissiveBoolean,
   html_url: z.string(),
   description: z.string().nullable(),
@@ -6280,7 +6437,7 @@ export const s_repo_search_result_item = z.object({
   archived: PermissiveBoolean,
   disabled: PermissiveBoolean,
   visibility: z.string().optional(),
-  license: s_nullable_license_simple,
+  license: s_license_simple.nullable(),
   permissions: z
     .object({
       admin: PermissiveBoolean,
@@ -6307,7 +6464,7 @@ export const s_repository = z.object({
   node_id: z.string(),
   name: z.string(),
   full_name: z.string(),
-  license: s_nullable_license_simple,
+  license: s_license_simple.nullable(),
   forks: z.coerce.number(),
   permissions: z
     .object({
@@ -6422,6 +6579,19 @@ export const s_repository = z.object({
     .optional(),
 })
 
+export const s_repository_advisory_comment = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  html_url: z.string(),
+  body: z.string(),
+  user: s_simple_user.nullable(),
+  created_at: z.iso.datetime({offset: true}),
+  updated_at: z.iso.datetime({offset: true}),
+  advisory_url: z.string(),
+  author_association: s_author_association,
+})
+
 export const s_repository_advisory_create = z.object({
   summary: z.string().max(1024),
   description: z.string().max(65535),
@@ -6501,7 +6671,7 @@ export const s_repository_advisory_vulnerability = z.object({
 export const s_repository_collaborator_permission = z.object({
   permission: z.string(),
   role_name: z.string(),
-  user: s_nullable_collaborator,
+  user: s_collaborator.nullable(),
 })
 
 export const s_repository_rule_code_scanning = z.object({
@@ -6511,6 +6681,11 @@ export const s_repository_rule_code_scanning = z.object({
       code_scanning_tools: z.array(s_repository_rule_params_code_scanning_tool),
     })
     .optional(),
+})
+
+export const s_repository_rule_params_dismissal_restriction = z.object({
+  allowed_actors: z.array(s_repository_rule_params_actor).optional(),
+  enabled: PermissiveBoolean,
 })
 
 export const s_repository_rule_params_required_reviewer_configuration =
@@ -6579,6 +6754,26 @@ export const s_repository_ruleset_conditions_repository_property_target =
   })
 
 export const s_review_comment = z.object({
+  is_copilot_code_review: PermissiveBoolean.optional(),
+  copilot_code_review_severity: z
+    .enum(["low", "medium", "high"])
+    .nullable()
+    .optional(),
+  copilot_code_review_sources: z
+    .array(
+      z.object({
+        kind: z.enum(["SKILL", "MCP", "CUSTOM_INSTRUCTIONS", "CUSTOM_AGENT"]),
+        name: z.string(),
+        path: z.string().optional(),
+        contributor_id: z.string().optional(),
+        scope: z
+          .enum(["REPOSITORY", "ORGANIZATION", "ENTERPRISE", "PLUGIN"])
+          .optional(),
+        plugin_name: z.string().optional(),
+      }),
+    )
+    .max(16)
+    .optional(),
   url: z.string(),
   pull_request_review_id: z.coerce.number().nullable(),
   id: z.coerce.number(),
@@ -6590,7 +6785,7 @@ export const s_review_comment = z.object({
   commit_id: z.string(),
   original_commit_id: z.string(),
   in_reply_to_id: z.coerce.number().optional(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   body: z.string(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
@@ -6610,6 +6805,46 @@ export const s_review_comment = z.object({
   subject_type: z.enum(["line", "file"]).optional(),
 })
 
+export const s_rule_suite = z.object({
+  id: z.coerce.number().optional(),
+  actor_id: z.coerce.number().nullable().optional(),
+  actor_name: z.string().nullable().optional(),
+  before_sha: z.string().optional(),
+  after_sha: z.string().optional(),
+  ref: z.string().optional(),
+  repository_id: z.coerce.number().optional(),
+  repository_name: z.string().optional(),
+  pushed_at: z.iso.datetime({offset: true}).optional(),
+  result: z.enum(["pass", "fail", "bypass"]).optional(),
+  evaluation_result: z.enum(["pass", "fail", "bypass"]).nullable().optional(),
+  rule_evaluations: z
+    .array(
+      z.object({
+        rule_source: z
+          .object({
+            type: z.string().optional(),
+            id: z.coerce.number().nullable().optional(),
+            name: z.string().nullable().optional(),
+          })
+          .optional(),
+        enforcement: z
+          .enum(["active", "evaluate", "deleted ruleset"])
+          .optional(),
+        result: z.enum(["pass", "fail"]).optional(),
+        rule_type: z.string().optional(),
+        metadata: z
+          .union([
+            s_rule_suite_pull_request,
+            s_rule_suite_required_status_checks,
+          ])
+          .nullable()
+          .optional(),
+        details: z.string().nullable().optional(),
+      }),
+    )
+    .optional(),
+})
+
 export const s_ruleset_version_with_state = s_ruleset_version.extend({
   state: z.record(z.string(), z.unknown()),
 })
@@ -6623,7 +6858,126 @@ export const s_runner = z.object({
   busy: PermissiveBoolean,
   labels: z.array(s_runner_label),
   ephemeral: PermissiveBoolean.optional(),
+  version: z.string().nullable().optional(),
 })
+
+export const s_scoped_installation = z.object({
+  permissions: s_app_permissions,
+  repository_selection: z.enum(["all", "selected"]),
+  single_file_name: z.string().nullable(),
+  has_multiple_single_files: PermissiveBoolean.optional(),
+  single_file_paths: z.array(z.string()).optional(),
+  repositories_url: z.string(),
+  account: s_simple_user,
+})
+
+export const s_secret_scanning_custom_pattern = z.object({
+  id: z.coerce.number(),
+  name: z.string(),
+  pattern: z.string(),
+  slug: z.string(),
+  state: z.enum(["published", "unpublished"]),
+  push_protection_enabled: PermissiveBoolean,
+  start_delimiter: z.string().nullable().optional(),
+  end_delimiter: z.string().nullable().optional(),
+  must_match: z.array(z.string()).nullable().optional(),
+  must_not_match: z.array(z.string()).nullable().optional(),
+  custom_pattern_version: s_secret_scanning_row_version.optional(),
+  created_at: z.iso.datetime({offset: true}).optional(),
+  updated_at: z.iso.datetime({offset: true}).optional(),
+})
+
+export const s_secret_scanning_custom_pattern_dry_run_result = z.object({
+  id: z.coerce.number(),
+  name: z.string(),
+  custom_pattern_version: s_secret_scanning_row_version,
+  status: z.enum([
+    "pending",
+    "in_progress",
+    "completed",
+    "failed",
+    "cancelled",
+  ]),
+  match_count: z.coerce.number(),
+  reason: z.string().nullable(),
+})
+
+export const s_secret_scanning_custom_pattern_to_delete = z.object({
+  pattern_id: z.coerce.number(),
+  custom_pattern_version: s_secret_scanning_row_version.optional(),
+})
+
+export const s_secret_scanning_custom_pattern_to_dry_run = z.object({
+  pattern_id: z.coerce.number(),
+  custom_pattern_version: s_secret_scanning_row_version,
+})
+
+export const s_secret_scanning_custom_pattern_to_update = z.intersection(
+  z.object({
+    pattern: z.string().optional(),
+    start_delimiter: z.string().optional(),
+    end_delimiter: z.string().optional(),
+    must_match: z.array(z.string()).optional(),
+    must_not_match: z.array(z.string()).optional(),
+    custom_pattern_version: s_secret_scanning_row_version,
+  }),
+  z.union([
+    z.object({pattern: z.string()}),
+    z.object({start_delimiter: z.string()}),
+    z.object({end_delimiter: z.string()}),
+    z.object({must_match: z.array(z.string())}),
+    z.object({must_not_match: z.array(z.string())}),
+  ]),
+)
+
+export const s_secret_scanning_custom_pattern_with_dry_run = z.object({
+  id: z.coerce.number(),
+  name: z.string(),
+  pattern: z.string(),
+  slug: z.string(),
+  state: z.enum(["published", "unpublished"]),
+  push_protection_enabled: PermissiveBoolean,
+  start_delimiter: z.string().nullable().optional(),
+  end_delimiter: z.string().nullable().optional(),
+  must_match: z.array(z.string()).nullable().optional(),
+  must_not_match: z.array(z.string()).nullable().optional(),
+  custom_pattern_version: s_secret_scanning_row_version.optional(),
+  created_at: z.iso.datetime({offset: true}).optional(),
+  updated_at: z.iso.datetime({offset: true}).optional(),
+  dry_run: z
+    .object({
+      dry_run_id: z.coerce.number().nullable(),
+      status: z.enum([
+        "pending",
+        "in_progress",
+        "completed",
+        "failed",
+        "cancelled",
+      ]),
+      match_count: z.coerce.number(),
+      started_at: z.iso.datetime({offset: true}).nullable(),
+      finished_at: z.iso.datetime({offset: true}).nullable(),
+    })
+    .nullable()
+    .optional(),
+})
+
+export const s_secret_scanning_first_detected_location = z.union([
+  s_secret_scanning_location_commit,
+  s_secret_scanning_location_wiki_commit,
+  s_secret_scanning_location_issue_title,
+  s_secret_scanning_location_issue_body,
+  s_secret_scanning_location_issue_comment,
+  s_secret_scanning_location_discussion_title,
+  s_secret_scanning_location_discussion_body,
+  s_secret_scanning_location_discussion_comment,
+  s_secret_scanning_location_pull_request_title,
+  s_secret_scanning_location_pull_request_body,
+  s_secret_scanning_location_pull_request_comment,
+  s_secret_scanning_location_pull_request_review,
+  s_secret_scanning_location_pull_request_review_comment,
+  s_secret_scanning_location_actions_log,
+])
 
 export const s_secret_scanning_location = z.object({
   type: z
@@ -6641,6 +6995,7 @@ export const s_secret_scanning_location = z.object({
       "pull_request_comment",
       "pull_request_review",
       "pull_request_review_comment",
+      "actions_log",
     ])
     .optional(),
   details: z
@@ -6658,6 +7013,7 @@ export const s_secret_scanning_location = z.object({
       s_secret_scanning_location_pull_request_comment,
       s_secret_scanning_location_pull_request_review,
       s_secret_scanning_location_pull_request_review_comment,
+      s_secret_scanning_location_actions_log,
     ])
     .optional(),
 })
@@ -6691,27 +7047,6 @@ export const s_secret_scanning_scan_history = z.object({
     )
     .optional(),
   generic_secrets_backfill_scans: z.array(s_secret_scanning_scan).optional(),
-})
-
-export const s_simple_classroom_assignment = z.object({
-  id: z.coerce.number(),
-  public_repo: PermissiveBoolean,
-  title: z.string(),
-  type: z.enum(["individual", "group"]),
-  invite_link: z.string(),
-  invitations_enabled: PermissiveBoolean,
-  slug: z.string(),
-  students_are_repo_admins: PermissiveBoolean,
-  feedback_pull_requests_enabled: PermissiveBoolean,
-  max_teams: z.coerce.number().nullable().optional(),
-  max_members: z.coerce.number().nullable().optional(),
-  editor: z.string(),
-  accepted: z.coerce.number(),
-  submitted: z.coerce.number(),
-  passing: z.coerce.number(),
-  language: z.string(),
-  deadline: z.iso.datetime({offset: true}).nullable(),
-  classroom: s_simple_classroom,
 })
 
 export const s_simple_repository = z.object({
@@ -6765,7 +7100,7 @@ export const s_simple_repository = z.object({
 
 export const s_stargazer = z.object({
   starred_at: z.iso.datetime({offset: true}),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
 })
 
 export const s_status = z.object({
@@ -6779,7 +7114,7 @@ export const s_status = z.object({
   context: z.string(),
   created_at: z.string(),
   updated_at: z.string(),
-  creator: s_nullable_simple_user,
+  creator: s_simple_user.nullable(),
 })
 
 export const s_team = z.object({
@@ -6805,9 +7140,10 @@ export const s_team = z.object({
   members_url: z.string(),
   repositories_url: z.string(),
   type: z.enum(["enterprise", "organization"]),
+  access_source: z.enum(["direct", "organization", "enterprise"]).optional(),
   organization_id: z.coerce.number().optional(),
   enterprise_id: z.coerce.number().optional(),
-  parent: s_nullable_team_simple,
+  parent: s_team_simple.nullable(),
 })
 
 export const s_team_full = z.object({
@@ -6825,7 +7161,7 @@ export const s_team_full = z.object({
   permission: z.string(),
   members_url: z.string(),
   repositories_url: z.string(),
-  parent: s_nullable_team_simple.optional(),
+  parent: s_team_simple.nullable().optional(),
   members_count: z.coerce.number(),
   repos_count: z.coerce.number(),
   created_at: z.iso.datetime({offset: true}),
@@ -6842,7 +7178,7 @@ export const s_team_repository = z.object({
   node_id: z.string(),
   name: z.string(),
   full_name: z.string(),
-  license: s_nullable_license_simple,
+  license: s_license_simple.nullable(),
   forks: z.coerce.number(),
   permissions: z
     .object({
@@ -6854,7 +7190,7 @@ export const s_team_repository = z.object({
     })
     .optional(),
   role_name: z.string().optional(),
-  owner: s_nullable_simple_user,
+  owner: s_simple_user.nullable(),
   private: PermissiveBoolean.default(false),
   html_url: z.string(),
   description: z.string().nullable(),
@@ -6960,7 +7296,7 @@ export const s_team_role_assignment = z.object({
   html_url: z.string(),
   members_url: z.string(),
   repositories_url: z.string(),
-  parent: s_nullable_team_simple,
+  parent: s_team_simple.nullable(),
   type: z.enum(["enterprise", "organization"]),
   organization_id: z.coerce.number().optional(),
   enterprise_id: z.coerce.number().optional(),
@@ -7141,6 +7477,60 @@ export const s_workflow_dispatch_response = z.object({
   html_url: z.string(),
 })
 
+export const s_actions_policy_enterprise_conditions = z.union([
+  z.object({
+    ...s_enterprise_ruleset_conditions_organization_name_target.shape,
+    ...s_repository_ruleset_conditions_repository_name_target.shape,
+    ...s_actions_policy_workflow_path_condition.shape,
+  }),
+  z.object({
+    ...s_enterprise_ruleset_conditions_organization_name_target.shape,
+    ...s_repository_ruleset_conditions_repository_property_target.shape,
+    ...s_actions_policy_workflow_path_condition.shape,
+  }),
+  z.object({
+    ...s_enterprise_ruleset_conditions_organization_id_target.shape,
+    ...s_repository_ruleset_conditions_repository_name_target.shape,
+    ...s_actions_policy_workflow_path_condition.shape,
+  }),
+  z.object({
+    ...s_enterprise_ruleset_conditions_organization_id_target.shape,
+    ...s_repository_ruleset_conditions_repository_property_target.shape,
+    ...s_actions_policy_workflow_path_condition.shape,
+  }),
+  z.object({
+    ...s_enterprise_ruleset_conditions_organization_property_target.shape,
+    ...s_repository_ruleset_conditions_repository_name_target.shape,
+    ...s_actions_policy_workflow_path_condition.shape,
+  }),
+  z.object({
+    ...s_enterprise_ruleset_conditions_organization_property_target.shape,
+    ...s_repository_ruleset_conditions_repository_property_target.shape,
+    ...s_actions_policy_workflow_path_condition.shape,
+  }),
+])
+
+export const s_actions_policy_org_conditions = z.union([
+  z.object({
+    ...s_repository_ruleset_conditions_repository_name_target.shape,
+    ...s_actions_policy_workflow_path_condition.shape,
+  }),
+  z.object({
+    ...s_repository_ruleset_conditions_repository_id_target.shape,
+    ...s_actions_policy_workflow_path_condition.shape,
+  }),
+  z.object({
+    ...s_repository_ruleset_conditions_repository_property_target.shape,
+    ...s_actions_policy_workflow_path_condition.shape,
+  }),
+])
+
+export const s_actions_rule = z.union([
+  s_actions_rule_restrict_actions_actors,
+  s_actions_rule_restrict_action_events,
+  s_actions_rule_require_lockfile,
+])
+
 export const s_added_to_project_issue_event = z.object({
   id: z.coerce.number(),
   node_id: z.string(),
@@ -7150,7 +7540,7 @@ export const s_added_to_project_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   project_card: z
     .object({
       id: z.coerce.number(),
@@ -7175,6 +7565,7 @@ export const s_assigned_issue_event = z.object({
   performed_via_github_app: s_integration,
   assignee: s_simple_user,
   assigner: s_simple_user,
+  intent: s_issue_event_intent.nullable().optional(),
 })
 
 export const s_authentication_token = z.object({
@@ -7199,8 +7590,8 @@ export const s_authorization = z.object({
   updated_at: z.iso.datetime({offset: true}),
   created_at: z.iso.datetime({offset: true}),
   fingerprint: z.string().nullable(),
-  user: s_nullable_simple_user.optional(),
-  installation: s_nullable_scoped_installation.optional(),
+  user: s_simple_user.nullable().optional(),
+  installation: s_scoped_installation.nullable().optional(),
   expires_at: z.iso.datetime({offset: true}).nullable(),
 })
 
@@ -7340,7 +7731,7 @@ export const s_check_suite = z.object({
   before: z.string().nullable(),
   after: z.string().nullable(),
   pull_requests: z.array(s_pull_request_minimal).nullable(),
-  app: s_nullable_integration,
+  app: s_integration.nullable(),
   repository: s_minimal_repository,
   created_at: z.iso.datetime({offset: true}).nullable(),
   updated_at: z.iso.datetime({offset: true}).nullable(),
@@ -7360,77 +7751,14 @@ export const s_check_suite_preference = z.object({
   repository: s_minimal_repository,
 })
 
-export const s_classroom_accepted_assignment = z.object({
-  id: z.coerce.number(),
-  submitted: PermissiveBoolean,
-  passing: PermissiveBoolean,
-  commit_count: z.coerce.number(),
-  grade: z.string(),
-  students: z.array(s_simple_classroom_user),
-  repository: s_simple_classroom_repository,
-  assignment: s_simple_classroom_assignment,
-})
-
-export const s_classroom_assignment = z.object({
-  id: z.coerce.number(),
-  public_repo: PermissiveBoolean,
+export const s_code_scanning_alert_linked_issue = z.object({
+  number: z.coerce.number(),
   title: z.string(),
-  type: z.enum(["individual", "group"]),
-  invite_link: z.string(),
-  invitations_enabled: PermissiveBoolean,
-  slug: z.string(),
-  students_are_repo_admins: PermissiveBoolean,
-  feedback_pull_requests_enabled: PermissiveBoolean,
-  max_teams: z.coerce.number().nullable(),
-  max_members: z.coerce.number().nullable(),
-  editor: z.string(),
-  accepted: z.coerce.number(),
-  submitted: z.coerce.number(),
-  passing: z.coerce.number(),
-  language: z.string(),
-  deadline: z.iso.datetime({offset: true}).nullable(),
-  starter_code_repository: s_simple_classroom_repository,
-  classroom: s_classroom,
-})
-
-export const s_code_scanning_alert = z.object({
-  number: s_alert_number,
-  created_at: s_alert_created_at,
-  updated_at: s_alert_updated_at.optional(),
-  url: s_alert_url,
-  html_url: s_alert_html_url,
-  instances_url: s_alert_instances_url,
-  state: s_code_scanning_alert_state,
-  fixed_at: s_alert_fixed_at.optional(),
-  dismissed_by: s_nullable_simple_user,
-  dismissed_at: s_alert_dismissed_at,
-  dismissed_reason: s_code_scanning_alert_dismissed_reason,
-  dismissed_comment: s_code_scanning_alert_dismissed_comment.optional(),
-  rule: s_code_scanning_alert_rule,
-  tool: s_code_scanning_analysis_tool,
-  most_recent_instance: s_code_scanning_alert_instance,
-  dismissal_approved_by: s_nullable_simple_user.optional(),
-  assignees: z.array(s_simple_user).optional(),
-})
-
-export const s_code_scanning_alert_items = z.object({
-  number: s_alert_number,
-  created_at: s_alert_created_at,
-  updated_at: s_alert_updated_at.optional(),
-  url: s_alert_url,
-  html_url: s_alert_html_url,
-  instances_url: s_alert_instances_url,
-  state: s_code_scanning_alert_state,
-  fixed_at: s_alert_fixed_at.optional(),
-  dismissed_by: s_nullable_simple_user,
-  dismissed_at: s_alert_dismissed_at,
-  dismissed_reason: s_code_scanning_alert_dismissed_reason,
-  dismissed_comment: s_code_scanning_alert_dismissed_comment.optional(),
-  rule: s_code_scanning_alert_rule_summary,
-  tool: s_code_scanning_analysis_tool,
-  most_recent_instance: s_code_scanning_alert_instance,
-  dismissal_approved_by: s_nullable_simple_user.optional(),
-  assignees: z.array(s_simple_user).optional(),
+  state: z.string(),
+  url: z.string(),
+  html_url: z.string(),
+  repository: s_simple_repository,
+  issue_type: s_issue_type,
 })
 
 export const s_code_scanning_analysis = z.object({
@@ -7460,7 +7788,7 @@ export const s_code_scanning_organization_alert_items = z.object({
   instances_url: s_alert_instances_url,
   state: s_code_scanning_alert_state,
   fixed_at: s_alert_fixed_at.optional(),
-  dismissed_by: s_nullable_simple_user,
+  dismissed_by: s_simple_user.nullable(),
   dismissed_at: s_alert_dismissed_at,
   dismissed_reason: s_code_scanning_alert_dismissed_reason,
   dismissed_comment: s_code_scanning_alert_dismissed_comment.optional(),
@@ -7468,7 +7796,7 @@ export const s_code_scanning_organization_alert_items = z.object({
   tool: s_code_scanning_analysis_tool,
   most_recent_instance: s_code_scanning_alert_instance,
   repository: s_simple_repository,
-  dismissal_approved_by: s_nullable_simple_user.optional(),
+  dismissal_approved_by: s_simple_user.nullable().optional(),
   assignees: z.array(s_simple_user).optional(),
 })
 
@@ -7549,6 +7877,7 @@ export const s_code_security_configuration_repositories = z.object({
       "failed",
       "updating",
       "removed_by_enterprise",
+      "enterprise_enforced",
     ])
     .optional(),
   repository: s_simple_repository.optional(),
@@ -7562,7 +7891,7 @@ export const s_codespace = z.object({
   owner: s_simple_user,
   billable_owner: s_simple_user,
   repository: s_minimal_repository,
-  machine: s_nullable_codespace_machine,
+  machine: s_codespace_machine.nullable(),
   devcontainer_path: z.string().nullable().optional(),
   prebuild: PermissiveBoolean.nullable(),
   created_at: z.iso.datetime({offset: true}),
@@ -7638,15 +7967,15 @@ export const s_commit_search_result_item = z.object({
       email: z.string(),
       date: z.iso.datetime({offset: true}),
     }),
-    committer: s_nullable_git_user,
+    committer: s_git_user.nullable(),
     comment_count: z.coerce.number(),
     message: z.string(),
     tree: z.object({sha: z.string(), url: z.string()}),
     url: z.string(),
     verification: s_verification.optional(),
   }),
-  author: s_nullable_simple_user,
-  committer: s_nullable_git_user,
+  author: s_simple_user.nullable(),
+  committer: s_git_user.nullable(),
   parents: z.array(
     z.object({
       url: z.string().optional(),
@@ -7683,8 +8012,8 @@ export const s_converted_note_to_issue_issue_event = z.object({
 })
 
 export const s_copilot_seat_details = z.object({
-  assignee: s_nullable_simple_user.optional(),
-  organization: s_nullable_organization_simple.optional(),
+  assignee: s_simple_user.nullable().optional(),
+  organization: s_organization_simple.nullable().optional(),
   assigning_team: z.union([s_team, s_enterprise_team]).nullable().optional(),
   pending_cancellation_date: z.iso.date().nullable().optional(),
   last_activity_at: z.iso.datetime({offset: true}).nullable().optional(),
@@ -7692,7 +8021,7 @@ export const s_copilot_seat_details = z.object({
   last_authenticated_at: z.iso.datetime({offset: true}).nullable().optional(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}).optional(),
-  plan_type: z.enum(["business", "enterprise", "unknown"]).optional(),
+  plan_type: z.enum(["business", "enterprise", "unknown", "access"]).optional(),
 })
 
 export const s_demilestoned_issue_event = z.object({
@@ -7704,7 +8033,7 @@ export const s_demilestoned_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   milestone: z.object({title: z.string()}),
 })
 
@@ -7734,7 +8063,7 @@ export const s_dependabot_alert_security_advisory = z.object({
 
 export const s_dependabot_repository_access_details = z.object({
   default_level: z.enum(["public", "internal"]).nullable().optional(),
-  accessible_repositories: z.array(s_nullable_simple_repository).optional(),
+  accessible_repositories: z.array(s_simple_repository.nullable()).optional(),
 })
 
 export const s_deployment = z.object({
@@ -7748,14 +8077,14 @@ export const s_deployment = z.object({
   original_environment: z.string().optional(),
   environment: z.string(),
   description: z.string().nullable(),
-  creator: s_nullable_simple_user,
+  creator: s_simple_user.nullable(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
   statuses_url: z.string(),
   repository_url: z.string(),
   transient_environment: PermissiveBoolean.optional(),
   production_environment: PermissiveBoolean.optional(),
-  performed_via_github_app: s_nullable_integration.optional(),
+  performed_via_github_app: s_integration.nullable().optional(),
 })
 
 export const s_deployment_simple = z.object({
@@ -7772,7 +8101,7 @@ export const s_deployment_simple = z.object({
   repository_url: z.string(),
   transient_environment: PermissiveBoolean.optional(),
   production_environment: PermissiveBoolean.optional(),
-  performed_via_github_app: s_nullable_integration.optional(),
+  performed_via_github_app: s_integration.nullable().optional(),
 })
 
 export const s_deployment_status = z.object({
@@ -7788,7 +8117,7 @@ export const s_deployment_status = z.object({
     "queued",
     "in_progress",
   ]),
-  creator: s_nullable_simple_user,
+  creator: s_simple_user.nullable(),
   description: z.string().max(140).default(""),
   environment: z.string().optional().default(""),
   target_url: z.string().default(""),
@@ -7798,12 +8127,120 @@ export const s_deployment_status = z.object({
   repository_url: z.string(),
   environment_url: z.string().optional().default(""),
   log_url: z.string().optional().default(""),
-  performed_via_github_app: s_nullable_integration.optional(),
+  performed_via_github_app: s_integration.nullable().optional(),
 })
 
-export const s_discussion_event = z.object({
-  action: z.string(),
-  discussion: s_discussion,
+export const s_discussion = z.object({
+  active_lock_reason: z.string().nullable(),
+  answer_chosen_at: z.string().nullable(),
+  answer_chosen_by: z
+    .object({
+      avatar_url: z.string().optional(),
+      deleted: PermissiveBoolean.optional(),
+      email: z.string().nullable().optional(),
+      events_url: z.string().optional(),
+      followers_url: z.string().optional(),
+      following_url: z.string().optional(),
+      gists_url: z.string().optional(),
+      gravatar_id: z.string().optional(),
+      html_url: z.string().optional(),
+      id: z.coerce.number(),
+      login: z.string(),
+      name: z.string().optional(),
+      node_id: z.string().optional(),
+      organizations_url: z.string().optional(),
+      received_events_url: z.string().optional(),
+      repos_url: z.string().optional(),
+      site_admin: PermissiveBoolean.optional(),
+      starred_url: z.string().optional(),
+      subscriptions_url: z.string().optional(),
+      type: z.enum(["Bot", "User", "Organization"]).optional(),
+      url: z.string().optional(),
+      user_view_type: z.string().optional(),
+    })
+    .nullable(),
+  answer_html_url: z.string().nullable(),
+  author_association: z
+    .enum([
+      "COLLABORATOR",
+      "CONTRIBUTOR",
+      "FIRST_TIMER",
+      "FIRST_TIME_CONTRIBUTOR",
+      "MANNEQUIN",
+      "MEMBER",
+      "NONE",
+      "OWNER",
+    ])
+    .optional(),
+  body: z.string(),
+  category: z.object({
+    created_at: z.iso.datetime({offset: true}),
+    description: z.string(),
+    emoji: z.string(),
+    id: z.coerce.number(),
+    is_answerable: PermissiveBoolean,
+    name: z.string(),
+    node_id: z.string().optional(),
+    repository_id: z.coerce.number(),
+    slug: z.string(),
+    updated_at: z.string(),
+  }),
+  comments: z.coerce.number(),
+  created_at: z.iso.datetime({offset: true}),
+  html_url: z.string(),
+  id: z.coerce.number(),
+  locked: PermissiveBoolean,
+  node_id: z.string(),
+  number: z.coerce.number(),
+  reactions: z
+    .object({
+      "+1": z.coerce.number(),
+      "-1": z.coerce.number(),
+      confused: z.coerce.number(),
+      eyes: z.coerce.number(),
+      heart: z.coerce.number(),
+      hooray: z.coerce.number(),
+      laugh: z.coerce.number(),
+      rocket: z.coerce.number(),
+      total_count: z.coerce.number(),
+      url: z.string(),
+    })
+    .optional(),
+  repository_url: z.string(),
+  state: z.enum(["open", "closed", "locked", "converting", "transferring"]),
+  state_reason: z
+    .enum(["resolved", "outdated", "duplicate", "reopened"])
+    .nullable(),
+  timeline_url: z.string().optional(),
+  title: z.string(),
+  updated_at: z.iso.datetime({offset: true}),
+  user: z
+    .object({
+      avatar_url: z.string().optional(),
+      deleted: PermissiveBoolean.optional(),
+      email: z.string().nullable().optional(),
+      events_url: z.string().optional(),
+      followers_url: z.string().optional(),
+      following_url: z.string().optional(),
+      gists_url: z.string().optional(),
+      gravatar_id: z.string().optional(),
+      html_url: z.string().optional(),
+      id: z.coerce.number(),
+      login: z.string(),
+      name: z.string().optional(),
+      node_id: z.string().optional(),
+      organizations_url: z.string().optional(),
+      received_events_url: z.string().optional(),
+      repos_url: z.string().optional(),
+      site_admin: PermissiveBoolean.optional(),
+      starred_url: z.string().optional(),
+      subscriptions_url: z.string().optional(),
+      type: z.enum(["Bot", "User", "Organization"]).optional(),
+      url: z.string().optional(),
+      user_view_type: z.string().optional(),
+    })
+    .nullable(),
+  labels: z.array(s_label).optional(),
 })
 
 export const s_environment = z.object({
@@ -7936,7 +8373,7 @@ export const s_full_repository = z.object({
     })
     .optional(),
   allow_rebase_merge: PermissiveBoolean.optional(),
-  template_repository: s_nullable_repository.optional(),
+  template_repository: s_repository.nullable().optional(),
   temp_clone_token: z.string().nullable().optional(),
   allow_squash_merge: PermissiveBoolean.optional(),
   allow_auto_merge: PermissiveBoolean.optional(),
@@ -7956,8 +8393,8 @@ export const s_full_repository = z.object({
   web_commit_signoff_required: PermissiveBoolean.optional(),
   subscribers_count: z.coerce.number(),
   network_count: z.coerce.number(),
-  license: s_nullable_license_simple,
-  organization: s_nullable_simple_user.optional(),
+  license: s_license_simple.nullable(),
+  organization: s_simple_user.nullable().optional(),
   parent: s_repository.optional(),
   source: s_repository.optional(),
   forks: z.coerce.number(),
@@ -8010,9 +8447,9 @@ export const s_gist_simple = z.object({
       description: z.string().nullable(),
       comments: z.coerce.number(),
       comments_enabled: PermissiveBoolean.optional(),
-      user: s_nullable_simple_user,
+      user: s_simple_user.nullable(),
       comments_url: z.string(),
-      owner: s_nullable_simple_user.optional(),
+      owner: s_simple_user.nullable().optional(),
       truncated: PermissiveBoolean.optional(),
       forks: z.array(z.unknown()).optional(),
       history: z.array(z.unknown()).optional(),
@@ -8128,14 +8565,76 @@ export const s_issue_comment = z.object({
   body_text: z.string().optional(),
   body_html: z.string().optional(),
   html_url: z.string(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
   issue_url: z.string(),
   author_association: s_author_association.optional(),
-  performed_via_github_app: s_nullable_integration.optional(),
+  performed_via_github_app: s_integration.nullable().optional(),
   reactions: s_reaction_rollup.optional(),
-  pin: s_nullable_pinned_issue_comment.optional(),
+  pin: s_pinned_issue_comment.nullable().optional(),
+  minimized: s_issue_comment_minimized.nullable().optional(),
+})
+
+export const s_issue_reference = z
+  .object({
+    number: z.coerce.number(),
+    title: z.string(),
+    state: z.string(),
+    state_reason: z.string().nullable().optional(),
+    repository: s_simple_repository,
+    issue_type: z
+      .object({
+        id: z.coerce.number(),
+        node_id: z.string(),
+        name: z.string(),
+        color: z.string().nullable().optional(),
+      })
+      .nullable(),
+  })
+  .nullable()
+
+export const s_issue_type_added_issue_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+  issue_type: s_issue_type_webhook,
+  intent: s_issue_event_intent.nullable().optional(),
+})
+
+export const s_issue_type_changed_issue_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+  issue_type: s_issue_type_webhook,
+  prev_issue_type: s_issue_type_webhook,
+  intent: s_issue_event_intent.nullable().optional(),
+})
+
+export const s_issue_type_removed_issue_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+  prev_issue_type: s_issue_type_webhook,
+  intent: s_issue_event_intent.nullable().optional(),
 })
 
 export const s_labeled_issue_event = z.object({
@@ -8147,8 +8646,9 @@ export const s_labeled_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   label: z.object({name: z.string(), color: z.string()}),
+  intent: s_issue_event_intent.nullable().optional(),
 })
 
 export const s_locked_issue_event = z.object({
@@ -8160,7 +8660,7 @@ export const s_locked_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   lock_reason: z.string().nullable(),
 })
 
@@ -8173,7 +8673,7 @@ export const s_manifest = z.object({
 
 export const s_migration = z.object({
   id: z.coerce.number(),
-  owner: s_nullable_simple_user,
+  owner: s_simple_user.nullable(),
   guid: z.string(),
   state: z.string(),
   lock_repositories: PermissiveBoolean,
@@ -8201,7 +8701,7 @@ export const s_milestoned_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   milestone: z.object({title: z.string()}),
 })
 
@@ -8214,7 +8714,7 @@ export const s_moved_column_in_project_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   project_card: z
     .object({
       id: z.coerce.number(),
@@ -8226,26 +8726,6 @@ export const s_moved_column_in_project_issue_event = z.object({
     })
     .optional(),
 })
-
-export const s_nullable_issue_comment = z
-  .object({
-    id: z.coerce.number(),
-    node_id: z.string(),
-    url: z.string(),
-    body: z.string().optional(),
-    body_text: z.string().optional(),
-    body_html: z.string().optional(),
-    html_url: z.string(),
-    user: s_nullable_simple_user,
-    created_at: z.iso.datetime({offset: true}),
-    updated_at: z.iso.datetime({offset: true}),
-    issue_url: z.string(),
-    author_association: s_author_association.optional(),
-    performed_via_github_app: s_nullable_integration.optional(),
-    reactions: s_reaction_rollup.optional(),
-    pin: s_nullable_pinned_issue_comment.optional(),
-  })
-  .nullable()
 
 export const s_org_ruleset_conditions = z.union([
   z.object({
@@ -8265,14 +8745,14 @@ export const s_org_ruleset_conditions = z.union([
 export const s_organization_secret_scanning_alert = z.object({
   number: s_alert_number.optional(),
   created_at: s_alert_created_at.optional(),
-  updated_at: s_nullable_alert_updated_at.optional(),
+  updated_at: s_alert_updated_at.nullable().optional(),
   url: s_alert_url.optional(),
   html_url: s_alert_html_url.optional(),
   locations_url: z.string().optional(),
   state: s_secret_scanning_alert_state.optional(),
-  resolution: s_secret_scanning_alert_resolution.optional(),
+  resolution: s_secret_scanning_alert_resolution_response.optional(),
   resolved_at: z.iso.datetime({offset: true}).nullable().optional(),
-  resolved_by: s_nullable_simple_user.optional(),
+  resolved_by: s_simple_user.nullable().optional(),
   secret_type: z.string().optional(),
   secret_type_display_name: z.string().optional(),
   provider: z.string().nullable().optional(),
@@ -8280,12 +8760,12 @@ export const s_organization_secret_scanning_alert = z.object({
   secret: z.string().optional(),
   repository: s_simple_repository.optional(),
   push_protection_bypassed: PermissiveBoolean.nullable().optional(),
-  push_protection_bypassed_by: s_nullable_simple_user.optional(),
+  push_protection_bypassed_by: s_simple_user.nullable().optional(),
   push_protection_bypassed_at: z.iso
     .datetime({offset: true})
     .nullable()
     .optional(),
-  push_protection_bypass_request_reviewer: s_nullable_simple_user.optional(),
+  push_protection_bypass_request_reviewer: s_simple_user.nullable().optional(),
   push_protection_bypass_request_reviewer_comment: z
     .string()
     .nullable()
@@ -8297,13 +8777,14 @@ export const s_organization_secret_scanning_alert = z.object({
   publicly_leaked: PermissiveBoolean.nullable().optional(),
   multi_repo: PermissiveBoolean.nullable().optional(),
   is_base64_encoded: PermissiveBoolean.nullable().optional(),
-  first_location_detected:
-    s_nullable_secret_scanning_first_detected_location.optional(),
+  first_location_detected: s_secret_scanning_first_detected_location
+    .nullable()
+    .optional(),
   has_more_locations: PermissiveBoolean.optional(),
-  assigned_to: s_nullable_simple_user.optional(),
+  assigned_to: s_simple_user.nullable().optional(),
   closure_request_comment: z.string().nullable().optional(),
   closure_request_reviewer_comment: z.string().nullable().optional(),
-  closure_request_reviewer: s_nullable_simple_user.optional(),
+  closure_request_reviewer: s_simple_user.nullable().optional(),
 })
 
 export const s_package = z.object({
@@ -8321,8 +8802,8 @@ export const s_package = z.object({
   html_url: z.string(),
   version_count: z.coerce.number(),
   visibility: z.enum(["private", "public"]),
-  owner: s_nullable_simple_user.optional(),
-  repository: s_nullable_minimal_repository.optional(),
+  owner: s_simple_user.nullable().optional(),
+  repository: s_minimal_repository.nullable().optional(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
 })
@@ -8360,9 +8841,9 @@ export const s_projects_v2 = z.object({
   number: z.coerce.number(),
   short_description: z.string().nullable(),
   deleted_at: z.iso.datetime({offset: true}).nullable(),
-  deleted_by: s_nullable_simple_user,
+  deleted_by: s_simple_user.nullable(),
   state: z.enum(["open", "closed"]).optional(),
-  latest_status_update: s_nullable_projects_v2_status_update.optional(),
+  latest_status_update: s_projects_v2_status_update.nullable().optional(),
   is_template: PermissiveBoolean.optional(),
 })
 
@@ -8419,16 +8900,17 @@ export const s_pull_request = z.object({
       description: z.string().nullable(),
       color: z.string(),
       default: PermissiveBoolean,
+      archived_by: s_simple_user.nullable(),
     }),
   ),
-  milestone: s_nullable_milestone,
+  milestone: s_milestone.nullable(),
   active_lock_reason: z.string().nullable().optional(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
   closed_at: z.iso.datetime({offset: true}).nullable(),
   merged_at: z.iso.datetime({offset: true}).nullable(),
   merge_commit_sha: z.string().nullable(),
-  assignee: s_nullable_simple_user,
+  assignee: s_simple_user.nullable(),
   assignees: z.array(s_simple_user).optional(),
   requested_reviewers: z.array(s_simple_user).optional(),
   requested_teams: z.array(s_team_simple).optional(),
@@ -8458,12 +8940,13 @@ export const s_pull_request = z.object({
   }),
   author_association: s_author_association,
   auto_merge: s_auto_merge,
+  stack: s_pull_request_stack.optional(),
   draft: PermissiveBoolean.optional(),
   merged: PermissiveBoolean,
   mergeable: PermissiveBoolean.nullable(),
   rebaseable: PermissiveBoolean.nullable().optional(),
   mergeable_state: z.string(),
-  merged_by: s_nullable_simple_user,
+  merged_by: s_simple_user.nullable(),
   comments: z.coerce.number(),
   review_comments: z.coerce.number(),
   maintainer_can_modify: PermissiveBoolean,
@@ -8471,6 +8954,16 @@ export const s_pull_request = z.object({
   additions: z.coerce.number(),
   deletions: z.coerce.number(),
   changed_files: z.coerce.number(),
+})
+
+export const s_pull_request_event = z.object({
+  action: z.string(),
+  number: z.coerce.number(),
+  pull_request: s_pull_request_minimal,
+  assignee: s_simple_user.optional(),
+  assignees: z.array(s_simple_user).optional(),
+  label: s_label.optional(),
+  labels: z.array(s_label).optional(),
 })
 
 export const s_pull_request_review_request = z.object({
@@ -8495,7 +8988,7 @@ export const s_pull_request_simple = z.object({
   state: z.string(),
   locked: PermissiveBoolean,
   title: z.string(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   body: z.string().nullable(),
   labels: z.array(
     z.object({
@@ -8506,16 +8999,17 @@ export const s_pull_request_simple = z.object({
       description: z.string(),
       color: z.string(),
       default: PermissiveBoolean,
+      archived_by: s_simple_user.nullable(),
     }),
   ),
-  milestone: s_nullable_milestone,
+  milestone: s_milestone.nullable(),
   active_lock_reason: z.string().nullable().optional(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
   closed_at: z.iso.datetime({offset: true}).nullable(),
   merged_at: z.iso.datetime({offset: true}).nullable(),
   merge_commit_sha: z.string().nullable(),
-  assignee: s_nullable_simple_user,
+  assignee: s_simple_user.nullable(),
   assignees: z.array(s_simple_user).optional(),
   requested_reviewers: z.array(s_simple_user).optional(),
   requested_teams: z.array(s_team).optional(),
@@ -8524,14 +9018,14 @@ export const s_pull_request_simple = z.object({
     ref: z.string(),
     repo: s_repository,
     sha: z.string(),
-    user: s_nullable_simple_user,
+    user: s_simple_user.nullable(),
   }),
   base: z.object({
     label: z.string(),
     ref: z.string(),
     repo: s_repository,
     sha: z.string(),
-    user: s_nullable_simple_user,
+    user: s_simple_user.nullable(),
   }),
   _links: z.object({
     comments: s_link,
@@ -8545,7 +9039,20 @@ export const s_pull_request_simple = z.object({
   }),
   author_association: s_author_association,
   auto_merge: s_auto_merge,
+  stack: s_pull_request_stack.optional(),
   draft: PermissiveBoolean.optional(),
+})
+
+export const s_pull_requests_on_alerts = z.object({
+  number: z.coerce.number(),
+  id: z.coerce.number(),
+  repository: s_simple_repository,
+  title: z.string(),
+  state: z.enum(["open", "closed", "merged"]),
+  merged_at: z.iso.datetime({offset: true}).nullable(),
+  html_url: z.string(),
+  url: z.string(),
+  draft: PermissiveBoolean,
 })
 
 export const s_release = z.object({
@@ -8585,7 +9092,7 @@ export const s_removed_from_project_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   project_card: z
     .object({
       id: z.coerce.number(),
@@ -8607,7 +9114,7 @@ export const s_renamed_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   rename: z.object({from: z.string(), to: z.string()}),
 })
 
@@ -8658,9 +9165,16 @@ export const s_repository_advisory = z.object({
 export const s_repository_invitation = z.object({
   id: z.coerce.number(),
   repository: s_minimal_repository,
-  invitee: s_nullable_simple_user,
-  inviter: s_nullable_simple_user,
-  permissions: z.enum(["read", "write", "admin", "triage", "maintain"]),
+  invitee: s_simple_user.nullable(),
+  inviter: s_simple_user.nullable(),
+  permissions: z.enum([
+    "read",
+    "write",
+    "admin",
+    "triage",
+    "moderate",
+    "maintain",
+  ]),
   created_at: z.iso.datetime({offset: true}),
   expired: PermissiveBoolean.optional(),
   url: z.string(),
@@ -8676,7 +9190,11 @@ export const s_repository_rule_pull_request = z.object({
         .array(z.enum(["merge", "squash", "rebase"]))
         .optional(),
       dismiss_stale_reviews_on_push: PermissiveBoolean,
+      dismissal_restriction:
+        s_repository_rule_params_dismissal_restriction.optional(),
       require_code_owner_review: PermissiveBoolean,
+      require_extra_approval_for_unattributed_changes:
+        PermissiveBoolean.optional(),
       require_last_push_approval: PermissiveBoolean,
       required_approving_review_count: z.coerce.number().min(0).max(10),
       required_review_thread_resolution: PermissiveBoolean,
@@ -8696,7 +9214,7 @@ export const s_review_dismissed_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   dismissed_review: z.object({
     state: z.string(),
     review_id: z.coerce.number(),
@@ -8714,7 +9232,7 @@ export const s_review_request_removed_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   review_requester: s_simple_user,
   requested_team: s_team.optional(),
   requested_reviewer: s_simple_user.optional(),
@@ -8729,7 +9247,7 @@ export const s_review_requested_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   review_requester: s_simple_user,
   requested_team: s_team.optional(),
   requested_reviewer: s_simple_user.optional(),
@@ -8738,14 +9256,14 @@ export const s_review_requested_issue_event = z.object({
 export const s_secret_scanning_alert = z.object({
   number: s_alert_number.optional(),
   created_at: s_alert_created_at.optional(),
-  updated_at: s_nullable_alert_updated_at.optional(),
+  updated_at: s_alert_updated_at.nullable().optional(),
   url: s_alert_url.optional(),
   html_url: s_alert_html_url.optional(),
   locations_url: z.string().optional(),
   state: s_secret_scanning_alert_state.optional(),
-  resolution: s_secret_scanning_alert_resolution.optional(),
+  resolution: s_secret_scanning_alert_resolution_response.optional(),
   resolved_at: z.iso.datetime({offset: true}).nullable().optional(),
-  resolved_by: s_nullable_simple_user.optional(),
+  resolved_by: s_simple_user.nullable().optional(),
   resolution_comment: z.string().nullable().optional(),
   secret_type: z.string().optional(),
   secret_type_display_name: z.string().optional(),
@@ -8753,12 +9271,12 @@ export const s_secret_scanning_alert = z.object({
   provider_slug: z.string().nullable().optional(),
   secret: z.string().optional(),
   push_protection_bypassed: PermissiveBoolean.nullable().optional(),
-  push_protection_bypassed_by: s_nullable_simple_user.optional(),
+  push_protection_bypassed_by: s_simple_user.nullable().optional(),
   push_protection_bypassed_at: z.iso
     .datetime({offset: true})
     .nullable()
     .optional(),
-  push_protection_bypass_request_reviewer: s_nullable_simple_user.optional(),
+  push_protection_bypass_request_reviewer: s_simple_user.nullable().optional(),
   push_protection_bypass_request_reviewer_comment: z
     .string()
     .nullable()
@@ -8769,13 +9287,74 @@ export const s_secret_scanning_alert = z.object({
   publicly_leaked: PermissiveBoolean.nullable().optional(),
   multi_repo: PermissiveBoolean.nullable().optional(),
   is_base64_encoded: PermissiveBoolean.nullable().optional(),
-  first_location_detected:
-    s_nullable_secret_scanning_first_detected_location.optional(),
+  first_location_detected: s_secret_scanning_first_detected_location
+    .nullable()
+    .optional(),
   has_more_locations: PermissiveBoolean.optional(),
-  assigned_to: s_nullable_simple_user.optional(),
+  assigned_to: s_simple_user.nullable().optional(),
   closure_request_comment: z.string().nullable().optional(),
   closure_request_reviewer_comment: z.string().nullable().optional(),
-  closure_request_reviewer: s_nullable_simple_user.optional(),
+  closure_request_reviewer: s_simple_user.nullable().optional(),
+})
+
+export const s_secret_scanning_alert_with_metadata = z.object({
+  number: s_alert_number.optional(),
+  created_at: s_alert_created_at.optional(),
+  updated_at: s_alert_updated_at.nullable().optional(),
+  url: s_alert_url.optional(),
+  html_url: s_alert_html_url.optional(),
+  locations_url: z.string().optional(),
+  state: s_secret_scanning_alert_state.optional(),
+  resolution: s_secret_scanning_alert_resolution_response.optional(),
+  resolved_at: z.iso.datetime({offset: true}).nullable().optional(),
+  resolved_by: s_simple_user.nullable().optional(),
+  resolution_comment: z.string().nullable().optional(),
+  secret_type: z.string().optional(),
+  secret_type_display_name: z.string().optional(),
+  provider: z.string().nullable().optional(),
+  provider_slug: z.string().nullable().optional(),
+  secret: z.string().optional(),
+  push_protection_bypassed: PermissiveBoolean.nullable().optional(),
+  push_protection_bypassed_by: s_simple_user.nullable().optional(),
+  push_protection_bypassed_at: z.iso
+    .datetime({offset: true})
+    .nullable()
+    .optional(),
+  push_protection_bypass_request_reviewer: s_simple_user.nullable().optional(),
+  push_protection_bypass_request_reviewer_comment: z
+    .string()
+    .nullable()
+    .optional(),
+  push_protection_bypass_request_comment: z.string().nullable().optional(),
+  push_protection_bypass_request_html_url: z.string().nullable().optional(),
+  validity: z.enum(["active", "inactive", "unknown"]).optional(),
+  publicly_leaked: PermissiveBoolean.nullable().optional(),
+  multi_repo: PermissiveBoolean.nullable().optional(),
+  is_base64_encoded: PermissiveBoolean.nullable().optional(),
+  first_location_detected: s_secret_scanning_first_detected_location
+    .nullable()
+    .optional(),
+  has_more_locations: PermissiveBoolean.optional(),
+  assigned_to: s_simple_user.nullable().optional(),
+  closure_request_comment: z.string().nullable().optional(),
+  closure_request_reviewer_comment: z.string().nullable().optional(),
+  closure_request_reviewer: s_simple_user.nullable().optional(),
+  metadata: s_secret_scanning_alert_metadata.optional(),
+})
+
+export const s_secret_scanning_custom_pattern_bulk_dry_run_status = z.object({
+  dry_run_id: z.coerce.number(),
+  status: z.enum([
+    "pending",
+    "in_progress",
+    "completed",
+    "failed",
+    "cancelled",
+  ]),
+  total_repos: z.coerce.number(),
+  started_at: z.iso.datetime({offset: true}).nullable(),
+  finished_at: z.iso.datetime({offset: true}).nullable(),
+  patterns: z.array(s_secret_scanning_custom_pattern_dry_run_result),
 })
 
 export const s_starred_repository = z.object({
@@ -8792,8 +9371,9 @@ export const s_state_change_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   state_reason: z.string().nullable().optional(),
+  intent: s_issue_event_intent.nullable().optional(),
 })
 
 export const s_thread = z.object({
@@ -8822,8 +9402,9 @@ export const s_timeline_assigned_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   assignee: s_simple_user,
+  intent: s_issue_event_intent.nullable().optional(),
 })
 
 export const s_timeline_comment_event = z.object({
@@ -8841,9 +9422,10 @@ export const s_timeline_comment_event = z.object({
   updated_at: z.iso.datetime({offset: true}),
   issue_url: z.string(),
   author_association: s_author_association,
-  performed_via_github_app: s_nullable_integration.optional(),
+  performed_via_github_app: s_integration.nullable().optional(),
   reactions: s_reaction_rollup.optional(),
-  pin: s_nullable_pinned_issue_comment.optional(),
+  pin: s_pinned_issue_comment.nullable().optional(),
+  minimized: s_issue_comment_minimized.nullable().optional(),
 })
 
 export const s_timeline_commit_commented_event = z.object({
@@ -8851,6 +9433,30 @@ export const s_timeline_commit_commented_event = z.object({
   node_id: z.string().optional(),
   commit_id: z.string().optional(),
   comments: z.array(s_commit_comment).optional(),
+})
+
+export const s_timeline_connected_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+})
+
+export const s_timeline_disconnected_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
 })
 
 export const s_timeline_line_commented_event = z.object({
@@ -8868,7 +9474,7 @@ export const s_timeline_unassigned_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   assignee: s_simple_user,
 })
 
@@ -8881,7 +9487,7 @@ export const s_unassigned_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   assignee: s_simple_user,
   assigner: s_simple_user,
 })
@@ -8895,8 +9501,9 @@ export const s_unlabeled_issue_event = z.object({
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.string(),
-  performed_via_github_app: s_nullable_integration,
+  performed_via_github_app: s_integration.nullable(),
   label: z.object({name: z.string(), color: z.string()}),
+  intent: s_issue_event_intent.nullable().optional(),
 })
 
 export const s_workflow_run = z.object({
@@ -8931,11 +9538,90 @@ export const s_workflow_run = z.object({
   rerun_url: z.string(),
   previous_attempt_url: z.string().nullable().optional(),
   workflow_url: z.string(),
-  head_commit: s_nullable_simple_commit,
+  head_commit: s_simple_commit.nullable(),
   repository: s_minimal_repository,
   head_repository: s_minimal_repository,
   head_repository_id: z.coerce.number().optional(),
   display_title: z.string(),
+})
+
+export const s_actions_policy = z.object({
+  id: z.coerce.number(),
+  name: z.string(),
+  target: z.literal("actions"),
+  source_type: z.enum(["Repository", "Organization", "Enterprise"]),
+  source: z.string(),
+  enforcement: s_repository_rule_enforcement,
+  conditions: z
+    .union([
+      s_actions_policy_repo_conditions,
+      s_actions_policy_org_conditions,
+      s_actions_policy_enterprise_conditions,
+    ])
+    .nullable()
+    .optional(),
+  rules: z.array(s_actions_rule).optional(),
+  node_id: z.string().optional(),
+  _links: z
+    .object({
+      self: z.object({href: z.string().optional()}).optional(),
+      html: z.object({href: z.string().optional()}).optional(),
+    })
+    .optional(),
+  created_at: z.iso.datetime({offset: true}).optional(),
+  updated_at: z.iso.datetime({offset: true}).optional(),
+})
+
+export const s_blocked_by_added_issue_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+  blocked_by: s_issue_reference.nullable(),
+})
+
+export const s_blocked_by_removed_issue_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+  blocked_by: s_issue_reference.nullable(),
+})
+
+export const s_blocking_added_issue_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+  blocking: s_issue_reference.nullable(),
+})
+
+export const s_blocking_removed_issue_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+  blocking: s_issue_reference.nullable(),
 })
 
 export const s_branch_protection = z.object({
@@ -8995,6 +9681,7 @@ export const s_check_run = z.object({
       "skipped",
       "timed_out",
       "action_required",
+      "stale",
     ])
     .nullable(),
   started_at: z.iso.datetime({offset: true}).nullable(),
@@ -9008,9 +9695,53 @@ export const s_check_run = z.object({
   }),
   name: z.string(),
   check_suite: z.object({id: z.coerce.number()}).nullable(),
-  app: s_nullable_integration,
+  app: s_integration.nullable(),
   pull_requests: z.array(s_pull_request_minimal),
   deployment: s_deployment_simple.optional(),
+})
+
+export const s_code_scanning_alert = z.object({
+  number: s_alert_number,
+  created_at: s_alert_created_at,
+  updated_at: s_alert_updated_at.optional(),
+  url: s_alert_url,
+  html_url: s_alert_html_url,
+  instances_url: s_alert_instances_url,
+  state: s_code_scanning_alert_state,
+  fixed_at: s_alert_fixed_at.optional(),
+  dismissed_by: s_simple_user.nullable(),
+  dismissed_at: s_alert_dismissed_at,
+  dismissed_reason: s_code_scanning_alert_dismissed_reason,
+  dismissed_comment: s_code_scanning_alert_dismissed_comment.optional(),
+  rule: s_code_scanning_alert_rule,
+  tool: s_code_scanning_analysis_tool,
+  most_recent_instance: s_code_scanning_alert_instance,
+  dismissal_approved_by: s_simple_user.nullable().optional(),
+  assignees: z.array(s_simple_user).optional(),
+  linked_pull_requests: z.array(s_pull_request_simple).optional(),
+  linked_issues: z.array(s_code_scanning_alert_linked_issue).optional(),
+})
+
+export const s_code_scanning_alert_items = z.object({
+  number: s_alert_number,
+  created_at: s_alert_created_at,
+  updated_at: s_alert_updated_at.optional(),
+  url: s_alert_url,
+  html_url: s_alert_html_url,
+  instances_url: s_alert_instances_url,
+  state: s_code_scanning_alert_state,
+  fixed_at: s_alert_fixed_at.optional(),
+  dismissed_by: s_simple_user.nullable(),
+  dismissed_at: s_alert_dismissed_at,
+  dismissed_reason: s_code_scanning_alert_dismissed_reason,
+  dismissed_comment: s_code_scanning_alert_dismissed_comment.optional(),
+  rule: s_code_scanning_alert_rule_summary,
+  tool: s_code_scanning_analysis_tool,
+  most_recent_instance: s_code_scanning_alert_instance,
+  dismissal_approved_by: s_simple_user.nullable().optional(),
+  assignees: z.array(s_simple_user).optional(),
+  linked_pull_requests: z.array(s_pull_requests_on_alerts).optional(),
+  linked_issues: z.array(s_code_scanning_alert_linked_issue).optional(),
 })
 
 export const s_codespace_with_full_repository = z.object({
@@ -9021,7 +9752,7 @@ export const s_codespace_with_full_repository = z.object({
   owner: s_simple_user,
   billable_owner: s_simple_user,
   repository: s_full_repository,
-  machine: s_nullable_codespace_machine,
+  machine: s_codespace_machine.nullable(),
   devcontainer_path: z.string().nullable().optional(),
   prebuild: PermissiveBoolean.nullable(),
   created_at: z.iso.datetime({offset: true}),
@@ -9081,6 +9812,7 @@ export const s_dependabot_alert = z.object({
   dependency: z.object({
     package: s_dependabot_alert_package.optional(),
     manifest_path: z.string().optional(),
+    version_requirement: z.string().nullable().optional(),
     scope: z.enum(["development", "runtime"]).nullable().optional(),
     relationship: z
       .enum(["unknown", "direct", "transitive", "inconclusive"])
@@ -9094,7 +9826,7 @@ export const s_dependabot_alert = z.object({
   created_at: s_alert_created_at,
   updated_at: s_alert_updated_at,
   dismissed_at: s_alert_dismissed_at,
-  dismissed_by: s_nullable_simple_user,
+  dismissed_by: s_simple_user.nullable(),
   dismissed_reason: z
     .enum([
       "fix_started",
@@ -9109,6 +9841,36 @@ export const s_dependabot_alert = z.object({
   auto_dismissed_at: s_alert_auto_dismissed_at.optional(),
   dismissal_request: s_dependabot_alert_dismissal_request_simple.optional(),
   assignees: z.array(s_simple_user).optional(),
+  reachability: z
+    .object({
+      verdict: z.enum([
+        "reachable",
+        "unreachable",
+        "potentially_reachable",
+        "unavailable",
+        "disabled",
+      ]),
+      reason: z
+        .enum([
+          "unknown",
+          "unavailable_unsupported_ecosystem",
+          "unavailable_analysis_timed_out",
+          "potentially_reachable_invalid_manifest_path",
+          "potentially_reachable_missing_vulnerable_function_annotation",
+          "potentially_reachable_dependency_not_found",
+          "potentially_reachable_dependency_analysis_incomplete",
+          "potentially_reachable_repository_analysis_incomplete",
+          "potentially_reachable_call_found_outside_manifest_scope",
+          "potentially_reachable_unclassified_analysis_state",
+          "reachable_vulnerable_function_called",
+          "unreachable_vulnerable_function_not_called",
+          "potentially_reachable_unresolved_dynamic_call",
+          "potentially_reachable_vulnerability_not_reviewable",
+          "potentially_reachable_minified_files_function",
+        ])
+        .optional(),
+    })
+    .optional(),
 })
 
 export const s_dependabot_alert_with_repository = z.object({
@@ -9117,6 +9879,7 @@ export const s_dependabot_alert_with_repository = z.object({
   dependency: z.object({
     package: s_dependabot_alert_package.optional(),
     manifest_path: z.string().optional(),
+    version_requirement: z.string().nullable().optional(),
     scope: z.enum(["development", "runtime"]).nullable().optional(),
     relationship: z
       .enum(["unknown", "direct", "transitive", "inconclusive"])
@@ -9130,7 +9893,7 @@ export const s_dependabot_alert_with_repository = z.object({
   created_at: s_alert_created_at,
   updated_at: s_alert_updated_at,
   dismissed_at: s_alert_dismissed_at,
-  dismissed_by: s_nullable_simple_user,
+  dismissed_by: s_simple_user.nullable(),
   dismissed_reason: z
     .enum([
       "fix_started",
@@ -9145,7 +9908,42 @@ export const s_dependabot_alert_with_repository = z.object({
   auto_dismissed_at: s_alert_auto_dismissed_at.optional(),
   dismissal_request: s_dependabot_alert_dismissal_request_simple.optional(),
   assignees: z.array(s_simple_user).optional(),
+  reachability: z
+    .object({
+      verdict: z.enum([
+        "reachable",
+        "unreachable",
+        "potentially_reachable",
+        "unavailable",
+        "disabled",
+      ]),
+      reason: z
+        .enum([
+          "unknown",
+          "unavailable_unsupported_ecosystem",
+          "unavailable_analysis_timed_out",
+          "potentially_reachable_invalid_manifest_path",
+          "potentially_reachable_missing_vulnerable_function_annotation",
+          "potentially_reachable_dependency_not_found",
+          "potentially_reachable_dependency_analysis_incomplete",
+          "potentially_reachable_repository_analysis_incomplete",
+          "potentially_reachable_call_found_outside_manifest_scope",
+          "potentially_reachable_unclassified_analysis_state",
+          "reachable_vulnerable_function_called",
+          "unreachable_vulnerable_function_not_called",
+          "potentially_reachable_unresolved_dynamic_call",
+          "potentially_reachable_vulnerability_not_reviewable",
+          "potentially_reachable_minified_files_function",
+        ])
+        .optional(),
+    })
+    .optional(),
   repository: s_simple_repository,
+})
+
+export const s_discussion_event = z.object({
+  action: z.string(),
+  discussion: s_discussion,
 })
 
 export const s_issue = z.object({
@@ -9159,13 +9957,17 @@ export const s_issue = z.object({
   html_url: z.string(),
   number: z.coerce.number(),
   state: z.string(),
+  status: z
+    .object({id: z.coerce.number(), name: z.string(), category: z.string()})
+    .nullable()
+    .optional(),
   state_reason: z
     .enum(["completed", "reopened", "not_planned", "duplicate"])
     .nullable()
     .optional(),
   title: z.string(),
   body: z.string().nullable().optional(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   labels: z.array(
     z.union([
       z.string(),
@@ -9177,12 +9979,13 @@ export const s_issue = z.object({
         description: z.string().nullable().optional(),
         color: z.string().nullable().optional(),
         default: PermissiveBoolean.optional(),
+        archived_by: s_simple_user.nullable().optional(),
       }),
     ]),
   ),
-  assignee: s_nullable_simple_user,
+  assignee: s_simple_user.nullable(),
   assignees: z.array(s_simple_user).optional(),
-  milestone: s_nullable_milestone,
+  milestone: s_milestone.nullable(),
   locked: PermissiveBoolean,
   active_lock_reason: z.string().nullable().optional(),
   comments: z.coerce.number(),
@@ -9199,41 +10002,27 @@ export const s_issue = z.object({
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
   draft: PermissiveBoolean.optional(),
-  closed_by: s_nullable_simple_user.optional(),
+  closed_by: s_simple_user.nullable().optional(),
   body_html: z.string().optional(),
   body_text: z.string().optional(),
   timeline_url: z.string().optional(),
   type: s_issue_type.optional(),
   repository: s_repository.optional(),
-  performed_via_github_app: s_nullable_integration.optional(),
+  performed_via_github_app: s_integration.nullable().optional(),
   author_association: s_author_association.optional(),
   reactions: s_reaction_rollup.optional(),
   sub_issues_summary: s_sub_issues_summary.optional(),
   parent_issue_url: z.string().nullable().optional(),
-  pinned_comment: s_nullable_issue_comment.optional(),
+  pinned_comment: s_issue_comment.nullable().optional(),
   issue_dependencies_summary: s_issue_dependencies_summary.optional(),
   issue_field_values: z.array(s_issue_field_value).optional(),
 })
 
-export const s_issue_event_for_issue = z.union([
-  s_labeled_issue_event,
-  s_unlabeled_issue_event,
-  s_assigned_issue_event,
-  s_unassigned_issue_event,
-  s_milestoned_issue_event,
-  s_demilestoned_issue_event,
-  s_renamed_issue_event,
-  s_review_requested_issue_event,
-  s_review_request_removed_issue_event,
-  s_review_dismissed_issue_event,
-  s_locked_issue_event,
-  s_added_to_project_issue_event,
-  s_moved_column_in_project_issue_event,
-  s_removed_from_project_issue_event,
-  s_converted_note_to_issue_issue_event,
-])
-
 export const s_issue_search_result_item = z.object({
+  status: z
+    .object({id: z.coerce.number(), name: z.string(), category: z.string()})
+    .nullable()
+    .optional(),
   url: z.string(),
   repository_url: z.string(),
   labels_url: z.string(),
@@ -9247,7 +10036,7 @@ export const s_issue_search_result_item = z.object({
   locked: PermissiveBoolean,
   active_lock_reason: z.string().nullable().optional(),
   assignees: z.array(s_simple_user).nullable().optional(),
-  user: s_nullable_simple_user,
+  user: s_simple_user.nullable(),
   labels: z.array(
     z.object({
       id: z.coerce.number().optional(),
@@ -9257,15 +10046,18 @@ export const s_issue_search_result_item = z.object({
       color: z.string().optional(),
       default: PermissiveBoolean.optional(),
       description: z.string().nullable().optional(),
+      archived_at: z.iso.datetime({offset: true}).nullable().optional(),
+      archived_by: s_simple_user.nullable().optional(),
     }),
   ),
   sub_issues_summary: s_sub_issues_summary.optional(),
+  parent_issue_url: z.string().nullable().optional(),
   issue_dependencies_summary: s_issue_dependencies_summary.optional(),
   issue_field_values: z.array(s_issue_field_value).optional(),
   state: z.string(),
   state_reason: z.string().nullable().optional(),
-  assignee: s_nullable_simple_user,
-  milestone: s_nullable_milestone,
+  assignee: s_simple_user.nullable(),
+  milestone: s_milestone.nullable(),
   comments: z.coerce.number(),
   created_at: z.iso.datetime({offset: true}),
   updated_at: z.iso.datetime({offset: true}),
@@ -9289,79 +10081,10 @@ export const s_issue_search_result_item = z.object({
   body_text: z.string().optional(),
   timeline_url: z.string().optional(),
   type: s_issue_type.optional(),
-  performed_via_github_app: s_nullable_integration.optional(),
-  pinned_comment: s_nullable_issue_comment.optional(),
+  performed_via_github_app: s_integration.nullable().optional(),
+  pinned_comment: s_issue_comment.nullable().optional(),
   reactions: s_reaction_rollup.optional(),
 })
-
-export const s_nullable_issue = z
-  .object({
-    id: z.coerce.number(),
-    node_id: z.string(),
-    url: z.string(),
-    repository_url: z.string(),
-    labels_url: z.string(),
-    comments_url: z.string(),
-    events_url: z.string(),
-    html_url: z.string(),
-    number: z.coerce.number(),
-    state: z.string(),
-    state_reason: z
-      .enum(["completed", "reopened", "not_planned", "duplicate"])
-      .nullable()
-      .optional(),
-    title: z.string(),
-    body: z.string().nullable().optional(),
-    user: s_nullable_simple_user,
-    labels: z.array(
-      z.union([
-        z.string(),
-        z.object({
-          id: z.coerce.number().optional(),
-          node_id: z.string().optional(),
-          url: z.string().optional(),
-          name: z.string().optional(),
-          description: z.string().nullable().optional(),
-          color: z.string().nullable().optional(),
-          default: PermissiveBoolean.optional(),
-        }),
-      ]),
-    ),
-    assignee: s_nullable_simple_user,
-    assignees: z.array(s_simple_user).optional(),
-    milestone: s_nullable_milestone,
-    locked: PermissiveBoolean,
-    active_lock_reason: z.string().nullable().optional(),
-    comments: z.coerce.number(),
-    pull_request: z
-      .object({
-        merged_at: z.iso.datetime({offset: true}).nullable().optional(),
-        diff_url: z.string().nullable(),
-        html_url: z.string().nullable(),
-        patch_url: z.string().nullable(),
-        url: z.string().nullable(),
-      })
-      .optional(),
-    closed_at: z.iso.datetime({offset: true}).nullable(),
-    created_at: z.iso.datetime({offset: true}),
-    updated_at: z.iso.datetime({offset: true}),
-    draft: PermissiveBoolean.optional(),
-    closed_by: s_nullable_simple_user.optional(),
-    body_html: z.string().optional(),
-    body_text: z.string().optional(),
-    timeline_url: z.string().optional(),
-    type: s_issue_type.optional(),
-    repository: s_repository.optional(),
-    performed_via_github_app: s_nullable_integration.optional(),
-    author_association: s_author_association.optional(),
-    reactions: s_reaction_rollup.optional(),
-    sub_issues_summary: s_sub_issues_summary.optional(),
-    parent_issue_url: z.string().nullable().optional(),
-    pinned_comment: s_nullable_issue_comment.optional(),
-    issue_dependencies_summary: s_issue_dependencies_summary.optional(),
-    issue_field_values: z.array(s_issue_field_value).optional(),
-  })
-  .nullable()
 
 export const s_org_rules = z.union([
   s_repository_rule_creation,
@@ -9386,6 +10109,32 @@ export const s_org_rules = z.union([
   s_repository_rule_code_scanning,
   s_repository_rule_copilot_code_review,
 ])
+
+export const s_parent_issue_added_issue_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+  parent_issue: s_issue_reference.nullable(),
+})
+
+export const s_parent_issue_removed_issue_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+  parent_issue: s_issue_reference.nullable(),
+})
 
 export const s_protected_branch = z.object({
   url: z.string(),
@@ -9464,7 +10213,10 @@ export const s_repository_rule = z.union([
   s_repository_rule_tag_name_pattern,
   s_repository_rule_workflows,
   s_repository_rule_code_scanning,
+  s_repository_rule_code_quality,
+  s_repository_rule_code_coverage,
   s_repository_rule_copilot_code_review,
+  s_repository_rule_license_compliance_scanning,
   s_repository_rule_file_path_restriction,
   s_repository_rule_max_file_path_length,
   s_repository_rule_file_extension_restriction,
@@ -9541,7 +10293,19 @@ export const s_repository_rule_detailed = z.union([
     ...s_repository_rule_ruleset_info.shape,
   }),
   z.object({
+    ...s_repository_rule_code_quality.shape,
+    ...s_repository_rule_ruleset_info.shape,
+  }),
+  z.object({
+    ...s_repository_rule_code_coverage.shape,
+    ...s_repository_rule_ruleset_info.shape,
+  }),
+  z.object({
     ...s_repository_rule_copilot_code_review.shape,
+    ...s_repository_rule_ruleset_info.shape,
+  }),
+  z.object({
+    ...s_repository_rule_license_compliance_scanning.shape,
     ...s_repository_rule_ruleset_info.shape,
   }),
   z.object({
@@ -9569,12 +10333,38 @@ export const s_snapshot = z.object({
     correlator: z.string(),
     html_url: z.string().optional(),
   }),
-  sha: z.string().min(40).max(40),
+  sha: z.string().min(40).max(64),
   ref: z.string().regex(new RegExp("^refs/")),
   detector: z.object({name: z.string(), version: z.string(), url: z.string()}),
   metadata: s_metadata.optional(),
   manifests: z.record(z.string(), s_manifest).optional(),
   scanned: z.iso.datetime({offset: true}),
+})
+
+export const s_sub_issue_added_issue_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+  sub_issue: s_issue_reference.nullable(),
+})
+
+export const s_sub_issue_removed_issue_event = z.object({
+  id: z.coerce.number(),
+  node_id: z.string(),
+  url: z.string(),
+  actor: s_simple_user,
+  event: z.string(),
+  commit_id: z.string().nullable(),
+  commit_url: z.string().nullable(),
+  created_at: z.string(),
+  performed_via_github_app: s_integration.nullable(),
+  sub_issue: s_issue_reference.nullable(),
 })
 
 export const s_branch_with_protection = z.object({
@@ -9598,26 +10388,62 @@ export const s_issue_event = z.object({
   id: z.coerce.number(),
   node_id: z.string(),
   url: z.string(),
-  actor: s_nullable_simple_user,
+  actor: s_simple_user.nullable(),
   event: z.string(),
   commit_id: z.string().nullable(),
   commit_url: z.string().nullable(),
   created_at: z.iso.datetime({offset: true}),
-  issue: s_nullable_issue.optional(),
+  issue: s_issue.nullable().optional(),
   label: s_issue_event_label.optional(),
-  assignee: s_nullable_simple_user.optional(),
-  assigner: s_nullable_simple_user.optional(),
-  review_requester: s_nullable_simple_user.optional(),
-  requested_reviewer: s_nullable_simple_user.optional(),
+  assignee: s_simple_user.nullable().optional(),
+  assigner: s_simple_user.nullable().optional(),
+  review_requester: s_simple_user.nullable().optional(),
+  requested_reviewer: s_simple_user.nullable().optional(),
   requested_team: s_team.optional(),
   dismissed_review: s_issue_event_dismissed_review.optional(),
   milestone: s_issue_event_milestone.optional(),
   project_card: s_issue_event_project_card.optional(),
   rename: s_issue_event_rename.optional(),
+  issue_type: s_issue_type_webhook.optional(),
+  prev_issue_type: s_issue_type_webhook.optional(),
+  sub_issue: s_issue_reference.nullable().optional(),
+  parent_issue: s_issue_reference.nullable().optional(),
+  blocked_by: s_issue_reference.nullable().optional(),
+  blocking: s_issue_reference.nullable().optional(),
+  intent: s_issue_event_intent.nullable().optional(),
   author_association: s_author_association.optional(),
   lock_reason: z.string().nullable().optional(),
-  performed_via_github_app: s_nullable_integration.optional(),
+  performed_via_github_app: s_integration.nullable().optional(),
 })
+
+export const s_issue_event_for_issue = z.union([
+  s_labeled_issue_event,
+  s_unlabeled_issue_event,
+  s_assigned_issue_event,
+  s_unassigned_issue_event,
+  s_milestoned_issue_event,
+  s_demilestoned_issue_event,
+  s_renamed_issue_event,
+  s_review_requested_issue_event,
+  s_review_request_removed_issue_event,
+  s_review_dismissed_issue_event,
+  s_locked_issue_event,
+  s_added_to_project_issue_event,
+  s_moved_column_in_project_issue_event,
+  s_removed_from_project_issue_event,
+  s_converted_note_to_issue_issue_event,
+  s_issue_type_added_issue_event,
+  s_issue_type_removed_issue_event,
+  s_issue_type_changed_issue_event,
+  s_sub_issue_added_issue_event,
+  s_sub_issue_removed_issue_event,
+  s_parent_issue_added_issue_event,
+  s_parent_issue_removed_issue_event,
+  s_blocked_by_added_issue_event,
+  s_blocked_by_removed_issue_event,
+  s_blocking_added_issue_event,
+  s_blocking_removed_issue_event,
+])
 
 export const s_issues_event = z.object({
   action: z.string(),
@@ -9737,11 +10563,808 @@ export const s_timeline_issue_events = z.union([
   s_timeline_assigned_issue_event,
   s_timeline_unassigned_issue_event,
   s_state_change_issue_event,
+  s_issue_type_added_issue_event,
+  s_issue_type_removed_issue_event,
+  s_issue_type_changed_issue_event,
+  s_sub_issue_added_issue_event,
+  s_sub_issue_removed_issue_event,
+  s_parent_issue_added_issue_event,
+  s_parent_issue_removed_issue_event,
+  s_blocked_by_added_issue_event,
+  s_blocked_by_removed_issue_event,
+  s_blocking_added_issue_event,
+  s_blocking_removed_issue_event,
+  s_timeline_connected_event,
+  s_timeline_disconnected_event,
 ])
+
+export const s_AgentAutomationsCreateRepoAutomationTagRequestBody = z.object({
+  name: z.string(),
+  description: z.string().optional(),
+  idempotency_key: z.string().min(1),
+})
+
+export const s_AgentAutomationsUpdateRepoAutomationTagRequestBody = z.object({
+  name: z.string().optional(),
+  description: z.string().optional(),
+  expected_tag_version: z.string(),
+})
+
+export const s_AgentAutomationsCreateRepoAutomationRequestBody = z.object({
+  name: z.string(),
+  triggers: z
+    .object({
+      interval: z
+        .object({
+          cadence: z
+            .array(z.enum(["hourly", "daily", "weekly"]))
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            }),
+          hour_utc: z.coerce.number().min(0).max(23).optional(),
+          day_of_week: z.coerce.number().min(0).max(6).optional(),
+          minute_utc: z
+            .preprocess(
+              (it) => z.coerce.number().parse(it),
+              z.union([
+                z.literal(0),
+                z.literal(15),
+                z.literal(30),
+                z.literal(45),
+              ]),
+            )
+            .optional()
+            .default(0),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_opened: z
+        .object({
+          query: z.string().min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_labeled: z
+        .object({
+          query: z.string().min(1).optional(),
+          labels: z
+            .array(z.string())
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      workflow_run: z
+        .object({
+          workflows: z.array(z.string().min(1)).min(1),
+          conclusions: z.array(z.literal("failure")).min(1).max(1),
+          query: z.string().min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_opened: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_synchronize: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_merged: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_comment: z
+        .object({
+          query: z.string().min(1).optional(),
+          body_substring: z.string().optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_comment: z
+        .object({
+          comment_types: z
+            .array(z.enum(["timeline_comment", "review_comment"]))
+            .min(1)
+            .max(2)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            }),
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          body_substring: z.string().optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      discussion_opened: z
+        .object({
+          categories: z
+            .array(z.string())
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          body_substring: z.string().optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      discussion_updated: z
+        .object({
+          categories: z
+            .array(z.string())
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          body_substring: z.string().optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      discussion_comment: z
+        .object({
+          comment_types: z
+            .array(z.enum(["comment", "reply"]))
+            .min(1)
+            .max(2)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          categories: z
+            .array(z.string())
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          body_substring: z.string().optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_assigned: z
+        .object({
+          query: z.string().min(1).optional(),
+          assignees: z
+            .array(z.string())
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_assigned: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          assignees: z
+            .array(z.string())
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      sub_issue_added: z
+        .object({
+          query: z.string().min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_ready_for_review: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_labeled: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          labels: z
+            .array(z.string())
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_merge_conflict: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_review_submitted: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          states: z
+            .array(z.enum(["approved", "changes_requested", "commented"]))
+            .min(1)
+            .max(3)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            }),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_review_requested: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_closed: z
+        .object({
+          query: z.string().min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_reopened: z
+        .object({
+          query: z.string().min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_closed: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_reopened: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_converted_to_draft: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_review_dismissed: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_review_thread_resolved: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_review_thread_unresolved: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      automation_completed: z
+        .object({
+          automation_ids: z
+            .array(z.string())
+            .min(1)
+            .max(3)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            }),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      automation_failed: z
+        .object({
+          automation_ids: z
+            .array(z.string())
+            .min(1)
+            .max(3)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            }),
+          reasons: z
+            .array(z.enum(["reported", "crashed", "timed_out"]))
+            .min(1)
+            .max(3)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      code_scanning_alert: z
+        .object({
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      secret_scanning_alert: z
+        .object({
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      dependabot_alert: z
+        .object({
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+  prompt: z.string().max(10000),
+  model: z.string().optional(),
+  reasoning_effort: z
+    .union([
+      z.string().max(0),
+      z.enum(["none", "low", "medium", "high", "xhigh", "max"]),
+    ])
+    .optional(),
+  tools: z.array(z.string()).optional(),
+  enabled: PermissiveBoolean.optional().default(true),
+  type: z.enum(["personal", "shared"]).optional().default("personal"),
+  require_actor_write_permission: PermissiveBoolean.optional(),
+  continuous_history: PermissiveBoolean.optional(),
+})
+
+export const s_AgentAutomationsEditRepoAutomationRequestBody = z.object({
+  name: z.string().optional(),
+  enabled: PermissiveBoolean.optional(),
+  require_actor_write_permission: PermissiveBoolean.optional(),
+  continuous_history: PermissiveBoolean.optional(),
+  model: z.string().optional(),
+  reasoning_effort: z
+    .union([
+      z.string().max(0),
+      z.enum(["none", "low", "medium", "high", "xhigh", "max"]),
+    ])
+    .optional(),
+  triggers: z
+    .object({
+      interval: z
+        .object({
+          cadence: z
+            .array(z.enum(["hourly", "daily", "weekly"]))
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            }),
+          hour_utc: z.coerce.number().min(0).max(23).optional(),
+          day_of_week: z.coerce.number().min(0).max(6).optional(),
+          minute_utc: z
+            .preprocess(
+              (it) => z.coerce.number().parse(it),
+              z.union([
+                z.literal(0),
+                z.literal(15),
+                z.literal(30),
+                z.literal(45),
+              ]),
+            )
+            .optional()
+            .default(0),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_opened: z
+        .object({
+          query: z.string().min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_labeled: z
+        .object({
+          query: z.string().min(1).optional(),
+          labels: z
+            .array(z.string())
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      workflow_run: z
+        .object({
+          workflows: z.array(z.string().min(1)).min(1),
+          conclusions: z.array(z.literal("failure")).min(1).max(1),
+          query: z.string().min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_opened: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_synchronize: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_merged: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_comment: z
+        .object({
+          query: z.string().min(1).optional(),
+          body_substring: z.string().optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_comment: z
+        .object({
+          comment_types: z
+            .array(z.enum(["timeline_comment", "review_comment"]))
+            .min(1)
+            .max(2)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            }),
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          body_substring: z.string().optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      discussion_opened: z
+        .object({
+          categories: z
+            .array(z.string())
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          body_substring: z.string().optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      discussion_updated: z
+        .object({
+          categories: z
+            .array(z.string())
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          body_substring: z.string().optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      discussion_comment: z
+        .object({
+          comment_types: z
+            .array(z.enum(["comment", "reply"]))
+            .min(1)
+            .max(2)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          categories: z
+            .array(z.string())
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          body_substring: z.string().optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_assigned: z
+        .object({
+          query: z.string().min(1).optional(),
+          assignees: z
+            .array(z.string())
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_assigned: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          assignees: z
+            .array(z.string())
+            .min(1)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      sub_issue_added: z
+        .object({
+          query: z.string().min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_ready_for_review: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_labeled: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          labels: z
+            .array(z.string())
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_merge_conflict: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_review_submitted: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          states: z
+            .array(z.enum(["approved", "changes_requested", "commented"]))
+            .min(1)
+            .max(3)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            }),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_review_requested: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_closed: z
+        .object({
+          query: z.string().min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      issue_reopened: z
+        .object({
+          query: z.string().min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_closed: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_reopened: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_converted_to_draft: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_review_dismissed: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_review_thread_resolved: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      pull_request_review_thread_unresolved: z
+        .object({
+          query: z.string().min(1).optional(),
+          paths: z.array(z.string().min(1)).min(1).optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      automation_completed: z
+        .object({
+          automation_ids: z
+            .array(z.string())
+            .min(1)
+            .max(3)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            }),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      automation_failed: z
+        .object({
+          automation_ids: z
+            .array(z.string())
+            .min(1)
+            .max(3)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            }),
+          reasons: z
+            .array(z.enum(["reported", "crashed", "timed_out"]))
+            .min(1)
+            .max(3)
+            .refine((array) => new Set([...array]).size === array.length, {
+              message: "Array must contain unique element(s)",
+            })
+            .optional(),
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      code_scanning_alert: z
+        .object({
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      secret_scanning_alert: z
+        .object({
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+      dependabot_alert: z
+        .object({
+          write_scope: z.enum(["trigger", "repository"]).optional(),
+          allow_copilot_triggers: PermissiveBoolean.optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+  prompt: z.string().max(10000).optional(),
+  tools: z.array(z.string()).optional(),
+})
+
+export const s_AgentAutomationsAttachAutomationTagRequestBody = z.object({
+  expected_tag_membership_version: z.string(),
+})
+
+export const s_AgentAutomationsCreateRepoAutomationTaskRequestBody = z.object({
+  event: z.literal("manual"),
+  context: z.string().max(10000).optional(),
+})
+
+export const s_AgentMergePutAgentMergeEnrollmentRequestBody = z.object({
+  allowed_actions: z
+    .array(z.enum(["fix_ci", "resolve_merge_conflicts"]))
+    .min(1)
+    .refine((array) => new Set([...array]).size === array.length, {
+      message: "Array must contain unique element(s)",
+    }),
+})
 
 export const s_AgentTasksCreateTaskInRepoRequestBody = z.object({
   prompt: z.string(),
   model: z.string().optional(),
+  custom_agent: z.string().optional(),
   create_pull_request: PermissiveBoolean.optional().default(false),
   base_ref: z.string().optional(),
   head_ref: z.string().optional(),
@@ -9786,7 +11409,7 @@ export const s_CredentialsRevokeRequestBody = z.object({
 export const s_CodeSecurityCreateConfigurationForEnterpriseRequestBody =
   z.object({
     name: z.string(),
-    description: z.string().max(255),
+    description: z.string().max(255).optional(),
     advanced_security: z
       .enum(["enabled", "disabled", "code_security", "secret_protection"])
       .optional()
@@ -9804,6 +11427,10 @@ export const s_CodeSecurityCreateConfigurationForEnterpriseRequestBody =
       .object({labeled_runners: PermissiveBoolean.optional().default(false)})
       .optional(),
     dependabot_alerts: z
+      .enum(["enabled", "disabled", "not_set"])
+      .optional()
+      .default("disabled"),
+    dependabot_reachability: z
       .enum(["enabled", "disabled", "not_set"])
       .optional()
       .default("disabled"),
@@ -9843,6 +11470,10 @@ export const s_CodeSecurityCreateConfigurationForEnterpriseRequestBody =
       .enum(["enabled", "disabled", "not_set"])
       .optional()
       .default("disabled"),
+    secret_scanning_generic_secrets_push_protection: z
+      .enum(["enabled", "disabled", "not_set"])
+      .optional()
+      .default("disabled"),
     secret_scanning_delegated_alert_dismissal: z
       .enum(["enabled", "disabled", "not_set"])
       .optional()
@@ -9856,7 +11487,7 @@ export const s_CodeSecurityCreateConfigurationForEnterpriseRequestBody =
       .optional()
       .default("disabled"),
     enforcement: z
-      .enum(["enforced", "unenforced"])
+      .enum(["enforced", "unenforced", "enterprise_enforced"])
       .optional()
       .default("enforced"),
   })
@@ -9876,6 +11507,9 @@ export const s_CodeSecurityUpdateEnterpriseConfigurationRequestBody = z.object({
     .object({labeled_runners: PermissiveBoolean.optional()})
     .optional(),
   dependabot_alerts: z.enum(["enabled", "disabled", "not_set"]).optional(),
+  dependabot_reachability: z
+    .enum(["enabled", "disabled", "not_set"])
+    .optional(),
   dependabot_security_updates: z
     .enum(["enabled", "disabled", "not_set"])
     .optional(),
@@ -9904,6 +11538,10 @@ export const s_CodeSecurityUpdateEnterpriseConfigurationRequestBody = z.object({
     .enum(["enabled", "disabled", "not_set"])
     .optional()
     .default("disabled"),
+  secret_scanning_generic_secrets_push_protection: z
+    .enum(["enabled", "disabled", "not_set"])
+    .optional()
+    .default("disabled"),
   secret_scanning_delegated_alert_dismissal: z
     .enum(["enabled", "disabled", "not_set"])
     .optional()
@@ -9915,7 +11553,9 @@ export const s_CodeSecurityUpdateEnterpriseConfigurationRequestBody = z.object({
   private_vulnerability_reporting: z
     .enum(["enabled", "disabled", "not_set"])
     .optional(),
-  enforcement: z.enum(["enforced", "unenforced"]).optional(),
+  enforcement: z
+    .enum(["enforced", "unenforced", "enterprise_enforced"])
+    .optional(),
 })
 
 export const s_CodeSecurityAttachEnterpriseConfigurationRequestBody = z.object({
@@ -9928,6 +11568,14 @@ export const s_CodeSecuritySetConfigurationAsDefaultForEnterpriseRequestBody =
       .enum(["all", "none", "private_and_internal", "public"])
       .optional(),
   })
+
+export const s_CopilotSetEnterpriseCodeReviewPolicyRequestBody = z.object({
+  policy_state: z.enum([
+    "enabled_for_all_organizations",
+    "disabled_for_all_organizations",
+    "configured_by_organization_admins",
+  ]),
+})
 
 export const s_CopilotSetEnterpriseCodingAgentPolicyRequestBody = z.object({
   policy_state: z.enum([
@@ -9962,56 +11610,6 @@ export const s_DependabotUpdateRepositoryAccessForEnterpriseRequestBody =
 
 export const s_DependabotSetRepositoryAccessDefaultLevelForEnterpriseRequestBody =
   z.object({default_level: z.enum(["public", "internal"])})
-
-export const s_EnterpriseTeamsCreateRequestBody = z.object({
-  name: z.string(),
-  description: z.string().nullable().optional(),
-  sync_to_organizations: z
-    .enum(["all", "disabled"])
-    .optional()
-    .default("disabled"),
-  organization_selection_type: z
-    .enum(["disabled", "selected", "all"])
-    .optional()
-    .default("disabled"),
-  group_id: z.string().nullable().optional(),
-  notification_setting: z
-    .enum(["notifications_enabled", "notifications_disabled"])
-    .optional(),
-})
-
-export const s_EnterpriseTeamMembershipsBulkAddRequestBody = z.object({
-  usernames: z.array(z.string()),
-})
-
-export const s_EnterpriseTeamMembershipsBulkRemoveRequestBody = z.object({
-  usernames: z.array(z.string()),
-})
-
-export const s_EnterpriseTeamOrganizationsBulkAddRequestBody = z.object({
-  organization_slugs: z.array(z.string()),
-})
-
-export const s_EnterpriseTeamOrganizationsBulkRemoveRequestBody = z.object({
-  organization_slugs: z.array(z.string()),
-})
-
-export const s_EnterpriseTeamsUpdateRequestBody = z.object({
-  name: z.string().nullable().optional(),
-  description: z.string().nullable().optional(),
-  sync_to_organizations: z
-    .enum(["all", "disabled"])
-    .optional()
-    .default("disabled"),
-  organization_selection_type: z
-    .enum(["disabled", "selected", "all"])
-    .optional()
-    .default("disabled"),
-  group_id: z.string().nullable().optional(),
-  notification_setting: z
-    .enum(["notifications_enabled", "notifications_disabled"])
-    .optional(),
-})
 
 export const s_GistsCreateRequestBody = z.object({
   description: z.string().optional(),
@@ -10064,7 +11662,7 @@ export const s_ActivitySetThreadSubscriptionRequestBody = z.object({
   ignored: PermissiveBoolean.optional().default(false),
 })
 
-export const s_BillingUpdateBudgetOrgRequestBody = z.object({
+export const s_BillingCreateOrganizationBudgetRequestBody = z.object({
   budget_amount: z.coerce.number().optional(),
   prevent_further_usage: PermissiveBoolean.optional(),
   budget_alerting: z
@@ -10074,13 +11672,36 @@ export const s_BillingUpdateBudgetOrgRequestBody = z.object({
     })
     .optional(),
   budget_scope: z
-    .enum(["enterprise", "organization", "repository", "cost_center"])
+    .enum(["organization", "repository", "multi_user_customer", "user"])
     .optional(),
-  budget_entity_name: z.string().optional(),
+  budget_entity_name: z.string().optional().default(""),
   budget_type: z
-    .union([z.literal("ProductPricing"), z.literal("SkuPricing")])
+    .union([
+      z.literal("BundlePricing"),
+      z.literal("ProductPricing"),
+      z.literal("SkuPricing"),
+    ])
     .optional(),
   budget_product_sku: z.string().optional(),
+  user: z.string().optional(),
+  expires_at: z.iso.date().optional(),
+})
+
+export const s_BillingUpdateBudgetOrgRequestBody = z.object({
+  budget_amount: z.coerce.number().optional(),
+  prevent_further_usage: PermissiveBoolean.optional(),
+  budget_alerting: z
+    .object({
+      will_alert: PermissiveBoolean.optional(),
+      alert_recipients: z.array(z.string()).optional(),
+    })
+    .optional(),
+  expires_at: z
+    .union([
+      z.iso.date().nullable(),
+      z.preprocess((it) => z.coerce.number().parse(it), z.literal(0)),
+    ])
+    .optional(),
 })
 
 export const s_OrgsUpdateRequestBody = z.object({
@@ -10171,6 +11792,20 @@ export const s_ActionsSetSelfHostedRunnersPermissionsOrganizationRequestBody =
 
 export const s_ActionsSetSelectedRepositoriesSelfHostedRunnersOrganizationRequestBody =
   z.object({selected_repository_ids: z.array(z.coerce.number())})
+
+export const s_ActionsCreateOrgActionsPolicyRequestBody = z.object({
+  name: z.string(),
+  enforcement: s_repository_rule_enforcement,
+  conditions: s_actions_policy_org_conditions.optional(),
+  rules: z.array(s_actions_rule).optional(),
+})
+
+export const s_ActionsUpdateOrgActionsPolicyRequestBody = z.object({
+  name: z.string().optional(),
+  enforcement: s_repository_rule_enforcement.optional(),
+  conditions: s_actions_policy_org_conditions.optional(),
+  rules: z.array(s_actions_rule).optional(),
+})
 
 export const s_ActionsCreateSelfHostedRunnerGroupForOrgRequestBody = z.object({
   name: z.string(),
@@ -10356,7 +11991,51 @@ export const s_OrgsSetClusterDeploymentRecordsRequestBody = z.object({
       }),
     )
     .max(1000),
+  partial_success: PermissiveBoolean.optional().default(false),
   return_records: PermissiveBoolean.optional().default(true),
+})
+
+export const s_OrgsCreateClusterDeploymentRecordsJobRequestBody = z.object({
+  logical_environment: z.string().min(1).max(128),
+  physical_environment: z.string().max(128).optional(),
+  deployments: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(256),
+        digest: z
+          .string()
+          .min(71)
+          .max(71)
+          .regex(new RegExp("^sha256:[a-f0-9]{64}$")),
+        version: z.string().max(100).optional(),
+        status: z
+          .enum(["deployed", "decommissioned"])
+          .optional()
+          .default("deployed"),
+        deployment_name: z.string().min(1).max(256),
+        github_repository: z
+          .string()
+          .max(100)
+          .regex(new RegExp("^[A-Za-z0-9.\\-_]+$"))
+          .optional(),
+        tags: z.record(z.string(), z.string()).optional(),
+        runtime_risks: z
+          .array(
+            z.enum([
+              "critical-resource",
+              "internet-exposed",
+              "lateral-movement",
+              "sensitive-data",
+            ]),
+          )
+          .max(4)
+          .refine((array) => new Set([...array]).size === array.length, {
+            message: "Array must contain unique element(s)",
+          })
+          .optional(),
+      }),
+    )
+    .max(5000),
 })
 
 export const s_OrgsCreateArtifactStorageRecordRequestBody = z.object({
@@ -10435,7 +12114,7 @@ export const s_CampaignsUpdateCampaignRequestBody = z.object({
 
 export const s_CodeSecurityCreateConfigurationRequestBody = z.object({
   name: z.string(),
-  description: z.string().max(255),
+  description: z.string().max(255).optional(),
   advanced_security: z
     .enum(["enabled", "disabled", "code_security", "secret_protection"])
     .optional()
@@ -10453,6 +12132,10 @@ export const s_CodeSecurityCreateConfigurationRequestBody = z.object({
     .object({labeled_runners: PermissiveBoolean.optional().default(false)})
     .optional(),
   dependabot_alerts: z
+    .enum(["enabled", "disabled", "not_set"])
+    .optional()
+    .default("disabled"),
+  dependabot_reachability: z
     .enum(["enabled", "disabled", "not_set"])
     .optional()
     .default("disabled"),
@@ -10513,6 +12196,10 @@ export const s_CodeSecurityCreateConfigurationRequestBody = z.object({
     .enum(["enabled", "disabled", "not_set"])
     .optional()
     .default("disabled"),
+  secret_scanning_generic_secrets_push_protection: z
+    .enum(["enabled", "disabled", "not_set"])
+    .optional()
+    .default("disabled"),
   secret_scanning_delegated_alert_dismissal: z
     .enum(["enabled", "disabled", "not_set"])
     .optional(),
@@ -10548,6 +12235,9 @@ export const s_CodeSecurityUpdateConfigurationRequestBody = z.object({
     .object({labeled_runners: PermissiveBoolean.optional()})
     .optional(),
   dependabot_alerts: z.enum(["enabled", "disabled", "not_set"]).optional(),
+  dependabot_reachability: z
+    .enum(["enabled", "disabled", "not_set"])
+    .optional(),
   dependabot_security_updates: z
     .enum(["enabled", "disabled", "not_set"])
     .optional(),
@@ -10592,6 +12282,9 @@ export const s_CodeSecurityUpdateConfigurationRequestBody = z.object({
     .enum(["enabled", "disabled", "not_set"])
     .optional(),
   secret_scanning_generic_secrets: z
+    .enum(["enabled", "disabled", "not_set"])
+    .optional(),
+  secret_scanning_generic_secrets_push_protection: z
     .enum(["enabled", "disabled", "not_set"])
     .optional(),
   secret_scanning_delegated_alert_dismissal: z
@@ -10769,6 +12462,16 @@ export const s_CopilotCancelCopilotSeatAssignmentForUsersRequestBody = z.object(
   {selected_usernames: z.array(z.string()).min(1)},
 )
 
+export const s_CopilotSetOrganizationCodeReviewRunnerRequestBody = z.object({
+  runner_type: z.enum(["standard", "labeled"]),
+  runner_labels: z.array(z.string()).nullable().optional(),
+  runner_group_name: z.string().nullable().optional(),
+  allow_repository_customization: PermissiveBoolean.optional(),
+})
+
+export const s_CopilotUpdateOrganizationCodeReviewSettingsRequestBody =
+  z.object({default_review_effort: z.string().optional()})
+
 export const s_CopilotSetCopilotCodingAgentPermissionsOrganizationRequestBody =
   z.object({enabled_repositories: z.enum(["all", "selected", "none"])})
 
@@ -10786,6 +12489,10 @@ export const s_CopilotSetCopilotContentExclusionForOrganizationRequestBody =
       ]),
     ),
   )
+
+export const s_CopilotSetOrganizationCodeReviewPolicyRequestBody = z.object({
+  state: z.enum(["enabled", "disabled"]),
+})
 
 export const s_DependabotUpdateRepositoryAccessForOrgRequestBody = z.object({
   repository_ids_to_add: z.array(z.coerce.number()).optional(),
@@ -10850,6 +12557,13 @@ export const s_OrgsUpdateWebhookConfigForOrgRequestBody = z.object({
   secret: s_webhook_config_secret.optional(),
   insecure_ssl: s_webhook_config_insecure_ssl.optional(),
 })
+
+export const s_InteractionsUpdatePullRequestCreationCapForOrgRequestBody =
+  z.object({
+    enabled: PermissiveBoolean,
+    max_open_pull_requests: z.coerce.number().min(1).max(1000).optional(),
+    include_drafts: PermissiveBoolean.optional(),
+  })
 
 export const s_OrgsCreateInvitationRequestBody = z.object({
   invitee_id: z.coerce.number().optional(),
@@ -10942,6 +12656,7 @@ export const s_PrivateRegistriesCreateOrgPrivateRegistryRequestBody = z.object({
       "oidc_jfrog",
       "oidc_cloudsmith",
       "oidc_gcp",
+      "anonymous",
     ])
     .optional(),
   tenant_id: z.string().optional(),
@@ -11004,6 +12719,7 @@ export const s_PrivateRegistriesUpdateOrgPrivateRegistryRequestBody = z.object({
       "oidc_jfrog",
       "oidc_cloudsmith",
       "oidc_gcp",
+      "anonymous",
     ])
     .optional(),
   tenant_id: z.string().optional(),
@@ -11071,10 +12787,42 @@ export const s_ProjectsCreateViewForOrgRequestBody = z.object({
   layout: z.enum(["table", "board", "roadmap"]),
   filter: z.string().optional(),
   visible_fields: z.array(z.coerce.number()).optional(),
+  sort_by: z
+    .array(
+      z
+        .array(z.union([z.coerce.number(), z.string()]))
+        .min(2)
+        .max(2),
+    )
+    .optional(),
+  group_by: z.array(z.coerce.number()).max(1).optional(),
+  vertical_group_by: z.array(z.coerce.number()).max(1).optional(),
 })
 
+export const s_OrgsExternalPropertiesForReposRegisterOrganizationAppInstallationRequestBody =
+  z.object({
+    installation_id: z.coerce.number().optional(),
+    display_name: z.string().min(1).max(15).regex(new RegExp("^[a-zA-Z0-9]+$")),
+  })
+
+export const s_OrgsExternalPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody =
+  z.object({
+    repository_names: z.array(z.string()).min(1).max(30),
+    properties: z.array(s_custom_property_value),
+  })
+
+export const s_OrgsExternalPropertiesForReposCreateOrUpdateValuesForOrganizationPropertyRequestBody =
+  z.object({
+    repository_values: z
+      .array(s_repository_external_property_payload)
+      .min(1)
+      .max(100),
+  })
+
 export const s_OrgsCustomPropertiesForReposCreateOrUpdateOrganizationDefinitionsRequestBody =
-  z.object({properties: z.array(s_custom_property).min(1).max(100)})
+  z.object({
+    properties: z.array(s_custom_property_batch_item_payload).min(1).max(100),
+  })
 
 export const s_OrgsCustomPropertiesForReposCreateOrUpdateOrganizationValuesRequestBody =
   z.object({
@@ -11111,6 +12859,7 @@ export const s_ReposCreateInOrgRequestBody = z.object({
     .optional(),
   merge_commit_title: z.enum(["PR_TITLE", "MERGE_MESSAGE"]).optional(),
   merge_commit_message: z.enum(["PR_BODY", "PR_TITLE", "BLANK"]).optional(),
+  hash_algorithm: z.enum(["sha1", "sha256"]).optional(),
   custom_properties: z.record(z.string(), z.unknown()).optional(),
 })
 
@@ -11133,6 +12882,26 @@ export const s_ReposUpdateOrgRulesetRequestBody = z.object({
   bypass_actors: z.array(s_repository_ruleset_bypass_actor).optional(),
   conditions: s_org_ruleset_conditions.optional(),
   rules: z.array(s_org_rules).optional(),
+})
+
+export const s_SecretScanningBulkCreateOrgCustomPatternsRequestBody = z.object({
+  patterns: z.array(s_secret_scanning_custom_pattern_to_create).max(100),
+})
+
+export const s_SecretScanningBulkDeleteOrgCustomPatternsRequestBody = z.object({
+  patterns: z.array(s_secret_scanning_custom_pattern_to_delete).max(500),
+  post_delete_action: z
+    .enum(["delete_alerts", "resolve_alerts"])
+    .optional()
+    .default("delete_alerts"),
+})
+
+export const s_SecretScanningBulkDryRunOrgCustomPatternsRequestBody = z.object({
+  patterns: z
+    .array(s_secret_scanning_custom_pattern_to_dry_run)
+    .min(1)
+    .max(100),
+  selected_repository_ids: z.array(z.coerce.number()).min(1).max(10).optional(),
 })
 
 export const s_SecretScanningUpdateOrgPatternConfigsRequestBody = z.object({
@@ -11195,6 +12964,7 @@ export const s_TeamsCreateRequestBody = z.object({
     .optional(),
   permission: z.enum(["pull", "push"]).optional().default("pull"),
   parent_team_id: z.coerce.number().optional(),
+  parent_team_slug: z.string().optional(),
 })
 
 export const s_TeamsUpdateInOrgRequestBody = z.object({
@@ -11206,7 +12976,23 @@ export const s_TeamsUpdateInOrgRequestBody = z.object({
     .optional(),
   permission: z.enum(["pull", "push", "admin"]).optional().default("pull"),
   parent_team_id: z.coerce.number().nullable().optional(),
+  parent_team_slug: z.string().nullable().optional(),
 })
+
+export const s_CopilotSetCopilotTeamCustomizationsRequestBody = z.intersection(
+  z.object({
+    pluginAssignments: z
+      .record(
+        z.string(),
+        z.object({state: z.literal("defaultEnabled").optional()}),
+      )
+      .optional(),
+    extraKnownMarketplaces: z
+      .record(z.string(), z.record(z.string(), z.unknown()))
+      .optional(),
+  }),
+  z.record(z.string(), z.unknown()),
+)
 
 export const s_TeamsAddOrUpdateMembershipForUserInOrgRequestBody = z.object({
   role: z.enum(["member", "maintainer"]).optional().default("member"),
@@ -11264,6 +13050,10 @@ export const s_ReposUpdateRequestBody = z.object({
   has_issues: PermissiveBoolean.optional().default(true),
   has_projects: PermissiveBoolean.optional().default(true),
   has_wiki: PermissiveBoolean.optional().default(true),
+  has_pull_requests: PermissiveBoolean.optional().default(true),
+  pull_request_creation_policy: z
+    .enum(["all", "collaborators_only"])
+    .optional(),
   is_template: PermissiveBoolean.optional().default(false),
   default_branch: z.string().optional(),
   allow_squash_merge: PermissiveBoolean.optional().default(true),
@@ -11305,6 +13095,20 @@ export const s_ActionsSetGithubActionsPermissionsRepositoryRequestBody =
     allowed_actions: s_allowed_actions.optional(),
     sha_pinning_required: s_sha_pinning_required.optional(),
   })
+
+export const s_ActionsCreateRepoActionsPolicyRequestBody = z.object({
+  name: z.string(),
+  enforcement: s_repository_rule_enforcement,
+  conditions: s_actions_policy_repo_conditions.optional(),
+  rules: z.array(s_actions_rule).optional(),
+})
+
+export const s_ActionsUpdateRepoActionsPolicyRequestBody = z.object({
+  name: z.string().optional(),
+  enforcement: s_repository_rule_enforcement.optional(),
+  conditions: s_actions_policy_repo_conditions.optional(),
+  rules: z.array(s_actions_rule).optional(),
+})
 
 export const s_ActionsGenerateRunnerJitconfigForRepoRequestBody = z.object({
   name: z.string(),
@@ -11740,6 +13544,10 @@ export const s_ChecksSetSuitesPreferencesRequestBody = z.object({
     .optional(),
 })
 
+export const s_CodeScanningCreateAgenticAutofixRequestBody = z.object({
+  alert_numbers: z.array(z.coerce.number().min(1)).min(1).max(25),
+})
+
 export const s_CodeScanningUpdateAlertRequestBody = z.intersection(
   z.object({
     state: s_code_scanning_alert_set_state.optional(),
@@ -11860,6 +13668,14 @@ export const s_ReposDeleteFileRequestBody = z.object({
     .optional(),
 })
 
+export const s_CopilotUpdateRepositoryCodeReviewSettingsRequestBody = z.object({
+  review_effort: z.string().optional(),
+  severity_filter: z.enum(["no_filter", "low", "low_and_medium"]).optional(),
+  custom_instructions_enabled: PermissiveBoolean.optional(),
+  mcp_enabled: PermissiveBoolean.optional(),
+  cross_repo_context_enabled: PermissiveBoolean.optional(),
+})
+
 export const s_DependabotUpdateAlertRequestBody = z.intersection(
   z.object({
     state: z.enum(["dismissed", "open"]).optional(),
@@ -11874,6 +13690,13 @@ export const s_DependabotUpdateAlertRequestBody = z.intersection(
       .optional(),
     dismissed_comment: z.string().max(280).optional(),
     assignees: z.array(z.string()).optional(),
+    agent_assignment: z
+      .object({
+        custom_instructions: z.string().optional(),
+        custom_agent: z.string().optional(),
+        model: z.string().optional(),
+      })
+      .optional(),
   }),
   z.union([
     z.object({state: z.enum(["dismissed", "open"])}),
@@ -11891,6 +13714,12 @@ export const s_DependabotCreateOrUpdateRepoSecretRequestBody = z.object({
     )
     .optional(),
   key_id: z.string().optional(),
+})
+
+export const s_DependabotTriggerVersionUpdateRequestBody = z.object({
+  package_ecosystem: z.string().min(1).max(100),
+  directory: z.string().min(1).max(1024),
+  target_branch: z.string().min(1).max(255).optional(),
 })
 
 export const s_ReposCreateDeploymentRequestBody = z.object({
@@ -12102,15 +13931,23 @@ export const s_MigrationsSetLfsPreferenceRequestBody = z.object({
   use_lfs: z.enum(["opt_in", "opt_out"]),
 })
 
+export const s_InteractionsUpdatePullRequestCreationCapForRepoRequestBody =
+  z.object({
+    enabled: PermissiveBoolean,
+    max_open_pull_requests: z.coerce.number().min(1).max(1000).optional(),
+    include_drafts: PermissiveBoolean.optional(),
+  })
+
 export const s_ReposUpdateInvitationRequestBody = z.object({
   permissions: z
-    .enum(["read", "write", "maintain", "triage", "admin"])
+    .enum(["read", "write", "maintain", "triage", "moderate", "admin"])
     .optional(),
 })
 
 export const s_IssuesCreateRequestBody = z.object({
   title: z.union([z.string(), z.coerce.number()]),
   body: z.string().optional(),
+  status: z.string().optional(),
   assignee: z.string().nullable().optional(),
   milestone: z.union([z.string(), z.coerce.number()]).nullable().optional(),
   labels: z
@@ -12131,11 +13968,12 @@ export const s_IssuesCreateRequestBody = z.object({
     .array(
       z.object({
         field_id: z.coerce.number(),
-        value: z.union([z.string(), z.coerce.number()]),
+        value: z.union([z.string(), z.coerce.number(), z.array(z.string())]),
       }),
     )
     .optional(),
   type: z.string().nullable().optional(),
+  parent_issue_id: z.coerce.number().optional(),
 })
 
 export const s_IssuesUpdateCommentRequestBody = z.object({body: z.string()})
@@ -12158,10 +13996,12 @@ export const s_IssuesUpdateRequestBody = z.object({
   body: z.string().nullable().optional(),
   assignee: z.string().nullable().optional(),
   state: z.enum(["open", "closed"]).optional(),
+  status: z.string().optional(),
   state_reason: z
     .enum(["completed", "not_planned", "duplicate", "reopened"])
     .nullable()
     .optional(),
+  duplicate_issue_id: z.coerce.number().optional(),
   milestone: z.union([z.string(), z.coerce.number()]).nullable().optional(),
   labels: z
     .array(
@@ -12172,24 +14012,85 @@ export const s_IssuesUpdateRequestBody = z.object({
           name: z.string().optional(),
           description: z.string().nullable().optional(),
           color: z.string().nullable().optional(),
+          rationale: z.string().optional(),
+          suggest: PermissiveBoolean.optional(),
+          confidence: z.enum(["low", "medium", "high"]).optional(),
         }),
       ]),
     )
     .optional(),
-  assignees: z.array(z.string()).optional(),
+  assignees: z
+    .array(
+      z.union([
+        z.string(),
+        z.object({
+          login: z.string().optional(),
+          rationale: z.string().optional(),
+          suggest: PermissiveBoolean.optional(),
+          confidence: z.enum(["low", "medium", "high"]).optional(),
+        }),
+      ]),
+    )
+    .optional(),
   issue_field_values: z
     .array(
       z.object({
         field_id: z.coerce.number(),
-        value: z.union([z.string(), z.coerce.number()]),
+        value: z.union([z.string(), z.coerce.number(), z.array(z.string())]),
+        rationale: z.string().optional(),
+        suggest: PermissiveBoolean.optional(),
+        confidence: z.enum(["low", "medium", "high"]).optional(),
       }),
     )
     .optional(),
-  type: z.string().nullable().optional(),
+  type: z
+    .union([
+      z.string(),
+      z.object({
+        value: z.string().nullable().optional(),
+        rationale: z.string().optional(),
+        suggest: PermissiveBoolean.optional(),
+        confidence: z.enum(["low", "medium", "high"]).optional(),
+      }),
+    ])
+    .nullable()
+    .optional(),
 })
 
+export const s_IssuesCreateIssueArtifactRequestBody = z.object({
+  type: z
+    .enum(["generic", "link", "plan", "embedded_html"])
+    .optional()
+    .default("generic"),
+  name: z.string().min(1),
+  body: z.string().min(1),
+})
+
+export const s_IssuesUpdateIssueArtifactRequestBody = z.intersection(
+  z.object({
+    name: z.string().min(1).optional(),
+    body: z.string().min(1).optional(),
+  }),
+  z.union([
+    z.object({name: z.string().min(1)}),
+    z.object({body: z.string().min(1)}),
+  ]),
+)
+
 export const s_IssuesAddAssigneesRequestBody = z.object({
-  assignees: z.array(z.string()).optional(),
+  assignees: z
+    .array(
+      z.union([
+        z.string(),
+        z.object({
+          login: z.string(),
+          rationale: z.string().optional(),
+          suggest: PermissiveBoolean.optional(),
+          confidence: z.enum(["low", "medium", "high"]).optional(),
+        }),
+      ]),
+    )
+    .optional(),
 })
 
 export const s_IssuesRemoveAssigneesRequestBody = z.object({
@@ -12207,7 +14108,7 @@ export const s_IssuesAddIssueFieldValuesRequestBody = z.object({
     .array(
       z.object({
         field_id: z.coerce.number(),
-        value: z.union([z.string(), z.coerce.number()]),
+        value: z.union([z.string(), z.coerce.number(), z.array(z.string())]),
       }),
     )
     .max(25)
@@ -12227,9 +14128,31 @@ export const s_IssuesSetIssueFieldValuesRequestBody = z.object({
 })
 
 export const s_IssuesAddLabelsRequestBody = z.union([
-  z.object({labels: z.array(z.string()).min(1).optional()}),
+  z.object({
+    labels: z
+      .array(
+        z.union([
+          z.string(),
+          z.object({
+            name: z.string(),
+            rationale: z.string().optional(),
+            suggest: PermissiveBoolean.optional(),
+            confidence: z.enum(["low", "medium", "high"]).optional(),
+          }),
+        ]),
+      )
+      .min(1)
+      .optional(),
+  }),
   z.array(z.string()),
-  z.array(z.object({name: z.string()})),
+  z.array(
+    z.object({
+      name: z.string(),
+      rationale: z.string().optional(),
+      suggest: PermissiveBoolean.optional(),
+      confidence: z.enum(["low", "medium", "high"]).optional(),
+    }),
+  ),
 ])
 
 export const s_IssuesSetLabelsRequestBody = z.union([
@@ -12266,6 +14189,10 @@ export const s_ReactionsCreateForIssueRequestBody = z.object({
   ]),
 })
 
+export const s_IssuesAddRelatesToRequestBody = z.object({
+  issue_id: z.coerce.number(),
+})
+
 export const s_IssuesRemoveSubIssueRequestBody = z.object({
   sub_issue_id: z.coerce.number(),
 })
@@ -12297,6 +14224,7 @@ export const s_IssuesUpdateLabelRequestBody = z.object({
   new_name: z.string().optional(),
   color: z.string().optional(),
   description: z.string().optional(),
+  archived: PermissiveBoolean.optional(),
 })
 
 export const s_ReposMergeUpstreamRequestBody = z.object({branch: z.string()})
@@ -12428,6 +14356,39 @@ export const s_PullsUpdateRequestBody = z.object({
   maintainer_can_modify: PermissiveBoolean.optional(),
 })
 
+export const s_PullsCreateOrUpdatePullRequestArtifactRequestBody = z.object({
+  type: z.enum(["generic", "embedded_html"]).optional(),
+  body: z.string().min(1),
+  commit_oid: z
+    .string()
+    .min(40)
+    .max(64)
+    .regex(new RegExp("^([0-9a-f]{40}(?:[0-9a-f]{24})?)$"))
+    .optional(),
+})
+
+export const s_PullsUpdatePullRequestArtifactRequestBody = z.intersection(
+  z.object({
+    body: z.string().min(1).optional(),
+    commit_oid: z
+      .string()
+      .min(40)
+      .max(64)
+      .regex(new RegExp("^([0-9a-f]{40}(?:[0-9a-f]{24})?)$"))
+      .optional(),
+  }),
+  z.union([
+    z.object({body: z.string().min(1)}),
+    z.object({
+      commit_oid: z
+        .string()
+        .min(40)
+        .max(64)
+        .regex(new RegExp("^([0-9a-f]{40}(?:[0-9a-f]{24})?)$")),
+    }),
+  ]),
+)
+
 export const s_CodespacesCreateWithPrForAuthenticatedUserRequestBody = z
   .object({
     location: z.string().optional(),
@@ -12460,12 +14421,27 @@ export const s_PullsCreateReplyForReviewCommentRequestBody = z.object({
   body: z.string(),
 })
 
+export const s_PullsRequestCopilotCodeReviewRequestBody = z
+  .object({review_effort: z.string().optional()})
+  .nullable()
+
 export const s_PullsMergeRequestBody = z
   .object({
     commit_title: z.string().optional(),
     commit_message: z.string().optional(),
     sha: z.string().optional(),
     merge_method: z.enum(["merge", "squash", "rebase"]).optional(),
+  })
+  .nullable()
+
+export const s_PullsMergeAsyncRequestBody = z
+  .object({
+    commit_title: z.string().optional(),
+    commit_message: z.string().optional(),
+    sha: z.string().optional(),
+    merge_method: z.enum(["merge", "squash", "rebase"]).optional(),
+    merge_action: z.enum(["default", "direct_merge", "merge_queue"]).optional(),
+    bypass_rules: PermissiveBoolean.optional().default(false),
   })
   .nullable()
 
@@ -12484,6 +14460,17 @@ export const s_PullsRemoveRequestedReviewersRequestBody = z.object({
   reviewers: z.array(z.string()),
   team_reviewers: z.array(z.string()).optional(),
 })
+
+export const s_PullsRerequestReviewersRequestBody = z.intersection(
+  z.object({
+    reviewers: z.array(z.string()).optional(),
+    team_reviewers: z.array(z.string()).optional(),
+  }),
+  z.union([
+    z.object({reviewers: z.array(z.string())}),
+    z.object({team_reviewers: z.array(z.string())}),
+  ]),
+)
 
 export const s_PullsCreateReviewRequestBody = z.object({
   commit_id: z.string().optional(),
@@ -12593,9 +14580,46 @@ export const s_SecretScanningUpdateAlertRequestBody = z.intersection(
   ]),
 )
 
+export const s_SecretScanningBulkCreateRepoCustomPatternsRequestBody = z.object(
+  {patterns: z.array(s_secret_scanning_custom_pattern_to_create).max(100)},
+)
+
+export const s_SecretScanningBulkDeleteRepoCustomPatternsRequestBody = z.object(
+  {
+    patterns: z.array(s_secret_scanning_custom_pattern_to_delete).max(500),
+    post_delete_action: z
+      .enum(["delete_alerts", "resolve_alerts"])
+      .optional()
+      .default("delete_alerts"),
+  },
+)
+
+export const s_SecretScanningBulkDryRunRepoCustomPatternsRequestBody = z.object(
+  {
+    patterns: z
+      .array(s_secret_scanning_custom_pattern_to_dry_run)
+      .min(1)
+      .max(100),
+  },
+)
+
 export const s_SecretScanningCreatePushProtectionBypassRequestBody = z.object({
   reason: s_secret_scanning_push_protection_bypass_reason,
   placeholder_id: s_secret_scanning_push_protection_bypass_placeholder_id,
+})
+
+export const s_SecurityAdvisoriesCreateRepositoryAdvisoryCommentRequestBody =
+  z.object({body: z.string()})
+
+export const s_SecurityAdvisoriesUpdateRepositoryAdvisoryCommentRequestBody =
+  z.object({body: z.string()})
+
+export const s_PullRequestStacksCreateRequestBody = z.object({
+  pull_requests: z.array(z.coerce.number()).min(2).max(100),
+})
+
+export const s_PullRequestStacksAddRequestBody = z.object({
+  pull_requests: z.array(z.coerce.number()).min(1).max(100),
 })
 
 export const s_ReposCreateCommitStatusRequestBody = z.object({
@@ -12617,6 +14641,9 @@ export const s_ReposReplaceAllTopicsRequestBody = z.object({
 export const s_ReposTransferRequestBody = z.object({
   new_owner: z.string(),
   new_name: z.string().optional(),
+  custom_properties: z
+    .record(z.string(), z.union([z.string().nullable(), z.array(z.string())]))
+    .optional(),
   team_ids: z.array(z.coerce.number()).optional(),
 })
 
@@ -12626,6 +14653,7 @@ export const s_ReposCreateUsingTemplateRequestBody = z.object({
   description: z.string().optional(),
   include_all_branches: PermissiveBoolean.optional().default(false),
   private: PermissiveBoolean.optional().default(false),
+  custom_properties: z.record(z.string(), z.unknown()).optional(),
 })
 
 export const s_TeamsUpdateLegacyRequestBody = z.object({
@@ -12637,6 +14665,7 @@ export const s_TeamsUpdateLegacyRequestBody = z.object({
     .optional(),
   permission: z.enum(["pull", "push", "admin"]).optional().default("pull"),
   parent_team_id: z.coerce.number().nullable().optional(),
+  parent_team_slug: z.string().nullable().optional(),
 })
 
 export const s_TeamsAddOrUpdateMembershipForUserLegacyRequestBody = z.object({
@@ -12644,7 +14673,7 @@ export const s_TeamsAddOrUpdateMembershipForUserLegacyRequestBody = z.object({
 })
 
 export const s_TeamsAddOrUpdateRepoPermissionsLegacyRequestBody = z.object({
-  permission: z.enum(["pull", "push", "admin"]).optional(),
+  permission: z.enum(["pull", "moderate", "push", "admin"]).optional(),
 })
 
 export const s_UsersUpdateAuthenticatedRequestBody = z.object({
@@ -12791,6 +14820,7 @@ export const s_ReposCreateForAuthenticatedUserRequestBody = z.object({
   merge_commit_message: z.enum(["PR_BODY", "PR_TITLE", "BLANK"]).optional(),
   has_downloads: PermissiveBoolean.optional().default(true),
   is_template: PermissiveBoolean.optional().default(false),
+  hash_algorithm: z.enum(["sha1", "sha256"]).optional(),
 })
 
 export const s_UsersAddSocialAccountForAuthenticatedUserRequestBody = z.object({
@@ -12820,6 +14850,16 @@ export const s_ProjectsCreateViewForUserRequestBody = z.object({
   layout: z.enum(["table", "board", "roadmap"]),
   filter: z.string().optional(),
   visible_fields: z.array(z.coerce.number()).optional(),
+  sort_by: z
+    .array(
+      z
+        .array(z.union([z.coerce.number(), z.string()]))
+        .min(2)
+        .max(2),
+    )
+    .optional(),
+  group_by: z.array(z.coerce.number()).max(1).optional(),
+  vertical_group_by: z.array(z.coerce.number()).max(1).optional(),
 })
 
 export const s_UsersListAttestationsBulkRequestBody = z.object({

@@ -24,6 +24,7 @@ import type {
   t_PostValidationOptionalBodyRequestBody,
   t_ProductOrder,
   t_RandomNumber,
+  t_Tag,
   UnknownEnumStringValue,
 } from "./models.ts"
 import {
@@ -40,6 +41,7 @@ import {
   s_PostValidationOptionalBody200Response,
   s_ProductOrder,
   s_RandomNumber,
+  s_Tag,
 } from "./schemas.ts"
 
 export class E2ETestClientServers {
@@ -370,6 +372,32 @@ export class E2ETestClient extends AbstractAxiosClient {
     }
   }
 
+  async postValidationTags(
+    p: {
+      requestBody: t_Tag
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<t_Tag>> {
+    const url = `/validation/tags`
+    const headers = this._headers(
+      {Accept: "application/json", "Content-Type": "application/json"},
+      opts.headers,
+    )
+    const body = JSON.stringify(p.requestBody)
+
+    const res = await this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+
+    return {...res, data: s_Tag.parse(res.data)}
+  }
+
   async postValidationObjectsDiscriminatedUnion(
     p: {
       requestBody: t_Animal
@@ -533,7 +561,10 @@ export class E2ETestClient extends AbstractAxiosClient {
       headers,
     })
 
-    return {...res, data: z.any().parse(this._parseBlobResponse(res))}
+    return {
+      ...res,
+      data: z.instanceof(Blob).parse(this._parseBlobResponse(res)),
+    }
   }
 
   async getEscapeHatchesPlainText(

@@ -122,6 +122,12 @@ export async function parseOctetStream(
   return body
 }
 
+export type StartedServer = {
+  app: Koa
+  server: Server
+  address: AddressInfo
+}
+
 /**
  * Starts a Koa server and listens on `port` or a randomly allocated port if none provided.
  * Enables CORS and body parsing by default. It's recommended to customize the CORS options
@@ -137,19 +143,27 @@ export async function startServer({
   body = undefined,
   port = 0,
   router,
-}: ServerConfig): Promise<{
-  app: Koa
-  server: Server
-  address: AddressInfo
-}> {
+}: ServerConfig): Promise<StartedServer> {
   const app = new Koa()
 
   if (cors !== "disabled") {
-    app.use(Cors(cors))
+    app.use(
+      Cors({allowMethods: "GET,HEAD,PUT,POST,DELETE,PATCH,QUERY", ...cors}),
+    )
   }
 
   if (body !== "disabled") {
-    app.use(koaBody(body))
+    const parseBody = koaBody(body)
+    app.use((ctx, next) => {
+      // koa-body only accepts a fixed enum of methods. Share the request
+      // with the parser while keeping QUERY visible to downstream middleware.
+      // see also: https://github.com/koajs/koa-body/issues/269
+      const parserContext =
+        ctx.method === "QUERY"
+          ? Object.create(ctx, {method: {value: "POST"}})
+          : ctx
+      return parseBody(parserContext, next)
+    })
   }
 
   for (const it of middleware) {
@@ -159,7 +173,7 @@ export async function startServer({
   app.use(router.routes())
   app.use(router.allowedMethods())
 
-  return new Promise((resolve, reject) => {
+  return new Promise<StartedServer>((resolve, reject) => {
     try {
       const server = app.listen(port)
 

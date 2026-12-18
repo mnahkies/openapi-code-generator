@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s - OpenAPI Code Generator",
   },
   description:
-    "A code generation tool for openapi 3 / 3.1, and typespec specifications, " +
+    "A code generation tool for OpenAPI 3.0, 3.1, 3.2 and TypeSpec specifications, " +
     "primarily aimed at generating typescript client SDKs, and server stubs, " +
     "with an emphasis on compile & runtime safety.",
   keywords: [

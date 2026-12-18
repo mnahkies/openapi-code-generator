@@ -49,8 +49,46 @@ describe("core/openapi-validator", () => {
           true,
         ),
       ).rejects.toThrow(
-        "Validation failed: -> must NOT have fewer than 1 properties at path '/paths/~1something/get/responses'",
+        'Validation failed: -> Expected a non-empty object at path \'#/paths/~1something/get/responses\' ({"schemaLocations":["https://spec.openapis.org/oas/3.0/schema/2021-09-28#/definitions/Responses/minProperties"]})',
       )
+    })
+  })
+
+  describe("openapi 3.2", () => {
+    const document = {
+      openapi: "3.2.0",
+      info: {title: "Search", version: "1"},
+      paths: {
+        "/search": {
+          query: {
+            requestBody: {
+              content: {"application/json": {schema: {type: "object"}}},
+            },
+            responses: {"200": {description: "Search results"}},
+          },
+        },
+      },
+    }
+
+    it("accepts a QUERY operation with a JSON request body", async () => {
+      const validator = await OpenapiValidator.create()
+      await expect(
+        validator.validate("search.json", document, true),
+      ).resolves.toBeUndefined()
+    })
+
+    it("rejects an invalid QUERY operation", async () => {
+      const validator = await OpenapiValidator.create()
+      await expect(
+        validator.validate(
+          "search.json",
+          {
+            ...document,
+            paths: {"/search": {query: {responses: "invalid"}}},
+          },
+          true,
+        ),
+      ).rejects.toThrow("Validation failed")
     })
   })
 
@@ -89,7 +127,7 @@ describe("core/openapi-validator", () => {
       ).resolves.toBeUndefined()
     })
 
-    it.skip("should reject an invalid specification", async () => {
+    it("should reject an invalid specification", async () => {
       const validator = await OpenapiValidator.create()
       await expect(
         validator.validate(
@@ -111,7 +149,8 @@ describe("core/openapi-validator", () => {
           true,
         ),
       ).rejects.toThrow(
-        "Validation failed: -> must NOT have fewer than 1 properties at path '/paths/~1something/get/responses'",
+        'Validation failed: -> Expected a non-empty object at path \'#/paths/~1something/get/responses\' ({"schemaLocations":["https://spec.openapis.org/oas/3.1/schema#/$defs/responses/minProperties"]})\n' +
+          '-> Missing required property: default at path \'#/paths/~1something/get/responses\' ({"schemaLocations":["https://spec.openapis.org/oas/3.1/schema#/$defs/responses/then/required"]})',
       )
     })
   })

@@ -36,9 +36,12 @@ import type {
   t_Prompt,
   t_ResponseMode,
   t_ResponseTypesSupported,
-  t_RevokeRequest,
-  t_TokenRequest,
-  t_TokenResponse,
+  t_RevokeRequestCustomAs,
+  t_RevokeRequestOrgAs,
+  t_TokenRequestCustomAs,
+  t_TokenRequestOrgAs,
+  t_TokenResponseCustomAs,
+  t_TokenResponseOrgAs,
   t_UserInfo,
 } from "./models.ts"
 
@@ -103,6 +106,7 @@ export class OktaOpenIdConnectOAuth20 extends AbstractFetchClient {
       enrollAmrValues?: t_AmrValue
       idpScope?: string
       idp?: string
+      interclientToken?: string
       loginHint?: string
       maxAge?: number
       nonce?: string
@@ -121,28 +125,37 @@ export class OktaOpenIdConnectOAuth20 extends AbstractFetchClient {
   ): Promise<Res<429, t_Error>> {
     const url = this.basePath + `/oauth2/v1/authorize`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({
-      acr_values: p["acrValues"],
-      client_id: p["clientId"],
-      code_challenge: p["codeChallenge"],
-      code_challenge_method: p["codeChallengeMethod"],
-      display: p["display"],
-      enroll_amr_values: p["enrollAmrValues"],
-      idp_scope: p["idpScope"],
-      idp: p["idp"],
-      login_hint: p["loginHint"],
-      max_age: p["maxAge"],
-      nonce: p["nonce"],
-      prompt: p["prompt"],
-      redirect_uri: p["redirectUri"],
-      response_type: p["responseType"],
-      response_mode: p["responseMode"],
-      request_uri: p["requestUri"],
-      request: p["request"],
-      scope: p["scope"],
-      sessionToken: p["sessionToken"],
-      state: p["state"],
-    })
+    const query = this._query(
+      {
+        acr_values: p["acrValues"],
+        client_id: p["clientId"],
+        code_challenge: p["codeChallenge"],
+        code_challenge_method: p["codeChallengeMethod"],
+        display: p["display"],
+        enroll_amr_values: p["enrollAmrValues"],
+        idp_scope: p["idpScope"],
+        idp: p["idp"],
+        interclient_token: p["interclientToken"],
+        login_hint: p["loginHint"],
+        max_age: p["maxAge"],
+        nonce: p["nonce"],
+        prompt: p["prompt"],
+        redirect_uri: p["redirectUri"],
+        response_type: p["responseType"],
+        response_mode: p["responseMode"],
+        request_uri: p["requestUri"],
+        request: p["request"],
+        scope: p["scope"],
+        sessionToken: p["sessionToken"],
+        state: p["state"],
+      },
+      {
+        code_challenge_method: {
+          style: "form",
+          explode: true,
+        },
+      },
+    )
 
     return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
   }
@@ -520,9 +533,35 @@ export class OktaOpenIdConnectOAuth20 extends AbstractFetchClient {
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
 
+  async primaryAuthenticate(
+    p: {
+      requestBody: t_OobAuthenticateRequest
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_OobAuthenticateResponse>
+    | Res<400, t_OAuthError>
+    | Res<401, t_OAuthError>
+    | Res<403, t_OAuthError>
+    | Res<429, t_OAuthError>
+  > {
+    const url = this.basePath + `/oauth2/v1/primary-authenticate`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      opts.headers,
+    )
+    const body = this._requestBodyToUrlSearchParams(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
   async revoke(
     p: {
-      requestBody: t_RevokeRequest
+      requestBody: t_RevokeRequestOrgAs
     },
     timeout?: number,
     opts: RequestInit = {},
@@ -534,10 +573,13 @@ export class OktaOpenIdConnectOAuth20 extends AbstractFetchClient {
   > {
     const url = this.basePath + `/oauth2/v1/revoke`
     const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
+      {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
       opts.headers,
     )
-    const body = JSON.stringify(p.requestBody)
+    const body = this._requestBodyToUrlSearchParams(p.requestBody)
 
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
@@ -560,14 +602,15 @@ export class OktaOpenIdConnectOAuth20 extends AbstractFetchClient {
 
   async token(
     p: {
-      requestBody: t_TokenRequest
+      requestBody: t_TokenRequestOrgAs
     },
     timeout?: number,
     opts: RequestInit = {},
   ): Promise<
-    | Res<200, t_TokenResponse>
+    | Res<200, t_TokenResponseOrgAs>
     | Res<400, t_OAuthError>
     | Res<401, t_OAuthError>
+    | Res<403, t_OAuthError>
     | Res<429, t_Error>
   > {
     const url = this.basePath + `/oauth2/v1/token`
@@ -642,6 +685,7 @@ export class OktaOpenIdConnectOAuth20 extends AbstractFetchClient {
       enrollAmrValues?: t_AmrValue
       idpScope?: string
       idp?: string
+      interclientToken?: string
       loginHint?: string
       maxAge?: number
       nonce?: string
@@ -661,28 +705,37 @@ export class OktaOpenIdConnectOAuth20 extends AbstractFetchClient {
     const url =
       this.basePath + `/oauth2/${p["authorizationServerId"]}/v1/authorize`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
-    const query = this._query({
-      acr_values: p["acrValues"],
-      client_id: p["clientId"],
-      code_challenge: p["codeChallenge"],
-      code_challenge_method: p["codeChallengeMethod"],
-      display: p["display"],
-      enroll_amr_values: p["enrollAmrValues"],
-      idp_scope: p["idpScope"],
-      idp: p["idp"],
-      login_hint: p["loginHint"],
-      max_age: p["maxAge"],
-      nonce: p["nonce"],
-      prompt: p["prompt"],
-      redirect_uri: p["redirectUri"],
-      response_type: p["responseType"],
-      response_mode: p["responseMode"],
-      request_uri: p["requestUri"],
-      request: p["request"],
-      scope: p["scope"],
-      sessionToken: p["sessionToken"],
-      state: p["state"],
-    })
+    const query = this._query(
+      {
+        acr_values: p["acrValues"],
+        client_id: p["clientId"],
+        code_challenge: p["codeChallenge"],
+        code_challenge_method: p["codeChallengeMethod"],
+        display: p["display"],
+        enroll_amr_values: p["enrollAmrValues"],
+        idp_scope: p["idpScope"],
+        idp: p["idp"],
+        interclient_token: p["interclientToken"],
+        login_hint: p["loginHint"],
+        max_age: p["maxAge"],
+        nonce: p["nonce"],
+        prompt: p["prompt"],
+        redirect_uri: p["redirectUri"],
+        response_type: p["responseType"],
+        response_mode: p["responseMode"],
+        request_uri: p["requestUri"],
+        request: p["request"],
+        scope: p["scope"],
+        sessionToken: p["sessionToken"],
+        state: p["state"],
+      },
+      {
+        code_challenge_method: {
+          style: "form",
+          explode: true,
+        },
+      },
+    )
 
     return this._fetch(url + query, {method: "GET", ...opts, headers}, timeout)
   }
@@ -946,10 +999,39 @@ export class OktaOpenIdConnectOAuth20 extends AbstractFetchClient {
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
 
+  async primaryAuthenticateCustomAs(
+    p: {
+      authorizationServerId: string
+      requestBody: t_OobAuthenticateRequest
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<
+    | Res<200, t_OobAuthenticateResponse>
+    | Res<400, t_OAuthError>
+    | Res<401, t_OAuthError>
+    | Res<403, t_OAuthError>
+    | Res<429, t_OAuthError>
+  > {
+    const url =
+      this.basePath +
+      `/oauth2/${p["authorizationServerId"]}/v1/primary-authenticate`
+    const headers = this._headers(
+      {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      opts.headers,
+    )
+    const body = this._requestBodyToUrlSearchParams(p.requestBody)
+
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
+  }
+
   async revokeCustomAs(
     p: {
       authorizationServerId: string
-      requestBody: t_RevokeRequest
+      requestBody: t_RevokeRequestCustomAs
     },
     timeout?: number,
     opts: RequestInit = {},
@@ -962,10 +1044,13 @@ export class OktaOpenIdConnectOAuth20 extends AbstractFetchClient {
     const url =
       this.basePath + `/oauth2/${p["authorizationServerId"]}/v1/revoke`
     const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
+      {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
       opts.headers,
     )
-    const body = JSON.stringify(p.requestBody)
+    const body = this._requestBodyToUrlSearchParams(p.requestBody)
 
     return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
@@ -990,14 +1075,15 @@ export class OktaOpenIdConnectOAuth20 extends AbstractFetchClient {
   async tokenCustomAs(
     p: {
       authorizationServerId: string
-      requestBody: t_TokenRequest
+      requestBody: t_TokenRequestCustomAs
     },
     timeout?: number,
     opts: RequestInit = {},
   ): Promise<
-    | Res<200, t_TokenResponse>
+    | Res<200, t_TokenResponseCustomAs>
     | Res<400, t_OAuthError>
     | Res<401, t_OAuthError>
+    | Res<403, t_OAuthError>
     | Res<429, t_Error>
   > {
     const url = this.basePath + `/oauth2/${p["authorizationServerId"]}/v1/token`

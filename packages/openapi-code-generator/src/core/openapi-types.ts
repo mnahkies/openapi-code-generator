@@ -1,5 +1,5 @@
 export interface OpenapiDocument {
-  openapi: "3.0.3"
+  openapi: `3.${0 | 1 | 2}.${number}`
   info: Info
   servers?: Server[]
   externalDocs?: ExternalDocumentation
@@ -68,6 +68,8 @@ export interface Path {
   description?: string
   servers?: Server[]
   parameters?: (Parameter | Reference)[]
+  additionalOperations?: Record<string, Operation>
+  query?: Operation
   get?: Operation
   put?: Operation
   post?: Operation
@@ -246,9 +248,14 @@ export interface SchemaBase {
   default?: unknown | undefined
 
   type?: SchemaType | SchemaType[]
+  oneOf?: (Schema | Reference)[] | undefined
+  anyOf?: (Schema | Reference)[] | undefined
   enum?: (string | number | boolean | null)[] | undefined
-  // todo: Use of this keyword is functionally equivalent to an enum with a single value
-  // const?: unknown | undefined
+  /**
+   * JSON Schema `const` (OpenAPI 3.1). Functionally equivalent to an enum with
+   * a single value; always normalized to {@link IRModelConst}.
+   */
+  const?: string | number | boolean | null | undefined
 
   /**
    * OpenAPI specific keywords
@@ -319,8 +326,6 @@ export interface SchemaObject extends SchemaBase {
   required?: string[] /* [] */ | undefined
   not?: Schema | Reference | undefined
   allOf?: (Schema | Reference)[] | undefined
-  oneOf?: (Schema | Reference)[] | undefined
-  anyOf?: (Schema | Reference)[] | undefined
 
   properties?: {[propertyName: string]: Schema | Reference} | undefined
   additionalProperties?: boolean | Schema | Reference | undefined

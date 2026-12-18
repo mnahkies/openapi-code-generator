@@ -1,14 +1,20 @@
 ---
-title: Compatibility
+title: OpenAPI 3 Compatibility Table
 description: Detailed compatibility tables showing which parts of the OpenAPI 3.1 specification are supported by the code generator, with notes on implementation status and limitations.
 ---
 
 import {Callout} from 'nextra/components'
 
 # Compatibility Tables
-This page aims to document which parts of the openapi 3.1.0 specification is supported.
+This page aims to document which parts of the OpenAPI v3.1.0 specification are supported.
 It may not be totally complete / accurate, but it should be broadly correct and give you
 an understanding of what does / doesn't work.
+
+See [Schema normalization](/guides/concepts/schema-normalization) for examples of ambiguous or contradictory
+schemas and how the generator interprets them.
+
+See also [OpenAPI v3.2.x compatibility](/overview/compatibility/openapi-3-2-x) for compatibility details of features
+introduced in OpenAPI 3.2.
 
 <Callout emoji="💡">
   If something you need isn't supported yet, please raise a [Github
@@ -25,16 +31,16 @@ an understanding of what does / doesn't work.
 ## tldr;
 Most common functionality used by JSON based APIs should work.
 
-- Great support for `paths` using `application/json` request / response bodies
-- Decent support for `paths` using `application/x-www-form-urlencoded` request bodies
-- Comprehensive support for most `schema` properties, including json validation stuff like `minLength`,
-but only for `json` content types. Notable exceptions:
-- `writeOnly` / `readonly` is ignored
-- `discriminator` is ignored, but `union` / `intersection` types will be generated based on `anyOf` / `allOf` so
-this isn't an issue in practice
-- No support for security schemes, you'll need to fudge these as header parameters, or implement out-of-band
-for the specification for now.
-- No support for `webhooks` / `callbacks` yet
+- Great support for operations using `application/json` request / response bodies
+  - Including comprehensive support for most JSON validation attributes, eg: `minLength`
+- Decent support for operations using `application/x-www-form-urlencoded` request bodies
+- Union and Intersection schema composition support using `anyOf`, `allOf`, `oneOf`
+  - Discriminated union support using the `discriminator` attribute
+
+Notable exceptions:
+- `readOnly` and `writeOnly` attributes are ignored. Define separate input and output schemas when their fields differ to workaround.
+- Security schemes, webhooks and callbacks are unsupported.
+  - Handle authentication through headers parameters, or server middleware.
 
 ## Legend
 
@@ -50,8 +56,8 @@ for each attribute for further details.
 
 | Attribute                        | Supported |                                                                Notes |
 |:---------------------------------|:---------:|---------------------------------------------------------------------:|
-| openapi                          |     ✅     |                                   Either 3.1.x or 3.0.x is supported |
-| info                             |  __N/A__  |                                                              Ignored |
+| openapi                          |     ✅     |                                   3.0.x, 3.1.x and 3.2.x |
+| info                             |     ✅     | `title` supplies the generated client name |
 | jsonSchemaDialect                |    🚫     |                                                    Not yet supported |
 | [servers](#server-object)        |     ✅     |                                         Used by client SDK templates |
 | [paths](#paths-object)           |     ✅     |                                                                      |
@@ -65,7 +71,14 @@ for each attribute for further details.
 
 ### Reference Object
 Reference objects are supported to be used in place of the actual object definition anywhere in the documents.
-They can also cross files (and maybe urls - needs testing).
+
+This also works across files, eg:
+```yaml
+$ref: './error-handling.yaml#/components/responses/ClientError'
+```
+
+Will be correctly resolved. This is helpful for keeping document sizes manageable,
+and sharing definitions across multiple applications.
 
 <Callout emoji="💡">
   It's recommended to use `$ref` objects as much as possible. It both promotes re-use, and also allows control
@@ -120,7 +133,7 @@ The table indicates what will actually typically be used for anything right now.
 | [pathItems](#path-item-object)        |     ✅     |                   |
 
 ### Paths Object
-Paths are well supported.
+Paths are well-supported.
 
 | Attribute                     | Supported | Notes |
 |:------------------------------|:---------:|------:|
@@ -139,6 +152,8 @@ All common http methods are supported.
 | [delete](#operation-object)     |     ✅     |                              |
 | [head](#operation-object)       |     ✅     |                              |
 | [patch](#operation-object)      |     ✅     |                              |
+| [options](#operation-object)    |     ✅     |                              |
+| [query](#operation-object)    |     ✅     | New in OpenAPI 3.2.x |
 | trace                           |    🚫     |            Not yet supported |
 | [servers](#server-object)       |     ✅     | Used by client SDK templates |
 | [parameters](#parameter-object) |     ✅     |                              |
@@ -163,8 +178,7 @@ one will be generated from the path / http method, which is often overly verbose
 | [servers](#server-object)           |     ✅     |                           Used by client SDK templates |
 
 ### Parameter Object
-Whilst attributes like `style` and `explode` are not yet supported, for most common parameter use-cases
-everything should just work as you'd guess/expect.
+Support for parameter serialization depends on the parameter location and template.
 
 | Attribute                | Supported |                                                                        Notes |
 |:-------------------------|:---------:|-----------------------------------------------------------------------------:|
@@ -174,27 +188,21 @@ everything should just work as you'd guess/expect.
 | required                 |     ✅     |                                                                              |
 | deprecated               |  __N/A__  |                                                                      Ignored |
 | allowEmptyValue          |    🚫     | Use schema `minLength: 1` to prevent empty string values in query parameters |
-| style                    |   ✅/🚧    |                                              Fully supported for `in: query` |
-| explode                  |   ✅/🚧    |                                              Fully supported for `in: query` |
-| allowReserved            |    🚫     |                                              Use schema `pattern` to emulate |
+| style                    |   ✅/🚧    |                                              Supported for query parameters |
+| explode                  |   ✅/🚧    |                                              Supported for query parameters |
+| allowReserved            |    🚫     |                                              Reserved characters are encoded |
 | [schema](#schema-object) |     ✅     |                                                                              |
 | example                  |  __N/A__  |                                                                      Ignored |
 | examples                 |  __N/A__  |                                                                      Ignored |
 | content                  |    🚫     |                                                            Not yet supported |
 
 ### Request Body Object
-Well-supported for:
-- `application/json` (including some variations like `application/scim+json`)
-- `text/plain` / `text/x-markdown` (plain `string`)
-- `application/x-www-form-urlencoded` (`URLSearchParams`)
-- `application/octet-stream` (`Blob`)
-
-Support for `multipart/form-data`, etc. planned to come soon.
+See [content types](/guides/concepts/content-type) for request body formats and template-specific limitations.
 
 | Attribute                     | Supported |                                                          Notes |
 |:------------------------------|:---------:|---------------------------------------------------------------:|
 | description                   |  __N/A__  |                                                        Ignored |
-| [content](#media-type-object) |   ✅/🚧    | Only media types related to JSON and plain text work properly. |
+| [content](#media-type-object) |   ✅/🚧    | Support varies by template and media type. |
 | required                      |     ✅     |                                                                |
 
 ### Media Type Object
@@ -215,18 +223,13 @@ Well supported.
 | [`{http-status-code}`](#response-object) |     ✅     |       |
 
 ### Response Object
-Well-supported for:
-- `application/json` (including some variations like `application/scim+json`)
-- `text/plain` / `text/x-markdown` (plain `string`)
-- `application/x-www-form-urlencoded` (`URLSearchParams`)
-- `application/octet-stream` (`Blob`)
+See [content types](/guides/concepts/content-type) for response formats and template-specific limitations.
 
-Support for `multipart/form-data`, etc. planned to come soon.
 | Attribute                     | Supported | Notes                                               |
 |:------------------------------|:---------:|:----------------------------------------------------|
 | description                   |  __N/A__  | Ignored                                             |
 | headers                       |    🚫     | Not yet supported                                   |
-| [content](#media-type-object) |   ✅/🚧    | Only media types of application/json work properly. |
+| [content](#media-type-object) |   ✅/🚧    | Support varies by template and media type. |
 | links                         |    🚫     | Not yet supported                                   |
 
 ### Header Object
@@ -248,7 +251,7 @@ CLI option.
 
 ### Schema Object
 The majority of attributes that can be specified by `schema` objects are supported, and accurately match the underlying
-openapi specification / json schema validation specifications.
+OpenAPI specification / JSON schema validation specifications.
 
 Most notable exception is `readOnly` / `writeOnly` which are currently ignored, planned to be addressed prior to v1.
 
@@ -269,10 +272,11 @@ Most notable exception is `readOnly` / `writeOnly` which are currently ignored, 
 | maxProperties        |    🚫     | Not yet supported                                                                                                          |
 | minProperties        |    🚫     | Not yet supported                                                                                                          |
 | required             |     ✅     | Controls whether `undefined` is allowed for each value in `properties`                                                     |
+| const                | ✅ | Generates a literal for a single constant value in OpenAPI 3.1+. |
 | enum                 |     ✅     | Applies to `type: number`, `type: string` and `type: boolean`. See also [enums guide](../guides/concepts/enums)            |
 | type                 |     ✅     |                                                                                                                            |
 | not                  |    🚫     | Not yet supported                                                                                                          |
-| allOf                |     ✅     | Produces a intersection type like `A & B`                                                                                  |
+| allOf                |     ✅     | Produces an intersection type like `A & B`                                                                                  |
 | oneOf                |     ✅     | Produces a union type like `A \| B`                                                                                        |
 | anyOf                |     ✅     | Produces a union type like `A \| B`                                                                                        |
 | items                |     ✅     | Applies to `type: array`                                                                                                   |
@@ -280,7 +284,7 @@ Most notable exception is `readOnly` / `writeOnly` which are currently ignored, 
 | additionalProperties |     ✅     | Produces `Record<string, T>` or `unknown`/`any` (dependent on [`--ts-allow-any`](../reference/cli-options#--ts-allow-any)) |
 | format               |   ✅/🚧    | Support for format `binary`, `email`, `date-time`, `date`, `time`                                                          |
 | default              |     ✅     |                                                                                                                            |
-| nullable             |     ✅     | Also supports `type: null` as an alternative                                                                               |
+| nullable             |     ✅     | Use `nullable: true` in 3.0. In 3.1+, use `type: [string, "null"]` for a nullable string, or `type: "null"` for null alone.                                                                               |
 | discriminator        |   ✅/🚧    | Well supported when union is using $ref. Ignored for in-line schemas. `defaultMapping` not yet supported.                  |
 | readOnly             |    🚫     | Not yet supported                                                                                                          |
 | writeOnly            |    🚫     | Not yet supported                                                                                                          |
@@ -297,6 +301,15 @@ Most notable exception is `readOnly` / `writeOnly` which are currently ignored, 
 | style         |   ✅/🚧    | Only applies to `application/x-www-form-urlencoded` request bodies |
 | explode       |   ✅/🚧    | Only applies to `application/x-www-form-urlencoded` request bodies |
 | allowReserved |    🚫     | Not yet supported                                                  |
+
+### Discriminator Object
+The discriminator object can allow for more efficient parsing against union schemas.
+
+| Attribute     | Supported | Notes                                                              |
+|:--------------|:---------:|:-------------------------------------------------------------------|
+| propertyName   |    ✅     |                                                  |
+| mapping       |    ✅/🚧     | Bare relative schema names, eg: `Dog` not supported. Use `'#/components/schemas/Dog'` instead.                                                  |
+| defaultMapping       |    🚫     | Not yet supported                                                  |
 
 ## Completely unsupported things
 The following objects are completely unsupported at this stage.
@@ -319,14 +332,6 @@ The link object is completely unsupported.
 | requestBody  |    🚫     |       |
 | description  |  __N/A__  |       |
 | server       |    🚫     |       |
-
-### Discriminator Object
-The discriminator object is completely unsupported.
-
-| Attribute    | Supported | Notes |
-|:-------------|:---------:|:------|
-| propertyName |    🚫     |       |
-| mapping      |    🚫     |       |
 
 ### XML Object
 The XML object is completely unsupported.

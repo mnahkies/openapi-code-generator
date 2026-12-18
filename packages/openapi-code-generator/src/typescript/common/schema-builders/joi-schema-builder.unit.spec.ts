@@ -38,6 +38,13 @@ describe("typescript/common/schema-builders/joi-schema-builder - unit tests", ()
     schemaProvider = new FakeSchemaProvider()
   })
 
+  it("accepts only null", async () => {
+    const {execute} = await getActual(ir.null())
+    await expect(execute(null)).resolves.toBeNull()
+    await expect(execute({foo: 1})).rejects.toThrow()
+    await expect(execute("null")).rejects.toThrow()
+  })
+
   describe("numbers", () => {
     it("supports plain number", async () => {
       const {code, execute} = await getActual(ir.number())
@@ -96,7 +103,7 @@ describe("typescript/common/schema-builders/joi-schema-builder - unit tests", ()
       )
 
       expect(code).toMatchInlineSnapshot(
-        `"const x = joi.any().valid(200).required()"`,
+        `"const x = joi.number().valid(200).required()"`,
       )
 
       await expect(execute(200)).resolves.toBe(200)
@@ -528,7 +535,9 @@ describe("typescript/common/schema-builders/joi-schema-builder - unit tests", ()
       it("supports binary", async () => {
         const {code} = await getActual(ir.string({format: "binary"}))
 
-        expect(code).toMatchInlineSnapshot(`"const x = joi.any().required()"`)
+        expect(code).toMatchInlineSnapshot(
+          `"const x = joi.object().instance(Blob).required()"`,
+        )
         // todo: JSON.stringify doesn't work for passing a Blob into the VM, so can't execute
       })
     })
@@ -634,6 +643,56 @@ describe("typescript/common/schema-builders/joi-schema-builder - unit tests", ()
       await expect(execute("false")).resolves.toBe(false)
       await expect(execute(0)).resolves.toBe(false)
       await expect(execute(true)).rejects.toThrow('"value" must be [false]')
+    })
+  })
+
+  describe("const", () => {
+    it("supports a string const", async () => {
+      const {code, execute} = await getActual(ir.const({value: "task"}))
+
+      expect(code).toMatchInlineSnapshot(
+        `"const x = joi.any().valid("task").required()"`,
+      )
+
+      await expect(execute("task")).resolves.toBe("task")
+      await expect(execute("other")).rejects.toThrow('"value" must be [task]')
+    })
+
+    it("supports a number const", async () => {
+      const {code, execute} = await getActual(ir.const({value: 5}))
+
+      expect(code).toMatchInlineSnapshot(
+        `"const x = joi.number().valid(5).required()"`,
+      )
+
+      await expect(execute(5)).resolves.toBe(5)
+      await expect(execute("5")).resolves.toBe(5)
+      await expect(execute(6)).rejects.toThrow('"value" must be [5]')
+    })
+
+    it("supports a boolean const", async () => {
+      const {code, execute} = await getActual(ir.const({value: true}))
+
+      expect(code).toMatchInlineSnapshot(
+        `"const x = joi.boolean().truthy(1, "1").valid(true).required()"`,
+      )
+
+      await expect(execute(true)).resolves.toBe(true)
+      await expect(execute("true")).resolves.toBe(true)
+      await expect(execute(false)).rejects.toThrow('"value" must be [true]')
+    })
+
+    it("supports a nullable const", async () => {
+      const {code, execute} = await getActual(
+        ir.const({value: "task", nullable: true}),
+      )
+
+      expect(code).toMatchInlineSnapshot(
+        `"const x = joi.any().valid("task").allow(null).required()"`,
+      )
+
+      await expect(execute("task")).resolves.toBe("task")
+      await expect(execute(null)).resolves.toBe(null)
     })
   })
 
@@ -1400,6 +1459,72 @@ describe("typescript/common/schema-builders/joi-schema-builder - unit tests", ()
       expect(code).toMatchInlineSnapshot(`"const x = joi.any().required()"`)
 
       await expect(execute("some string")).rejects.toBe("bla")
+    })
+  })
+
+  describe("null", () => {
+    it("supports plain null", async () => {
+      const {code, execute} = await getActual(ir.null())
+
+      expect(code).toMatchInlineSnapshot(
+        `"const x = joi.valid(null).required()"`,
+      )
+
+      await expect(execute(null)).resolves.toBeNull()
+      await expect(execute({foo: 1})).rejects.toThrow('"value" must be [null]')
+      await expect(execute("null")).rejects.toThrow('"value" must be [null]')
+    })
+
+    it("handles unions with null", async () => {
+      const {code, execute} = await getActual(
+        ir.union({
+          schemas: [
+            ir.object({
+              properties: {
+                error: ir.null(),
+              },
+              required: ["error"],
+            }),
+            ir.object({
+              properties: {
+                error: ir.object({
+                  properties: {message: ir.string()},
+                  required: ["message"],
+                }),
+              },
+              required: ["error"],
+            }),
+          ],
+        }),
+      )
+
+      expect(code).toMatchInlineSnapshot(`
+        "const x = joi
+          .alternatives()
+          .try(
+            joi
+              .object()
+              .keys({ error: joi.valid(null).required() })
+              .options({ stripUnknown: true })
+              .required(),
+            joi
+              .object()
+              .keys({
+                error: joi
+                  .object()
+                  .keys({ message: joi.string().required() })
+                  .options({ stripUnknown: true })
+                  .required(),
+              })
+              .options({ stripUnknown: true })
+              .required(),
+          )
+          .required()"
+      `)
+
+      await expect(execute({error: {message: "boom"}})).resolves.toEqual({
+        error: {message: "boom"},
+      })
     })
   })
 

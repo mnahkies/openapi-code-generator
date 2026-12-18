@@ -190,6 +190,10 @@ export class JoiBuilder extends AbstractSchemaBuilder<
       .join(".")
   }
 
+  protected null(): string {
+    return [joi, "valid(null)"].join(".")
+  }
+
   protected nullable(schema: string): string {
     return [schema, "allow(null)"].join(".")
   }
@@ -278,6 +282,19 @@ export class JoiBuilder extends AbstractSchemaBuilder<
       .join(".")
   }
 
+  protected numberLiteral(value: number): string {
+    return [joi, "number()", `valid(${value})`].filter(isDefined).join(".")
+  }
+
+  protected booleanLiteral(value: boolean): string {
+    const truthy = 'truthy(1, "1")'
+    const falsy = 'falsy(0, "0")'
+
+    return [joi, "boolean()", value ? truthy : falsy, `valid(${value})`]
+      .filter(isDefined)
+      .join(".")
+  }
+
   protected number(model: IRModelNumeric) {
     const result = [joi, "number()"].filter(isDefined).join(".")
 
@@ -286,7 +303,7 @@ export class JoiBuilder extends AbstractSchemaBuilder<
         hasSingleElement(model.enum) &&
         model["x-enum-extensibility"] !== "open"
       ) {
-        return this.literal(model.enum[0])
+        return this.numberLiteral(model.enum[0])
       }
 
       if (model["x-enum-extensibility"] === "open") {
@@ -378,6 +395,10 @@ export class JoiBuilder extends AbstractSchemaBuilder<
     }
 
     return [joi, "boolean()", truthy, falsy].filter(isDefined).join(".")
+  }
+
+  protected override binary(): string {
+    return "joi.object().instance(Blob)"
   }
 
   public any(): string {
