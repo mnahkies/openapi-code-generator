@@ -1,6 +1,6 @@
 import {findMatchingSchema} from "@nahkies/typescript-common-runtime/validation"
 
-import {z} from "zod/v4"
+import {prettifyError, ZodError, type z} from "zod/v4"
 import {KoaRuntimeError, type RequestInputType} from "./errors.ts"
 
 export function parseRequestInput<Schema extends z.ZodTypeAny>(
@@ -21,14 +21,7 @@ export function parseRequestInput<Schema extends z.ZodTypeAny>(
   try {
     return schema?.parse(input)
   } catch (err) {
-    const enhancedMessagePostfix =
-      err instanceof z.ZodError ? ` - ${z.prettifyError(err)}` : ""
-    throw KoaRuntimeError.RequestError(
-      new Error(`Invalid request input${enhancedMessagePostfix}`, {
-        cause: err,
-      }),
-      type,
-    )
+    throw KoaRuntimeError.RequestError(err, type, describeValidationError(err))
   }
 }
 
@@ -55,11 +48,11 @@ export function responseValidationFactory(
       // TODO: throw on unmatched response
       return value
     } catch (err) {
-      const enhancedMessagePostfix =
-        err instanceof z.ZodError ? ` - ${z.prettifyError(err)}` : ""
-      throw KoaRuntimeError.ResponseError(
-        new Error(`Invalid response${enhancedMessagePostfix}`, {cause: err}),
-      )
+      throw KoaRuntimeError.ResponseError(err, describeValidationError(err))
     }
   }
+}
+
+function describeValidationError(err: unknown): string | undefined {
+  return err instanceof ZodError ? prettifyError(err) : undefined
 }
