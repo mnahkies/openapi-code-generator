@@ -15,7 +15,9 @@ export async function findFileUp(
 ): Promise<string | undefined> {
   const filePath = fsAdaptor.pathJoin(directory, filename)
 
-  if (await fsAdaptor.exists(filePath)) {
+  // a path that can't be checked (eg: ENOTDIR, EACCES) is treated as not found,
+  // so the search continues to the parent directory
+  if (await fsAdaptor.exists(filePath).catch(() => false)) {
     return filePath
   }
 
