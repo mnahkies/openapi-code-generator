@@ -47,7 +47,7 @@
     "@types/react-dom": "catalog:",
     "gh-pages": "^6.3.0",
     "tsx": "catalog:",
-    "typescript": "catalog:typescript6"
+    "typescript": "catalog:typescript7"
   },
   "engines": {
     "node": ">=22"

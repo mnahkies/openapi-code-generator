@@ -50,6 +50,23 @@ describe("core/loaders/tsconfig.loader", () => {
     })
   })
 
+  it("finds a tsconfig.json in the filesystem root", async () => {
+    const fs = testFsAdaptor({
+      "/tsconfig.json": JSON.stringify({
+        compilerOptions: {
+          exactOptionalPropertyTypes: true,
+        },
+      }),
+    })
+
+    const actual = await loadTsConfigCompilerOptions("/virtual/ws/src", fs)
+
+    expect(actual).toEqual({
+      exactOptionalPropertyTypes: true,
+      rewriteRelativeImportExtensions: false,
+    })
+  })
+
   it("supports both options when set", async () => {
     const fs = testFsAdaptor({
       "/v/tsconfig.json": JSON.stringify({

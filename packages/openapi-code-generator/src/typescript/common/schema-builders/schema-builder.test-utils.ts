@@ -1,4 +1,4 @@
-import ts from "typescript"
+import {ModuleKind} from "typescript/sync"
 import type {ISchemaProvider} from "../../../core/input.ts"
 import type {IFormatter} from "../../../core/interfaces.ts"
 import type {CompilerOptions} from "../../../core/loaders/tsconfig.loader.ts"
@@ -7,6 +7,7 @@ import {
   type OpenApiVersion,
   unitTestInput,
 } from "../../../test/input.test-utils.ts"
+import {getTypescriptApi} from "../../../test/typescript-api.test-utils.ts"
 import {ImportBuilder} from "../import-builder.ts"
 import {
   TypeBuilder,
@@ -153,8 +154,8 @@ export function schemaBuilderTestHarness(
 
         // note: transpileModule won't raise any diagnostics for invalid types,
         //       just transpiles to js
-        const transpiledCode = ts.transpileModule(wrappedCode, {
-          compilerOptions: {module: ts.ModuleKind.CommonJS},
+        const transpiledCode = getTypescriptApi().transpileModule(wrappedCode, {
+          compilerOptions: {module: ModuleKind.CommonJS},
         }).outputText
 
         return executeParseSchema(transpiledCode)

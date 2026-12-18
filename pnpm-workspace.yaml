@@ -63,10 +63,12 @@ catalog:
   vitest: ^5.1.2
 
 catalogs:
+  # Angular's compiler is built on the TypeScript JS API, and @angular/compiler-cli
+  # only supports typescript >=6.0 <6.1. Remove once Angular supports TypeScript 7.
   typescript6:
     typescript: ^6.0.3
   typescript7:
-    typescript: ^7.1.1-rc
+    typescript: ^7.1.2
 
 catalogMode: strict
 
@@ -96,7 +98,10 @@ gitChecks: false
 linkWorkspacePackages: deep
 
 minimumReleaseAge: 10080
-minimumReleaseAgeExclude: []
+minimumReleaseAgeExclude:
+  # TODO: remove once typescript 7.1.2 is older than minimumReleaseAge
+  - typescript@7.1.2
+  - '@typescript/typescript-*@7.1.2'
 
 nodeOptions: ${NODE_OPTIONS:- } --experimental-vm-modules
 
@@ -117,6 +122,9 @@ overrides:
   tar@7: ^7.5.21
   zod: ^4.4.3
   fast-uri@^3: ^4.0.0
+  # twoslash requires the TypeScript JS API, which TypeScript 7 doesn't have. The documentation
+  # doesn't use twoslash code blocks, and patches/nextra@4.6.1.patch stops nextra loading it.
+  twoslash>typescript:peer: ^5.5.0 || ^6.0.0 || ^7.0.0
 
 preferWorkspacePackages: true
 
@@ -128,3 +136,4 @@ publicHoistPattern:
 
 patchedDependencies:
   nextra-theme-docs: patches/nextra-theme-docs.patch
+  nextra@4.6.1: patches/nextra@4.6.1.patch
