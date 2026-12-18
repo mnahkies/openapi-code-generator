@@ -13,22 +13,17 @@ export async function findFileUp(
   directory: string,
   fsAdaptor: IFsAdaptor,
 ): Promise<string | undefined> {
-  while (true) {
-    const filePath = fsAdaptor.pathJoin(directory, filename)
+  const filePath = fsAdaptor.pathJoin(directory, filename)
 
-    if (await fsAdaptor.exists(filePath)) {
-      return filePath
-    }
-
-    const parent = fsAdaptor.dirname(directory)
-
-    if (parent === directory) {
-      return undefined
-    }
-
-    // biome-ignore lint/style/noParameterAssign: walk
-    directory = parent
+  if (await fsAdaptor.exists(filePath)) {
+    return filePath
   }
+
+  const parent = fsAdaptor.dirname(directory)
+
+  return parent === directory
+    ? undefined
+    : findFileUp(filename, parent, fsAdaptor)
 }
 
 export async function loadFileUp(
