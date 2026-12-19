@@ -11,7 +11,9 @@ export const separators = {
   spaceDelimited: " ",
 }
 
-export function multipartStyle(encoding: MultipartEncoding) {
+export function multipartStyle(
+  encoding: MultipartEncoding,
+): Required<Encoding> | undefined {
   const {style, explode, allowReserved} = encoding
   if (
     style === undefined &&
@@ -26,17 +28,20 @@ export function multipartStyle(encoding: MultipartEncoding) {
   }
 }
 
-export function mediaType(type: string) {
+export function mediaType(type: string): string {
   return type.split(";", 1)[0]?.trim().toLowerCase() ?? ""
 }
 
-export function isJson(type: string) {
+export function isJson(type: string): boolean {
   const mime = mediaType(type)
   return mime === "application/json" || mime.endsWith("+json")
 }
 
 // Prefer an exact match so a declaration can supply media type parameters.
-export function matchPartType(contentType: string, preferred: string) {
+export function matchPartType(
+  contentType: string,
+  preferred: string,
+): string | undefined {
   const mime = mediaType(preferred)
   const types = contentType.split(",")
   const exact = types.find((type) => mediaType(type) === mime)
