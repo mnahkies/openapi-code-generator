@@ -82,6 +82,7 @@
     "joi": "catalog:",
     "tsdown": "catalog:",
     "tsx": "catalog:",
+    "typescript": "catalog:typescript7",
     "vitest": "catalog:"
   },
   "dependencies": {
@@ -96,7 +97,6 @@
     "json5": "^2.2.3",
     "lodash": "^4.18.1",
     "tslib": "^2.8.1",
-    "typescript": "catalog:typescript6",
     "zod": "^4.4.3"
   },
   "peerDependencies": {

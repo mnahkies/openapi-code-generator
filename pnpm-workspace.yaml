@@ -63,10 +63,12 @@ catalog:
   vitest: ^5.1.2
 
 catalogs:
+  # For tooling that needs the TypeScript 6 JS API: the Angular integration test
+  # (@angular/compiler-cli requires typescript >=6.0 <6.1) and the documentation (nextra/twoslash).
   typescript6:
     typescript: ^6.0.3
   typescript7:
-    typescript: ^7.1.1-rc
+    typescript: ^7.1.2
 
 catalogMode: strict
 
@@ -96,7 +98,10 @@ gitChecks: false
 linkWorkspacePackages: deep
 
 minimumReleaseAge: 10080
-minimumReleaseAgeExclude: []
+minimumReleaseAgeExclude:
+  # TODO: remove once typescript 7.1.2 is older than minimumReleaseAge
+  - typescript@7.1.2
+  - '@typescript/typescript-*@7.1.2'
 
 nodeOptions: ${NODE_OPTIONS:- } --experimental-vm-modules
 

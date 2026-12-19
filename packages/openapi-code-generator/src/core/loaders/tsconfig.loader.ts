@@ -1,5 +1,4 @@
 import json5 from "json5"
-import ts from "typescript"
 import type {IFsAdaptor} from "../file-system/fs-adaptor.ts"
 import {logger} from "../logger.ts"
 import {
@@ -7,6 +6,7 @@ import {
   type TsConfig,
   tsconfigSchema,
 } from "../schemas/tsconfig.schema.ts"
+import {findFileUp} from "./utils.ts"
 
 export type CompilerOptions = Pick<
   TsCompilerOptions,
@@ -23,7 +23,7 @@ export async function loadTsConfigCompilerOptions(
   }
 
   try {
-    const path = ts.findConfigFile(searchPath, (it) => fsAdaptor.existsSync(it))
+    const path = await findFileUp("tsconfig.json", searchPath, fsAdaptor)
 
     if (path) {
       const compilerOptions = (await loadTsConfig(path, fsAdaptor))

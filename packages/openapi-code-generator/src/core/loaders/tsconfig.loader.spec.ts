@@ -50,6 +50,51 @@ describe("core/loaders/tsconfig.loader", () => {
     })
   })
 
+  it("finds a tsconfig.json in the filesystem root", async () => {
+    const fs = testFsAdaptor({
+      "/tsconfig.json": JSON.stringify({
+        compilerOptions: {
+          exactOptionalPropertyTypes: true,
+        },
+      }),
+    })
+
+    const actual = await loadTsConfigCompilerOptions("/virtual/ws/src", fs)
+
+    expect(actual).toEqual({
+      exactOptionalPropertyTypes: true,
+      rewriteRelativeImportExtensions: false,
+    })
+  })
+
+  it("continues searching parent directories when a path can't be checked", async () => {
+    const fs = testFsAdaptor({
+      "/virtual/ws/tsconfig.json": JSON.stringify({
+        compilerOptions: {
+          exactOptionalPropertyTypes: true,
+        },
+      }),
+    })
+
+    const exists = fs.exists.bind(fs)
+    vi.spyOn(fs, "exists").mockImplementation(async (path) => {
+      if (path === "/virtual/ws/packages/tsconfig.json") {
+        throw new Error("ENOTDIR: not a directory")
+      }
+      return exists(path)
+    })
+
+    const actual = await loadTsConfigCompilerOptions(
+      "/virtual/ws/packages/pkg",
+      fs,
+    )
+
+    expect(actual).toEqual({
+      exactOptionalPropertyTypes: true,
+      rewriteRelativeImportExtensions: false,
+    })
+  })
+
   it("supports both options when set", async () => {
     const fs = testFsAdaptor({
       "/v/tsconfig.json": JSON.stringify({
