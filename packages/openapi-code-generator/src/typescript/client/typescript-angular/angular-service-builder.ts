@@ -1,23 +1,25 @@
+import {parseContentType} from "../../../core/openapi-utils.ts"
 import type {ImportBuilder} from "../../common/import-builder.ts"
 import {union} from "../../common/type-utils.ts"
-import {buildMethod} from "../../common/typescript-common.ts"
+import {
+  buildMethod,
+  unsupportedRequestBodyComment,
+} from "../../common/typescript-common.ts"
 import {AbstractClientBuilder} from "../abstract-client-builder.ts"
 import type {ClientOperationBuilder} from "../client-operation-builder.ts"
 
+const supportedContentTypes = [
+  "application/json",
+  "application/scim+json",
+  "application/merge-patch+json",
+  "application/octet-stream",
+  "text/json",
+  "text/plain",
+  "text/x-markdown",
+].map(parseContentType)
+
 export class AngularServiceBuilder extends AbstractClientBuilder {
-  override capabilities = {
-    requestBody: {
-      mediaTypes: [
-        "application/json",
-        "application/scim+json",
-        "application/merge-patch+json",
-        "application/octet-stream",
-        "text/json",
-        "text/plain",
-        "text/x-markdown",
-      ],
-    },
-  }
+  override readonly capabilities = {requestBody: {supportedContentTypes}}
 
   protected buildImports(imports: ImportBuilder): void {
     imports.from("@angular/core").add("Injectable")
@@ -76,7 +78,7 @@ return this.httpClient.request${isBlobResponse ? "" : "<any>"}(
       requestBody?.parameter
         ? requestBody.isSupported
           ? "body"
-          : `// todo: request bodies with content-type '${requestBody.contentType}' not yet supported`
+          : unsupportedRequestBodyComment(requestBody.contentTypes)
         : "",
       'observe: "response"',
       isBlobResponse ? "responseType: 'blob'" : "",

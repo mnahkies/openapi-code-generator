@@ -1,11 +1,10 @@
 import {logger} from "../../core/logger.ts"
-import type {Encoding} from "../../core/openapi-types.ts"
 import type {
-  IRMediaType,
+  IRContentType,
+  IREncoding,
   IROperation,
   IRParameterRequestBody,
 } from "../../core/openapi-types-normalized.ts"
-import {normalizeContentType} from "../../core/openapi-utils.ts"
 import {isDefined} from "../../core/utils.ts"
 
 export type MethodParameterDefinition = {
@@ -147,19 +146,37 @@ export type Serializer =
   | "String"
   | "URLSearchParams"
   | "Blob"
-// TODO: support more serializations
-// | "FormData"
 
-export type RequestBodyAsParameter = {
-  isSupported: boolean
+export type SupportedRequestBody = {
+  isSupported: true
   parameter: IRParameterRequestBody
-  contentType: string
-  serializer: Serializer | undefined
-  encoding?: Record<string, Encoding>
+  contentType: IRContentType
+  serializer: Serializer
+  encoding?: Record<string, IREncoding> | undefined
 }
 
-function serializerForNormalizedContentType(contentType: string): Serializer {
-  switch (contentType) {
+export type RequestBodyAsParameter =
+  | SupportedRequestBody
+  | {
+      isSupported: false
+      parameter: IRParameterRequestBody
+      contentTypes: IRContentType[]
+      serializer: undefined
+    }
+
+export function unsupportedRequestBodyComment(
+  contentTypes: readonly IRContentType[],
+) {
+  const names = contentTypes
+    .map((it) => it.raw)
+    .sort()
+    .join(", ")
+    .replaceAll(/[\r\n\u2028\u2029]/g, " ")
+  return `// todo: request bodies with content-type '${names}' not yet supported`
+}
+
+function serializerForContentType(contentType: IRContentType): Serializer {
+  switch (contentType.essence) {
     case "application/json":
     case "text/json":
     case "application/scim+json":
@@ -176,64 +193,15 @@ function serializerForNormalizedContentType(contentType: string): Serializer {
     case "application/octet-stream":
       return "Blob"
 
-    // TODO: support more serializations
-    // case "multipart/form-data":
-    //   return "FormData"
-
     default: {
-      throw new Error(`unsupported requestBody type '${contentType}'`)
+      throw new Error(`unsupported requestBody type '${contentType.raw}'`)
     }
   }
 }
 
-export function filterBySupportedMediaTypes(
-  object: Record<string, IRMediaType>,
-  supportedMediaTypes: string[],
-): {contentType: string; mediaType: IRMediaType; serializer: Serializer}[] {
-  const normalized = Object.fromEntries(
-    Object.entries(object).map(([key, value]) => {
-      const contentType = normalizeContentType(key)
-
-      if (!contentType) {
-        throw new Error(`unspecified content type '${key}'`)
-      }
-
-      return [
-        contentType,
-        {
-          normalizedContentType: contentType,
-          fullContentType: key,
-          mediaType: value,
-        },
-      ]
-    }),
-  )
-
-  return supportedMediaTypes
-    .map(
-      (supportedMediaType) =>
-        normalized[normalizeContentType(supportedMediaType)],
-    )
-    .filter(isDefined)
-    .map((it) => ({
-      contentType: it.fullContentType,
-      mediaType: it.mediaType,
-      serializer: serializerForNormalizedContentType(it.normalizedContentType),
-    }))
-}
-
-export function firstByBySupportedMediaTypes(
-  object: Record<string, IRMediaType>,
-  supportedMediaTypes: string[],
-):
-  | {contentType: string; mediaType: IRMediaType; serializer: Serializer}
-  | undefined {
-  return filterBySupportedMediaTypes(object, supportedMediaTypes)[0]
-}
-
 export function requestBodyAsParameter(
   operation: IROperation,
-  supportedMediaTypes: string[],
+  supportedContentTypes: readonly IRContentType[],
 ): RequestBodyAsParameter | undefined {
   const {requestBody} = operation
 
@@ -242,26 +210,32 @@ export function requestBodyAsParameter(
   }
 
   // todo: support multiple media types properly. https://github.com/mnahkies/openapi-code-generator/issues/42
-  const result = firstByBySupportedMediaTypes(
-    requestBody.content,
-    supportedMediaTypes,
+  //       currently the first supported one is selected.
+  const byEssence = new Map(
+    requestBody.content.map((mediaType) => [
+      mediaType.contentType.essence,
+      mediaType,
+    ]),
   )
+  const mediaType = supportedContentTypes
+    .map((supported) => byEssence.get(supported.essence))
+    .find(isDefined)
 
-  if (result) {
+  if (mediaType) {
     return {
       isSupported: true,
-      contentType: result.contentType,
+      contentType: mediaType.contentType,
       parameter: {
         name: "requestBody",
         description: requestBody.description,
         in: "body",
         required: requestBody.required,
         explode: undefined,
-        schema: result.mediaType.schema,
+        schema: mediaType.schema,
         deprecated: false,
       },
-      serializer: result.serializer,
-      encoding: result.mediaType.encoding,
+      serializer: serializerForContentType(mediaType.contentType),
+      encoding: mediaType.encoding,
     }
   }
 
@@ -269,15 +243,13 @@ export function requestBodyAsParameter(
     requestBody,
   })
 
-  const contentType = Object.keys(requestBody.content).sort().join(", ")
-
-  if (!contentType) {
+  if (!requestBody.content.length) {
     return undefined
   }
 
   return {
     isSupported: false,
-    contentType,
+    contentTypes: requestBody.content.map((it) => it.contentType),
     parameter: {
       name: "requestBody",
       description: requestBody.description,

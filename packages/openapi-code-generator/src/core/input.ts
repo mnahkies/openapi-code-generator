@@ -13,6 +13,8 @@ import type {
   xInternalPreproccess,
 } from "./openapi-types.ts"
 import type {
+  IRContentType,
+  IRMediaType,
   IRModel,
   IROperation,
   IRPreprocess,
@@ -22,7 +24,7 @@ import type {
   IRServerVariable,
   MaybeIRModel,
 } from "./openapi-types-normalized.ts"
-import {extractPlaceholders, isRef} from "./openapi-utils.ts"
+import {extractPlaceholders, isRef, parseContentType} from "./openapi-utils.ts"
 import {
   defaultSyntheticNameGenerator,
   type SyntheticNameGenerator,
@@ -395,60 +397,68 @@ export class Input implements ISchemaProvider {
       // Sometimes people pass `{}` as the MediaType for 204 responses, filter these out
       .filter(([, mediaType]) => Boolean(mediaType.schema))
 
+    const generatedNames = new Map<string, IRContentType>()
     const hasMultipleMediaTypes = filtered.length > 1
 
-    return Object.fromEntries(
-      filtered.map(([contentType, mediaType]) => {
-        return [
+    return filtered.map(([raw, mediaType]): IRMediaType => {
+      const contentType = parseContentType(raw)
+
+      return {
+        contentType,
+        schema: this.normalizeMediaTypeSchema(
+          operationId,
           contentType,
-          {
-            schema: this.normalizeMediaTypeSchema(
-              operationId,
-              contentType,
-              mediaType.schema,
-              context,
-              statusCode,
-              hasMultipleMediaTypes,
-            ),
-            encoding: mediaType.encoding,
-          },
-        ]
-      }),
-    )
+          mediaType.schema,
+          context,
+          statusCode,
+          hasMultipleMediaTypes,
+          generatedNames,
+        ),
+        encoding: mediaType.encoding,
+      }
+    })
   }
 
   private normalizeMediaTypeSchema(
     operationId: string,
-    mediaType: string,
+    contentType: IRContentType,
     schema: Schema | Reference,
     context: "RequestBody" | "ResponseBody",
     statusCode: number | string | undefined,
     hasMultipleMediaTypes: boolean,
+    generatedNames: Map<string, IRContentType>,
   ): MaybeIRModel {
+    const result = this.schemaNormalizer.normalize(schema)
+    if (
+      (context === "ResponseBody" && !this.config.extractInlineSchemas) ||
+      this.isPrimitiveOrRef(result)
+    ) {
+      return result
+    }
+
     const syntheticName =
       context === "RequestBody"
         ? this.syntheticNameGenerator.forRequestBody({
             operationId,
-            mediaType,
+            contentType,
             hasMultipleMediaTypes,
             config: this.config,
           })
         : this.syntheticNameGenerator.forResponseBody({
             operationId,
-            mediaType,
+            contentType,
             statusCode,
             hasMultipleMediaTypes,
             config: this.config,
           })
 
-    const result = this.schemaNormalizer.normalize(schema)
-
-    const shouldCreateVirtualType =
-      (this.config.extractInlineSchemas || context === "RequestBody") &&
-      !this.isPrimitiveOrRef(result)
-
-    return shouldCreateVirtualType
-      ? this.loader.addVirtualType(operationId, syntheticName, schema)
-      : result
+    const previous = generatedNames.get(syntheticName)
+    if (previous) {
+      throw new Error(
+        `Operation '${operationId}' generates the same model '${syntheticName}' for '${previous.raw}' and '${contentType.raw}'. Move the inline schemas to components.schemas and use $ref to give them distinct names.`,
+      )
+    }
+    generatedNames.set(syntheticName, contentType)
+    return this.loader.addVirtualType(operationId, syntheticName, schema)
   }
 }

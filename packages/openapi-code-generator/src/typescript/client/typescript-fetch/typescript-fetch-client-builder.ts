@@ -1,28 +1,28 @@
+import {parseContentType} from "../../../core/openapi-utils.ts"
 import {isDefined} from "../../../core/utils.ts"
 import type {ImportBuilder} from "../../common/import-builder.ts"
 import {union} from "../../common/type-utils.ts"
 import {
   asyncMethod,
-  type RequestBodyAsParameter,
+  type SupportedRequestBody,
+  unsupportedRequestBodyComment,
 } from "../../common/typescript-common.ts"
 import {AbstractClientBuilder} from "../abstract-client-builder.ts"
 import type {ClientOperationBuilder} from "../client-operation-builder.ts"
 
+const supportedContentTypes = [
+  "application/json",
+  "application/scim+json",
+  "application/merge-patch+json",
+  "application/x-www-form-urlencoded",
+  "application/octet-stream",
+  "text/json",
+  "text/plain",
+  "text/x-markdown",
+].map(parseContentType)
+
 export class TypescriptFetchClientBuilder extends AbstractClientBuilder {
-  override capabilities = {
-    requestBody: {
-      mediaTypes: [
-        "application/json",
-        "application/scim+json",
-        "application/merge-patch+json",
-        "application/x-www-form-urlencoded",
-        "application/octet-stream",
-        "text/json",
-        "text/plain",
-        "text/x-markdown",
-      ],
-    },
-  }
+  override readonly capabilities = {requestBody: {supportedContentTypes}}
 
   protected buildImports(imports: ImportBuilder): void {
     imports
@@ -110,7 +110,7 @@ export class TypescriptFetchClientBuilder extends AbstractClientBuilder {
       requestBody?.parameter
         ? requestBody.isSupported
           ? "body"
-          : `// todo: request bodies with content-type '${requestBody.contentType}' not yet supported`
+          : unsupportedRequestBodyComment(requestBody.contentTypes)
         : "",
       "...opts",
       "headers",
@@ -173,13 +173,7 @@ export class TypescriptFetchClientBuilder extends AbstractClientBuilder {
     })
   }
 
-  private serializeRequestBody(requestBody: RequestBodyAsParameter) {
-    if (!requestBody.serializer) {
-      throw new Error(
-        `missing serializer on requestBody ${JSON.stringify(requestBody, undefined, 2)}`,
-      )
-    }
-
+  private serializeRequestBody(requestBody: SupportedRequestBody) {
     const param = `p.${requestBody.parameter.name}`
 
     switch (requestBody.serializer) {
@@ -232,7 +226,7 @@ export class TypescriptFetchClientBuilder extends AbstractClientBuilder {
 
       default: {
         throw new Error(
-          `typescript-fetch does not support request bodies of content-type '${requestBody.contentType}' using serializer '${requestBody.serializer satisfies never}'`,
+          `typescript-fetch does not support request bodies of content-type '${requestBody.contentType.raw}' using serializer '${requestBody.serializer satisfies never}'`,
         )
       }
     }

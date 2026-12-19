@@ -1,5 +1,8 @@
 import type {Input} from "../../core/input.ts"
-import type {IROperation} from "../../core/openapi-types-normalized.ts"
+import type {
+  IRContentType,
+  IROperation,
+} from "../../core/openapi-types-normalized.ts"
 import {CompilationUnit, type ICompilable} from "../common/compilation-units.ts"
 import type {ImportBuilder} from "../common/import-builder.ts"
 import type {SchemaBuilder} from "../common/schema-builders/schema-builder.ts"
@@ -9,7 +12,7 @@ import {ClientOperationBuilder} from "./client-operation-builder.ts"
 import {ClientServersBuilder} from "./client-servers-builder.ts"
 
 export type ClientBuilderCapabilities = {
-  requestBody: {mediaTypes: string[]}
+  requestBody: {supportedContentTypes: readonly IRContentType[]}
 }
 
 export abstract class AbstractClientBuilder implements ICompilable {
@@ -52,11 +55,7 @@ export abstract class AbstractClientBuilder implements ICompilable {
       this.types,
       this.schemaBuilder,
       this.input,
-      {
-        requestBody: {
-          supportedMediaTypes: this.capabilities.requestBody.mediaTypes,
-        },
-      },
+      this.capabilities,
     )
     this.clientServersBuilder.addOperation(operation)
     const result = this.buildOperation(builder)

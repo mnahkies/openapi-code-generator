@@ -314,7 +314,11 @@ export class E2ETestClient extends AbstractFetchClient {
   ): Promise<Res<200, t_Enumerations>> {
     const url = this.basePath + `/validation/enums`
     const headers = this._headers(
-      {Accept: "application/json", "Content-Type": "application/json"},
+      {
+        Accept: "application/json",
+        "Content-Type":
+          'application/json; profile="https://example.org/O\'Brien"',
+      },
       opts.headers,
     )
     const body = JSON.stringify(p.requestBody)
@@ -342,7 +346,9 @@ export class E2ETestClient extends AbstractFetchClient {
       {
         Accept: "application/json",
         "Content-Type":
-          p.requestBody !== undefined ? "application/json" : undefined,
+          p.requestBody !== undefined
+            ? 'application/json; profile="https://example.org/O\'Brien"'
+            : undefined,
       },
       opts.headers,
     )

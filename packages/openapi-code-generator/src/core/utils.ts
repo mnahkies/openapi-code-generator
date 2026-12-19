@@ -1,5 +1,6 @@
 import path from "node:path"
 import _ from "lodash"
+import type {IRContentType} from "./openapi-types-normalized.ts"
 
 export function isDefined<T>(it: T | undefined): it is T {
   return it !== undefined
@@ -191,24 +192,20 @@ export function normalizeFilename(
   return modulePath.startsWith("./") ? `./${result}` : result
 }
 
-export function mediaTypeToIdentifier(mediaType: string): string {
-  const [type, subType] = mediaType.split("/").map((it) => {
-    return _.camelCase(it.replaceAll(/[-.+]/g, " "))
-  })
-
-  if (subType === "json") {
+export function mediaTypeToIdentifier({type, subtype}: IRContentType): string {
+  if (subtype === "json") {
     return "Json"
   }
 
-  if (subType === "xml") {
+  if (subtype === "xml") {
     return "Xml"
   }
 
-  if (type === "text" && subType === "plain") {
+  if (type === "text" && subtype === "plain") {
     return "Text"
   }
 
-  return titleCase([type, subType].filter(isDefined).join(" "))
+  return titleCase(`${type} ${subtype}`.replaceAll(/[-.+]/g, " "))
 }
 
 export function convertBytesToHuman(
