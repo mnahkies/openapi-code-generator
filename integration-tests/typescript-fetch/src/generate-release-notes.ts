@@ -6,7 +6,10 @@ import {
 } from "./generated/api.github.com.yaml/client.ts"
 
 function formatDate(dateStr: string | null) {
-  if (!dateStr) return ""
+  if (!dateStr) {
+    return ""
+  }
+
   return new Date(dateStr).toLocaleDateString("en-GB", {
     year: "numeric",
     month: "short",
