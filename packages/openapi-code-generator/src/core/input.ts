@@ -416,7 +416,11 @@ export class Input implements ISchemaProvider {
           hasMultipleMediaTypes,
           generatedNames,
         ),
-        encoding: this.normalizeEncoding(contentType, mediaType.encoding),
+        encoding: this.normalizeEncoding(
+          contentType,
+          mediaType.encoding,
+          operationId,
+        ),
       }
     })
   }
@@ -424,6 +428,7 @@ export class Input implements ISchemaProvider {
   private normalizeEncoding(
     contentType: IRContentType,
     encoding: MediaType["encoding"],
+    operationId: string,
   ) {
     if (!encoding) {
       return undefined
@@ -446,7 +451,18 @@ export class Input implements ISchemaProvider {
       }
 
       if (field.style !== undefined) {
-        part.style = field.style
+        switch (field.style) {
+          case "form":
+          case "deepObject":
+          case "spaceDelimited":
+          case "pipeDelimited":
+            part.style = field.style
+            break
+          default:
+            throw new Error(
+              `[${operationId}] Unsupported encoding style '${field.style}' for field '${name}'`,
+            )
+        }
       }
 
       if (multipart) {
@@ -470,6 +486,9 @@ export class Input implements ISchemaProvider {
               this.loader.header(header).required,
           )
         ) {
+          logger.warn(
+            `[${operationId}] Multipart field '${name}' requires custom part headers. Native FormData cannot send these headers.`,
+          )
           part.hasRequiredHeaders = true
         }
       }

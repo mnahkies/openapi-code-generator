@@ -105,6 +105,9 @@ Native `FormData` sends parts with an explicit media type as blobs, so servers m
 For greater control, pass a prepared `FormData` instance directly, at the expense of type-safety.
 
 Explicit `style` or `explode` settings take precedence over `contentType`.
+When joining values into one part, the client omits empty collections and throws
+if a key or value contains the delimiter. Use repeated parts for arrays whose
+values can contain the delimiter.
 
 The clients honor these settings even in OpenAPI v3.0.x documents, despite it not strictly speaking being supported by v3.0.x.
 

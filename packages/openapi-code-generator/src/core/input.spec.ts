@@ -1,5 +1,6 @@
-import {expect, it} from "vitest"
+import {expect, it, vi} from "vitest"
 import {createTestInputFromYamlString} from "../test/input.test-utils.ts"
+import {logger} from "./logger.ts"
 
 it("rejects additionalOperations instead of silently dropping a method", async () => {
   const input = await createTestInputFromYamlString(
@@ -111,13 +112,23 @@ paths:
         "204": {description: Uploaded}`,
     false,
   )
-  const content = input.allOperations()[0]?.requestBody?.content
-  expect(content?.[0]?.encoding).toEqual({
-    file: {contentType: "image/*", hasRequiredHeaders: true},
-  })
-  expect(content?.[1]?.encoding).toEqual({
-    tags: {explode: false},
-  })
+  const warn = vi.spyOn(logger, "warn").mockImplementation(() => {})
+  try {
+    const content = input.allOperations()[0]?.requestBody?.content
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "Multipart field 'file' requires custom part headers",
+      ),
+    )
+    expect(content?.[0]?.encoding).toEqual({
+      file: {contentType: "image/*", hasRequiredHeaders: true},
+    })
+    expect(content?.[1]?.encoding).toEqual({
+      tags: {explode: false},
+    })
+  } finally {
+    warn.mockRestore()
+  }
 })
 
 it("retains parameterized response variants with the same MIME type essence", async () => {
@@ -168,5 +179,28 @@ paths:
   )
   expect(() => input.allOperations()).toThrow(
     /createVariant.*profile=Summary.*profile=Detail.*\$ref/,
+  )
+})
+
+it("identifies the operation and field for unsupported multipart encoding styles", async () => {
+  const input = await createTestInputFromYamlString(
+    `openapi: 3.1.0
+info: {title: Upload, version: "1"}
+paths:
+  /upload:
+    post:
+      operationId: uploadFiles
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: {type: object}
+            encoding:
+              tags: {style: matrix}
+      responses:
+        "204": {description: Uploaded}`,
+    true,
+  )
+  expect(() => input.allOperations()).toThrow(
+    "[uploadFiles] Unsupported encoding style 'matrix' for field 'tags'",
   )
 })

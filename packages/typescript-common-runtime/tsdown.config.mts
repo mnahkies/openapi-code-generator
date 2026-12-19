@@ -8,7 +8,7 @@ export default defineConfig({
     "./src/validation.ts",
     "./src/types.ts",
     "./src/query-parser.ts",
-    "./src/request-bodies/multi-part-form-data.ts",
+    "./src/request-bodies/multipart-form-data-serializer.ts",
     "./src/request-bodies/octet-stream.ts",
     "./src/request-bodies/url-search-params.ts",
   ],

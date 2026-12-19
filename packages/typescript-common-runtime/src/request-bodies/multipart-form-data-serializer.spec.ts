@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest"
-import {requestBodyToFormData} from "./multi-part-form-data.ts"
+import {requestBodyToFormData} from "./multipart-form-data-serializer.ts"
 
 describe("typescript-common-runtime/request-bodies/requestBodyToFormData", () => {
   it("passes existing FormData through unchanged even for custom encodings", () => {
@@ -122,6 +122,42 @@ describe("typescript-common-runtime/request-bodies/requestBodyToFormData", () =>
       expect(form.getAll("tags")).toEqual([expected])
     },
   )
+
+  it.each([
+    ["form", ","],
+    ["pipeDelimited", "|"],
+    ["spaceDelimited", " "],
+  ] as const)(
+    "rejects ambiguous %s values only when joined",
+    (style, separator) => {
+      const tags = [`one${separator}two`, "three"]
+      expect(() =>
+        requestBodyToFormData({tags}, {tags: {style, explode: false}}),
+      ).toThrow("Ambiguous delimiter in multipart field tags")
+      expect(
+        requestBodyToFormData({tags}, {tags: {style, explode: true}}).getAll(
+          "tags",
+        ),
+      ).toEqual(tags)
+    },
+  )
+
+  it("omits empty delimited arrays and objects", () => {
+    const form = requestBodyToFormData(
+      {tags: [], data: {}},
+      {
+        tags: {style: "pipeDelimited"},
+        data: {explode: false},
+      },
+    )
+    expect([...form.entries()]).toEqual([])
+  })
+
+  it("rejects delimiters in joined object keys", () => {
+    expect(() =>
+      requestBodyToFormData({data: {"a,b": 1}}, {data: {explode: false}}),
+    ).toThrow("Ambiguous delimiter in multipart field data")
+  })
 
   it("expands explicit form objects into separate parts", () => {
     const form = requestBodyToFormData(
