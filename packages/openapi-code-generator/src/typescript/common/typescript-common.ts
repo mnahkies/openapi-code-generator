@@ -146,6 +146,7 @@ export type Serializer =
   | "String"
   | "URLSearchParams"
   | "Blob"
+  | "FormData"
 
 export type SupportedRequestBody = {
   isSupported: true
@@ -192,6 +193,9 @@ function serializerForContentType(contentType: IRContentType): Serializer {
 
     case "application/octet-stream":
       return "Blob"
+
+    case "multipart/form-data":
+      return "FormData"
 
     default: {
       throw new Error(`unsupported requestBody type '${contentType.raw}'`)

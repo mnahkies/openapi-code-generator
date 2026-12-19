@@ -65,6 +65,7 @@ describe("requestBodyAsParameter", () => {
     ["text/x-markdown", "String"],
     ["application/x-www-form-urlencoded", "URLSearchParams"],
     ["application/octet-stream", "Blob"],
+    ["multipart/form-data", "FormData"],
   ])("selects the serializer for %s", (raw, serializer) => {
     const contentType = parseContentType(raw)
     const op = operation(body({contentType, schema: irFixture.any()}))

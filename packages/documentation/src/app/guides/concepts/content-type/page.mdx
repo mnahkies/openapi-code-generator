@@ -12,7 +12,6 @@ currently supported by the code generator and any further considerations.
 
 | Template           | Supported | Notes |
 |:-------------------|:---------:|------:|
-| typescript-angular |     ✅     |       |
 | typescript-axios   |     ✅     |       |
 | typescript-express |     ✅     |       |
 | typescript-fetch   |     ✅     |       |
@@ -32,14 +31,12 @@ string will be sent to the server in the `Content-Type` header.
 
 | Template           | Supported |                                           Notes |
 |:-------------------|:---------:|------------------------------------------------:|
-| typescript-angular |    🚫     |                                                 |
 | typescript-axios   |     ✅     |                                                 |
 | typescript-express |    🚧     | Encoding (`style`/`explode`) currently ignored. |
 | typescript-fetch   |     ✅     |                                                 |
 | typescript-koa     |    🚧     | Encoding (`style`/`explode`) currently ignored. |
 
-There is fairly good support for form data requests across the client and server templates. The clients support,
-and respect `encoding` such that you can customize the serialization of nested objects and arrays.
+Fetch and Axios use `encoding` to customize the serialization of nested objects and arrays.
 
 However, to quote [whatwg](https://url.spec.whatwg.org/#application/x-www-form-urlencoded):
 
@@ -65,24 +62,43 @@ Briefly:
 
 | Template           | Supported |                                                               Notes |
 |:-------------------|:---------:|--------------------------------------------------------------------:|
-| typescript-angular |    🚫     |                                                                     |
 | typescript-axios   |     ✅     |                                                                     |
 | typescript-express |    🚧     | Supported for request bodies, responses require use of escape-hatch |
 | typescript-fetch   |     ✅     |                                                                     |
 | typescript-koa     |    🚧     | Supported for request bodies, responses require use of escape-hatch |
 
-Plain text requests and responses are fully supported by the client templates, and partially supported
+Plain text requests and responses are fully supported by Fetch and Axios, and partially supported
 by the server templates. Full support is expected to land soon.
 
 ## `multipart/form-data`
 
-🚫 Not yet supported. For a single file, consider `application/octet-stream`.
+The Fetch and Axios clients accept a typed request body or a native `FormData` instance.
+Pass a `File` to preserve its filename, or a `Blob` for binary data. The HTTP client sets the
+multipart boundary automatically. The server templates do not yet support multipart bodies.
+
+By default, arrays produce repeated parts with the same name and objects produce JSON parts.
+An explicit `encoding.contentType` applies to each part separately. For example, with
+`image/png, image/jpeg`, each file must specify one of those types. A single concrete media
+type can also supply the type for an untyped file.
+
+For wildcards and lists of media types, the clients match a file's declared type first.
+They infer `application/octet-stream` for untyped files, `application/json` for objects,
+and `text/plain` for scalar values. For example, an object with `application/xml, application/json`
+uses JSON. If no type matches, serialization throws before the request is sent.
+
+The clients serialize JSON and accept pre-serialized strings for other text formats.
+Native `FormData` sends parts with an explicit media type as blobs, so servers may treat them
+as file uploads. For greater control, pass a prepared `FormData` instance directly.
+
+Explicit `style` or `explode` settings take precedence over `contentType`. The clients honor
+these settings even in OpenAPI 3.0 documents for compatibility with APIs such as Stripe.
+Native `FormData` cannot set arbitrary per-part headers. The serializer omits optional custom
+headers and rejects fields that require them.
 
 ## `application/octet-stream`
 
 | Template           | Supported |                                                                           Notes |
 |:-------------------|:---------:|--------------------------------------------------------------------------------:|
-| typescript-angular |     ✅     |                                Uses `Blob` for request bodies and response data |
 | typescript-axios   |     ✅     |                         Enable runtime response validation for automatic binary response conversion |
 | typescript-express |     ✅     |                              Parses request bodies to `Blob`, serializes `Blob` |
 | typescript-fetch   |     ✅     | Pass a `Blob` for request bodies, access using `res.blob()` for response bodies |

@@ -97,7 +97,11 @@ export class ClientOperationBuilder {
         .filter(isDefined)
         .map((it) => ({
           name: `${camelCase(it.name)}`,
-          type: this.models.schemaObjectToType(it.schema),
+          type:
+            it === requestBody?.parameter &&
+            requestBody.serializer === "FormData"
+              ? `(${this.models.schemaObjectToType(it.schema)}) | FormData`
+              : this.models.schemaObjectToType(it.schema),
           required: it.required,
         })),
     )
@@ -191,7 +195,11 @@ export class ClientOperationBuilder {
     const requestBody = this.requestBodyAsParameter()
 
     let contentTypeHeader: string | undefined
-    if (!hasContentTypeHeader && requestBody?.isSupported) {
+    if (
+      !hasContentTypeHeader &&
+      requestBody?.isSupported &&
+      requestBody.serializer !== "FormData"
+    ) {
       const value = JSON.stringify(requestBody.contentType.raw)
       contentTypeHeader = requestBody.parameter.required
         ? `'Content-Type': ${value}`

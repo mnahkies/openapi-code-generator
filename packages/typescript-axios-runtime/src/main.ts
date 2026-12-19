@@ -1,4 +1,8 @@
 import {
+  type MultipartEncoding,
+  requestBodyToFormData,
+} from "@nahkies/typescript-common-runtime/request-bodies/multi-part-form-data"
+import {
   type Encoding,
   requestBodyToUrlSearchParams,
 } from "@nahkies/typescript-common-runtime/request-bodies/url-search-params"
@@ -103,6 +107,13 @@ export abstract class AbstractAxiosClient {
     this.setHeaders(headers, optsHeaders)
 
     return headers
+  }
+
+  protected _requestBodyToFormData(
+    body: unknown,
+    encoding: Record<string, MultipartEncoding> = {},
+  ): FormData {
+    return requestBodyToFormData(body, encoding)
   }
 
   protected _requestBodyToUrlSearchParams(

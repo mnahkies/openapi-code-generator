@@ -204,6 +204,7 @@ import type {
   t_PostExternalAccountsIdRequestBody,
   t_PostFileLinksLinkRequestBody,
   t_PostFileLinksRequestBody,
+  t_PostFilesRequestBody,
   t_PostFinancialConnectionsAccountsAccountDisconnectRequestBody,
   t_PostFinancialConnectionsAccountsAccountRefreshRequestBody,
   t_PostFinancialConnectionsAccountsAccountSubscribeRequestBody,
@@ -8676,7 +8677,7 @@ export class StripeApi extends AbstractAxiosClient {
 
   async postFiles(
     p: {
-      requestBody: never
+      requestBody: t_PostFilesRequestBody | FormData
     },
     basePath:
       | Server<"postFiles_StripeApi">
@@ -8686,11 +8687,16 @@ export class StripeApi extends AbstractAxiosClient {
   ): Promise<AxiosResponse<t_file>> {
     const url = `/v1/files`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
+    headers["Content-Type"] = null
+    const body = this._requestBodyToFormData(p.requestBody, {
+      expand: {explode: true, style: "deepObject"},
+      file_link_data: {explode: true, style: "deepObject"},
+    })
 
     return this._request({
       url: url,
       method: "POST",
-      // todo: request bodies with content-type 'multipart/form-data' not yet supported,
+      data: body,
       baseURL: basePath,
       ...(timeout ? {timeout} : {}),
       ...opts,
@@ -17953,7 +17959,7 @@ export class StripeApi extends AbstractAxiosClient {
     )
     const body =
       p.requestBody !== undefined
-        ? this._requestBodyToUrlSearchParams(p.requestBody, {})
+        ? this._requestBodyToUrlSearchParams(p.requestBody)
         : null
 
     return this._request({

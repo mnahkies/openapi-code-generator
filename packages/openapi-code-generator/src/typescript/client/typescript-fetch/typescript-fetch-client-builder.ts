@@ -19,6 +19,7 @@ const supportedContentTypes = [
   "text/json",
   "text/plain",
   "text/x-markdown",
+  "multipart/form-data",
 ].map(parseContentType)
 
 export class TypescriptFetchClientBuilder extends AbstractClientBuilder {
@@ -124,6 +125,11 @@ export class TypescriptFetchClientBuilder extends AbstractClientBuilder {
       headers
         ? `const headers = this._headers(${headers}, opts.headers)`
         : "const headers = this._headers({}, opts.headers)",
+      // Clear any preset Content-Type so the HTTP client can generate a boundary
+      // matching the serialized FormData (RFC 7578 §4.1).
+      requestBody?.serializer === "FormData"
+        ? 'headers.delete("Content-Type")'
+        : "",
       query
         ? `const query = this._query(${[query.paramsObject, query.encodings].filter(Boolean).join(",")})`
         : "",
@@ -177,6 +183,9 @@ export class TypescriptFetchClientBuilder extends AbstractClientBuilder {
     const param = `p.${requestBody.parameter.name}`
 
     switch (requestBody.serializer) {
+      case "FormData":
+        return this.multipartBody(requestBody, param)
+
       case "JSON.stringify": {
         const serialize = `JSON.stringify(${param})`
 

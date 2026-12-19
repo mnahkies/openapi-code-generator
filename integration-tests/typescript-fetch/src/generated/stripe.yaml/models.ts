@@ -25238,6 +25238,33 @@ export type t_PostFileLinksLinkRequestBody = {
   metadata?: Record<string, string> | ""
 }
 
+export type t_PostFilesRequestBody = {
+  expand?: string[]
+  file: Blob
+  file_link_data?: {
+    create: boolean
+    expires_at?: number
+    metadata?: Record<string, string> | ""
+  }
+  purpose:
+    | "account_requirement"
+    | "additional_verification"
+    | "business_icon"
+    | "business_logo"
+    | "customer_signature"
+    | "dispute_evidence"
+    | "identity_document"
+    | "issuing_regulatory_reporting"
+    | "pci_document"
+    | "platform_terms_of_service"
+    | "tax_document_user_upload"
+    | "terminal_android_apk"
+    | "terminal_reader_splashscreen"
+    | "terminal_wifi_certificate"
+    | "terminal_wifi_private_key"
+    | UnknownEnumStringValue
+}
+
 export type t_PostFinancialConnectionsAccountsAccountDisconnectRequestBody = {
   expand?: string[]
 }

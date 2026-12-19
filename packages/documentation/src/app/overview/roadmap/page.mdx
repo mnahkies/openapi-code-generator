@@ -18,10 +18,10 @@ These are broadly speaking the known blockers to doing the first v1 release.
 </Callout>
 
 <Steps>
-  ### Support multipart/form-data (file uploads)
+  ### Extend multipart/form-data support to server templates
 
-  You can already upload a binary body using [`application/octet-stream`](/guides/concepts/content-type#applicationoctet-stream).
-  Multipart support would allow files and other fields to travel together in one request.
+  Fetch and Axios clients support [multipart uploads](/guides/concepts/content-type#multipartform-data).
+  Server templates still need support for files and other fields in the same request.
 
   ref: https://spec.openapis.org/oas/v3.1.1.html#considerations-for-file-uploads
 
