@@ -13,8 +13,10 @@ that returns an [RxJS Observable](https://rxjs.dev/guide/observable).
 
 ## Limitations
 
-Consider [Fetch](../typescript-fetch) or [Axios](../typescript-axios) even for Angular applications.
+The angular client doesn't have feature parity with the others, and may be deprecated in the future.
+Consider using [typescript-fetch](../typescript-fetch) or [typescript-axios](../typescript-axios) even for Angular applications.
 Both clients have more end-to-end test coverage and support the features listed below.
+
 Choose the Angular template if you need `HttpClient` integration, such as Angular interceptors.
 
 - **Request bodies** — The service cannot send `multipart/form-data` or `application/x-www-form-urlencoded` bodies.
