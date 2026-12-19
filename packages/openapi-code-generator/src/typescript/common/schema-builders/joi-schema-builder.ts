@@ -102,8 +102,15 @@ export class JoiBuilder extends AbstractSchemaBuilder<
     }
   }
 
-  protected lazy(schema: string): string {
-    return [joi, `link('#${schema}')`].join(".")
+  protected reference(
+    schema: string,
+    required: boolean,
+    lazy: boolean,
+  ): string {
+    // Named schemas are required by default. Set presence at the use site,
+    // keeping any modifiers outside the link's schema ID.
+    const value = lazy ? `${joi}.link('#${schema}')` : schema
+    return required ? this.required(value, false) : `${value}.optional()`
   }
 
   protected intersection(model: IRModelIntersection): string {

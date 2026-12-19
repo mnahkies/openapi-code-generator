@@ -107,7 +107,7 @@ describe.each(testVersions)(
             optionalOneOf: joi
               .alternatives()
               .try(joi.string().required(), joi.number().required()),
-            optionalOneOfRef: s_OneOf,
+            optionalOneOfRef: s_OneOf.optional(),
             nullableSingularOneOf: joi
               .boolean()
               .truthy(1, "1")
@@ -209,7 +209,7 @@ describe.each(testVersions)(
       expect(code).toMatchInlineSnapshot(`
         "import { s_Recursive } from "./unit-test.schemas"
 
-        const x = joi.link("#s_Recursive.required()")"
+        const x = joi.link("#s_Recursive").required()"
       `)
 
       expect(schemas).toMatchInlineSnapshot(`
@@ -217,7 +217,7 @@ describe.each(testVersions)(
 
         export const s_Recursive = joi
           .object()
-          .keys({ child: joi.link("#s_Recursive") })
+          .keys({ child: joi.link("#s_Recursive").optional() })
           .options({ stripUnknown: true })
           .required()
           .id("s_Recursive")"
