@@ -113,8 +113,13 @@ export class ZodV4Builder extends AbstractSchemaBuilder<
     }
   }
 
-  protected lazy(schema: string): string {
-    return [zod, `lazy(() => ${schema})`].join(".")
+  protected reference(
+    schema: string,
+    required: boolean,
+    lazy: boolean,
+  ): string {
+    const value = required ? schema : this.optional(schema)
+    return lazy ? `${zod}.lazy(() => ${value})` : value
   }
 
   protected intersection(model: IRModelIntersection): string {

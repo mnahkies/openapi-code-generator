@@ -202,12 +202,11 @@ export abstract class AbstractSchemaBuilder<
         }
       }
 
-      result = required ? this.required(result, false) : this.optional(result)
-
-      if (this.graph.circular.has(name) && !isAnonymous) {
-        return this.lazy(result)
-      }
-      return result
+      return this.reference(
+        result,
+        required,
+        this.graph.circular.has(name) && !isAnonymous,
+      )
     }
 
     if (!Reflect.get(maybeModel, "isIRModel")) {
@@ -373,7 +372,11 @@ export abstract class AbstractSchemaBuilder<
 
   public abstract parse(schema: string, value: string): string
 
-  protected abstract lazy(schema: string): string
+  protected abstract reference(
+    schema: string,
+    required: boolean,
+    lazy: boolean,
+  ): string
 
   protected abstract intersection(model: IRModelIntersection): string
 
