@@ -17,6 +17,7 @@ import {
   requestBodyAsParameter,
   statusStringToType,
 } from "../common/typescript-common.ts"
+import type {ClientBuilderCapabilities} from "./abstract-client-builder.ts"
 
 export type ClientOperationResponseSchemas = {
   specific: {
@@ -39,11 +40,7 @@ export class ClientOperationBuilder {
     private readonly models: TypeBuilder,
     private readonly schemaBuilder: SchemaBuilder,
     private readonly input: Input,
-    private readonly config: {
-      requestBody: {
-        supportedMediaTypes: string[]
-      }
-    },
+    private readonly config: ClientBuilderCapabilities,
   ) {}
 
   get operationId(): string {
@@ -109,7 +106,7 @@ export class ClientOperationBuilder {
   requestBodyAsParameter(): RequestBodyAsParameter | undefined {
     const result = requestBodyAsParameter(
       this.operation,
-      this.config.requestBody.supportedMediaTypes,
+      this.config.requestBody.supportedContentTypes,
     )
     const schema =
       result?.parameter?.schema && this.input.schema(result?.parameter?.schema)
@@ -193,12 +190,13 @@ export class ClientOperationBuilder {
     const hasContentTypeHeader = this.hasHeader("Content-Type")
     const requestBody = this.requestBodyAsParameter()
 
-    const contentTypeHeader =
-      !hasContentTypeHeader &&
-      requestBody?.contentType &&
-      requestBody.isSupported
-        ? `'Content-Type': ${requestBody.parameter.required ? `'${requestBody.contentType}'` : `p.${requestBody.parameter.name} !== undefined ? '${requestBody.contentType}' : ${nullContentTypeValue}`} `
-        : undefined
+    let contentTypeHeader: string | undefined
+    if (!hasContentTypeHeader && requestBody?.isSupported) {
+      const value = JSON.stringify(requestBody.contentType.raw)
+      contentTypeHeader = requestBody.parameter.required
+        ? `'Content-Type': ${value}`
+        : `'Content-Type': p.${requestBody.parameter.name} !== undefined ? ${value} : ${nullContentTypeValue}`
+    }
 
     const result = [
       // todo: generate prioritized accept header on supported content-type union
@@ -228,7 +226,7 @@ export class ClientOperationBuilder {
     // todo: replace with responsesToArray / filter by supported content-types
     return Object.entries(this.operation.responses ?? {}).reduce(
       (acc, [status, response]) => {
-        const content = Object.values(response.content ?? {}).pop()
+        const content = response.content?.at(-1)
 
         if (status === "default") {
           acc.defaultResponse = {
@@ -296,7 +294,7 @@ export class ClientOperationBuilder {
 
     return Object.entries(responses).map(([status, response]) => {
       // todo: filter and union by supported content-type
-      const responseContent = Object.values(response?.content || {}).pop()
+      const responseContent = response?.content?.at(-1)
 
       if (!responseContent) {
         return {status, definition: null}

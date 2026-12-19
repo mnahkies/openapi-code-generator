@@ -248,24 +248,41 @@ export interface IROperation {
 export interface IRRequestBody {
   description: string | undefined
   required: boolean
-  content: {
-    [contentType: string]: IRMediaType
-  }
+  content: IRMediaType[]
 }
 
 export interface IRResponse {
   // todo: https://github.com/mnahkies/openapi-code-generator/issues/45
   headers: unknown
   description: string | undefined
-  content?: {
-    [contentType: string]: IRMediaType
-  }
+  content?: IRMediaType[]
+}
+
+export interface IRContentType {
+  /**
+   * Raw content-type from the input document. Prefer reading parsed fields.
+   */
+  readonly raw: string
+  /**
+   * The lowercase type/subtype without parameters, as defined by the WHATWG MIME Sniffing Standard.
+   * eg: `application/json`, `multipart/form-data`
+   * https://mimesniff.spec.whatwg.org/#mime-type-essence
+   */
+  readonly essence: string
+  /**
+   * The type, eg: `text`, `application`
+   */
+  readonly type: string
+  /**
+   * The subtype, eg: `plain`, `xml`, `json`
+   */
+  readonly subtype: string
 }
 
 export interface IRMediaType {
+  contentType: IRContentType
   schema: MaybeIRModel
-  // todo: https://github.com/mnahkies/openapi-code-generator/issues/53
-  encoding: Record<string, IREncoding>
+  encoding?: Record<string, IREncoding> | undefined
 }
 
 export interface IREncoding {

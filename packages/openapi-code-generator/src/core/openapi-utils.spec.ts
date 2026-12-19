@@ -5,6 +5,7 @@ import {
   getRawNameFromRef,
   isRef,
   normalizeContentType,
+  parseContentType,
 } from "./openapi-utils.ts"
 
 describe("core/openapi-utils", () => {
@@ -18,6 +19,25 @@ describe("core/openapi-utils", () => {
       ["", ""],
     ])("normalizes %j to %j", (input, expected) => {
       expect(normalizeContentType(input)).toBe(expected)
+    })
+  })
+
+  describe("#parseContentType", () => {
+    it("preserves the raw value and extracts the MIME type essence", () => {
+      const raw =
+        'Application/Problem+JSON; profile="https://example.org/CaseSensitive"'
+      expect(parseContentType(raw)).toEqual({
+        raw,
+        essence: "application/problem+json",
+        type: "application",
+        subtype: "problem+json",
+      })
+    })
+
+    it("rejects a missing media type", () => {
+      expect(() => parseContentType(" ; charset=utf-8")).toThrow(
+        "unspecified content type",
+      )
     })
   })
 

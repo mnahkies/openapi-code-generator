@@ -1,4 +1,5 @@
 import type {InputConfig} from "./input.ts"
+import type {IRContentType} from "./openapi-types-normalized.ts"
 import {mediaTypeToIdentifier, upperFirst} from "./utils.ts"
 
 /**
@@ -18,7 +19,7 @@ export interface SyntheticNameGenerator {
 
   forRequestBody(ctx: {
     operationId: string
-    mediaType: string
+    contentType: IRContentType
     hasMultipleMediaTypes: boolean
     config: InputConfig
   }): string
@@ -26,7 +27,7 @@ export interface SyntheticNameGenerator {
   forResponseBody(ctx: {
     operationId: string
     statusCode: number | string | undefined
-    mediaType: string
+    contentType: IRContentType
     hasMultipleMediaTypes: boolean
     config: InputConfig
   }): string
@@ -45,9 +46,9 @@ export const defaultSyntheticNameGenerator = {
     return upperFirst(`${ctx.operationId}RequestHeaderSchema`)
   },
   forRequestBody(ctx) {
-    return `${upperFirst(ctx.operationId)}${ctx.hasMultipleMediaTypes ? mediaTypeToIdentifier(ctx.mediaType) : ""}RequestBody`
+    return `${upperFirst(ctx.operationId)}${ctx.hasMultipleMediaTypes ? mediaTypeToIdentifier(ctx.contentType) : ""}RequestBody`
   },
   forResponseBody(ctx) {
-    return `${upperFirst(ctx.operationId)}${ctx.hasMultipleMediaTypes ? mediaTypeToIdentifier(ctx.mediaType) : ""}${ctx.statusCode ?? ""}Response`
+    return `${upperFirst(ctx.operationId)}${ctx.hasMultipleMediaTypes ? mediaTypeToIdentifier(ctx.contentType) : ""}${ctx.statusCode ?? ""}Response`
   },
 } satisfies SyntheticNameGenerator

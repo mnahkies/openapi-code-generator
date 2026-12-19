@@ -1,5 +1,6 @@
 import type {Input} from "../../core/input.ts"
 import type {IROperation} from "../../core/openapi-types-normalized.ts"
+import {parseContentType} from "../../core/openapi-utils.ts"
 import {CompilationUnit, type ICompilable} from "../common/compilation-units.ts"
 import type {ImportBuilder} from "../common/import-builder.ts"
 import type {SchemaBuilder} from "../common/schema-builders/schema-builder.ts"
@@ -9,22 +10,18 @@ import {
   type ServerSymbols,
 } from "./server-operation-builder.ts"
 
-export abstract class AbstractRouterBuilder implements ICompilable {
-  protected readonly capabilities = {
-    requestBody: {
-      mediaTypes: [
-        "application/json",
-        "application/scim+json",
-        "application/merge-patch+json",
-        "application/x-www-form-urlencoded",
-        "application/octet-stream",
-        "text/json",
-        "text/plain",
-        "text/x-markdown",
-      ],
-    },
-  }
+const supportedContentTypes = [
+  "application/json",
+  "application/scim+json",
+  "application/merge-patch+json",
+  "application/x-www-form-urlencoded",
+  "application/octet-stream",
+  "text/json",
+  "text/plain",
+  "text/x-markdown",
+].map(parseContentType)
 
+export abstract class AbstractRouterBuilder implements ICompilable {
   protected routerUsesQueryOperation = false
   private readonly statements: string[] = []
 
@@ -47,7 +44,7 @@ export abstract class AbstractRouterBuilder implements ICompilable {
       this.schemaBuilder,
       {
         requestBody: {
-          supportedMediaTypes: this.capabilities.requestBody.mediaTypes,
+          supportedContentTypes,
           defaultMaxSize: "10mb",
         },
       },

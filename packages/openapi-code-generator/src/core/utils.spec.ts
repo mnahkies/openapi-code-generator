@@ -1,4 +1,5 @@
 import {describe, expect, it} from "vitest"
+import {parseContentType} from "./openapi-utils.ts"
 import {
   camelCase,
   coalesce,
@@ -300,6 +301,7 @@ describe("core/utils", () => {
       ["image/jpeg", "ImageJpeg"],
       ["text/javascript", "TextJavascript"],
       ["application/json", "Json"],
+      ["Application/JSON; profile=https://example.com/Detail", "Json"],
       ["application/ld+json", "ApplicationLdJson"],
       ["audio/midi", "AudioMidi"],
       ["text/javascript", "TextJavascript"],
@@ -364,7 +366,9 @@ describe("core/utils", () => {
       ["video/3gpp2", "Video3Gpp2"],
       ["application/x-7z-compressed", "ApplicationX7ZCompressed"],
     ])("%s -> %s", async (contentType, expected) => {
-      expect(mediaTypeToIdentifier(contentType)).toBe(expected)
+      expect(mediaTypeToIdentifier(parseContentType(contentType))).toBe(
+        expected,
+      )
     })
   })
 

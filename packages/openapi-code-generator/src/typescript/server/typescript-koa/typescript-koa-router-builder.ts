@@ -9,7 +9,10 @@ import {
   object,
   quotedStringLiteral,
 } from "../../common/type-utils.ts"
-import {buildExport} from "../../common/typescript-common.ts"
+import {
+  buildExport,
+  unsupportedRequestBodyComment,
+} from "../../common/typescript-common.ts"
 import {AbstractRouterBuilder} from "../abstract-router-builder.ts"
 import type {
   ServerOperationBuilder,
@@ -171,10 +174,13 @@ export class KoaRouterBuilder extends AbstractRouterBuilder {
           : `Reflect.get(ctx.request, "body")`,
         type: `RequestInputType.RequestBody`,
         comment:
-          params.body.schema && !params.body.isSupported
-            ? `// todo: request bodies with content-type '${params.body.contentType}' not yet supported`
+          params.body.schema && params.body.unsupportedContentTypes.length > 0
+            ? unsupportedRequestBodyComment(params.body.unsupportedContentTypes)
             : "",
-      }) + (params.body.schema && !params.body.isSupported ? " as never" : ""),
+      }) +
+        (params.body.schema && params.body.unsupportedContentTypes.length > 0
+          ? " as never"
+          : ""),
       this.parseRequestInput("headers", {
         name: params.header.name,
         schema: params.header.schema,

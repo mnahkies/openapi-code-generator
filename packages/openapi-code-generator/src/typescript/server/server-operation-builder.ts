@@ -5,7 +5,11 @@ import type {
 import type {SizeLimit} from "@nahkies/typescript-common-runtime/request-bodies/octet-stream"
 import type {Input} from "../../core/input.ts"
 import {logger} from "../../core/logger.ts"
-import type {IRModel, IROperation} from "../../core/openapi-types-normalized.ts"
+import type {
+  IRContentType,
+  IRModel,
+  IROperation,
+} from "../../core/openapi-types-normalized.ts"
 import {extractPlaceholders} from "../../core/openapi-utils.ts"
 import {convertBytesToHuman} from "../../core/utils.ts"
 import type {SchemaBuilder} from "../common/schema-builders/schema-builder.ts"
@@ -59,8 +63,7 @@ export type Parameters = {
     type: string
   }
   body: {
-    isSupported: boolean
-    contentType: string | undefined
+    unsupportedContentTypes: IRContentType[]
     isBinary: boolean
     schema: string | undefined
     type: string
@@ -76,7 +79,10 @@ export class ServerOperationBuilder {
     private readonly types: TypeBuilder,
     private readonly schemaBuilder: SchemaBuilder,
     private readonly config: {
-      requestBody: {supportedMediaTypes: string[]; defaultMaxSize: SizeLimit}
+      requestBody: {
+        supportedContentTypes: readonly IRContentType[]
+        defaultMaxSize: SizeLimit
+      }
     },
   ) {}
 
@@ -339,11 +345,10 @@ export class ServerOperationBuilder {
   private requestBodyParameter(): Parameters["body"] {
     const requestBody = requestBodyAsParameter(
       this.operation,
-      this.config.requestBody.supportedMediaTypes,
+      this.config.requestBody.supportedContentTypes,
     )
 
     const isRequired = Boolean(requestBody?.parameter?.required)
-    const isSupported = Boolean(requestBody?.isSupported)
 
     const deferenced = requestBody?.parameter
       ? this.input.schema(requestBody?.parameter.schema)
@@ -366,9 +371,8 @@ export class ServerOperationBuilder {
         `[${this.route}]: skipping optional requestBody parameter that resolves to Record<string, never>`,
       )
       return {
-        isSupported: true,
         type: "void",
-        contentType: undefined,
+        unsupportedContentTypes: [],
         isBinary: false,
         schema: undefined,
         isRequired: false,
@@ -383,8 +387,8 @@ export class ServerOperationBuilder {
     }
 
     return {
-      isSupported,
-      contentType: requestBody?.contentType,
+      unsupportedContentTypes:
+        requestBody && !requestBody.isSupported ? requestBody.contentTypes : [],
       isBinary: requestBody?.serializer === "Blob",
       schema,
       type,
@@ -403,7 +407,7 @@ export class ServerOperationBuilder {
 
     return Object.entries(this.operation.responses ?? {}).reduce(
       (acc, [status, response]) => {
-        const content = Object.values(response.content ?? {}).pop()
+        const content = response.content?.at(-1)
 
         if (status === "default") {
           acc.defaultResponse = {
