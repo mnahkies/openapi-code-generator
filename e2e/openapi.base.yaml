@@ -253,7 +253,8 @@ paths:
       requestBody:
         required: true
         content:
-          application/json:
+          # Exercise quoting in the generated Content-Type header.
+          application/json; profile="https://example.org/O'Brien":
             schema:
               $ref: "#/components/schemas/Enumerations"
       responses:
@@ -270,7 +271,8 @@ paths:
       requestBody:
         required: false
         content:
-          application/json:
+          # Exercise quoting in the generated Content-Type header.
+          application/json; profile="https://example.org/O'Brien":
             schema:
               type: object
               properties:
