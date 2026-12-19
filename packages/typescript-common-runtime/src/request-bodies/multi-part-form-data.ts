@@ -1,10 +1,18 @@
 import type {Encoding} from "./url-search-params.ts"
 
+export type MultipartStyle = "form" | "pipeDelimited" | "spaceDelimited"
+
 export interface MultipartEncoding extends Encoding {
   allowReserved?: boolean
   contentType?: string
   hasRequiredHeaders?: boolean
 }
+
+const separators = {
+  form: ",",
+  pipeDelimited: "|",
+  spaceDelimited: " ",
+} satisfies Record<MultipartStyle, string>
 
 function scalar(name: string, value: unknown) {
   if (
@@ -27,6 +35,7 @@ function appendDeepObject(form: FormData, name: string, value: unknown) {
   if (value === undefined) {
     return
   }
+
   if (value && typeof value === "object" && !(value instanceof Blob)) {
     for (const [key, item] of Object.entries(value)) {
       appendDeepObject(form, `${name}[${key}]`, item)
@@ -58,7 +67,7 @@ function appendStyled(
       : Object.entries(value)
           .filter(([, item]) => item !== undefined)
           .flat()
-    const separators = {form: ",", pipeDelimited: "|", spaceDelimited: " "}
+
     form.append(
       name,
       parts.map((item) => scalar(name, item)).join(separators[style]),
@@ -70,35 +79,58 @@ function mediaType(type: string) {
   return type.split(";", 1)[0]?.trim().toLowerCase() ?? ""
 }
 
-function partType(name: string, value: unknown, contentType: string) {
-  const types = contentType.split(",").map((type) => type.trim())
+function partType(name: string, value: unknown, contentType?: string) {
   const blobType = value instanceof Blob ? value.type : ""
-  if (!blobType && types.length === 1 && !contentType.includes("*")) {
+  const defaultType =
+    value && typeof value === "object" && !(value instanceof Blob)
+      ? "application/json"
+      : ""
+
+  // Leave plain fields and binary parts to FormData unless explicitly encoded.
+  if (!contentType) {
+    return defaultType
+  }
+
+  // A single concrete declaration supplies the type for an untyped value.
+  if (!blobType && !contentType.includes(",") && !contentType.includes("*")) {
     return contentType.trim()
   }
-  const inferred =
-    value instanceof Blob
-      ? "application/octet-stream"
-      : value && typeof value === "object"
-        ? "application/json"
-        : "text/plain"
-  const preferred = blobType || inferred
-  const actual = mediaType(preferred)
-  if (actual) {
-    const match = types.find((type) => mediaType(type) === actual)
-    if (match) {
-      return match.includes(";") ? match : preferred
-    }
-    const wildcard = `${actual.split("/")[0]}/*`
-    if (
-      types.some(
-        (type) => mediaType(type) === "*/*" || mediaType(type) === wildcard,
-      )
-    ) {
-      return preferred
-    }
+
+  const preferred =
+    blobType ||
+    defaultType ||
+    (value instanceof Blob ? "application/octet-stream" : "text/plain")
+  const mime = mediaType(preferred)
+  const types = contentType.split(",")
+  const exact = types.find((type) => mediaType(type) === mime)
+
+  // Keep the part's parameters unless the declaration supplies its own.
+  if (mime && exact) {
+    return exact.includes(";") ? exact.trim() : preferred
+  }
+
+  const wildcard = `${mime.split("/")[0]}/*`
+  if (
+    mime &&
+    types.some((type) => {
+      const allowed = mediaType(type)
+      return allowed === "*/*" || allowed === wildcard
+    })
+  ) {
+    return preferred
   }
   throw new TypeError(`Expected ${name} to have content type ${contentType}`)
+}
+
+function stringifyPart(name: string, value: unknown) {
+  return JSON.stringify(value, (_, field) => {
+    if (field instanceof Blob) {
+      throw new TypeError(
+        `Use FormData directly for binary data in JSON field ${name}`,
+      )
+    }
+    return field
+  })
 }
 
 function appendContent(
@@ -107,40 +139,34 @@ function appendContent(
   value: unknown,
   contentType?: string,
 ) {
-  const type = contentType ? partType(name, value, contentType) : undefined
+  const type = partType(name, value, contentType)
+
+  if (!type) {
+    appendPart(form, name, value)
+    return
+  }
+
   if (value instanceof Blob) {
-    if (!type || value.type === type) {
+    if (value.type === type) {
       form.append(name, value)
+      return
+    }
+
+    const blob = value.slice(0, value.size, type)
+    if (typeof File !== "undefined" && value instanceof File) {
+      form.append(name, blob, value.name)
     } else {
-      const blob = value.slice(0, value.size, type)
-      if (typeof File !== "undefined" && value instanceof File) {
-        form.append(name, blob, value.name)
-      } else {
-        form.append(name, blob)
-      }
+      form.append(name, blob)
     }
     return
   }
 
-  const mime = type && mediaType(type)
-  if (
-    mime === "application/json" ||
-    mime?.endsWith("+json") ||
-    (!type && value && typeof value === "object")
-  ) {
-    const json = JSON.stringify(value, (_, field) => {
-      if (field instanceof Blob) {
-        throw new TypeError(
-          `Use FormData for binary data in JSON field ${name}`,
-        )
-      }
-      return field
-    })
-    form.append(name, new Blob([json], {type: type ?? "application/json"}))
-  } else {
-    const text = scalar(name, value)
-    form.append(name, type ? new Blob([text], {type}) : text)
-  }
+  const mime = mediaType(type)
+  const text =
+    mime === "application/json" || mime.endsWith("+json")
+      ? stringifyPart(name, value)
+      : scalar(name, value)
+  form.append(name, new Blob([text], {type}))
 }
 
 /** Serialize multipart fields, preserving any caller-supplied FormData. */
@@ -151,6 +177,7 @@ export function requestBodyToFormData(
   if (body instanceof FormData) {
     return body
   }
+
   if (
     !body ||
     typeof body !== "object" ||
@@ -161,21 +188,26 @@ export function requestBodyToFormData(
   }
 
   const form = new FormData()
+
   for (const [name, value] of Object.entries(body)) {
     if (value === undefined) {
       continue
     }
+
     const {style, explode, allowReserved, contentType, hasRequiredHeaders} =
       encodings[name] ?? {}
+
     const styled =
       style !== undefined ||
       explode !== undefined ||
       allowReserved !== undefined
+
     if (hasRequiredHeaders) {
       throw new TypeError(
         `FormData cannot set required part headers for ${name}`,
       )
     }
+
     if (styled) {
       appendStyled(form, name, value, {
         style: style ?? "form",
@@ -188,5 +220,6 @@ export function requestBodyToFormData(
       appendContent(form, name, item, contentType)
     }
   }
+
   return form
 }

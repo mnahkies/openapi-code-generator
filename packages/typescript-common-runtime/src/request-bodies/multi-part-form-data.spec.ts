@@ -13,7 +13,7 @@ describe("typescript-common-runtime/request-bodies/requestBodyToFormData", () =>
     ).toBe(body)
   })
 
-  it.each([undefined, null, false, 0, "text", [], new Blob()])(
+  it.each([undefined, null, false, 0, "text", [], new Blob([])])(
     "rejects %p as a multipart body",
     (body) => {
       expect(() => requestBodyToFormData(body)).toThrow(
@@ -142,7 +142,7 @@ describe("typescript-common-runtime/request-bodies/requestBodyToFormData", () =>
   })
 
   it("rejects nested files that JSON would silently discard", () => {
-    expect(() => requestBodyToFormData({data: {file: new Blob()}})).toThrow(
+    expect(() => requestBodyToFormData({data: {file: new Blob([])}})).toThrow(
       "binary data in JSON field data",
     )
   })
@@ -211,6 +211,22 @@ describe("typescript-common-runtime/request-bodies/requestBodyToFormData", () =>
       ["application/json; charset=utf-8", '{"id":1}'],
       ["application/octet-stream", "bytes"],
     ])
+  })
+
+  it.each([
+    ["text/plain", "text/plain; charset=utf-8"],
+    ["text/*, text/plain; charset=ascii", "text/plain; charset=ascii"],
+  ])("resolves file parameters for %s", (contentType, expected) => {
+    const file = new File(["abc"], "a.txt", {type: "text/plain; charset=utf-8"})
+    const form = requestBodyToFormData({file}, {file: {contentType}})
+    expect((form.get("file") as File).type).toBe(expected)
+  })
+
+  it("rejects a typed file that conflicts with a single declared type", () => {
+    const image = new Blob([], {type: "image/jpeg"})
+    expect(() =>
+      requestBodyToFormData({image}, {image: {contentType: "image/png"}}),
+    ).toThrow("Expected image to have content type image/png")
   })
 
   it("keeps a matching file type for wildcard encodings", () => {
@@ -282,7 +298,7 @@ describe("typescript-common-runtime/request-bodies/requestBodyToFormData", () =>
   it("rejects required custom headers that FormData cannot set", () => {
     expect(() =>
       requestBodyToFormData(
-        {file: new Blob()},
+        {file: new Blob([])},
         {file: {hasRequiredHeaders: true}},
       ),
     ).toThrow("FormData cannot set required part headers for file")
