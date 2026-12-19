@@ -5,6 +5,7 @@ import type {
   IROperation,
   IRParameterRequestBody,
 } from "../../core/openapi-types-normalized.ts"
+import {normalizeContentType} from "../../core/openapi-utils.ts"
 import {isDefined} from "../../core/utils.ts"
 
 export type MethodParameterDefinition = {
@@ -191,7 +192,7 @@ export function filterBySupportedMediaTypes(
 ): {contentType: string; mediaType: IRMediaType; serializer: Serializer}[] {
   const normalized = Object.fromEntries(
     Object.entries(object).map(([key, value]) => {
-      const contentType = key.split(/\s*[,;]\s*/)[0]
+      const contentType = normalizeContentType(key)
 
       if (!contentType) {
         throw new Error(`unspecified content type '${key}'`)
@@ -209,7 +210,10 @@ export function filterBySupportedMediaTypes(
   )
 
   return supportedMediaTypes
-    .map((supportedMediaType) => normalized[supportedMediaType])
+    .map(
+      (supportedMediaType) =>
+        normalized[normalizeContentType(supportedMediaType)],
+    )
     .filter(isDefined)
     .map((it) => ({
       contentType: it.fullContentType,

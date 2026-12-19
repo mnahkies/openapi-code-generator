@@ -61,6 +61,7 @@ export type Parameters = {
   body: {
     isSupported: boolean
     contentType: string | undefined
+    isBinary: boolean
     schema: string | undefined
     type: string
     isRequired: boolean
@@ -368,6 +369,7 @@ export class ServerOperationBuilder {
         isSupported: true,
         type: "void",
         contentType: undefined,
+        isBinary: false,
         schema: undefined,
         isRequired: false,
         maxSize: this.config.requestBody.defaultMaxSize,
@@ -383,6 +385,7 @@ export class ServerOperationBuilder {
     return {
       isSupported,
       contentType: requestBody?.contentType,
+      isBinary: requestBody?.serializer === "Blob",
       schema,
       type,
       isRequired,

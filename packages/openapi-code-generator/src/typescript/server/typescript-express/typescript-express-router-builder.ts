@@ -159,10 +159,9 @@ export class ExpressRouterBuilder extends AbstractRouterBuilder {
       this.parseRequestInput("body", {
         name: params.body.schema,
         schema: params.body.schema,
-        source:
-          params.body.contentType === "application/octet-stream"
-            ? `await parseOctetStream(req, ${typeof params.body.maxSize === "string" ? quotedStringLiteral(params.body.maxSize) : params.body.maxSize})`
-            : `req.body`,
+        source: params.body.isBinary
+          ? `await parseOctetStream(req, ${typeof params.body.maxSize === "string" ? quotedStringLiteral(params.body.maxSize) : params.body.maxSize})`
+          : `req.body`,
         type: `RequestInputType.RequestBody`,
         comment:
           params.body.schema && !params.body.isSupported
