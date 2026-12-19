@@ -1,5 +1,10 @@
 import type {Reference} from "./openapi-types.ts"
 
+// Match the type and subtype case-insensitively without changing parameter values (RFC 9110 §8.3.1).
+export function normalizeContentType(contentType: string) {
+  return contentType.split(/[,;]/, 1)[0]?.trim().toLowerCase() ?? ""
+}
+
 export function isRef(it: unknown | Reference): it is Reference {
   if (!it || typeof it !== "object") {
     return false

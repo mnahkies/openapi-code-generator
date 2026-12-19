@@ -4,9 +4,23 @@ import {
   getNameFromRef,
   getRawNameFromRef,
   isRef,
+  normalizeContentType,
 } from "./openapi-utils.ts"
 
 describe("core/openapi-utils", () => {
+  describe("#normalizeContentType", () => {
+    it.each([
+      ["application/json", "application/json"],
+      ["Application/Octet-Stream", "application/octet-stream"],
+      ["  Text/Plain  ", "text/plain"],
+      ["Multipart/Form-Data ; boundary=AbCd", "multipart/form-data"],
+      ["Image/PNG, image/jpeg", "image/png"],
+      ["", ""],
+    ])("normalizes %j to %j", (input, expected) => {
+      expect(normalizeContentType(input)).toBe(expected)
+    })
+  })
+
   describe("#isRef", () => {
     it("returns true if $ref is defined", () => {
       expect(isRef({$ref: "#/something"})).toBe(true)
