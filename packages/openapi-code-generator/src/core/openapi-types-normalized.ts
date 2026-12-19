@@ -1,5 +1,6 @@
+import type {MultipartEncoding} from "@nahkies/typescript-common-runtime/request-bodies/multipart-form-data-serializer"
 import type {NonEmptyArray} from "@nahkies/typescript-common-runtime/types"
-import type {Reference, Style} from "./openapi-types.ts"
+import type {Reference} from "./openapi-types.ts"
 import type {HttpMethod} from "./utils.ts"
 
 export interface IRRef {
@@ -285,10 +286,4 @@ export interface IRMediaType {
   encoding?: Record<string, IREncoding> | undefined
 }
 
-export interface IREncoding {
-  contentType?: string
-  hasRequiredHeaders?: boolean
-  allowReserved?: boolean
-  style?: Style
-  explode?: boolean
-}
+export type IREncoding = MultipartEncoding

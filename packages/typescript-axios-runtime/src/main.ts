@@ -1,7 +1,7 @@
 import {
   type MultipartEncoding,
   requestBodyToFormData,
-} from "@nahkies/typescript-common-runtime/request-bodies/multi-part-form-data"
+} from "@nahkies/typescript-common-runtime/request-bodies/multipart-form-data-serializer"
 import {
   type Encoding,
   requestBodyToUrlSearchParams,

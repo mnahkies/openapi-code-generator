@@ -1,18 +1,14 @@
+import {
+  isJson,
+  type MultipartEncoding,
+  matchPartType,
+  multipartStyle,
+  separators,
+} from "./multipart-encoding.ts"
 import type {Encoding} from "./url-search-params.ts"
 
-export type MultipartStyle = "form" | "pipeDelimited" | "spaceDelimited"
-
-export interface MultipartEncoding extends Encoding {
-  allowReserved?: boolean
-  contentType?: string
-  hasRequiredHeaders?: boolean
-}
-
-const separators = {
-  form: ",",
-  pipeDelimited: "|",
-  spaceDelimited: " ",
-} satisfies Record<MultipartStyle, string>
+export type {MultipartEncoding} from "./multipart-encoding.ts"
+export type MultipartStyle = keyof typeof separators
 
 function scalar(name: string, value: unknown) {
   if (
@@ -68,15 +64,16 @@ function appendStyled(
           .filter(([, item]) => item !== undefined)
           .flat()
 
-    form.append(
-      name,
-      parts.map((item) => scalar(name, item)).join(separators[style]),
-    )
+    if (!parts.length) {
+      return
+    }
+    const separator = separators[style]
+    const values = parts.map((item) => scalar(name, item))
+    if (values.some((item) => item.includes(separator))) {
+      throw new TypeError(`Ambiguous delimiter in multipart field ${name}`)
+    }
+    form.append(name, values.join(separator))
   }
-}
-
-function mediaType(type: string) {
-  return type.split(";", 1)[0]?.trim().toLowerCase() ?? ""
 }
 
 function partType(name: string, value: unknown, contentType?: string) {
@@ -100,24 +97,9 @@ function partType(name: string, value: unknown, contentType?: string) {
     blobType ||
     defaultType ||
     (value instanceof Blob ? "application/octet-stream" : "text/plain")
-  const mime = mediaType(preferred)
-  const types = contentType.split(",")
-  const exact = types.find((type) => mediaType(type) === mime)
-
-  // Keep the part's parameters unless the declaration supplies its own.
-  if (mime && exact) {
-    return exact.includes(";") ? exact.trim() : preferred
-  }
-
-  const wildcard = `${mime.split("/")[0]}/*`
-  if (
-    mime &&
-    types.some((type) => {
-      const allowed = mediaType(type)
-      return allowed === "*/*" || allowed === wildcard
-    })
-  ) {
-    return preferred
+  const match = matchPartType(contentType, preferred)
+  if (match) {
+    return match
   }
   throw new TypeError(`Expected ${name} to have content type ${contentType}`)
 }
@@ -161,12 +143,17 @@ function appendContent(
     return
   }
 
-  const mime = mediaType(type)
-  const text =
-    mime === "application/json" || mime.endsWith("+json")
-      ? stringifyPart(name, value)
-      : scalar(name, value)
+  const text = isJson(type) ? stringifyPart(name, value) : scalar(name, value)
   form.append(name, new Blob([text], {type}))
+}
+
+function isSerializableObject(value: unknown): value is object {
+  return (
+    Boolean(value) &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    !(value instanceof Blob)
+  )
 }
 
 /** Serialize multipart fields, preserving any caller-supplied FormData. */
@@ -178,12 +165,7 @@ export function requestBodyToFormData(
     return body
   }
 
-  if (
-    !body ||
-    typeof body !== "object" ||
-    Array.isArray(body) ||
-    body instanceof Blob
-  ) {
+  if (!isSerializableObject(body)) {
     throw new TypeError("Expected a multipart object or FormData")
   }
 
@@ -194,30 +176,16 @@ export function requestBodyToFormData(
       continue
     }
 
-    const {style, explode, allowReserved, contentType, hasRequiredHeaders} =
-      encodings[name] ?? {}
-
-    const styled =
-      style !== undefined ||
-      explode !== undefined ||
-      allowReserved !== undefined
-
-    if (hasRequiredHeaders) {
-      throw new TypeError(
-        `FormData cannot set required part headers for ${name}`,
-      )
-    }
+    const encoding = encodings[name] ?? {}
+    const styled = multipartStyle(encoding)
 
     if (styled) {
-      appendStyled(form, name, value, {
-        style: style ?? "form",
-        explode: explode ?? (style === undefined || style === "form"),
-      })
+      appendStyled(form, name, value, styled)
       continue
     }
 
     for (const item of Array.isArray(value) ? value : [value]) {
-      appendContent(form, name, item, contentType)
+      appendContent(form, name, item, encoding.contentType)
     }
   }
 
