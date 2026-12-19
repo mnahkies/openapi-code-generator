@@ -3,20 +3,30 @@ title: typescript-angular
 description: Generate a strongly-typed Angular client SDK based on the Angular HttpClient with RxJS Observable support for your OpenAPI or TypeSpec definitions.
 ---
 
-import {Callout, Tabs} from 'nextra/components'
+import {Tabs} from 'nextra/components'
 
 # Using the `typescript-angular` template
 
-<Callout type="warning" emoji="⚠️">
-  This template has less test coverage than Fetch and Axios. Test the generated service against your API.
-</Callout>
+The `typescript-angular` template generates an injectable service that uses
+[Angular HttpClient](https://angular.dev/api/common/http/HttpClient). Each endpoint has a typed method
+that returns an [RxJS Observable](https://rxjs.dev/guide/observable).
 
-The `typescript-angular` template outputs a client SDK based on the [Angular HttpClient](https://angular.dev/api/common/http/HttpClient) that gives the following:
-- Typed methods to call each endpoint returning an [RxJS Observable](https://rxjs.dev/guide/observable)
+## Limitations
 
-It does not yet support runtime validation/parsing - compile time type safety only at this stage.
+The angular client doesn't have feature parity with the others, and may be deprecated in the future.
+Consider using [typescript-fetch](../typescript-fetch) or [typescript-axios](../typescript-axios) even for Angular applications.
+Both clients have more end-to-end test coverage and support the features listed below.
 
-See [integration-tests/typescript-angular](https://github.com/mnahkies/openapi-code-generator/tree/main/integration-tests/typescript-angular) for more samples.
+Choose the Angular template if you need `HttpClient` integration, such as Angular interceptors.
+
+- **Request bodies** — The service cannot send `multipart/form-data` or `application/x-www-form-urlencoded` bodies.
+- **Query parameters** — Only strings, numbers and booleans are supported. Arrays and objects throw at runtime, and the service ignores `style` and `explode`.
+- **Plain-text responses** — The service requests JSON for non-binary responses, so `HttpClient` can fail to parse a successful `text/plain` response.
+- **Response validation** — TypeScript checks types at compile time. The service does not validate response bodies against the schema at runtime.
+
+See the [generated examples](https://github.com/mnahkies/openapi-code-generator/tree/main/integration-tests/typescript-angular) and test the service against your API.
+
+## Getting started
 
 ### Install dependencies
 First install the CLI to your project:

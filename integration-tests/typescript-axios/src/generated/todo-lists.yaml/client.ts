@@ -15,6 +15,7 @@ import type {
   t_TodoEvent,
   t_TodoList,
   t_UnknownObject,
+  t_UploadAttachmentRequestBody,
 } from "./models"
 
 export class TodoListsExampleApiServersOperations {
@@ -343,7 +344,7 @@ export class TodoListsExampleApi extends AbstractAxiosClient {
 
   async uploadAttachment(
     p: {
-      requestBody: never
+      requestBody: t_UploadAttachmentRequestBody | FormData
     },
     basePath:
       | Server<"uploadAttachment_TodoListsExampleApi">
@@ -355,11 +356,13 @@ export class TodoListsExampleApi extends AbstractAxiosClient {
   ): Promise<AxiosResponse<void>> {
     const url = `/attachments`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
+    headers["Content-Type"] = null
+    const body = this._requestBodyToFormData(p.requestBody)
 
     return this._request({
       url: url,
       method: "POST",
-      // todo: request bodies with content-type 'multipart/form-data' not yet supported,
+      data: body,
       baseURL: basePath,
       ...(timeout ? {timeout} : {}),
       ...opts,

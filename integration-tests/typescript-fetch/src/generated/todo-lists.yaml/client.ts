@@ -19,6 +19,7 @@ import type {
   t_TodoEvent,
   t_TodoList,
   t_UnknownObject,
+  t_UploadAttachmentRequestBody,
 } from "./models.ts"
 
 export class TodoListsExampleApiServersOperations {
@@ -318,7 +319,7 @@ export class TodoListsExampleApi extends AbstractFetchClient {
 
   async uploadAttachment(
     p: {
-      requestBody: never
+      requestBody: t_UploadAttachmentRequestBody | FormData
     },
     basePath:
       | Server<"uploadAttachment_TodoListsExampleApi">
@@ -330,17 +331,10 @@ export class TodoListsExampleApi extends AbstractFetchClient {
   ): Promise<Res<202, void>> {
     const url = basePath + `/attachments`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
+    headers.delete("Content-Type")
+    const body = this._requestBodyToFormData(p.requestBody)
 
-    return this._fetch(
-      url,
-      {
-        method: "POST",
-        // todo: request bodies with content-type 'multipart/form-data' not yet supported,
-        ...opts,
-        headers,
-      },
-      timeout,
-    )
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
 
   async replaceAttachment(

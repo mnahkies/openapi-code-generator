@@ -79,6 +79,47 @@ components:
   expect(schemas.Unrelated).toEqual(ref("Key"))
 })
 
+it("keeps only serialization settings and resolves required multipart headers", async () => {
+  const input = await createTestInputFromYamlString(
+    `openapi: 3.1.0
+info: {title: Upload, version: "1"}
+components:
+  headers:
+    Checksum: {required: true, schema: {type: string}}
+paths:
+  /upload:
+    post:
+      requestBody:
+        content:
+          Multipart/Form-Data; boundary=AbCd:
+            schema: {type: object}
+            encoding:
+              file:
+                contentType: image/*
+                x-extra: unused
+                headers:
+                  X-Checksum: {$ref: "#/components/headers/Checksum"}
+              title:
+                headers:
+                  content-TYPE: {required: true, schema: {type: string}}
+                  X-Optional: {schema: {type: string}}
+          application/x-www-form-urlencoded:
+            schema: {type: object}
+            encoding:
+              tags: {explode: false, x-extra: unused}
+      responses:
+        "204": {description: Uploaded}`,
+    false,
+  )
+  const content = input.allOperations()[0]?.requestBody?.content
+  expect(content?.[0]?.encoding).toEqual({
+    file: {contentType: "image/*", hasRequiredHeaders: true},
+  })
+  expect(content?.[1]?.encoding).toEqual({
+    tags: {explode: false},
+  })
+})
+
 it("retains parameterized response variants with the same MIME type essence", async () => {
   const input = await createTestInputFromYamlString(
     `openapi: 3.1.0

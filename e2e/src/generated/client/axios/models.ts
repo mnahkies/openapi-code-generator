@@ -104,10 +104,21 @@ export type t_GetTimeout200Response = {
   ms?: number | undefined
 }
 
+export type t_OptionalUploadRequestBody = {
+  file?: Blob | undefined
+}
+
 export type t_PostValidationOptionalBody200Response = {
   id?: string | undefined
 }
 
 export type t_PostValidationOptionalBodyRequestBody = {
   id?: string | undefined
+}
+
+export type t_UploadProfileRequestBody = {
+  addresses: {
+    city: string
+  }[]
+  profileImage: Blob
 }

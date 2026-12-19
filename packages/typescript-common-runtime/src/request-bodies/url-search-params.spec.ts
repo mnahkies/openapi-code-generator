@@ -1,7 +1,7 @@
 import {describe, expect, it} from "vitest"
 import {requestBodyToUrlSearchParams} from "./url-search-params.ts"
 
-describe("typescript-fetch-runtime/request-bodies/requestBodyToUrlSearchParams", () => {
+describe("typescript-common-runtime/request-bodies/requestBodyToUrlSearchParams", () => {
   it("encodes the basic example from the specification correctly", async () => {
     const actual = requestBodyToUrlSearchParams(
       {

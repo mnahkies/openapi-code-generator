@@ -20,11 +20,13 @@ import type {
   t_GetParamsUnexplodedObjectQuery200Response,
   t_GetResponsesDefault200Response,
   t_GetTimeout200Response,
+  t_OptionalUploadRequestBody,
   t_PostValidationOptionalBody200Response,
   t_PostValidationOptionalBodyRequestBody,
   t_ProductOrder,
   t_RandomNumber,
   t_Tag,
+  t_UploadProfileRequestBody,
   UnknownEnumStringValue,
 } from "./models.ts"
 import {
@@ -528,7 +530,7 @@ export class E2ETestClient extends AbstractAxiosClient {
       opts.headers,
     )
     const body = this._requestBodyToUrlSearchParams(p.requestBody, {
-      address: {style: "deepObject", explode: true},
+      address: {explode: true, style: "deepObject"},
     })
 
     const res = await this._request({
@@ -650,6 +652,60 @@ export class E2ETestClient extends AbstractAxiosClient {
     })
 
     return {...res, data: s_GetTimeout200Response.parse(res.data)}
+  }
+
+  async uploadProfile(
+    p: {
+      requestBody: t_UploadProfileRequestBody | FormData
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/media-types/multipart`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    headers["Content-Type"] = null
+    const body = this._requestBodyToFormData(p.requestBody, {
+      profileImage: {contentType: "image/png, image/jpeg"},
+      addresses: {contentType: "application/json; charset=utf-8"},
+    })
+
+    const res = await this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+
+    return {...res, data: z.any().parse(res.data)}
+  }
+
+  async optionalUpload(
+    p: {
+      requestBody?: t_OptionalUploadRequestBody | FormData
+    } = {},
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/media-types/multipart/optional`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    headers["Content-Type"] = null
+    const body =
+      p.requestBody !== undefined
+        ? this._requestBodyToFormData(p.requestBody)
+        : null
+
+    const res = await this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+
+    return {...res, data: z.any().parse(res.data)}
   }
 }
 

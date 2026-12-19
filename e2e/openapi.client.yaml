@@ -1,0 +1,46 @@
+# Operations tested against a hand-written server until server templates support them.
+paths:
+  /media-types/multipart:
+    post:
+      operationId: uploadProfile
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [profileImage, addresses]
+              properties:
+                profileImage:
+                  type: string
+                  format: binary
+                addresses:
+                  type: array
+                  items:
+                    type: object
+                    required: [city]
+                    properties:
+                      city:
+                        type: string
+            encoding:
+              profileImage:
+                contentType: image/png, image/jpeg
+              addresses:
+                contentType: application/json; charset=utf-8
+      responses:
+        "204":
+          description: Uploaded
+  /media-types/multipart/optional:
+    post:
+      operationId: optionalUpload
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "204":
+          description: Accepted

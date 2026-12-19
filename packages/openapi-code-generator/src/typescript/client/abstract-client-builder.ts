@@ -8,6 +8,7 @@ import type {ImportBuilder} from "../common/import-builder.ts"
 import type {SchemaBuilder} from "../common/schema-builders/schema-builder.ts"
 import type {TypeBuilder} from "../common/type-builder/type-builder.ts"
 import {union} from "../common/type-utils.ts"
+import type {SupportedRequestBody} from "../common/typescript-common.ts"
 import {ClientOperationBuilder} from "./client-operation-builder.ts"
 import {ClientServersBuilder} from "./client-servers-builder.ts"
 
@@ -43,6 +44,16 @@ export abstract class AbstractClientBuilder implements ICompilable {
       this.imports,
       {enableTypedBasePaths: config.enableTypedBasePaths},
     )
+  }
+
+  protected multipartBody(body: SupportedRequestBody, parameter: string) {
+    const args = body.encoding
+      ? `${parameter}, ${JSON.stringify(body.encoding)}`
+      : parameter
+    const serialize = `this._requestBodyToFormData(${args})`
+    return body.parameter.required
+      ? serialize
+      : `${parameter} !== undefined ? ${serialize} : null`
   }
 
   basePathType() {

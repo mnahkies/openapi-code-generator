@@ -21,7 +21,7 @@ pnpm exec openapi-code-generator \
   --grouping-strategy first-tag
 
 pnpm exec openapi-code-generator \
-  --input ./dist/openapi.yaml \
+  --input ./dist/openapi.client.yaml \
   --output ./src/generated/client/fetch \
   --template typescript-fetch \
   --schema-builder "$SCHEMA_BUILDER" \
@@ -30,7 +30,7 @@ pnpm exec openapi-code-generator \
   --override-specification-title "E2E Test Client"
 
 pnpm exec openapi-code-generator \
-  --input ./dist/openapi.yaml \
+  --input ./dist/openapi.client.yaml \
   --output ./src/generated/client/axios \
   --template typescript-axios \
   --schema-builder "$SCHEMA_BUILDER" \

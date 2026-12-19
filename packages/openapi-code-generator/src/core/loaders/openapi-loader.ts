@@ -2,6 +2,7 @@ import path from "node:path"
 import util from "node:util"
 import {generationLib, VirtualDefinition} from "../generation-lib.ts"
 import type {
+  Header,
   OpenapiDocument,
   Operation,
   Parameter,
@@ -66,6 +67,10 @@ export class OpenapiLoader {
 
   requestBody(maybeRef: Reference | RequestBody): RequestBody {
     return isRef(maybeRef) ? this.$ref<RequestBody>(maybeRef) : maybeRef
+  }
+
+  header(maybeRef: Reference | Header): Header {
+    return isRef(maybeRef) ? this.$ref(maybeRef) : maybeRef
   }
 
   response(maybeRef: Reference | Response): Response {

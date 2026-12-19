@@ -47,3 +47,7 @@ export type t_CreateTodoListItemRequestBody = {
 }
 
 export type t_UnknownObject = Record<string, unknown>
+
+export type t_UploadAttachmentRequestBody = {
+  file?: unknown | undefined
+}

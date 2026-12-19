@@ -30,7 +30,10 @@ function isRecord(value) {
 console.log(`Generating E2E tests for OpenAPI ${overlay.openapi}`)
 
 await mkdir("./dist", {recursive: true})
-await writeFile("./dist/openapi.yaml", dump(merge(base, overlay)))
+const spec = merge(base, overlay)
+await writeFile("./dist/openapi.yaml", dump(spec))
+const client = load(await readFile("./openapi.client.yaml", "utf8"))
+await writeFile("./dist/openapi.client.yaml", dump(merge(spec, client)))
 
 // Keep type checking and test discovery aligned with the generated clients.
 const exclude = versions.options

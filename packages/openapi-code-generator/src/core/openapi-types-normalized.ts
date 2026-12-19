@@ -286,6 +286,9 @@ export interface IRMediaType {
 }
 
 export interface IREncoding {
+  contentType?: string
+  hasRequiredHeaders?: boolean
+  allowReserved?: boolean
   style?: Style
   explode?: boolean
 }

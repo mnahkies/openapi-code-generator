@@ -207,6 +207,7 @@ import type {
   t_PostExternalAccountsIdRequestBody,
   t_PostFileLinksLinkRequestBody,
   t_PostFileLinksRequestBody,
+  t_PostFilesRequestBody,
   t_PostFinancialConnectionsAccountsAccountDisconnectRequestBody,
   t_PostFinancialConnectionsAccountsAccountRefreshRequestBody,
   t_PostFinancialConnectionsAccountsAccountSubscribeRequestBody,
@@ -7804,7 +7805,7 @@ export class StripeApi extends AbstractFetchClient {
 
   async postFiles(
     p: {
-      requestBody: never
+      requestBody: t_PostFilesRequestBody | FormData
     },
     basePath:
       | Server<"postFiles_StripeApi">
@@ -7814,17 +7815,13 @@ export class StripeApi extends AbstractFetchClient {
   ): Promise<Res<200, t_file> | Res<Exclude<StatusCode, 200>, t_error>> {
     const url = basePath + `/v1/files`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
+    headers.delete("Content-Type")
+    const body = this._requestBodyToFormData(p.requestBody, {
+      expand: {explode: true, style: "deepObject"},
+      file_link_data: {explode: true, style: "deepObject"},
+    })
 
-    return this._fetch(
-      url,
-      {
-        method: "POST",
-        // todo: request bodies with content-type 'multipart/form-data' not yet supported,
-        ...opts,
-        headers,
-      },
-      timeout,
-    )
+    return this._fetch(url, {method: "POST", body, ...opts, headers}, timeout)
   }
 
   async getFilesFile(
@@ -16177,7 +16174,7 @@ export class StripeApi extends AbstractFetchClient {
     )
     const body =
       p.requestBody !== undefined
-        ? this._requestBodyToUrlSearchParams(p.requestBody, {})
+        ? this._requestBodyToUrlSearchParams(p.requestBody)
         : null
 
     return this._fetch(url, {method: "DELETE", body, ...opts, headers}, timeout)

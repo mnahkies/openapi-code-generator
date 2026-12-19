@@ -24,11 +24,13 @@ import type {
   t_GetResponsesDefault200Response,
   t_GetResponsesDefaultdefaultResponse,
   t_GetTimeout200Response,
+  t_OptionalUploadRequestBody,
   t_PostValidationOptionalBody200Response,
   t_PostValidationOptionalBodyRequestBody,
   t_ProductOrder,
   t_RandomNumber,
   t_Tag,
+  t_UploadProfileRequestBody,
   UnknownEnumStringValue,
 } from "./models.ts"
 import {
@@ -505,7 +507,7 @@ export class E2ETestClient extends AbstractFetchClient {
       opts.headers,
     )
     const body = this._requestBodyToUrlSearchParams(p.requestBody, {
-      address: {style: "deepObject", explode: true},
+      address: {explode: true, style: "deepObject"},
     })
 
     const res = this._fetch(
@@ -603,6 +605,54 @@ export class E2ETestClient extends AbstractFetchClient {
       [["200", s_GetTimeout200Response]],
       undefined,
     )(res)
+  }
+
+  async uploadProfile(
+    p: {
+      requestBody: t_UploadProfileRequestBody | FormData
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<Res<204, void>> {
+    const url = this.basePath + `/media-types/multipart`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    headers.delete("Content-Type")
+    const body = this._requestBodyToFormData(p.requestBody, {
+      profileImage: {contentType: "image/png, image/jpeg"},
+      addresses: {contentType: "application/json; charset=utf-8"},
+    })
+
+    const res = this._fetch(
+      url,
+      {method: "POST", body, ...opts, headers},
+      timeout,
+    )
+
+    return responseValidationFactory([["204", z.any()]], undefined)(res)
+  }
+
+  async optionalUpload(
+    p: {
+      requestBody?: t_OptionalUploadRequestBody | FormData
+    } = {},
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<Res<204, void>> {
+    const url = this.basePath + `/media-types/multipart/optional`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    headers.delete("Content-Type")
+    const body =
+      p.requestBody !== undefined
+        ? this._requestBodyToFormData(p.requestBody)
+        : null
+
+    const res = this._fetch(
+      url,
+      {method: "POST", body, ...opts, headers},
+      timeout,
+    )
+
+    return responseValidationFactory([["204", z.any()]], undefined)(res)
   }
 }
 

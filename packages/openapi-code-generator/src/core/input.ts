@@ -14,6 +14,7 @@ import type {
 } from "./openapi-types.ts"
 import type {
   IRContentType,
+  IREncoding,
   IRMediaType,
   IRModel,
   IROperation,
@@ -330,6 +331,7 @@ export class Input implements ISchemaProvider {
 
     return {
       description: requestBody.description,
+      // todo: this goes against the spec - future breaking change to flip to default of false.
       required: requestBody.required ?? true,
       content: this.normalizeMediaTypes(
         requestBody.content ?? {},
@@ -414,9 +416,70 @@ export class Input implements ISchemaProvider {
           hasMultipleMediaTypes,
           generatedNames,
         ),
-        encoding: mediaType.encoding,
+        encoding: this.normalizeEncoding(contentType, mediaType.encoding),
       }
     })
+  }
+
+  private normalizeEncoding(
+    contentType: IRContentType,
+    encoding: MediaType["encoding"],
+  ) {
+    if (!encoding) {
+      return undefined
+    }
+
+    const multipart = contentType.essence === "multipart/form-data"
+
+    const result: Record<string, IREncoding> = {}
+
+    for (const [name, field] of Object.entries(encoding)) {
+      /**
+       * Note: we intentionally avoid assigning concrete default values to this object,
+       *       preferring to leave them undefined. This is because it winds up in the
+       *       generated code, and its preferable to keep it as compact as possible.
+       */
+      const part: IREncoding = {}
+
+      if (field.explode !== undefined) {
+        part.explode = field.explode
+      }
+
+      if (field.style !== undefined) {
+        part.style = field.style
+      }
+
+      if (multipart) {
+        if (field.allowReserved !== undefined) {
+          part.allowReserved = field.allowReserved
+        }
+
+        if (
+          field.contentType &&
+          !field.style &&
+          field.explode === undefined &&
+          field.allowReserved === undefined
+        ) {
+          part.contentType = field.contentType
+        }
+
+        if (
+          Object.entries(field.headers ?? {}).some(
+            ([key, header]) =>
+              key.toLowerCase() !== "content-type" &&
+              this.loader.header(header).required,
+          )
+        ) {
+          part.hasRequiredHeaders = true
+        }
+      }
+
+      if (Object.keys(part).length) {
+        result[name] = part
+      }
+    }
+
+    return Object.keys(result).length ? result : undefined
   }
 
   private normalizeMediaTypeSchema(
