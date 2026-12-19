@@ -27,7 +27,7 @@
     "test": "vitest run",
     "integration:clean": "pnpm --filter @integration/* run clean",
     "integration:generate": "node ./scripts/generate.mjs",
-    "integration:validate": "node ./scripts/validate-integration.mjs",
+    "integration:validate": "tsc -b integration-tests --builders 1 && pnpm --filter @integration/typescript-angular run validate",
     "e2e": "bash ./scripts/e2e.sh",
     "e2e:generate": "pnpm --filter e2e run clean && pnpm --filter e2e run generate",
     "e2e:validate": "pnpm --filter e2e run build && pnpm --filter e2e run test",

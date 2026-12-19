@@ -1,0 +1,9 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./typescript-koa" },
+    { "path": "./typescript-express" },
+    { "path": "./typescript-fetch" },
+    { "path": "./typescript-axios" }
+  ]
+}
