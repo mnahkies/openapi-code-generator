@@ -112,7 +112,9 @@ values can contain the delimiter.
 The clients honor these settings even in OpenAPI v3.0.x documents, despite it not strictly speaking being supported by v3.0.x.
 
 ### Limitations
-- Native `FormData` cannot set arbitrary per-part headers. The serializer omits optional custom headers and rejects fields that require them.
+- Native `FormData` sets `Content-Disposition` automatically. Use `encoding.contentType` to specify a part's media type.
+  The generator warns about required custom part headers and silently ignores optional ones. Neither prevents the client from sending the field.
+  See [RFC 7578 §4.8](https://www.rfc-editor.org/rfc/rfc7578#section-4.8).
 - Boundaries cannot be explicitly configured
 
 ## `application/octet-stream`

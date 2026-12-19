@@ -147,6 +147,15 @@ function appendContent(
   form.append(name, new Blob([text], {type}))
 }
 
+function isSerializableObject(value: unknown): value is object {
+  return (
+    Boolean(value) &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    !(value instanceof Blob)
+  )
+}
+
 /** Serialize multipart fields, preserving any caller-supplied FormData. */
 export function requestBodyToFormData(
   body: unknown,
@@ -156,12 +165,7 @@ export function requestBodyToFormData(
     return body
   }
 
-  if (
-    !body ||
-    typeof body !== "object" ||
-    Array.isArray(body) ||
-    body instanceof Blob
-  ) {
+  if (!isSerializableObject(body)) {
     throw new TypeError("Expected a multipart object or FormData")
   }
 
@@ -172,17 +176,8 @@ export function requestBodyToFormData(
       continue
     }
 
-    const encoding = Object.hasOwn(encodings, name)
-      ? (encodings[name] ?? {})
-      : {}
-    const {contentType, hasRequiredHeaders} = encoding
+    const encoding = encodings[name] ?? {}
     const styled = multipartStyle(encoding)
-
-    if (hasRequiredHeaders) {
-      throw new TypeError(
-        `FormData cannot set required part headers for ${name}`,
-      )
-    }
 
     if (styled) {
       appendStyled(form, name, value, styled)
@@ -190,7 +185,7 @@ export function requestBodyToFormData(
     }
 
     for (const item of Array.isArray(value) ? value : [value]) {
-      appendContent(form, name, item, contentType)
+      appendContent(form, name, item, encoding.contentType)
     }
   }
 

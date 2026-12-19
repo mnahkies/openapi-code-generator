@@ -479,17 +479,21 @@ export class Input implements ISchemaProvider {
           part.contentType = field.contentType
         }
 
-        if (
-          Object.entries(field.headers ?? {}).some(
-            ([key, header]) =>
-              key.toLowerCase() !== "content-type" &&
-              this.loader.header(header).required,
-          )
-        ) {
+        const unsupportedHeaders = Object.entries(field.headers ?? {})
+          .filter(([key, header]) => {
+            const lower = key.toLowerCase()
+            return (
+              lower !== "content-type" &&
+              lower !== "content-disposition" &&
+              this.loader.header(header).required
+            )
+          })
+          .map(([key]) => key)
+
+        if (unsupportedHeaders.length) {
           logger.warn(
-            `[${operationId}] Multipart field '${name}' requires custom part headers. Native FormData cannot send these headers.`,
+            `[${operationId}] Ignoring unsupported required multipart headers for field '${name}': ${unsupportedHeaders.join(", ")}. See RFC 7578 §4.8.`,
           )
-          part.hasRequiredHeaders = true
         }
       }
 

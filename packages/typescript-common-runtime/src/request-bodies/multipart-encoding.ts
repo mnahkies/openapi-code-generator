@@ -3,7 +3,6 @@ import type {Encoding} from "./url-search-params.ts"
 export interface MultipartEncoding extends Encoding {
   allowReserved?: boolean
   contentType?: string
-  hasRequiredHeaders?: boolean
 }
 
 export const separators = {

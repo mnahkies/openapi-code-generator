@@ -331,15 +331,6 @@ describe("typescript-common-runtime/request-bodies/requestBodyToFormData", () =>
     ])
   })
 
-  it("rejects required custom headers that FormData cannot set", () => {
-    expect(() =>
-      requestBodyToFormData(
-        {file: new Blob([])},
-        {file: {hasRequiredHeaders: true}},
-      ),
-    ).toThrow("FormData cannot set required part headers for file")
-  })
-
   it.each([null, NaN, Infinity, -Infinity, ["valid", null]])(
     "rejects unsupported field value %p",
     (value) => {

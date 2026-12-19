@@ -80,7 +80,7 @@ components:
   expect(schemas.Unrelated).toEqual(ref("Key"))
 })
 
-it("keeps only serialization settings and resolves required multipart headers", async () => {
+it("warns only for unsupported required multipart headers and omits headers from the encoding", async () => {
   const input = await createTestInputFromYamlString(
     `openapi: 3.1.0
 info: {title: Upload, version: "1"}
@@ -90,6 +90,7 @@ components:
 paths:
   /upload:
     post:
+      operationId: uploadFile
       requestBody:
         content:
           Multipart/Form-Data; boundary=AbCd:
@@ -99,9 +100,11 @@ paths:
                 contentType: image/*
                 x-extra: unused
                 headers:
+                  X-Required: {required: true, schema: {type: string}}
                   X-Checksum: {$ref: "#/components/headers/Checksum"}
               title:
                 headers:
+                  Content-DISPOSITION: {required: true, schema: {type: string}}
                   content-TYPE: {required: true, schema: {type: string}}
                   X-Optional: {schema: {type: string}}
           application/x-www-form-urlencoded:
@@ -115,13 +118,11 @@ paths:
   const warn = vi.spyOn(logger, "warn").mockImplementation(() => {})
   try {
     const content = input.allOperations()[0]?.requestBody?.content
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining(
-        "Multipart field 'file' requires custom part headers",
-      ),
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      "[uploadFile] Ignoring unsupported required multipart headers for field 'file': X-Required, X-Checksum. See RFC 7578 §4.8.",
     )
     expect(content?.[0]?.encoding).toEqual({
-      file: {contentType: "image/*", hasRequiredHeaders: true},
+      file: {contentType: "image/*"},
     })
     expect(content?.[1]?.encoding).toEqual({
       tags: {explode: false},
