@@ -10,6 +10,7 @@ export default defineConfig({
     "./src/query-parser.ts",
     "./src/request-bodies/multipart-form-data-serializer.ts",
     "./src/request-bodies/octet-stream.ts",
+    "./src/request-bodies/multipart-form-data-deserializer.ts",
     "./src/request-bodies/url-search-params.ts",
   ],
 

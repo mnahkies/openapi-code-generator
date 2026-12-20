@@ -857,6 +857,12 @@ importers:
         specifier: ^2.8.1
         version: 2.9.1
     devDependencies:
+      '@types/formidable':
+        specifier: ^3.5.1
+        version: 3.5.1
+      formidable:
+        specifier: ^3.5.4
+        version: 3.5.4
       tsdown:
         specifier: 'catalog:'
         version: 0.23.9(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(tsx@4.23.15)(typescript@7.1.2)

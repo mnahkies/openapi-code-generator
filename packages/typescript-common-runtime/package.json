@@ -69,6 +69,16 @@
         "default": "./dist/cjs/request-bodies/multipart-form-data-serializer.cjs"
       }
     },
+    "./request-bodies/multipart-form-data-deserializer": {
+      "import": {
+        "types": "./dist/esm/request-bodies/multipart-form-data-deserializer.d.mts",
+        "default": "./dist/esm/request-bodies/multipart-form-data-deserializer.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/request-bodies/multipart-form-data-deserializer.d.cts",
+        "default": "./dist/cjs/request-bodies/multipart-form-data-deserializer.cjs"
+      }
+    },
     "./request-bodies/octet-stream": {
       "import": {
         "types": "./dist/esm/request-bodies/octet-stream.d.mts",
@@ -100,7 +110,17 @@
     "raw-body": "^4.0.0",
     "tslib": "^2.8.1"
   },
+  "peerDependencies": {
+    "formidable": "^3.5.4"
+  },
+  "peerDependenciesMeta": {
+    "formidable": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@types/formidable": "^3.5.1",
+    "formidable": "^3.5.4",
     "tsdown": "catalog:",
     "typescript": "catalog:typescript7",
     "vitest": "catalog:"

@@ -5,6 +5,14 @@ export interface MultipartEncoding extends Encoding {
   contentType?: string
 }
 
+export interface MultipartField {
+  array: boolean
+  nullableArray?: boolean
+  kind: "binary" | "string" | "number" | "boolean" | "object" | "unknown"
+  encoding?: MultipartEncoding
+  properties?: Record<string, MultipartField>
+}
+
 export const separators = {
   form: ",",
   pipeDelimited: "|",
