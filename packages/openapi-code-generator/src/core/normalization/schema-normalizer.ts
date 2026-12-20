@@ -26,7 +26,7 @@ import type {
   IRRef,
   MaybeIRModel,
 } from "../openapi-types-normalized.ts"
-import {getRawNameFromRef, isRef} from "../openapi-utils.ts"
+import {getRawNameFromRef, isRef, parseContentType} from "../openapi-utils.ts"
 
 export class SchemaNormalizer {
   private readonly warnedRecursiveUnions = new WeakSet<Schema>()
@@ -81,10 +81,6 @@ export class SchemaNormalizer {
       return {...schema, type: "object", nullable: true}
     }
     return schema
-  }
-
-  private isNormalized(schema: Schema | IRModel): schema is IRModel {
-    return schema && Reflect.get(schema, "isIRModel")
   }
 
   private getEnumExtensibility(
@@ -214,10 +210,6 @@ export class SchemaNormalizer {
 
     if (isRef(input)) {
       return input satisfies IRRef
-    }
-
-    if (this.isNormalized(input)) {
-      return input
     }
 
     // Check before copying the schema: recursive references rely on object identity.
@@ -547,6 +539,9 @@ export class SchemaNormalizer {
             ...base,
             nullable: nullable || base.nullable,
             type: "binary",
+            contentMediaType: schemaObject.contentMediaType
+              ? parseContentType(schemaObject.contentMediaType)
+              : undefined,
             minLength: schemaObject.minLength,
             maxLength: schemaObject.maxLength,
           }
@@ -604,6 +599,12 @@ export class SchemaNormalizer {
         return {
           ...base,
           type: "any",
+          ...(schemaObject.contentMediaType && {
+            contentMediaType: parseContentType(schemaObject.contentMediaType),
+          }),
+          ...(schemaObject.contentEncoding && {
+            contentEncoding: schemaObject.contentEncoding,
+          }),
         }
       }
       case "never": {

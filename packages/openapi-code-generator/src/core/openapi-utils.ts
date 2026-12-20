@@ -1,19 +1,27 @@
+import {
+  mediaType,
+  splitContentTypes,
+} from "@nahkies/typescript-common-runtime/request-bodies/multipart-form-data-serializer"
 import type {Reference} from "./openapi-types.ts"
-import type {IRContentType} from "./openapi-types-normalized.ts"
-
-// Match the type and subtype case-insensitively without changing parameter values (RFC 9110 §8.3.1).
-export function normalizeContentType(contentType: string) {
-  return contentType.split(/[,;]/, 1)[0]?.trim().toLowerCase() ?? ""
-}
+import type {
+  IRContentType,
+  IRContentTypeList,
+} from "./openapi-types-normalized.ts"
 
 export function parseContentType(raw: string): IRContentType {
-  const essence = normalizeContentType(raw)
+  const essence = mediaType(raw)
+
   if (!essence) {
     throw new Error(`unspecified content type '${raw}'`)
   }
 
   const [type = "", subtype = ""] = essence.split("/", 2)
+
   return {raw, essence, type, subtype}
+}
+
+export function parseContentTypeList(raw: string): IRContentTypeList {
+  return {raw, types: splitContentTypes(raw).map(parseContentType)}
 }
 
 export function isRef(it: unknown | Reference): it is Reference {

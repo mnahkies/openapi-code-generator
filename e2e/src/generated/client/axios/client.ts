@@ -26,6 +26,7 @@ import type {
   t_ProductOrder,
   t_RandomNumber,
   t_Tag,
+  t_UploadAlternativeRequestBody,
   t_UploadProfileRequestBody,
   UnknownEnumStringValue,
 } from "./models.ts"
@@ -695,6 +696,32 @@ export class E2ETestClient extends AbstractAxiosClient {
       p.requestBody !== undefined
         ? this._requestBodyToFormData(p.requestBody)
         : null
+
+    const res = await this._request({
+      url: url,
+      method: "POST",
+      data: body,
+      ...(timeout ? {timeout} : {}),
+      ...opts,
+      headers,
+    })
+
+    return {...res, data: z.any().parse(res.data)}
+  }
+
+  async uploadAlternative(
+    p: {
+      requestBody: t_UploadAlternativeRequestBody | FormData
+    },
+    timeout?: number,
+    opts: AxiosRequestConfig = {},
+  ): Promise<AxiosResponse<void>> {
+    const url = `/media-types/multipart/alternative`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    headers["Content-Type"] = null
+    const body = this._requestBodyToFormData(p.requestBody, {
+      metadata: {contentType: "application/json"},
+    })
 
     const res = await this._request({
       url: url,

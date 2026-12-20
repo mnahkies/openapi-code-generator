@@ -1,6 +1,12 @@
 import {expect, it, vi} from "vitest"
 import {createTestInputFromYamlString} from "../test/input.test-utils.ts"
 import {logger} from "./logger.ts"
+import {
+  getRawNameFromRef,
+  isRef,
+  parseContentType,
+  parseContentTypeList,
+} from "./openapi-utils.ts"
 
 it("rejects additionalOperations instead of silently dropping a method", async () => {
   const input = await createTestInputFromYamlString(
@@ -122,7 +128,7 @@ paths:
       "[uploadFile] Ignoring unsupported required multipart headers for field 'file': X-Required, X-Checksum. See RFC 7578 §4.8.",
     )
     expect(content?.[0]?.encoding).toEqual({
-      file: {contentType: "image/*"},
+      file: {contentType: parseContentTypeList("image/*")},
     })
     expect(content?.[1]?.encoding).toEqual({
       tags: {explode: false},
@@ -270,4 +276,145 @@ paths:
   expect(
     responses?.[200]?.content?.map(({schema}) => input.schema(schema).type),
   ).toEqual(["binary", "any", "string", "any"])
+})
+
+it("specializes raw multipart parts without changing shared or encoded schemas", async () => {
+  const input = await createTestInputFromYamlString(
+    `openapi: 3.1.0
+info: {title: Upload, version: "1"}
+components:
+  schemas:
+    Image: {contentMediaType: image/png}
+    Upload:
+      type: object
+      properties:
+        preview: {$ref: "#/components/schemas/Image"}
+        photos: {type: array, items: {$ref: "#/components/schemas/Image"}}
+        document: {}
+        metadata: {}
+        note: {}
+        mixed: {}
+        images: {}
+        encoded: {type: string, contentMediaType: image/png, contentEncoding: base64}
+        unconstrained: {}
+paths:
+  /upload:
+    post:
+      operationId: uploadFile
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: {$ref: "#/components/schemas/Upload"}
+            encoding:
+              preview: {contentType: image/jpeg}
+              document: {contentType: application/octet-stream}
+              metadata: {contentType: application/json}
+              note: {contentType: text/plain}
+              mixed: {contentType: "image/png, application/json"}
+              images: {contentType: "image/png, image/jpeg"}
+          application/json:
+            schema: {$ref: "#/components/schemas/Upload"}
+      responses:
+        "204": {description: Uploaded}`,
+    false,
+  )
+  const [multipart, json] = input.allOperations()[0]?.requestBody?.content ?? []
+  if (!multipart || !json) {
+    throw new Error("Expected both request formats")
+  }
+  expect(multipart.encoding).toEqual({
+    preview: {contentType: parseContentTypeList("image/jpeg")},
+    photos: {binaryContentType: parseContentTypeList("image/png")},
+    document: {contentType: parseContentTypeList("application/octet-stream")},
+    metadata: {contentType: parseContentTypeList("application/json")},
+    note: {contentType: parseContentTypeList("text/plain")},
+    mixed: {contentType: parseContentTypeList("image/png, application/json")},
+    images: {contentType: parseContentTypeList("image/png, image/jpeg")},
+  })
+  if (!isRef(multipart.schema)) {
+    throw new Error("Expected an extracted multipart body")
+  }
+  const binary = {type: "binary"}
+  const extracted = input.schema(multipart.schema)
+  expect(input.allSchemas()[getRawNameFromRef(multipart.schema)]).toBe(
+    extracted,
+  )
+  expect(extracted).toMatchObject({
+    properties: {
+      preview: {...binary, contentMediaType: parseContentType("image/png")},
+      photos: {
+        type: "array",
+        items: {...binary, contentMediaType: parseContentType("image/png")},
+      },
+      document: binary,
+      metadata: {type: "any"},
+      note: {type: "any"},
+      mixed: {type: "any"},
+      images: binary,
+      encoded: {type: "string", format: undefined},
+      unconstrained: {type: "any"},
+    },
+  })
+  expect(input.schema(json.schema)).toMatchObject({
+    properties: {
+      preview: {$ref: expect.stringContaining("/schemas/Image")},
+      document: {type: "any"},
+    },
+  })
+})
+
+it("specializes composed multipart fields without rewriting nested JSON or shared models", async () => {
+  const input = await createTestInputFromYamlString(
+    `openapi: 3.1.0
+info: {title: Files, version: "1"}
+components:
+  schemas:
+    Image: {contentMediaType: image/png}
+    Fields:
+      type: object
+      properties:
+        photo: {$ref: "#/components/schemas/Image"}
+        metadata:
+          type: object
+          properties:
+            logo: {$ref: "#/components/schemas/Image"}
+paths:
+  /upload:
+    post:
+      operationId: upload
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              oneOf:
+                - {$ref: "#/components/schemas/Fields"}
+                - type: object
+                  properties:
+                    photo: {contentMediaType: image/jpeg}
+      responses:
+        "204": {description: Done}`,
+    false,
+  )
+  const body = input.allOperations()[0]?.requestBody?.content[0]
+  if (!body) {
+    throw new Error("Expected a request body")
+  }
+  const image = {$ref: expect.stringContaining("/schemas/Image")}
+  expect(body.encoding).toEqual({
+    photo: {binaryContentType: parseContentTypeList("image/png, image/jpeg")},
+  })
+  expect(input.schema(body.schema)).toMatchObject({
+    type: "union",
+    schemas: [
+      {
+        properties: {
+          photo: {type: "binary"},
+          metadata: {properties: {logo: image}},
+        },
+      },
+      {properties: {photo: {type: "binary"}}},
+    ],
+  })
+  expect(input.allSchemas().Fields).toMatchObject({properties: {photo: image}})
+  expect(input.allSchemas().Image).toMatchObject({type: "any"})
 })

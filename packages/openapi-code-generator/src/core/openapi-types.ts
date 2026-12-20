@@ -60,10 +60,10 @@ export interface Tag {
 }
 
 export interface Paths {
-  [route: string]: Path | Reference
+  [route: string]: PathItem | Reference
 }
 
-export interface Path {
+export interface PathItem {
   summary?: string
   description?: string
   servers?: Server[]
@@ -112,6 +112,7 @@ export interface Responses {
 }
 
 export interface Response {
+  summary?: string
   description?: string
   // todo: https://github.com/mnahkies/openapi-code-generator/issues/45
   headers?: {
@@ -137,13 +138,20 @@ export interface Link {
 }
 
 export interface Callback {
-  [k: string]: Path
+  [k: string]: PathItem
 }
 
 export interface MediaType {
   schema?: Schema | Reference
+  // todo: support sequential media types
+  // itemSchema?: Schema | Reference
+  // example?: unknown
+  // examples?: Record<string, Example>
   // todo: https://github.com/mnahkies/openapi-code-generator/issues/53
   encoding: Record<string, Encoding>
+  // todo: support positional encoding
+  // prefixEncoding?: Encoding[]
+  // itemEncoding?: Encoding
 }
 
 export type Style =
@@ -157,10 +165,17 @@ export type Style =
   | "cookie"
 
 export interface Encoding {
-  allowReserved?: boolean
   contentType?: string
-  explode?: boolean
   headers?: Record<string, Header | Reference>
+
+  // todo: support nested encoding
+  // encoding?: Record<string, Encoding>
+  // prefixEncoding?: Encoding[]
+  // itemEncoding?: Encoding[]
+
+  // for RFC6570-style serialization
+  allowReserved?: boolean
+  explode?: boolean
   style?: Style
 }
 
@@ -192,14 +207,25 @@ export interface Components {
   callbacks?: {
     [callbackName: string]: Callback | Reference
   }
+  pathItems?: {
+    [pathItemName: string]: PathItem | Reference
+  }
+  mediaTypes?: {
+    [mediaTypeName: string]: MediaType | Reference
+  }
 }
 
 export interface Header {
-  schema: Schema | Reference
   description?: string
   required?: boolean
   deprecated?: boolean
-  allowEmptyValue?: boolean
+  example?: unknown
+  examples?: Record<string, Example | Reference>
+
+  schema: Schema | Reference
+  // todo: support content on headers (mutually exclusive with schema)
+  //       must be map of exactly one key. unclear if media ranges allowed.
+  // content?: {[mediaType: string]: MediaType|Reference}
 }
 
 export interface Parameter {
@@ -208,7 +234,8 @@ export interface Parameter {
   // todo: openapi v3.2.0 - support querystring
   // | "querystring"
   schema: Schema | Reference
-  // todo: support content on parameters
+  // todo: support content on parameters (mutually exclusive with schema)
+  //       must be map of exactly one key. unclear if media ranges allowed.
   // content?: {
   //   [contentType: string]: MediaType
   // }
@@ -234,9 +261,6 @@ export type SchemaType =
   | undefined
 
 export interface SchemaBase {
-  contentEncoding?: string | undefined
-  contentMediaType?: string | undefined
-
   /**
    * JSON schema metadata properties
    * ref: {@link https://www.ietf.org/archive/id/draft-bhutton-json-schema-validation-01.html#name-a-vocabulary-for-basic-meta}
@@ -254,11 +278,20 @@ export interface SchemaBase {
   oneOf?: (Schema | Reference)[] | undefined
   anyOf?: (Schema | Reference)[] | undefined
   enum?: (string | number | boolean | null)[] | undefined
+
   /**
    * JSON Schema `const` (OpenAPI 3.1). Functionally equivalent to an enum with
    * a single value; always normalized to {@link IRModelConst}.
    */
   const?: string | number | boolean | null | undefined
+
+  /**
+   * JSON schema string encoding properties
+   * ref: {@link https://json-schema.org/understanding-json-schema/reference/non_json_data#example-1}
+   */
+  contentMediaType?: string | undefined
+  contentEncoding?: "base64" | "base64url" | string | undefined
+  // todo: support `contentSchema`
 
   /**
    * OpenAPI specific keywords
@@ -375,8 +408,10 @@ export interface Discriminator {
 export interface Example {
   summary?: string
   description?: string
-  value?: unknown
+  dataValue?: unknown
+  serializedValue?: string
   externalValue?: string
+  value?: unknown
 }
 
 export interface Reference {

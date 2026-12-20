@@ -1,5 +1,5 @@
 import {
-  type MultipartEncoding,
+  type MultipartRuntimeEncoding,
   requestBodyToFormData,
 } from "@nahkies/typescript-common-runtime/request-bodies/multipart-form-data-serializer"
 import {
@@ -134,7 +134,7 @@ export abstract class AbstractFetchClient {
 
   protected _requestBodyToFormData(
     body: unknown,
-    encoding: Record<string, MultipartEncoding> = {},
+    encoding: Record<string, MultipartRuntimeEncoding> = {},
   ): FormData {
     return requestBodyToFormData(body, encoding)
   }

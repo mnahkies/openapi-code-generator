@@ -23,6 +23,14 @@ paths:
                 $ref: "#/components/schemas/NullableId"
 components:
   schemas:
+    UploadFile:
+      contentMediaType: application/octet-stream
+    EncodedFile:
+      type: string
+      contentEncoding: base64
+      contentMediaType: application/pdf
+    ReviewFlag:
+      type: [boolean, "null"]
     Cat:
       properties:
         name:

@@ -30,6 +30,7 @@ import type {
   t_ProductOrder,
   t_RandomNumber,
   t_Tag,
+  t_UploadAlternativeRequestBody,
   t_UploadProfileRequestBody,
   UnknownEnumStringValue,
 } from "./models.ts"
@@ -645,6 +646,29 @@ export class E2ETestClient extends AbstractFetchClient {
       p.requestBody !== undefined
         ? this._requestBodyToFormData(p.requestBody)
         : null
+
+    const res = this._fetch(
+      url,
+      {method: "POST", body, ...opts, headers},
+      timeout,
+    )
+
+    return responseValidationFactory([["204", z.any()]], undefined)(res)
+  }
+
+  async uploadAlternative(
+    p: {
+      requestBody: t_UploadAlternativeRequestBody | FormData
+    },
+    timeout?: number,
+    opts: RequestInit = {},
+  ): Promise<Res<204, void>> {
+    const url = this.basePath + `/media-types/multipart/alternative`
+    const headers = this._headers({Accept: "application/json"}, opts.headers)
+    headers.delete("Content-Type")
+    const body = this._requestBodyToFormData(p.requestBody, {
+      metadata: {contentType: "application/json"},
+    })
 
     const res = this._fetch(
       url,

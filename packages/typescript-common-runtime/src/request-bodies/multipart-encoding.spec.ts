@@ -4,6 +4,7 @@ import {
   matchPartType,
   mediaType,
   multipartStyle,
+  splitContentTypes,
 } from "./multipart-encoding.ts"
 
 describe("multipartStyle", () => {
@@ -76,6 +77,32 @@ describe("isJson", () => {
     "text/plain; profile=application/json",
   ])("excludes %j", (type) => {
     expect(isJson(type)).toBe(false)
+  })
+})
+
+describe("splitContentTypes", () => {
+  it.each([
+    ["  Image/PNG  ", ["Image/PNG"]],
+    [
+      "text/*, application/json; charset=UTF-8, */*",
+      ["text/*", "application/json; charset=UTF-8", "*/*"],
+    ],
+    [
+      'text/plain; profile="a,b", image/png',
+      ['text/plain; profile="a,b"', "image/png"],
+    ],
+    [
+      String.raw`text/plain; profile="a\",b", image/png`,
+      [String.raw`text/plain; profile="a\",b"`, "image/png"],
+    ],
+    [
+      String.raw`text/plain; profile="a\\", image/png`,
+      [String.raw`text/plain; profile="a\\"`, "image/png"],
+    ],
+    ["image/png, ,", ["image/png", "", ""]],
+    ["", [""]],
+  ] as const)("splits %j only at unquoted commas", (raw, expected) => {
+    expect(splitContentTypes(raw)).toEqual(expected)
   })
 })
 

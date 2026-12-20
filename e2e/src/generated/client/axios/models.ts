@@ -24,6 +24,8 @@ export type t_Dog = {
   type: "dog"
 }
 
+export type t_EncodedFile = string
+
 export type t_Enumerations = {
   colors: "red" | "green" | "blue" | UnknownEnumStringValue
   starRatings: 1 | 2 | 3 | UnknownEnumNumberValue
@@ -51,10 +53,14 @@ export type t_RandomNumber = {
   result?: number | undefined
 }
 
+export type t_ReviewFlag = boolean | null
+
 export type t_Tag = {
   children?: t_Tag[] | undefined
   name: string
 }
+
+export type t_UploadFile = Blob
 
 export type t_GetHeadersRequest200Response = {
   rawHeaders?: Record<string, unknown> | undefined
@@ -105,7 +111,9 @@ export type t_GetTimeout200Response = {
 }
 
 export type t_OptionalUploadRequestBody = {
-  file?: Blob | undefined
+  attachments?: t_EncodedFile[] | undefined
+  file?: t_UploadFile | undefined
+  reviewed?: t_ReviewFlag | undefined
 }
 
 export type t_PostValidationOptionalBody200Response = {
@@ -115,6 +123,17 @@ export type t_PostValidationOptionalBody200Response = {
 export type t_PostValidationOptionalBodyRequestBody = {
   id?: string | undefined
 }
+
+export type t_UploadAlternativeRequestBody =
+  | {
+      data: t_UploadFile
+    }
+  | {
+      data: {
+        name: string
+      }
+      metadata?: unknown | undefined
+    }
 
 export type t_UploadProfileRequestBody = {
   addresses: {

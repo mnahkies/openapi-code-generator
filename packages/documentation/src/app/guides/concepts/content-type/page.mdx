@@ -83,42 +83,44 @@ by the server templates. Full support is expected to land soon.
 | typescript-fetch   |     ✅     |                                                                     |
 | typescript-koa     |    🚫     | Work to support in-flight |
 
-The Fetch and Axios clients accept a typed request body or a native `FormData` instance.
-Pass a `File` to preserve its filename, or a `Blob` for binary data.
+### Client templates
 
-The multipart boundary is set automatically by the underlying http libraries.
+Client templates serialize request bodies using the native [FormData](https://developer.mozilla.org/en-US/docs/Web/API/FormData) API,
+for both Web and NodeJS use-cases. This limits their support to the subset of OpenAPI multipart requests that `FormData` can represent.
+
+There are several ways to pass a multipart request body:
+- Pass a typed object, and allow the client to serialize this to `FormData`, following the encoding from the OpenAPI document
+- Provide a populated `FormData` instance, leaving full serialization control to you
+
+Clients serialize explicit `null` values as a JSON part. The string `"null"` stays text and `undefined` omits the part.
+Text-only and delimited encodings cannot distinguish null from text.
 
 By default, arrays produce repeated parts with the same name and objects produce JSON parts.
-An explicit `encoding.contentType` applies to each part separately.
-
-For example, with `image/png, image/jpeg`, each file must specify one of those types. A single concrete media
-type can also supply the type for an untyped file.
-
-For wildcards and lists of media types, the clients match a file's declared type first.
-They infer `application/octet-stream` for untyped files, `application/json` for objects, and `text/plain` for scalar values.
-
-For example, an object with `application/xml, application/json` uses JSON. If no type matches, serialization throws before the request is sent.
-
-The clients serialize JSON and accept pre-serialized strings for other text formats.
-Native `FormData` sends parts with an explicit media type as blobs, so servers may treat them as file uploads.
-
-For greater control, pass a prepared `FormData` instance directly, at the expense of type-safety.
 
 Explicit `style` or `explode` settings take precedence over `contentType`.
 
 When joining values using delimited styles (eg: `pipeDelimited`), the client omits empty collections
 and throws if a key or value contains the delimiter.
 
-If array elements can contain the delimiter, use `style: form` with `explode: true` to send each element
-as a separate part with the same field name. This is also the default behavior when no encoding is specified.
+If array elements can contain the delimiter, use `style: form` with `explode: true` to send each element as a
+separate part with the same field name. This is also the default behavior when no encoding is specified.
 
-The clients honor these settings even in OpenAPI v3.0.x documents, despite it not strictly speaking being supported by v3.0.x.
+Some OpenAPI 3.1+ features may be honored even in v3.0.x documents, despite not strictly speaking being supported by v3.0.x.
 
-### Limitations
-- Native `FormData` sets `Content-Disposition` automatically. Use `encoding.contentType` to specify a part's media type.
-  The generator warns about required custom part headers and silently ignores optional ones. Neither prevents the client from sending the field.
+### Limitations of native FormData
+
+- **Boundary** — The HTTP client chooses the boundary and sets the request's
+  `Content-Type` header. You cannot choose a fixed boundary.
+- **Part headers** — `FormData` builds `Content-Disposition` from the field name
+  and filename. Use `encoding.contentType` to specify the part's media type.
+  You cannot supply arbitrary part headers. The generator warns about required
+  custom headers and ignores optional ones. It still sends the field.
   See [RFC 7578 §4.8](https://www.rfc-editor.org/rfc/rfc7578#section-4.8).
-- Boundaries cannot be explicitly configured
+- **Encoded strings** — For `type: string` with `contentEncoding: base64`, pass
+  the Base64 string, for example `"YWJj"` for the bytes of `abc`. The SDK sends
+  that value without adding a `Content-Transfer-Encoding` header. If the server
+  requires that header, neither a typed request body nor a prepared `FormData`
+  instance can satisfy the contract.
 
 ## `application/octet-stream`
 

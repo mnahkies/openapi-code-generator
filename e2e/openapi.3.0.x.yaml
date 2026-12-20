@@ -6,6 +6,15 @@ info:
 paths: {}
 components:
   schemas:
+    UploadFile:
+      type: string
+      format: binary
+    EncodedFile:
+      type: string
+      format: byte
+    ReviewFlag:
+      type: boolean
+      nullable: true
     Cat:
       properties:
         name:
