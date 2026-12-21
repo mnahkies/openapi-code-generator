@@ -97,8 +97,8 @@ describe("typescript/common/type-builder - unit tests", () => {
       )
     })
 
-    it("handles a binary format string", async () => {
-      const {code} = await getActual(ir.string({format: "binary"}))
+    it("handles binary data", async () => {
+      const {code} = await getActual(ir.binary())
 
       expect(code).toMatchInlineSnapshot(`"declare const x: Blob"`)
     })

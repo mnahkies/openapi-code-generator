@@ -141,7 +141,7 @@ export interface Callback {
 }
 
 export interface MediaType {
-  schema: Schema | Reference
+  schema?: Schema | Reference
   // todo: https://github.com/mnahkies/openapi-code-generator/issues/53
   encoding: Record<string, Encoding>
 }
@@ -234,6 +234,9 @@ export type SchemaType =
   | undefined
 
 export interface SchemaBase {
+  contentEncoding?: string | undefined
+  contentMediaType?: string | undefined
+
   /**
    * JSON schema metadata properties
    * ref: {@link https://www.ietf.org/archive/id/draft-bhutton-json-schema-validation-01.html#name-a-vocabulary-for-basic-meta}

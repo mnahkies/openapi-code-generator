@@ -292,6 +292,14 @@ export class SchemaNormalizer {
           !this.hasPropertiesOrComposition(schemaObject) &&
           schemaObject.additionalProperties === undefined
         ) {
+          // ...unless it's raw binary, or binary encoded as a string
+          if (
+            schemaObject.format === "binary" ||
+            schemaObject.format === "byte" ||
+            schemaObject.contentEncoding
+          ) {
+            return self.normalize({...schemaObject, type: "string"})
+          }
           return self.normalize({...schemaObject, type: "any"})
         }
 
@@ -533,6 +541,16 @@ export class SchemaNormalizer {
             type: "const",
             value: constValue,
           } satisfies IRModelConst
+        }
+
+        if (schemaObject.format === "binary" && !schemaObject.contentEncoding) {
+          return {
+            ...base,
+            nullable: nullable || base.nullable,
+            type: "binary",
+            minLength: schemaObject.minLength,
+            maxLength: schemaObject.maxLength,
+          }
         }
 
         return {
