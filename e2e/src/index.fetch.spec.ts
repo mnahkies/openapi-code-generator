@@ -257,7 +257,9 @@ describe.each(startServerFunctions)(
         expect(res.status).toBe(400)
 
         await expect(res.json()).resolves.toMatchObject({
-          message: "Request validation failed parsing request header",
+          message: expect.stringMatching(
+            /^Request validation failed parsing request header(\n|$)/,
+          ),
           phase: "request_validation",
           cause: expect.stringMatching(
             /Expected number, received nan|Invalid input: expected number, received NaN/,
@@ -274,7 +276,9 @@ describe.each(startServerFunctions)(
         expect(res.status).toBe(400)
 
         await expect(res.json()).resolves.toMatchObject({
-          message: "Request validation failed parsing request header",
+          message: expect.stringMatching(
+            /^Request validation failed parsing request header(\n|$)/,
+          ),
           phase: "request_validation",
           cause: expect.stringMatching(
             /Expected boolean, received string|Invalid input: expected boolean, received string/,
@@ -309,7 +313,9 @@ describe.each(startServerFunctions)(
 
         expect(res.status).toBe(400)
         await expect(res.json()).resolves.toMatchObject({
-          message: "Request validation failed parsing querystring",
+          message: expect.stringMatching(
+            /^Request validation failed parsing querystring(\n|$)/,
+          ),
           phase: "request_validation",
           cause: expect.stringMatching(
             /Expected number, received nan|Invalid input: expected number, received NaN/,
@@ -357,7 +363,9 @@ describe.each(startServerFunctions)(
         expect(res.status).toBe(400)
         const body = await res.json()
         expect(body).toMatchObject({
-          message: "Request validation failed parsing request body",
+          message: expect.stringMatching(
+            /^Request validation failed parsing request body(\n|$)/,
+          ),
         })
       })
       // TODO: figure out how to make a skew between client/server to test client receiving extraneous values
