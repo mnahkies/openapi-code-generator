@@ -1,6 +1,7 @@
 import type {
   IRModelAny,
   IRModelArray,
+  IRModelBinary,
   IRModelBoolean,
   IRModelConst,
   IRModelIntersection,
@@ -97,6 +98,13 @@ const base = {
     nullable: false,
     "x-internal-preprocess": undefined,
   } satisfies Omit<IRModelConst, "value">,
+  binary: {
+    isIRModel: true,
+    type: "binary",
+    default: undefined,
+    nullable: false,
+    "x-internal-preprocess": undefined,
+  } satisfies IRModelBinary,
 }
 
 const extension = {
@@ -202,6 +210,9 @@ export const irFixture = {
     partial: Partial<IRModelArray> & Pick<IRModelArray, "items">,
   ): IRModelArray {
     return {...base.array, ...partial}
+  },
+  binary(partial: Partial<IRModelBinary> = {}): IRModelBinary {
+    return {...base.binary, ...partial}
   },
   string(partial: Partial<IRModelString> = {}): IRModelString {
     return {...base.string, ...partial}

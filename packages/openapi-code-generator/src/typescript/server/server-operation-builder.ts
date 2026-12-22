@@ -318,6 +318,10 @@ export class ServerOperationBuilder {
         }
       }
 
+      case "binary": {
+        return {type: "string"}
+      }
+
       default: {
         throw new Error(
           `unsupported query parameter schema type '${type satisfies "any" | "never" | "record"}'`,
@@ -394,7 +398,7 @@ export class ServerOperationBuilder {
       type,
       isRequired,
       maxSize:
-        deferenced?.type === "string" &&
+        (deferenced?.type === "binary" || deferenced?.type === "string") &&
         typeof deferenced.maxLength === "number"
           ? convertBytesToHuman(deferenced.maxLength)
           : this.config.requestBody.defaultMaxSize,

@@ -125,7 +125,11 @@ export class ClientOperationBuilder {
         return undefined
       }
 
-      if (result?.serializer === "String" && schema.type !== "string") {
+      if (
+        result?.serializer === "String" &&
+        schema.type !== "string" &&
+        schema.type !== "binary"
+      ) {
         throw new Error(
           "request bodies of content-type text/plain must have a string schema",
         )
@@ -159,6 +163,7 @@ export class ClientOperationBuilder {
           // primitive values don't get influenced by encoding, so we can avoid putting it in the generated code.
           return (
             schema.type !== "string" &&
+            schema.type !== "binary" &&
             schema.type !== "boolean" &&
             schema.type !== "number"
           )

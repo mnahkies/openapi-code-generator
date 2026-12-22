@@ -205,3 +205,69 @@ paths:
     "[uploadFiles] Unsupported encoding style 'matrix' for field 'tags'",
   )
 })
+
+it.each([
+  [
+    "3.0.4",
+    "application/octet-stream",
+    "{schema: {type: string, format: binary}}",
+  ],
+  ["3.1.2", "application/octet-stream", "{schema: {}}"],
+  ["3.1.2", "image/png", "{schema: {contentMediaType: image/png}}"],
+  ["3.2.0", "application/octet-stream; version=1", "{}"],
+  ["3.2.0", "application/pdf", "{}"],
+])("recognizes raw %s bodies for %s with %s", async (version, media, body) => {
+  const input = await createTestInputFromYamlString(
+    `openapi: ${version}
+info: {title: Files, version: "1"}
+paths:
+  /file:
+    post:
+      requestBody:
+        content:
+          ${media}: ${body}
+      responses:
+        "200":
+          description: Download
+          content:
+            ${media}: ${body}`,
+    false,
+  )
+  const operation = input.allOperations()[0]
+  expect(operation?.requestBody?.content[0]?.schema).toMatchObject({
+    type: "binary",
+  })
+  expect(operation?.responses?.[200]?.content?.[0]?.schema).toMatchObject({
+    type: "binary",
+  })
+})
+
+it("infers bytes only at the binary use of a shared schema", async () => {
+  const input = await createTestInputFromYamlString(
+    `openapi: 3.1.0
+info: {title: Files, version: "1"}
+components:
+  schemas:
+    Data: {}
+paths:
+  /file:
+    get:
+      responses:
+        "200":
+          description: Download
+          content:
+            application/octet-stream:
+              schema: {$ref: "#/components/schemas/Data"}
+            application/json:
+              schema: {$ref: "#/components/schemas/Data"}
+            image/png:
+              schema: {type: string, contentEncoding: base64}
+            image/svg+xml:
+              schema: {}`,
+    false,
+  )
+  const responses = input.allOperations()[0]?.responses
+  expect(
+    responses?.[200]?.content?.map(({schema}) => input.schema(schema).type),
+  ).toEqual(["binary", "any", "string", "any"])
+})

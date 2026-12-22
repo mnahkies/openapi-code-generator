@@ -32,6 +32,17 @@ import {
 } from "./synthetic-name-generator.ts"
 import {camelCase, coalesce, isDefined, isHttpMethod} from "./utils.ts"
 
+function isBinaryMediaType({type, essence}: IRContentType): boolean {
+  return (
+    essence === "application/octet-stream" ||
+    essence === "application/pdf" ||
+    essence === "application/zip" ||
+    type === "audio" ||
+    type === "video" ||
+    (type === "image" && !essence.endsWith("+xml"))
+  )
+}
+
 export type OperationGroup = {name: string; operations: IROperation[]}
 export type OperationGroupStrategy = "none" | "first-tag" | "first-slug"
 
@@ -260,9 +271,15 @@ export class Input implements ISchemaProvider {
   private isPrimitiveOrRef(schemaObject: MaybeIRModel): boolean {
     return (
       isRef(schemaObject) ||
-      ["string", "number", "boolean", "null", "any", "never"].includes(
-        schemaObject.type,
-      ) ||
+      [
+        "string",
+        "binary",
+        "number",
+        "boolean",
+        "null",
+        "any",
+        "never",
+      ].includes(schemaObject.type) ||
       (schemaObject.type === "record" &&
         this.isPrimitiveOrRef(schemaObject.value)) ||
       (schemaObject.type === "array" &&
@@ -395,22 +412,30 @@ export class Input implements ISchemaProvider {
     context: "RequestBody" | "ResponseBody",
     statusCode: number | string | undefined,
   ) {
-    const filtered = Object.entries(mediaTypes)
-      // Sometimes people pass `{}` as the MediaType for 204 responses, filter these out
-      .filter(([, mediaType]) => Boolean(mediaType.schema))
+    const filtered = Object.entries(mediaTypes).flatMap(([raw, mediaType]) => {
+      const contentType = parseContentType(raw)
+
+      if (!mediaType.schema) {
+        // Sometimes people pass `{}` as the mediaType for eg: 204 responses, filter these out
+        // unless it's a binary contentType, which OAS 3.1+ permits to be omitted entirely in this case.
+        if (!isBinaryMediaType(contentType)) {
+          return []
+        }
+      }
+
+      return [{contentType, mediaType}]
+    })
 
     const generatedNames = new Map<string, IRContentType>()
     const hasMultipleMediaTypes = filtered.length > 1
 
-    return filtered.map(([raw, mediaType]): IRMediaType => {
-      const contentType = parseContentType(raw)
-
+    return filtered.map(({contentType, mediaType}): IRMediaType => {
       return {
         contentType,
         schema: this.normalizeMediaTypeSchema(
           operationId,
           contentType,
-          mediaType.schema,
+          mediaType.schema ?? {},
           context,
           statusCode,
           hasMultipleMediaTypes,
@@ -515,6 +540,13 @@ export class Input implements ISchemaProvider {
     generatedNames: Map<string, IRContentType>,
   ): MaybeIRModel {
     const result = this.schemaNormalizer.normalize(schema)
+    if (isBinaryMediaType(contentType)) {
+      // Specialize the body only. A shared component may also occur in JSON.
+      const model = this.schema(result)
+      if (model.type === "any") {
+        return {...model, type: "binary"}
+      }
+    }
     if (
       (context === "ResponseBody" && !this.config.extractInlineSchemas) ||
       this.isPrimitiveOrRef(result)

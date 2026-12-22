@@ -547,7 +547,7 @@ describe("typescript/common/schema-builders/zod-v3-schema-builder - unit tests",
         await expect(execute("some string")).rejects.toThrow("Invalid datetime")
       })
       it("supports binary", async () => {
-        const {code} = await getActual(ir.string({format: "binary"}))
+        const {code} = await getActual(ir.binary())
 
         expect(code).toMatchInlineSnapshot(`"const x = z.instanceof(Blob)"`)
         // todo: JSON.stringify doesn't work for passing a Blob into the VM, so can't execute

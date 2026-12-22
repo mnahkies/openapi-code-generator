@@ -153,6 +153,12 @@ describe("core/input - SchemaNormalizer", () => {
           }),
         )
       })
+
+      it("keeps encoded bytes as strings", () => {
+        expect(
+          schemaNormalizer.normalize({type: "string", format: "byte"}),
+        ).toEqual(ir.string({format: "byte"}))
+      })
     })
 
     describe("numbers", () => {
@@ -364,6 +370,42 @@ describe("core/input - SchemaNormalizer", () => {
         const: true,
       })
       expect(actual).toStrictEqual(ir.const({value: true}))
+    })
+  })
+
+  describe("binaries", () => {
+    it("accepts format: binary without an explicit string type", () => {
+      expect(schemaNormalizer.normalize({format: "binary"})).toEqual(
+        ir.binary(),
+      )
+    })
+
+    it.each(["base64", "base64url"])(
+      "keeps %s content encoded as a string",
+      (contentEncoding) => {
+        expect(
+          schemaNormalizer.normalize({
+            type: "string",
+            contentMediaType: "image/png",
+            contentEncoding,
+          }),
+        ).toEqual(ir.string())
+      },
+    )
+
+    describe("type: string, format: binary", () => {
+      it("preserves byte limits and nullability on raw binary schemas", () => {
+        const actual = schemaNormalizer.normalize({
+          type: "string",
+          format: "binary",
+          minLength: 1,
+          maxLength: 42,
+          nullable: true,
+        })
+        expect(actual).toEqual(
+          ir.binary({minLength: 1, maxLength: 42, nullable: true}),
+        )
+      })
     })
   })
 

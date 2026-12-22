@@ -253,12 +253,6 @@ export class TypeBuilder implements ICompilable {
           if (schemaObject["x-enum-extensibility"] === "open") {
             result.push(this.addStaticType("UnknownEnumStringValue"))
           }
-        } else if (
-          schemaObject.format === "binary"
-          // todo: byte is base64 encoded string, https://spec.openapis.org/registry/format/byte.html
-          // || schemaObject.format === "byte"
-        ) {
-          result.push("Blob")
         } else {
           result.push("string")
         }
@@ -347,6 +341,11 @@ export class TypeBuilder implements ICompilable {
         result.push(
           `Record<${this.schemaObjectToType(schemaObject.key)}, ${this.schemaObjectToType(schemaObject.value)}>`,
         )
+        break
+      }
+
+      case "binary": {
+        result.push("Blob")
         break
       }
 

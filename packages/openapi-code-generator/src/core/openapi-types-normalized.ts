@@ -48,7 +48,6 @@ export interface IRModelNumeric extends IRModelBase {
 
 export type IRModelStringFormat =
   | "byte"
-  | "binary"
   | "date"
   | "date-time"
   | "password"
@@ -137,11 +136,18 @@ export interface IRModelNull extends IRModelBase {
   type: "null"
 }
 
+export interface IRModelBinary extends IRModelBase {
+  type: "binary"
+  minLength?: number | undefined
+  maxLength?: number | undefined
+}
+
 export type IRModel =
   | IRModelNumeric
   | IRModelString
   | IRModelBoolean
   | IRModelConst
+  | IRModelBinary
   | IRModelObject
   | IRModelArray
   | IRModelAny

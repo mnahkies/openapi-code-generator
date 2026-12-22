@@ -533,7 +533,7 @@ describe("typescript/common/schema-builders/joi-schema-builder - unit tests", ()
         )
       })
       it("supports binary", async () => {
-        const {code} = await getActual(ir.string({format: "binary"}))
+        const {code} = await getActual(ir.binary())
 
         expect(code).toMatchInlineSnapshot(
           `"const x = joi.object().instance(Blob).required()"`,
