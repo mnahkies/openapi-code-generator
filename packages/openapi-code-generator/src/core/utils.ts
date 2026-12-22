@@ -20,6 +20,24 @@ export function coalesce<T>(...args: (T | undefined | null)[]): T {
   return result
 }
 
+/**
+ * note: builtin Map.getOrInsertComputed not available until NodeJS v26
+ */
+export function getOrInsertComputed<M extends Map<string, V>, V>(
+  map: M,
+  key: string,
+  fn: (key: string) => V,
+): V {
+  // biome-ignore lint/style/noNonNullAssertion: checked by has
+  const result = map.has(key) ? map.get(key)! : fn(key)
+
+  if (!map.has(key)) {
+    map.set(key, result)
+  }
+
+  return result
+}
+
 export type HttpMethod =
   | "QUERY"
   | "GET"

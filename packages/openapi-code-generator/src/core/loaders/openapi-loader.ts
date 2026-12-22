@@ -13,8 +13,10 @@ import type {
   Schema,
   xInternalPreproccess,
 } from "../openapi-types.ts"
+import type {IRModel} from "../openapi-types-normalized.ts"
 import {isRef} from "../openapi-utils.ts"
 import type {IOpenapiValidator} from "../openapi-validator.ts"
+import {getOrInsertComputed} from "../utils.ts"
 import type {GenericLoader} from "./generic.loader.ts"
 import type {TypespecLoader} from "./typespec.loader.ts"
 import {isRemote} from "./utils.ts"
@@ -30,14 +32,31 @@ export class OpenapiLoader {
     private readonly genericLoader: GenericLoader,
   ) {}
 
-  addVirtualType(context: string, name: string, schema: Schema): Reference {
-    const def =
-      this.virtualLibrary.get(context) ?? new VirtualDefinition(context)
-    this.virtualLibrary.set(context, def)
-    this.library.set(context, def.definition)
-    def.addSchema(name, schema)
+  addVirtualType(context: string, name: string, schema: IRModel): Reference {
+    const virtualDefinition = getOrInsertComputed(
+      this.virtualLibrary,
+      context,
+      (it) => new VirtualDefinition(it),
+    )
+    return {$ref: virtualDefinition.addSchema(name, schema)}
+  }
 
-    return {$ref: `${context}#/components/schemas/${name}`}
+  virtualSchema({$ref}: Reference): IRModel | undefined {
+    const [key, name] = $ref.split("#/components/schemas/")
+
+    if (!key || !name) {
+      return undefined
+    }
+
+    const definition = this.virtualLibrary.get(key)
+
+    return definition?.schemas.get(name)
+  }
+
+  *virtualSchemas(): IterableIterator<[string, IRModel]> {
+    for (const definition of this.virtualLibrary.values()) {
+      yield* definition.schemas
+    }
   }
 
   get entryPoint(): OpenapiDocument {

@@ -95,14 +95,15 @@ export class Input implements ISchemaProvider {
       },
     )
 
-    return Object.fromEntries(
-      Object.entries(schemas).map(([name, maybeSchema]) => {
-        const schema = this.schemaNormalizer.normalize(
-          this.loader.schema(maybeSchema),
-        )
-        return [name, schema]
-      }),
+    const normalized = Object.entries(schemas).map(
+      ([name, schema]) =>
+        [
+          name,
+          this.schemaNormalizer.normalize(this.loader.schema(schema)),
+        ] as const,
     )
+
+    return Object.fromEntries([...normalized, ...this.loader.virtualSchemas()])
   }
 
   groupedOperations(
@@ -253,9 +254,13 @@ export class Input implements ISchemaProvider {
   }
 
   schema(maybeRef: MaybeIRModel): IRModel {
-    return isRef(maybeRef)
-      ? this.schemaNormalizer.normalize(this.loader.schema(maybeRef))
-      : maybeRef
+    if (!isRef(maybeRef)) {
+      return maybeRef
+    }
+    return (
+      this.loader.virtualSchema(maybeRef) ??
+      this.schemaNormalizer.normalize(this.loader.schema(maybeRef))
+    )
   }
 
   isRecordNever(schemaObject: MaybeIRModel): boolean {
@@ -430,12 +435,14 @@ export class Input implements ISchemaProvider {
     const hasMultipleMediaTypes = filtered.length > 1
 
     return filtered.map(({contentType, mediaType}): IRMediaType => {
+      const schema = this.schemaNormalizer.normalize(mediaType.schema ?? {})
+
       return {
         contentType,
         schema: this.normalizeMediaTypeSchema(
           operationId,
           contentType,
-          mediaType.schema ?? {},
+          schema,
           context,
           statusCode,
           hasMultipleMediaTypes,
@@ -533,25 +540,25 @@ export class Input implements ISchemaProvider {
   private normalizeMediaTypeSchema(
     operationId: string,
     contentType: IRContentType,
-    schema: Schema | Reference,
+    schema: MaybeIRModel,
     context: "RequestBody" | "ResponseBody",
     statusCode: number | string | undefined,
     hasMultipleMediaTypes: boolean,
     generatedNames: Map<string, IRContentType>,
   ): MaybeIRModel {
-    const result = this.schemaNormalizer.normalize(schema)
     if (isBinaryMediaType(contentType)) {
       // Specialize the body only. A shared component may also occur in JSON.
-      const model = this.schema(result)
+      const model = this.schema(schema)
       if (model.type === "any") {
         return {...model, type: "binary"}
       }
     }
     if (
       (context === "ResponseBody" && !this.config.extractInlineSchemas) ||
-      this.isPrimitiveOrRef(result)
+      isRef(schema) ||
+      this.isPrimitiveOrRef(schema)
     ) {
-      return result
+      return schema
     }
 
     const syntheticName =
