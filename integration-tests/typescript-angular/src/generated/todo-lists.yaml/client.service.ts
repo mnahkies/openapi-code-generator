@@ -12,7 +12,6 @@ import type {
   t_Statuses,
   t_TodoEvent,
   t_TodoList,
-  t_UnknownObject,
 } from "./models"
 
 export class TodoListsExampleApiServiceServersOperations {
@@ -411,7 +410,7 @@ export class TodoListsExampleApiService {
       .listAttachments()
       .build(),
   ): Observable<
-    (HttpResponse<t_UnknownObject[]> & {status: 200}) | HttpResponse<unknown>
+    (HttpResponse<unknown[]> & {status: 200}) | HttpResponse<unknown>
   > {
     const headers = this._headers({Accept: "application/json"})
 

@@ -28,16 +28,3 @@ export class VirtualDefinition {
     }
   }
 }
-
-export class GenerationLib extends VirtualDefinition {
-  constructor() {
-    super("generation.yaml")
-    this.addSchema("UnknownObject", {
-      type: "object",
-    })
-  }
-
-  readonly UnknownObject$Ref = `${this.key}#/components/schemas/UnknownObject`
-}
-
-export const generationLib = new GenerationLib()

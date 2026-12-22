@@ -1,5 +1,4 @@
 import {isNonEmptyArray} from "@nahkies/typescript-common-runtime/types"
-import {generationLib} from "../generation-lib.ts"
 import type {InputConfig, ISchemaProvider} from "../input.ts"
 import {logger} from "../logger.ts"
 import type {
@@ -427,7 +426,7 @@ export class SchemaNormalizer {
 
         if (!items) {
           logger.warn("array object missing items property", {schemaObject})
-          items = {$ref: generationLib.UnknownObject$Ref}
+          items = {type: "any"} // output unknown/any
         }
 
         return {

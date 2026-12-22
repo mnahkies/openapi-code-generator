@@ -34,8 +34,6 @@ export const s_TodoList = z.object({
   updated: z.iso.datetime({offset: true}),
 })
 
-export const s_UnknownObject = z.record(z.string(), z.unknown())
-
 export const s_TodoEvent = z.discriminatedUnion("kind", [
   s_TodoCreatedEvent,
   s_TodoCompletedEvent,

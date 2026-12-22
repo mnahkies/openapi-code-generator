@@ -262,6 +262,5 @@ type: array
 items: {type: string}
 ```
 
-When `items` is absent, the generator warns and uses its `UnknownObject` schema for each element.
-OpenAPI 3.1 allows an unconstrained array, so this fallback can be too restrictive. If the API
-returns strings, as in the corrected example, the generator has no way to infer that from the array alone.
+When `items` is absent, the generator warns and uses either `unknown` or `any` for each element,
+depending on the `--ts-allow-any` cli option.
