@@ -1,6 +1,6 @@
 import path from "node:path"
 import util from "node:util"
-import {generationLib, VirtualDefinition} from "../generation-lib.ts"
+import {VirtualDefinition} from "../generation-lib.ts"
 import type {
   Header,
   OpenapiDocument,
@@ -28,10 +28,7 @@ export class OpenapiLoader {
     private readonly config: {titleOverride: string | undefined},
     private readonly validator: IOpenapiValidator,
     private readonly genericLoader: GenericLoader,
-  ) {
-    this.virtualLibrary.set(generationLib.key, generationLib)
-    this.library.set(generationLib.key, generationLib.definition)
-  }
+  ) {}
 
   addVirtualType(context: string, name: string, schema: Schema): Reference {
     const def =

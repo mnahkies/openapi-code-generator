@@ -1,7 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from "vitest"
 import {FakeSchemaProvider} from "../../test/fake-schema-provider.ts"
 import {irFixture as ir} from "../../test/ir-model.fixtures.test-utils.ts"
-import {generationLib} from "../generation-lib.ts"
 import {logger} from "../logger.ts"
 import type {Schema} from "../openapi-types.ts"
 import {SchemaNormalizer} from "./schema-normalizer.ts"
@@ -435,14 +434,14 @@ describe("core/input - SchemaNormalizer", () => {
       )
     })
 
-    it("replaces missing items with UnknownObject$Ref", () => {
+    it("replaces missing items with IRModelAny", () => {
       const actual = schemaNormalizer.normalize({
         type: "array",
       })
 
       expect(actual).toStrictEqual(
         ir.array({
-          items: {$ref: generationLib.UnknownObject$Ref},
+          items: ir.any(),
         }),
       )
     })

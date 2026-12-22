@@ -45,5 +45,3 @@ export type t_CreateTodoListItemRequestBody = {
   content: string
   id: string
 }
-
-export type t_UnknownObject = Record<string, unknown>

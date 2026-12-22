@@ -18,7 +18,6 @@ import type {
   t_Statuses,
   t_TodoEvent,
   t_TodoList,
-  t_UnknownObject,
   t_UploadAttachmentRequestBody,
 } from "./models.ts"
 
@@ -310,7 +309,7 @@ export class TodoListsExampleApi extends AbstractFetchClient {
       .build(),
     timeout?: number,
     opts: RequestInit = {},
-  ): Promise<Res<200, t_UnknownObject[]>> {
+  ): Promise<Res<200, unknown[]>> {
     const url = basePath + `/attachments`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 

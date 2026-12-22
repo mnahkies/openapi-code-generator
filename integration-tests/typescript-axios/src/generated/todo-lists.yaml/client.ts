@@ -14,7 +14,6 @@ import type {
   t_Statuses,
   t_TodoEvent,
   t_TodoList,
-  t_UnknownObject,
   t_UploadAttachmentRequestBody,
 } from "./models"
 
@@ -328,7 +327,7 @@ export class TodoListsExampleApi extends AbstractAxiosClient {
       .build(),
     timeout?: number,
     opts: AxiosRequestConfig = {},
-  ): Promise<AxiosResponse<t_UnknownObject[]>> {
+  ): Promise<AxiosResponse<unknown[]>> {
     const url = `/attachments`
     const headers = this._headers({Accept: "application/json"}, opts.headers)
 

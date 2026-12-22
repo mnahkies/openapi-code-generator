@@ -37,7 +37,6 @@ import type {
   t_ReplaceAttachmentParamSchema,
   t_TodoEvent,
   t_TodoList,
-  t_UnknownObject,
   t_UpdateTodoListByIdParamSchema,
 } from "./models"
 import {
@@ -47,7 +46,6 @@ import {
   s_Statuses,
   s_TodoEvent,
   s_TodoList,
-  s_UnknownObject,
 } from "./schemas"
 
 export type GetTodoListsResponder = {
@@ -187,7 +185,7 @@ export type ListTodoEvents = (
 >
 
 export type ListAttachmentsResponder = {
-  with200(): KoaRuntimeResponse<t_UnknownObject[]>
+  with200(): KoaRuntimeResponse<unknown[]>
 } & KoaRuntimeResponder
 
 export type ListAttachments = (
@@ -195,9 +193,7 @@ export type ListAttachments = (
   respond: ListAttachmentsResponder,
   ctx: RouterContext,
 ) => Promise<
-  | KoaRuntimeResponse<unknown>
-  | Res<200, t_UnknownObject[]>
-  | typeof SkipResponse
+  KoaRuntimeResponse<unknown> | Res<200, unknown[]> | typeof SkipResponse
 >
 
 export type UploadAttachmentResponder = {
@@ -547,7 +543,7 @@ export function createRouter(
   })
 
   const listAttachmentsResponseValidator = responseValidationFactory(
-    [["200", z.array(s_UnknownObject)]],
+    [["200", z.array(z.unknown())]],
     undefined,
   )
 
@@ -561,7 +557,7 @@ export function createRouter(
 
     const responder = {
       with200() {
-        return new KoaRuntimeResponse<t_UnknownObject[]>(200)
+        return new KoaRuntimeResponse<unknown[]>(200)
       },
       withStatus(status: StatusCode) {
         return new KoaRuntimeResponse(status)

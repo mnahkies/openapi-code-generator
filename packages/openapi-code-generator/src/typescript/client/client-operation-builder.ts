@@ -1,4 +1,3 @@
-import {generationLib} from "../../core/generation-lib.ts"
 import type {Input} from "../../core/input.ts"
 import {logger} from "../../core/logger.ts"
 import type {
@@ -300,7 +299,7 @@ export class ClientOperationBuilder {
       return [
         {
           status: "number",
-          definition: {$ref: generationLib.UnknownObject$Ref},
+          definition: {type: "any", isIRModel: true, nullable: false},
         },
       ]
     }

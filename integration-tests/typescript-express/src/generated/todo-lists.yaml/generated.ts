@@ -41,7 +41,6 @@ import type {
   t_ReplaceAttachmentParamSchema,
   t_TodoEvent,
   t_TodoList,
-  t_UnknownObject,
   t_UpdateTodoListByIdParamSchema,
 } from "./models.ts"
 import {
@@ -51,7 +50,6 @@ import {
   s_Statuses,
   s_TodoEvent,
   s_TodoList,
-  s_UnknownObject,
 } from "./schemas.ts"
 
 export type GetTodoListsResponder = {
@@ -164,7 +162,7 @@ export type ListTodoEvents = (
 ) => Promise<ExpressRuntimeResponse<unknown> | typeof SkipResponse>
 
 export type ListAttachmentsResponder = {
-  with200(): ExpressRuntimeResponse<t_UnknownObject[]>
+  with200(): ExpressRuntimeResponse<unknown[]>
 } & ExpressRuntimeResponder
 
 export type ListAttachments = (
@@ -582,7 +580,7 @@ export function createRouter(
   )
 
   const listAttachmentsResponseBodyValidator = responseValidationFactory(
-    [["200", z.array(s_UnknownObject)]],
+    [["200", z.array(z.unknown())]],
     undefined,
   )
 
@@ -600,7 +598,7 @@ export function createRouter(
 
         const responder = {
           with200() {
-            return new ExpressRuntimeResponse<t_UnknownObject[]>(200)
+            return new ExpressRuntimeResponse<unknown[]>(200)
           },
           withStatus(status: StatusCode) {
             return new ExpressRuntimeResponse(status)
