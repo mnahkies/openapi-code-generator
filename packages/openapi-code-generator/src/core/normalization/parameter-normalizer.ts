@@ -1,12 +1,7 @@
 import type {OpenapiLoader} from "../loaders/openapi-loader.ts"
+import type {Parameter, Reference, Schema, Style} from "../openapi-types.ts"
 import type {
-  Parameter,
-  Reference,
-  Schema,
-  SchemaObject,
-  Style,
-} from "../openapi-types.ts"
-import type {
+  IRModel,
   IROperationParameters,
   IRParameter,
   IRParameterBase,
@@ -51,7 +46,7 @@ export class ParameterNormalizer {
           ? this.loader.addVirtualType(
               operationId,
               this.syntheticNameGenerator.forPathParameters({operationId}),
-              this.reduceParametersToOpenApiSchema(pathParameters),
+              this.parameterGroupSchema(pathParameters),
             )
           : undefined,
       },
@@ -64,7 +59,7 @@ export class ParameterNormalizer {
           ? this.loader.addVirtualType(
               operationId,
               this.syntheticNameGenerator.forQueryParameters({operationId}),
-              this.reduceParametersToOpenApiSchema(queryParameters),
+              this.parameterGroupSchema(queryParameters),
             )
           : undefined,
       },
@@ -77,7 +72,7 @@ export class ParameterNormalizer {
           ? this.loader.addVirtualType(
               operationId,
               this.syntheticNameGenerator.forRequestHeaders({operationId}),
-              this.reduceParametersToOpenApiSchema(
+              this.parameterGroupSchema(
                 headerParameters.map((it) => ({
                   ...it,
                   name: it.name.toLowerCase(),
@@ -89,9 +84,7 @@ export class ParameterNormalizer {
     }
   }
 
-  private reduceParametersToOpenApiSchema(
-    parameters: Parameter[],
-  ): SchemaObject {
+  private parameterGroupSchema(parameters: Parameter[]): IRModel {
     const properties: Record<string, Schema | Reference> = {}
     const required: string[] = []
 
@@ -122,13 +115,13 @@ export class ParameterNormalizer {
       }
     }
 
-    return {
+    return this.schemaNormalizer.normalize({
       type: "object",
       properties,
       required,
       additionalProperties: false,
       nullable: false,
-    }
+    })
   }
 
   public normalizeParameter(it: Parameter): IRParameter {

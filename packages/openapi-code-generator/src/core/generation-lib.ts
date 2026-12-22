@@ -1,30 +1,12 @@
-import type {OpenapiDocument, Schema} from "./openapi-types.ts"
+import type {IRModel} from "./openapi-types-normalized.ts"
 
 export class VirtualDefinition {
-  readonly definition: OpenapiDocument
+  readonly schemas = new Map<string, IRModel>()
 
-  constructor(readonly key: string) {
-    this.definition = {
-      openapi: "3.0.3",
-      servers: [],
-      info: {
-        title: `Code Generation Utilities (${key})`,
-        description: "Definitions internal to code generation",
-        version: "0.0.1",
-        contact: {email: ""},
-      },
-      tags: [],
-      paths: {},
-      components: {
-        parameters: {},
-        schemas: {},
-      },
-    }
-  }
+  constructor(readonly key: string) {}
 
-  addSchema(name: string, definition: Schema): void {
-    if (this.definition.components?.schemas) {
-      this.definition.components.schemas[name] = definition
-    }
+  addSchema(name: string, definition: IRModel): string {
+    this.schemas.set(name, definition)
+    return `${this.key}#/components/schemas/${name}`
   }
 }

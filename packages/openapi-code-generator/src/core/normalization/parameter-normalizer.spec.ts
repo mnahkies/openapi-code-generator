@@ -331,7 +331,9 @@ describe("ParameterNormalizer", () => {
         "getThing",
         "GetThingQuerySchema",
         expect.objectContaining({
+          isIRModel: true,
           required: ["filter"],
+          properties: {filter: ir.string()},
         }),
       )
     })

@@ -1,10 +1,11 @@
-import {describe, expect, it} from "vitest"
+import {describe, expect, it, vi} from "vitest"
 import {parseContentType} from "./openapi-utils.ts"
 import {
   camelCase,
   coalesce,
   convertBytesToHuman,
   deepEqual,
+  getOrInsertComputed,
   hasSingleElement,
   isDefined,
   isHttpMethod,
@@ -80,6 +81,41 @@ describe("core/utils", () => {
       expect(() => coalesce(null, undefined)).toThrow(
         "all arguments are null or undefined",
       )
+    })
+  })
+
+  describe("#getOrInsertComputed", () => {
+    it("computes and stores a missing value only once per key", () => {
+      const map = new Map<string, {key: string}>()
+      const compute = vi.fn((key: string) => ({key}))
+
+      const value = getOrInsertComputed(map, "foo", compute)
+
+      expect(value).toEqual({key: "foo"})
+      expect(map.get("foo")).toBe(value)
+      expect(getOrInsertComputed(map, "foo", compute)).toBe(value)
+      expect(compute).toHaveBeenCalledExactlyOnceWith("foo")
+    })
+
+    it("skips computation when the stored value is undefined", () => {
+      const map = new Map<string, string | undefined>([["foo", undefined]])
+      const compute = vi.fn((): string | undefined => "bar")
+
+      expect(getOrInsertComputed(map, "foo", compute)).toBeUndefined()
+      expect(compute).not.toHaveBeenCalled()
+      expect(map.has("foo")).toBe(true)
+    })
+
+    it("leaves the key absent if computation throws", () => {
+      const map = new Map<string, string>()
+      const compute = (): string => {
+        throw new Error("failed to compute")
+      }
+
+      expect(() => getOrInsertComputed(map, "foo", compute)).toThrow(
+        "failed to compute",
+      )
+      expect(map.has("foo")).toBe(false)
     })
   })
 
