@@ -9,9 +9,12 @@ curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://github.com/OAI/l
 curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.yaml -o ./integration-tests-definitions/stripe.yaml
 
 curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://github.com/okta/okta-management-openapi-spec/raw/master/dist/current/idp-minimal.yaml -o ./integration-tests-definitions/okta.idp.yaml
+
+# Okta separates the version parameter with a comma on the app authenticator request body. https://github.com/okta/okta-management-openapi-spec/issues/284
+sed -i 's|^\([[:space:]]*application/json\), okta-version=1\.0\.0:$|\1; okta-version=1.0.0:|' ./integration-tests-definitions/okta.idp.yaml
+
 # spec is currently invalid (https://github.com/okta/okta-management-openapi-spec/issues/180)
 #curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://github.com/okta/okta-management-openapi-spec/raw/master/dist/current/management-minimal.yaml -o ./integration-tests-definitions/okta.management.yaml
-# current version of spec results in circular type references that we can't handle
 curl -Lf --write-out "Fetching URL: %{url_effective}\n" https://github.com/okta/okta-management-openapi-spec/raw/master/dist/current/oauth-minimal.yaml -o ./integration-tests-definitions/okta.oauth.yaml
 
 # typespec samples

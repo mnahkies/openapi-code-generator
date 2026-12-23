@@ -172,7 +172,7 @@ paths:
       operationId: createAppAuthenticatorEnrollment
       requestBody:
         content:
-          application/json, okta-version=1.0.0:
+          application/json; okta-version=1.0.0:
             schema:
               $ref: '#/components/schemas/AppAuthenticatorEnrollmentRequest'
             examples:
