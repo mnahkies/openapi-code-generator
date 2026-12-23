@@ -96,7 +96,7 @@ export class MyAccountManagement extends AbstractFetchClient {
     const headers = this._headers(
       {
         Accept: "application/json",
-        "Content-Type": "application/json, okta-version=1.0.0",
+        "Content-Type": "application/json; okta-version=1.0.0",
       },
       opts.headers,
     )
