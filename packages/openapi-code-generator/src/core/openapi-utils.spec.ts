@@ -4,25 +4,21 @@ import {
   getNameFromRef,
   getRawNameFromRef,
   isRef,
-  normalizeContentType,
   parseContentType,
+  parseContentTypeList,
 } from "./openapi-utils.ts"
 
 describe("core/openapi-utils", () => {
-  describe("#normalizeContentType", () => {
+  describe("#parseContentType", () => {
     it.each([
       ["application/json", "application/json"],
       ["Application/Octet-Stream", "application/octet-stream"],
       ["  Text/Plain  ", "text/plain"],
       ["Multipart/Form-Data ; boundary=AbCd", "multipart/form-data"],
-      ["Image/PNG, image/jpeg", "image/png"],
-      ["", ""],
     ])("normalizes %j to %j", (input, expected) => {
-      expect(normalizeContentType(input)).toBe(expected)
+      expect(parseContentType(input).essence).toBe(expected)
     })
-  })
 
-  describe("#parseContentType", () => {
     it("preserves the raw value and extracts the MIME type essence", () => {
       const raw =
         'Application/Problem+JSON; profile="https://example.org/CaseSensitive"'
@@ -38,6 +34,19 @@ describe("core/openapi-utils", () => {
       expect(() => parseContentType(" ; charset=utf-8")).toThrow(
         "unspecified content type",
       )
+    })
+  })
+
+  describe("#parseContentTypeList", () => {
+    it("preserves quoted commas and parses each media type independently", () => {
+      const raw = 'Image/PNG; profile="a,b",  image/*'
+      expect(parseContentTypeList(raw)).toEqual({
+        raw,
+        types: [
+          parseContentType('Image/PNG; profile="a,b"'),
+          parseContentType("image/*"),
+        ],
+      })
     })
   })
 

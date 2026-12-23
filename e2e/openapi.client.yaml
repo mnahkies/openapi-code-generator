@@ -40,7 +40,43 @@ paths:
             schema:
               type: object
               properties:
-                file: { type: string, format: binary }
+                file:
+                  $ref: "#/components/schemas/UploadFile"
+                attachments:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/EncodedFile"
+                reviewed:
+                  $ref: "#/components/schemas/ReviewFlag"
+      responses:
+        "204":
+          description: Accepted
+  /media-types/multipart/alternative:
+    post:
+      operationId: uploadAlternative
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              oneOf:
+                - type: object
+                  required: [data]
+                  properties:
+                    data:
+                      $ref: "#/components/schemas/UploadFile"
+                - type: object
+                  required: [data]
+                  properties:
+                    data:
+                      type: object
+                      required: [name]
+                      properties:
+                        name: { type: string }
+                    metadata: {}
+            encoding:
+              metadata:
+                contentType: application/json
       responses:
         "204":
           description: Accepted

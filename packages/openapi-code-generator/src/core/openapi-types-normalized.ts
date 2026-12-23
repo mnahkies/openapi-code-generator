@@ -1,4 +1,3 @@
-import type {MultipartEncoding} from "@nahkies/typescript-common-runtime/request-bodies/multipart-form-data-serializer"
 import type {NonEmptyArray} from "@nahkies/typescript-common-runtime/types"
 import type {Reference} from "./openapi-types.ts"
 import type {HttpMethod} from "./utils.ts"
@@ -110,6 +109,8 @@ export interface IRModelObject extends IRModelBase {
 }
 
 export interface IRModelAny extends IRModelBase {
+  contentMediaType?: IRContentType | undefined
+  contentEncoding?: string | undefined
   type: "any"
 }
 
@@ -137,6 +138,7 @@ export interface IRModelNull extends IRModelBase {
 }
 
 export interface IRModelBinary extends IRModelBase {
+  contentMediaType?: IRContentType | undefined
   type: "binary"
   minLength?: number | undefined
   maxLength?: number | undefined
@@ -286,10 +288,22 @@ export interface IRContentType {
   readonly subtype: string
 }
 
+export interface IRContentTypeList {
+  readonly raw: string
+  readonly types: readonly IRContentType[]
+}
+
 export interface IRMediaType {
   contentType: IRContentType
   schema: MaybeIRModel
   encoding?: Record<string, IREncoding> | undefined
 }
 
-export type IREncoding = MultipartEncoding
+export interface IREncoding {
+  style?: "form" | "deepObject" | "spaceDelimited" | "pipeDelimited"
+  explode?: boolean
+  allowReserved?: boolean
+  contentType?: IRContentTypeList
+  /** Schema-derived alternatives for binary parts only. */
+  binaryContentType?: IRContentTypeList
+}

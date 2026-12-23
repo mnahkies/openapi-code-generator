@@ -1,14 +1,18 @@
 import {
   isJson,
-  type MultipartEncoding,
+  type MultipartRuntimeEncoding,
   matchPartType,
   multipartStyle,
   separators,
+  splitContentTypes,
 } from "./multipart-encoding.ts"
 import type {Encoding} from "./url-search-params.ts"
 
-export type {MultipartEncoding} from "./multipart-encoding.ts"
-export type MultipartStyle = keyof typeof separators
+export {
+  type MultipartRuntimeEncoding,
+  mediaType,
+  splitContentTypes,
+} from "./multipart-encoding.ts"
 
 function scalar(name: string, value: unknown) {
   if (
@@ -67,19 +71,23 @@ function appendStyled(
     if (!parts.length) {
       return
     }
+
     const separator = separators[style]
     const values = parts.map((item) => scalar(name, item))
     if (values.some((item) => item.includes(separator))) {
       throw new TypeError(`Ambiguous delimiter in multipart field ${name}`)
     }
+
     form.append(name, values.join(separator))
   }
 }
 
 function partType(name: string, value: unknown, contentType?: string) {
   const blobType = value instanceof Blob ? value.type : ""
+
+  // We encode `null` as `application/json` to distinguish from the string "null"
   const defaultType =
-    value && typeof value === "object" && !(value instanceof Blob)
+    typeof value === "object" && !(value instanceof Blob)
       ? "application/json"
       : ""
 
@@ -88,8 +96,12 @@ function partType(name: string, value: unknown, contentType?: string) {
     return defaultType
   }
 
-  // A single concrete declaration supplies the type for an untyped value.
-  if (!blobType && !contentType.includes(",") && !contentType.includes("*")) {
+  // Use the only concrete/exact type from the encoding if there is only one.
+  if (
+    !blobType &&
+    splitContentTypes(contentType).length === 1 &&
+    !contentType.includes("*")
+  ) {
     return contentType.trim()
   }
 
@@ -97,10 +109,13 @@ function partType(name: string, value: unknown, contentType?: string) {
     blobType ||
     defaultType ||
     (value instanceof Blob ? "application/octet-stream" : "text/plain")
+
   const match = matchPartType(contentType, preferred)
+
   if (match) {
     return match
   }
+
   throw new TypeError(`Expected ${name} to have content type ${contentType}`)
 }
 
@@ -115,6 +130,13 @@ function stringifyPart(name: string, value: unknown) {
   })
 }
 
+/**
+ * Adds a part to the FormData instance
+ * @param form - FormData instance being populated
+ * @param name - name of the part
+ * @param value - value of the part
+ * @param contentType - as provided by runtime encoding metadata, where available
+ */
 function appendContent(
   form: FormData,
   name: string,
@@ -135,6 +157,7 @@ function appendContent(
     }
 
     const blob = value.slice(0, value.size, type)
+
     if (typeof File !== "undefined" && value instanceof File) {
       form.append(name, blob, value.name)
     } else {
@@ -158,8 +181,8 @@ function isSerializableObject(value: unknown): value is object {
 
 /** Serialize multipart fields, preserving any caller-supplied FormData. */
 export function requestBodyToFormData(
-  body: unknown,
-  encodings: Record<string, MultipartEncoding> = {},
+  body: unknown | FormData,
+  encodings: Record<string, MultipartRuntimeEncoding> = {},
 ): FormData {
   if (body instanceof FormData) {
     return body
@@ -185,7 +208,11 @@ export function requestBodyToFormData(
     }
 
     for (const item of Array.isArray(value) ? value : [value]) {
-      appendContent(form, name, item, encoding.contentType)
+      const contentType =
+        encoding.contentType ??
+        (item instanceof Blob ? encoding.binaryContentType : undefined)
+
+      appendContent(form, name, item, contentType)
     }
   }
 

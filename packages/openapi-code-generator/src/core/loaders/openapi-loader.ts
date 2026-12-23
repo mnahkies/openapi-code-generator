@@ -6,7 +6,7 @@ import type {
   OpenapiDocument,
   Operation,
   Parameter,
-  Path,
+  PathItem,
   Reference,
   RequestBody,
   Response,
@@ -73,7 +73,7 @@ export class OpenapiLoader {
     return Array.from(this.library.values())
   }
 
-  paths(maybeRef: Reference | Path): Path {
+  paths(maybeRef: Reference | PathItem): PathItem {
     return isRef(maybeRef) ? this.$ref(maybeRef) : maybeRef
   }
 

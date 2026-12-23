@@ -1,3 +1,4 @@
+import type {MultipartRuntimeEncoding} from "@nahkies/typescript-common-runtime/request-bodies/multipart-form-data-serializer"
 import {logger} from "../../core/logger.ts"
 import type {
   IRContentType,
@@ -148,12 +149,29 @@ export type Serializer =
   | "Blob"
   | "FormData"
 
+function runtimeEncoding(
+  encoding: Record<string, IREncoding>,
+): Record<string, MultipartRuntimeEncoding> {
+  return Object.fromEntries(
+    Object.entries(encoding).map(
+      ([name, {contentType, binaryContentType, ...options}]) => [
+        name,
+        {
+          ...options,
+          ...(contentType && {contentType: contentType.raw}),
+          ...(binaryContentType && {binaryContentType: binaryContentType.raw}),
+        },
+      ],
+    ),
+  )
+}
+
 export type SupportedRequestBody = {
   isSupported: true
   parameter: IRParameterRequestBody
   contentType: IRContentType
   serializer: Serializer
-  encoding?: Record<string, IREncoding> | undefined
+  encoding?: Record<string, MultipartRuntimeEncoding> | undefined
 }
 
 export type RequestBodyAsParameter =
@@ -239,7 +257,7 @@ export function requestBodyAsParameter(
         deprecated: false,
       },
       serializer: serializerForContentType(mediaType.contentType),
-      encoding: mediaType.encoding,
+      encoding: mediaType.encoding && runtimeEncoding(mediaType.encoding),
     }
   }
 

@@ -76,6 +76,44 @@ for (const [name, Client] of [
     await checkProfile(await request.formData())
   })
 
+  it(`${name} sends raw bytes, preserves encoded strings and sends explicit JSON null`, async () => {
+    const request = await captureRequest(Client, (client) =>
+      client.optionalUpload({
+        requestBody: {
+          file: new File(["abc"], "test.bin"),
+          attachments: ["+/8=", "YQ=="],
+          reviewed: null,
+        },
+      }),
+    )
+    const form = await request.formData()
+
+    const file = form.get("file") as File
+    expect(file.name).toBe("test.bin")
+    expect(file.type).toBe("application/octet-stream")
+
+    expect(await file.text()).toBe("abc")
+    expect(form.getAll("attachments")).toEqual(["+/8=", "YQ=="])
+
+    const flag = form.get("reviewed") as File
+    expect(flag.type).toBe("application/json")
+    expect(await flag.text()).toBe("null")
+  })
+
+  it(`${name} sends JSON when a file alternative shares the field name`, async () => {
+    const data = {name: "example"}
+    const metadata = {published: false}
+    const request = await captureRequest(Client, (client) =>
+      client.uploadAlternative({requestBody: {data, metadata}}),
+    )
+    const form = await request.formData()
+    for (const [key, value] of Object.entries({data, metadata})) {
+      const part = form.get(key) as File
+      expect(part.type).toBe("application/json")
+      expect(JSON.parse(await part.text())).toEqual(value)
+    }
+  })
+
   it(`${name} sends no multipart data when the optional body is omitted`, async () => {
     const request = await captureRequest(Client, (client) =>
       client.optionalUpload(),

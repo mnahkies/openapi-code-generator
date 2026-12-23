@@ -1,5 +1,9 @@
 import type {OpenapiLoader} from "./loaders/openapi-loader.ts"
 import {logger} from "./logger.ts"
+import {
+  isBinaryMediaType,
+  normalizeMultipart,
+} from "./normalization/media-type.ts"
 import {ParameterNormalizer} from "./normalization/parameter-normalizer.ts"
 import {SchemaNormalizer} from "./normalization/schema-normalizer.ts"
 import type {
@@ -25,23 +29,17 @@ import type {
   IRServerVariable,
   MaybeIRModel,
 } from "./openapi-types-normalized.ts"
-import {extractPlaceholders, isRef, parseContentType} from "./openapi-utils.ts"
+import {
+  extractPlaceholders,
+  isRef,
+  parseContentType,
+  parseContentTypeList,
+} from "./openapi-utils.ts"
 import {
   defaultSyntheticNameGenerator,
   type SyntheticNameGenerator,
 } from "./synthetic-name-generator.ts"
 import {camelCase, coalesce, isDefined, isHttpMethod} from "./utils.ts"
-
-function isBinaryMediaType({type, essence}: IRContentType): boolean {
-  return (
-    essence === "application/octet-stream" ||
-    essence === "application/pdf" ||
-    essence === "application/zip" ||
-    type === "audio" ||
-    type === "video" ||
-    (type === "image" && !essence.endsWith("+xml"))
-  )
-}
 
 export type OperationGroup = {name: string; operations: IROperation[]}
 export type OperationGroupStrategy = "none" | "first-tag" | "first-slug"
@@ -418,6 +416,7 @@ export class Input implements ISchemaProvider {
     statusCode: number | string | undefined,
   ) {
     const filtered = Object.entries(mediaTypes).flatMap(([raw, mediaType]) => {
+      // todo: this should parseContentTypeList - media ranges are valid here
       const contentType = parseContentType(raw)
 
       if (!mediaType.schema) {
@@ -435,24 +434,30 @@ export class Input implements ISchemaProvider {
     const hasMultipleMediaTypes = filtered.length > 1
 
     return filtered.map(({contentType, mediaType}): IRMediaType => {
+      const encoding = this.normalizeEncoding(
+        contentType,
+        mediaType.encoding,
+        operationId,
+      )
       const schema = this.schemaNormalizer.normalize(mediaType.schema ?? {})
+      const body =
+        context === "RequestBody" &&
+        contentType.essence === "multipart/form-data"
+          ? normalizeMultipart(this, schema, encoding)
+          : {schema, encoding}
 
       return {
         contentType,
         schema: this.normalizeMediaTypeSchema(
           operationId,
           contentType,
-          schema,
+          body.schema,
           context,
           statusCode,
           hasMultipleMediaTypes,
           generatedNames,
         ),
-        encoding: this.normalizeEncoding(
-          contentType,
-          mediaType.encoding,
-          operationId,
-        ),
+        encoding: body.encoding,
       }
     })
   }
@@ -508,7 +513,7 @@ export class Input implements ISchemaProvider {
           field.explode === undefined &&
           field.allowReserved === undefined
         ) {
-          part.contentType = field.contentType
+          part.contentType = parseContentTypeList(field.contentType)
         }
 
         const unsupportedHeaders = Object.entries(field.headers ?? {})

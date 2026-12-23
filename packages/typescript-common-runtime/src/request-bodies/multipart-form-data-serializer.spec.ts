@@ -331,7 +331,7 @@ describe("typescript-common-runtime/request-bodies/requestBodyToFormData", () =>
     ])
   })
 
-  it.each([null, NaN, Infinity, -Infinity, ["valid", null]])(
+  it.each([NaN, Infinity, -Infinity, ["valid", Infinity]])(
     "rejects unsupported field value %p",
     (value) => {
       expect(() => requestBodyToFormData({value})).toThrow(
@@ -339,4 +339,42 @@ describe("typescript-common-runtime/request-bodies/requestBodyToFormData", () =>
       )
     },
   )
+
+  it("applies an inferred media type only to binary parts", async () => {
+    const form = requestBodyToFormData(
+      {data: [new Blob(["image"]), {name: "example"}, "text", null]},
+      {data: {binaryContentType: "image/png"}},
+    )
+    const [image, json, text, empty] = form.getAll("data")
+    expect(image).toMatchObject({type: "image/png"})
+    expect(json).toMatchObject({type: "application/json"})
+    expect(await (json as Blob).text()).toBe('{"name":"example"}')
+    expect(text).toBe("text")
+    expect(empty).toMatchObject({type: "application/json"})
+  })
+
+  it("distinguishes JSON null, the string null and omitted fields", async () => {
+    const form = requestBodyToFormData({
+      values: [null, "null"],
+      omitted: undefined,
+    })
+    const [json, text] = form.getAll("values")
+
+    expect(json).toBeInstanceOf(Blob)
+    expect((json as Blob).type).toBe("application/json")
+    expect(await (json as Blob).text()).toBe("null")
+
+    expect(text).toBe("null")
+
+    expect(form.has("omitted")).toBe(false)
+  })
+
+  it("does not silently turn null into text when JSON is forbidden", () => {
+    expect(() =>
+      requestBodyToFormData(
+        {field: null},
+        {field: {contentType: "text/plain"}},
+      ),
+    ).toThrow(TypeError)
+  })
 })
